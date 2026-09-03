@@ -1,69 +1,100 @@
-import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
-import { sendInquiryEmail } from "@/lib/mail";
+import { NextRequest, NextResponse } from "next/server";
+import { supabase } from "@/lib/supabase";
+import { sendContactNotification } from "@/lib/mail";
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, phone, projectType, budget, message } = body;
+    const {
+      name,
+      email,
+      company,
+      phone,
+      projectType,
+      budget,
+      timeline,
+      message,
+      referenceUrl,
+    } = body;
 
-    // Validation
-    if (!name || !email || !message) {
+    // Validate required fields
+    if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
-        { error: "Name, email, and message are required fields." },
+        { error: "Please provide your name." },
         { status: 400 }
       );
     }
 
-    // 1. Save to Supabase inquiries table
-    let dbSaved = false;
-    try {
-      const { error } = await supabaseAdmin.from("inquiries").insert([
-        {
-          name: name.trim(),
-          email: email.trim(),
-          phone: phone ? phone.trim() : null,
-          project_type: projectType || null,
-          budget: budget || null,
-          message: message.trim(),
-        },
-      ]);
-      if (error) {
-        console.warn("Supabase insert notice:", error.message);
-      } else {
-        dbSaved = true;
-      }
-    } catch (err: unknown) {
-      console.warn("Supabase exception:", err);
+    if (!email || typeof email !== "string" || !email.includes("@")) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
     }
 
-    // 2. Dispatch email notification via Hostinger SMTP
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return NextResponse.json(
+        { error: "Please describe your project or inquiry." },
+        { status: 400 }
+      );
+    }
+
+    const leadData = {
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      company: company?.trim() || null,
+      phone: phone?.trim() || null,
+      project_type: projectType || "Web Application",
+      budget: budget || "Not specified",
+      timeline: timeline || "Flexible",
+      message: message.trim(),
+      reference_url: referenceUrl?.trim() || null,
+      status: "new",
+      created_at: new Date().toISOString(),
+    };
+
+    // 1. Save to Supabase DB
+    let dbSuccess = false;
+    try {
+      const { error: dbError } = await supabase
+        .from("inquiries")
+        .insert(leadData);
+
+      if (!dbError) {
+        dbSuccess = true;
+      } else {
+        console.warn("Supabase inquiry insert note:", dbError.message);
+      }
+    } catch (dbErr) {
+      console.warn("Supabase inquiry error:", dbErr);
+    }
+
+    // 2. Dispatch email notification to Johnry (build@heyjohnry.com)
     let emailSent = false;
     try {
-      await sendInquiryEmail({
-        name,
-        email,
-        phone,
-        projectType,
-        budget,
-        message,
+      const mailResult = await sendContactNotification({
+        name: leadData.name,
+        email: leadData.email,
+        phone: leadData.phone || undefined,
+        projectType: leadData.project_type,
+        budget: leadData.budget,
+        message: leadData.message,
       });
-      emailSent = true;
-    } catch (emailErr: unknown) {
-      console.error("SMTP Error sending email:", emailErr);
+      emailSent = !!mailResult;
+    } catch (mailErr) {
+      console.warn("Email dispatch error:", mailErr);
     }
 
     return NextResponse.json({
       success: true,
-      dbSaved,
-      emailSent,
-      message: "Thank you! Your inquiry has been sent successfully. I will get back to you shortly.",
+      dbSaved: dbSuccess,
+      emailSent: emailSent,
+      message:
+        "Thank you! Your project inquiry has been received. Johnry will be in touch shortly.",
     });
-  } catch (err: unknown) {
-    console.error("Contact API error:", err);
-    return NextResponse.json(
-      { error: "Failed to process inquiry. Please try again or email directly at build@heyjohnry.com" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    console.error("API /api/contact error:", error);
+    const msg = error instanceof Error ? error.message : "Internal server error";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

@@ -59,3 +59,11 @@ export const experiences: ExperienceItem[] = [
     type: "Full-time",
   },
 ];
+
+export const experienceTimeline = experiences.map((e) => ({
+  role: e.role,
+  company: e.organization,
+  period: e.period,
+  description: e.description,
+  technologies: e.skills,
+}));

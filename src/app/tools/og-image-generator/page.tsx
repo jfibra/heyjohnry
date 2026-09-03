@@ -1,0 +1,272 @@
+"use client";
+
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
+import {
+  Sparkles,
+  Download,
+} from "lucide-react";
+
+export default function OgImageGeneratorPage() {
+  const [title, setTitle] = useState("Building Modern Web Apps with Next.js & Supabase");
+  const [tagline, setTagline] = useState("A comprehensive architectural guide by Johnry Fibra");
+  const [category, setCategory] = useState("Engineering");
+  const [domain, setDomain] = useState("heyjohnry.com");
+  const [theme, setTheme] = useState<"dark" | "neon" | "purple" | "cyan">("dark");
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const drawOgImage = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background Gradients
+    const bgGrad = ctx.createLinearGradient(0, 0, 1200, 630);
+    if (theme === "dark") {
+      bgGrad.addColorStop(0, "#080c14");
+      bgGrad.addColorStop(1, "#0f172a");
+    } else if (theme === "neon") {
+      bgGrad.addColorStop(0, "#090d16");
+      bgGrad.addColorStop(0.5, "#1e1b4b");
+      bgGrad.addColorStop(1, "#311042");
+    } else if (theme === "purple") {
+      bgGrad.addColorStop(0, "#0a071b");
+      bgGrad.addColorStop(1, "#2e1065");
+    } else {
+      bgGrad.addColorStop(0, "#042f2e");
+      bgGrad.addColorStop(1, "#080c14");
+    }
+
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // Decorative Mesh Grid Lines
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 1200; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 630);
+      ctx.stroke();
+    }
+    for (let y = 0; y < 630; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(1200, y);
+      ctx.stroke();
+    }
+
+    // Glowing Accent Orbs
+    const glow1 = ctx.createRadialGradient(200, 150, 0, 200, 150, 400);
+    glow1.addColorStop(0, "rgba(59, 130, 246, 0.25)");
+    glow1.addColorStop(1, "transparent");
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    const glow2 = ctx.createRadialGradient(1000, 500, 0, 1000, 500, 350);
+    glow2.addColorStop(0, "rgba(236, 72, 153, 0.2)");
+    glow2.addColorStop(1, "transparent");
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // Category Badge
+    ctx.fillStyle = "rgba(59, 130, 246, 0.2)";
+    ctx.strokeStyle = "rgba(59, 130, 246, 0.6)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(80, 80, 160, 40, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#60a5fa";
+    ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(category.toUpperCase(), 160, 105);
+
+    // Main Title (Multi-line wrap)
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 52px -apple-system, BlinkMacSystemFont, sans-serif";
+
+    const words = title.split(" ");
+    let line = "";
+    let y = 220;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + " ";
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > 1040 && n > 0) {
+        ctx.fillText(line, 80, y);
+        line = words[n] + " ";
+        y += 64;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, 80, y);
+
+    // Subtitle / Tagline
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "24px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(tagline, 80, y + 54);
+
+    // Bottom Footer Row
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.fillRect(80, 530, 1040, 1);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("HeyJohnry", 80, 575);
+
+    ctx.fillStyle = "#60a5fa";
+    ctx.font = "18px monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(domain, 1120, 575);
+  }, [title, tagline, category, domain, theme]);
+
+  useEffect(() => {
+    drawOgImage();
+  }, [drawOgImage]);
+
+  const handleDownload = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `og-image-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  return (
+    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+      <div className="ambient-glow-mesh" />
+      <div className="ambient-orb-blue" />
+      <div className="ambient-orb-purple" />
+      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
+          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+            Tools
+          </Link>
+          <span>/</span>
+          <span className="text-slate-200">OG Image Generator</span>
+        </div>
+
+        {/* Header */}
+        <div className="max-w-3xl mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-800/80 text-purple-400 text-xs font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>High-Res 1200x630 Social Banner Engine</span>
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+            Free <span className="text-gradient-neon">OG Social Image Generator</span>
+          </h1>
+          <p className="text-base text-slate-300 leading-relaxed">
+            Design high-converting OpenGraph and Twitter card banners with customizable typography and real-time PNG export.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Controls */}
+          <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Headline Title
+              </label>
+              <textarea
+                rows={2}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">
+                Subtitle / Author Text
+              </label>
+              <input
+                type="text"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Category Badge
+                </label>
+                <input
+                  type="text"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Website Domain
+                </label>
+                <input
+                  type="text"
+                  value={domain}
+                  onChange={(e) => setDomain(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Themes */}
+            <div className="pt-2">
+              <label className="block text-xs font-semibold text-slate-300 mb-2">
+                Color Palette Theme
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {(["dark", "neon", "purple", "cyan"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTheme(t)}
+                    className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer capitalize ${
+                      theme === t
+                        ? "bg-blue-600 text-white border-blue-500"
+                        : "bg-slate-900 text-slate-400 border-slate-800"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download 1200x630 PNG</span>
+            </button>
+          </div>
+
+          {/* Canvas Viewport */}
+          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4">
+            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              Live OpenGraph Preview (1200 &times; 630)
+            </div>
+            <div className="p-2 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-2xl">
+              <canvas ref={canvasRef} className="w-full h-auto rounded-lg" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

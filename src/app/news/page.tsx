@@ -1,69 +1,75 @@
 import React from "react";
 import Link from "next/link";
 import { initialNewsPosts } from "@/data/news";
-import { Badge } from "@/components/ui/Badge";
-import { Calendar, Clock, ArrowRight, User, Sparkles } from "lucide-react";
+import {
+  Calendar,
+  Clock,
+  ArrowRight,
+  User,
+  BookOpen,
+} from "lucide-react";
 
 export const metadata = {
-  title: "News & Technical Articles",
+  title: "Insights & Technical Articles",
   description:
-    "Insights, case studies, and tutorials on full-stack web development, Next.js, and software architecture by Johnry Fibra.",
+    "In-depth articles, case studies, and tutorials on full-stack web engineering, Next.js performance, and software architecture by Johnry Fibra.",
 };
 
 export default function NewsPage() {
   return (
-    <div className="relative py-12 sm:py-20 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/50 min-h-[90vh] overflow-hidden">
-      {/* Ambient Backgrounds */}
-      <div className="ambient-hero-orb-1" />
-      <div className="ambient-hero-orb-2" />
-      <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
+    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+      {/* Ambient background glows */}
+      <div className="ambient-glow-mesh" />
+      <div className="ambient-orb-blue" />
+      <div className="ambient-orb-purple" />
+      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Page Header */}
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-semibold mb-4 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-            <span>Technical Blog &amp; Insights</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-800/80 text-purple-400 text-xs font-semibold mb-4 shadow-sm">
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Technical Insights &amp; Engineering Blog</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4 leading-tight">
-            News &amp; <span className="text-gradient-primary">Engineering Blog</span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
+            Articles &amp; <span className="text-gradient-neon">Engineering Notes</span>
           </h1>
 
-          <p className="text-lg text-slate-600 leading-relaxed">
-            In-depth perspectives on modern web architecture, Next.js performance tuning, PostgreSQL optimization, and delivering production-ready web apps.
+          <p className="text-lg text-slate-300 leading-relaxed">
+            Perspectives on modern web architecture, PostgreSQL performance tuning, Next.js caching patterns, and building production-grade digital products.
           </p>
         </div>
 
-        {/* News Grid */}
+        {/* Articles Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {initialNewsPosts.map((post) => (
             <article
               key={post.id}
-              className="flex flex-col justify-between p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:border-blue-300 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 group"
+              className="workshop-card p-6 sm:p-8 flex flex-col justify-between group hover:border-blue-500/60"
             >
               <div>
                 {/* Meta Header */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
-                  <Badge variant="blue" size="sm">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-blue-950 text-blue-300 border border-blue-800 font-mono">
                     {post.category}
-                  </Badge>
-                  <span className="flex items-center gap-1 font-medium">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" /> {post.publishedAt}
                   </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" /> {post.readingTime}
+                  <span className="flex items-center gap-1 font-mono text-[11px]">
+                    <Calendar className="w-3.5 h-3.5 text-slate-500" /> {post.publishedAt}
+                  </span>
+                  <span className="text-slate-700">•</span>
+                  <span className="flex items-center gap-1 font-mono text-[11px]">
+                    <Clock className="w-3.5 h-3.5 text-slate-500" /> {post.readingTime}
                   </span>
                 </div>
 
                 {/* Title */}
-                <h2 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors leading-snug">
+                <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors leading-snug">
                   <Link href={`/news/${post.slug}`}>{post.title}</Link>
                 </h2>
 
                 {/* Excerpt */}
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
                   {post.excerpt}
                 </p>
               </div>
@@ -74,7 +80,7 @@ export default function NewsPage() {
                   {post.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium"
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-mono"
                     >
                       #{tag}
                     </span>
@@ -82,17 +88,17 @@ export default function NewsPage() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between pt-4 border-t border-slate-100 text-xs">
-                  <div className="flex items-center gap-2 text-slate-600 font-medium">
-                    <User className="w-3.5 h-3.5 text-blue-600" />
+                <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs">
+                  <div className="flex items-center gap-2 text-slate-400 font-medium">
+                    <User className="w-3.5 h-3.5 text-blue-400" />
                     <span>{post.author}</span>
                   </div>
 
                   <Link
                     href={`/news/${post.slug}`}
-                    className="font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
+                    className="font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
                   >
-                    <span>Read Full Article</span>
+                    <span>Read Article</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>

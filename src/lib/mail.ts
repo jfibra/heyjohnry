@@ -110,3 +110,5 @@ export async function sendInquiryEmail(data: InquiryEmailPayload) {
     html: htmlContent,
   });
 }
+
+export const sendContactNotification = sendInquiryEmail;

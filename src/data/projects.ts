@@ -12,6 +12,8 @@ export interface Project {
   githubUrl?: string;
   featured: boolean;
   badge?: string;
+  clientName?: string;
+  clientLocation?: string;
   metrics?: string[];
   challenges?: string;
   solutions?: string;
@@ -229,3 +231,5 @@ export const projects: Project[] = [
       "Implemented rich serif typography (Playfair Display), bold artisanal color palettes, and responsive storytelling sections.",
   },
 ];
+
+export const initialProjects = projects;

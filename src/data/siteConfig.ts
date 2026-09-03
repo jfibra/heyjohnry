@@ -1,6 +1,7 @@
 export interface SiteConfig {
   name: string;
   title: string;
+  tagline: string;
   handle: string;
   description: string;
   author: string;
@@ -30,6 +31,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: "HeyJohnry",
   title: "HeyJohnry | Johnry Fibra — Full-Stack Web Developer & Digital Solutions",
+  tagline: "I build things for the web.",
   handle: "@heyjohnry",
   author: "Johnry Fibra",
   location: "Cebu, Philippines",
