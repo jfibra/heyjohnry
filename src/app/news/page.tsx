@@ -10,11 +10,17 @@ import {
 } from "@/components/mystory/MotionPrimitives";
 import { Calendar, Clock, ArrowUpRight, User } from "lucide-react";
 
-export const metadata = {
-  title: "Insights & Technical Articles",
-  description:
-    "In-depth articles, case studies, and tutorials on full-stack web engineering, Next.js performance, and software architecture by Johnry Fibra.",
-};
+import { buildNextMetadata } from "@/lib/mydailykit";
+
+export async function generateMetadata() {
+  return buildNextMetadata("/news", {
+    fallback: {
+      title: "Insights & Technical Articles | HeyJohnry",
+      description:
+        "In-depth articles, case studies, and tutorials on full-stack web engineering, Next.js performance, and software architecture by Johnry Fibra.",
+    },
+  });
+}
 
 const articleCovers = [
   "/43538253_2209919549292572_6957302018234908672_n.jpg",

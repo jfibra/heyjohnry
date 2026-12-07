@@ -12,6 +12,8 @@ export async function generateStaticParams() {
   }));
 }
 
+import { buildNextMetadata, resolveSeo } from "@/lib/mydailykit";
+
 export async function generateMetadata({
   params,
 }: {
@@ -20,10 +22,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = initialNewsPosts.find((p) => p.slug === slug);
   if (!post) return { title: "Article Not Found" };
-  return {
-    title: post.title,
-    description: post.excerpt,
-  };
+  return buildNextMetadata(`/news/${slug}`, {
+    context: {
+      title: post.title,
+      category: post.category,
+      excerpt: post.excerpt,
+      author: post.author,
+    },
+    fallback: {
+      title: `${post.title} | HeyJohnry`,
+      description: post.excerpt,
+    },
+  });
 }
 
 export default async function NewsDetailPage({
@@ -35,12 +45,28 @@ export default async function NewsDetailPage({
   const post = initialNewsPosts.find((p) => p.slug === slug);
   if (!post) notFound();
 
+  const seo = await resolveSeo(`/news/${slug}`, {
+    context: {
+      title: post.title,
+      category: post.category,
+      excerpt: post.excerpt,
+      author: post.author,
+    },
+  });
+
   const relatedPosts = initialNewsPosts
     .filter((p) => p.slug !== slug)
     .slice(0, 2);
 
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      {(seo.structuredData || []).map((schema, idx) => (
+        <script
+          key={idx}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
       <PageBanner
         title="BLOG DETAILS"
         subtitle={post.title}

@@ -19,6 +19,8 @@ export async function generateStaticParams() {
   }));
 }
 
+import { buildNextMetadata, resolveSeo } from "@/lib/mydailykit";
+
 export async function generateMetadata({
   params,
 }: {
@@ -27,10 +29,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = initialProjects.find((p) => p.slug === slug);
   if (!project) return { title: "Project Not Found" };
-  return {
-    title: `${project.title} — Case Study`,
-    description: project.description,
-  };
+  return buildNextMetadata(`/projects/${slug}`, {
+    context: {
+      title: project.title,
+      tagline: project.tagline,
+      category: project.category,
+      description: project.description,
+    },
+    fallback: {
+      title: `${project.title} — Case Study | HeyJohnry`,
+      description: project.description,
+    },
+  });
 }
 
 export default async function ProjectCaseStudyPage({
@@ -43,6 +53,15 @@ export default async function ProjectCaseStudyPage({
   const project = initialProjects[currentIdx];
 
   if (!project) notFound();
+
+  const seo = await resolveSeo(`/projects/${slug}`, {
+    context: {
+      title: project.title,
+      tagline: project.tagline,
+      category: project.category,
+      description: project.description,
+    },
+  });
 
   const prevProject =
     currentIdx > 0
@@ -59,6 +78,13 @@ export default async function ProjectCaseStudyPage({
 
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      {(seo.structuredData || []).map((schema, idx) => (
+        <script
+          key={idx}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
       <PageBanner
         title="PROJECT DETAILS"
         subtitle={project.tagline}

@@ -17,11 +17,17 @@ import {
 } from "@/components/mystory/MotionPrimitives";
 import { MapPin, Compass, Zap, Heart } from "lucide-react";
 
-export const metadata = {
-  title: "About Johnry Fibra",
-  description:
-    "I'm Johnry. I like turning ideas into things people can actually use. Full-stack developer, software architect, and web tools creator based in Cebu, Philippines.",
-};
+import { buildNextMetadata } from "@/lib/mydailykit";
+
+export async function generateMetadata() {
+  return buildNextMetadata("/about", {
+    fallback: {
+      title: "About Johnry Fibra | HeyJohnry",
+      description:
+        "I'm Johnry. I like turning ideas into things people can actually use. Full-stack developer, software architect, and web tools creator based in Cebu, Philippines.",
+    },
+  });
+}
 
 const levelToPercent = (level: string): number => {
   if (level === "Advanced") return 95;

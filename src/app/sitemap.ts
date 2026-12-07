@@ -1,12 +1,25 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 import { initialProjects } from "@/data/projects";
 import { toolsList } from "@/data/tools";
 import { initialNewsPosts } from "@/data/news";
+import { fetchMyDailyKitSitemap } from "@/lib/mydailykit";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const remote = await fetchMyDailyKitSitemap();
+
+  if (remote && Array.isArray(remote.urls) && remote.urls.length > 0) {
+    const base = remote.baseUrl.replace(/\/$/, "");
+    return remote.urls.map((entry) => ({
+      url: entry.path === "/" ? `${base}/` : `${base}${entry.path}`,
+      lastModified: entry.lastmod ? new Date(entry.lastmod) : new Date(),
+      changeFrequency: entry.changefreq || "weekly",
+      priority: typeof entry.priority === "number" ? entry.priority : 0.7,
+    }));
+  }
+
+  // Safe local fallback if MyDailyKit is unreachable
   const baseUrl = "https://heyjohnry.com";
 
-  // Static core routes
   const staticRoutes = [
     "",
     "/projects",
@@ -22,7 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  // Tools routes
   const toolRoutes = toolsList.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
     lastModified: new Date(),
@@ -30,7 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  // Projects case study routes
   const projectRoutes = initialProjects.map((p) => ({
     url: `${baseUrl}/projects/${p.slug}`,
     lastModified: new Date(),
@@ -38,7 +49,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // News routes
   const newsRoutes = initialNewsPosts.map((post) => ({
     url: `${baseUrl}/news/${post.slug}`,
     lastModified: new Date(),

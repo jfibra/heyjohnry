@@ -21,11 +21,17 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-export const metadata = {
-  title: "Engineering Services",
-  description:
-    "End-to-end full-stack web engineering, custom tools, SaaS development, and high-performance digital platforms by Johnry Fibra.",
-};
+import { buildNextMetadata } from "@/lib/mydailykit";
+
+export async function generateMetadata() {
+  return buildNextMetadata("/services", {
+    fallback: {
+      title: "Engineering Services | HeyJohnry",
+      description:
+        "End-to-end full-stack web engineering, custom tools, SaaS development, and high-performance digital platforms by Johnry Fibra.",
+    },
+  });
+}
 
 const services = [
   {
