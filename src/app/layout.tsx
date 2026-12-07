@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Oswald, Lato, Geist_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -61,6 +62,39 @@ export default async function RootLayout({
       className={`${oswald.variable} ${lato.variable} ${geistMono.variable} h-full antialiased dark scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-[#0d0d0d] text-[#878c8f] selection:bg-[#e40a2d] selection:text-white relative">
+        {/* Google Tag Manager & Google Analytics (gtag / dataLayer) */}
+        <Script id="gtm-datalayer-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+          `}
+        </Script>
+        <Script
+          id="gtm-5rmg9kqc"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5RMG9KQC"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="gtm-p3d6lcrq"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P3D6LCRQ"
+          strategy="afterInteractive"
+        />
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-5RMG9KQC"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-P3D6LCRQ"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         {jsonLdItems.map((schema, idx) => (
           <script
             key={idx}
