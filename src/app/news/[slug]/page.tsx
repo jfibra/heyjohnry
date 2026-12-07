@@ -12,7 +12,11 @@ export async function generateStaticParams() {
   }));
 }
 
-import { buildNextMetadata, resolveSeo } from "@/lib/mydailykit";
+import {
+  buildNextMetadata,
+  getPageStructuredData,
+  resolveSeo,
+} from "@/lib/mydailykit";
 
 export async function generateMetadata({
   params,
@@ -58,9 +62,14 @@ export default async function NewsDetailPage({
     .filter((p) => p.slug !== slug)
     .slice(0, 2);
 
+  const schemas = getPageStructuredData(`/news/${slug}`, seo, {
+    title: post.title,
+    publishedAt: post.publishedAt,
+  });
+
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
-      {(seo.structuredData || []).map((schema, idx) => (
+      {schemas.map((schema, idx) => (
         <script
           key={idx}
           type="application/ld+json"

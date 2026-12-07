@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata() {
   return buildNextMetadata("/services", {
@@ -147,6 +148,7 @@ const processSteps = [
 export default function ServicesPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageJsonLd path="/services" />
       <PageBanner
         title="SERVICES"
         subtitle="Full-lifecycle web engineering — turning ambitious ideas into fast, scalable production platforms."

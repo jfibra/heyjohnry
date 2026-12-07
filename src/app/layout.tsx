@@ -13,6 +13,7 @@ import {
   buildNextMetadata,
   buildNextViewport,
   getOrganizationJsonLd,
+  getPageStructuredData,
   resolveSeo,
 } from "@/lib/mydailykit";
 import "./globals.css";
@@ -53,7 +54,7 @@ export default async function RootLayout({
   const rootSeo = await resolveSeo("/");
   const jsonLdItems = [
     getOrganizationJsonLd(rootSeo),
-    ...(rootSeo.structuredData || []),
+    ...getPageStructuredData("/", rootSeo),
   ];
 
   return (

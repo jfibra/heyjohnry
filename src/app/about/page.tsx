@@ -18,6 +18,7 @@ import {
 import { MapPin, Compass, Zap, Heart } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata() {
   return buildNextMetadata("/about", {
@@ -38,6 +39,7 @@ const levelToPercent = (level: string): number => {
 export default function AboutPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageJsonLd path="/about" />
       <PageBanner
         title="ABOUT ME"
         subtitle="Full-stack web architect, product builder, and creator of free web tools based in Cebu, Philippines."

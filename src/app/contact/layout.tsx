@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildNextMetadata("/contact", {
-    fallback: {
-      title: "Contact Johnry Fibra | HeyJohnry",
-      description:
-        "Start a project inquiry or connect directly with Johnry Fibra for full-stack web applications, SaaS builds, and custom tools.",
-    },
-  });
+  return buildNextMetadata("/contact");
 }
 
 export default function ContactLayout({
@@ -16,5 +11,10 @@ export default function ContactLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <PageJsonLd path="/contact" />
+      {children}
+    </>
+  );
 }

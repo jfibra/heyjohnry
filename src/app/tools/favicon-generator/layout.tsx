@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildNextMetadata("/tools/favicon-generator", {
-    fallback: { title: "Free Favicon Generator | HeyJohnry Tools" },
-  });
+  return buildNextMetadata("/tools/favicon-generator");
 }
 
 export default function ToolLayout({
@@ -12,5 +11,10 @@ export default function ToolLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <PageJsonLd path="/tools/favicon-generator" />
+      {children}
+    </>
+  );
 }

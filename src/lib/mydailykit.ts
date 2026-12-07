@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/data/siteConfig";
+import { toolsList } from "@/data/tools";
 
 export interface MyDailyKitSeo {
   path: string;
@@ -77,13 +78,108 @@ const MYDAILYKIT_URL =
 const MYDAILYKIT_SITE_ID = process.env.MYDAILYKIT_SITE_ID || "";
 const MYDAILYKIT_API_KEY = process.env.MYDAILYKIT_API_KEY || "";
 
-// MyDailyKit-hosted fallback asset constants (populated once uploaded in MyDailyKit)
+// MyDailyKit-hosted fallback brand asset URLs
 export const MYDAILYKIT_FALLBACK_ASSETS = {
   favicon: null as string | null,
   appleTouchIcon: null as string | null,
-  ogImage: null as string | null,
+  ogImage:
+    "https://aatnogirkheaivvtheva.supabase.co/storage/v1/object/public/mydaily/mydailykit/og-images/5a4d1f19-85c7-41de-af28-1c5954e3ed4a/cf2bf630ecf334a47906c7a90d705b7f.png",
   logo: null as string | null,
-  themeColor: "#0d0d0d",
+  themeColor: "#0D0D0D",
+};
+
+/**
+ * Intent-specific, non-repetitive default metadata per route (under 60 / 160 chars)
+ */
+export const ROUTE_SEO_DEFAULTS: Record<
+  string,
+  { title: string; description: string; ogType?: "website" | "article" }
+> = {
+  "/": {
+    title: "HeyJohnry — Johnry Fibra | Full-Stack Developer",
+    description:
+      "Explore Johnry Fibra's portfolio, client platforms, and 10 free browser utilities. Hire a Cebu-based Next.js & TypeScript engineer today.",
+  },
+  "/about": {
+    title: "About Johnry Fibra | HeyJohnry",
+    description:
+      "Meet Johnry Fibra, a Cebu-based software architect with 5+ years shipping SaaS, marketplaces, and fast web products. Read his background.",
+  },
+  "/services": {
+    title: "Web Engineering Services | HeyJohnry",
+    description:
+      "Hire Johnry Fibra for Next.js SaaS builds, custom business systems, AI workflows, and technical SEO architecture. Request a project quote.",
+  },
+  "/projects": {
+    title: "Client Projects & Case Studies | HeyJohnry",
+    description:
+      "Browse 8 live client case studies across logistics, Philippine real estate, healthcare, and fintech—complete with architecture breakdowns.",
+  },
+  "/tools": {
+    title: "10 Free Browser Utilities for Developers & Creators | HeyJohnry",
+    description:
+      "Use 10 free privacy-first tools across Developer, Design, Image, Marketing, Productivity, and Web categories—QR, JSON, links, and more.",
+  },
+  "/news": {
+    title: "Engineering Articles & Technical Notes | HeyJohnry",
+    description:
+      "Read practical guides on Next.js 16 performance, React 19 patterns, AI integrations, and technical SEO written from real production builds.",
+  },
+  "/contact": {
+    title: "Contact & Start a Project | HeyJohnry",
+    description:
+      "Share your goals, timeline, and budget to start a project with Johnry Fibra. Direct email, phone, and inquiry form with fast 2–4h replies.",
+  },
+  "/tools/qr-code-generator": {
+    title: "Free QR Code Generator (PNG & SVG) | HeyJohnry",
+    description:
+      "Create custom QR codes for URLs, Wi-Fi, vCards, email, or phone with custom colors and instant high-res PNG or SVG downloads.",
+  },
+  "/tools/link-shortener": {
+    title: "Free Link Shortener with Click Analytics | HeyJohnry",
+    description:
+      "Shorten long URLs with custom vanity slugs, automatic QR code previews, and real-time click tracking—free with no sign-up required.",
+  },
+  "/tools/json-formatter": {
+    title: "JSON Formatter, Validator & Minifier | HeyJohnry",
+    description:
+      "Format, validate, and minify JSON instantly in your browser with syntax error detection and one-click copy. Zero data leaves your device.",
+  },
+  "/tools/image-compressor": {
+    title: "Client-Side Image Compressor (JPG, PNG, WebP) | HeyJohnry",
+    description:
+      "Shrink JPEG, PNG, and WebP file sizes up to 85% directly in your browser with zero server uploads and instant quality comparison.",
+  },
+  "/tools/image-resizer": {
+    title: "Free Online Image Resizer & Social Presets | HeyJohnry",
+    description:
+      "Resize images to exact pixel dimensions or social presets with aspect-ratio lock right in your browser. Fast, private, and free.",
+  },
+  "/tools/color-palette-generator": {
+    title: "Color Palette Generator & WCAG Contrast Checker | HeyJohnry",
+    description:
+      "Generate cohesive color palettes, lock favorite shades, verify WCAG contrast ratios, and export ready-to-use CSS or Tailwind tokens.",
+  },
+  "/tools/password-generator": {
+    title: "Cryptographic Password Generator | HeyJohnry",
+    description:
+      "Generate strong random passwords and passphrases using Web Crypto API entropy with live strength analysis and custom character rules.",
+  },
+  "/tools/favicon-generator": {
+    title: "Free Favicon & Apple Touch Icon Generator | HeyJohnry",
+    description:
+      "Convert any logo, image, or emoji into 16x16, 32x32, 48x48, and 180x180 favicons with copy-ready HTML head tags in seconds.",
+  },
+  "/tools/og-image-generator": {
+    title: "Open Graph Social Card Generator (1200x630) | HeyJohnry",
+    description:
+      "Design crisp 1200x630 Open Graph and Twitter social preview images with live themes and instant PNG export—no design tool needed.",
+  },
+  "/tools/utm-builder": {
+    title: "UTM Campaign URL Builder for GA4 | HeyJohnry",
+    description:
+      "Build clean, standardized Google Analytics UTM tracking links for source, medium, campaign, and content parameters in seconds.",
+  },
 };
 
 function getAuthHeaders(): Record<string, string> | null {
@@ -94,15 +190,25 @@ function getAuthHeaders(): Record<string, string> | null {
   };
 }
 
+export function buildCanonicalUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const base = siteConfig.url.replace(/\/$/, "");
+  return normalizedPath === "/" ? `${base}/` : `${base}${normalizedPath}`;
+}
+
 function createFallbackSeo(
   path: string,
   fallback?: { title?: string; description?: string }
 ): MyDailyKitSeo {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const canonical = `${siteConfig.url}${normalizedPath === "/" ? "/" : normalizedPath}`;
+  const canonical = buildCanonicalUrl(normalizedPath);
+  const routeDefault = ROUTE_SEO_DEFAULTS[normalizedPath];
   const title =
-    fallback?.title || `${siteConfig.name} — ${siteConfig.author} | Full-Stack Developer`;
-  const description = fallback?.description || siteConfig.description;
+    fallback?.title ||
+    routeDefault?.title ||
+    `${siteConfig.name} — ${siteConfig.author} | Full-Stack Developer`;
+  const description =
+    fallback?.description || routeDefault?.description || siteConfig.description;
 
   return {
     path: normalizedPath,
@@ -112,11 +218,11 @@ function createFallbackSeo(
     canonical,
     robots: { index: true, follow: true },
     openGraph: {
-      type: "website",
+      type: routeDefault?.ogType || "website",
       title,
       description,
       image: MYDAILYKIT_FALLBACK_ASSETS.ogImage,
-      imageAlt: `${siteConfig.name} — ${siteConfig.author}`,
+      imageAlt: `${title} — ${siteConfig.name}`,
       siteName: siteConfig.name,
       url: canonical,
     },
@@ -209,10 +315,18 @@ export async function buildNextMetadata(
     fallback?: { title?: string; description?: string };
   }
 ): Promise<Metadata> {
-  const seo = await resolveSeo(path, options);
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const seo = await resolveSeo(normalizedPath, options);
+  const canonical = seo.canonical || buildCanonicalUrl(normalizedPath);
 
+  const ogTitle = seo.openGraph?.title || seo.title;
+  const ogDescription = seo.openGraph?.description || seo.description;
   const ogImage = seo.openGraph?.image || MYDAILYKIT_FALLBACK_ASSETS.ogImage;
+
+  const twitterTitle = seo.twitter?.title || ogTitle;
+  const twitterDescription = seo.twitter?.description || ogDescription;
   const twitterImage = seo.twitter?.image || ogImage;
+
   const favicon = seo.branding?.favicon || MYDAILYKIT_FALLBACK_ASSETS.favicon;
   const appleTouchIcon =
     seo.branding?.appleTouchIcon || MYDAILYKIT_FALLBACK_ASSETS.appleTouchIcon;
@@ -251,7 +365,7 @@ export async function buildNextMetadata(
     authors: [{ name: seo.author || siteConfig.author, url: siteConfig.url }],
     creator: siteConfig.author,
     alternates: {
-      ...(seo.canonical ? { canonical: seo.canonical } : {}),
+      canonical,
       ...(languages ? { languages } : {}),
     },
     robots: {
@@ -261,16 +375,18 @@ export async function buildNextMetadata(
     openGraph: {
       type: (seo.openGraph?.type as "website" | "article") || "website",
       locale: seo.locale === "en" ? "en_US" : seo.locale || "en_US",
-      url: seo.openGraph?.url || seo.canonical || siteConfig.url,
-      title: seo.openGraph?.title || seo.title,
-      description: seo.openGraph?.description || seo.description,
+      url: seo.openGraph?.url || canonical,
+      title: ogTitle,
+      description: ogDescription,
       siteName: seo.openGraph?.siteName || siteConfig.name,
       ...(ogImage
         ? {
             images: [
               {
                 url: ogImage,
-                alt: seo.openGraph?.imageAlt || seo.title,
+                width: 1200,
+                height: 630,
+                alt: seo.openGraph?.imageAlt || ogTitle,
               },
             ],
           }
@@ -278,12 +394,10 @@ export async function buildNextMetadata(
     },
     twitter: {
       card: seo.twitter?.card || "summary_large_image",
-      title: seo.twitter?.title || seo.title,
-      description: seo.twitter?.description || seo.description,
-      ...(seo.twitter?.site ? { site: seo.twitter.site } : {}),
-      ...(seo.twitter?.creator
-        ? { creator: seo.twitter.creator }
-        : { creator: siteConfig.handle }),
+      title: twitterTitle,
+      description: twitterDescription,
+      site: seo.twitter?.site || siteConfig.handle,
+      creator: seo.twitter?.creator || siteConfig.handle,
       ...(twitterImage ? { images: [twitterImage] } : {}),
     },
     ...(icons ? { icons } : {}),
@@ -309,6 +423,235 @@ export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
     ...(logo ? { logo } : {}),
     sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
   };
+}
+
+/**
+ * Generates accurate, page-specific Schema.org JSON-LD for every route,
+ * combined with any custom structuredData configured in MyDailyKit.
+ */
+export function getPageStructuredData(
+  path: string,
+  seo: MyDailyKitSeo,
+  extra?: Record<string, unknown>
+): Record<string, unknown>[] {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = seo.canonical || buildCanonicalUrl(normalizedPath);
+  const image = seo.openGraph?.image || MYDAILYKIT_FALLBACK_ASSETS.ogImage;
+  const remoteSchemas = Array.isArray(seo.structuredData)
+    ? seo.structuredData
+    : [];
+
+  // If MyDailyKit already provides structuredData for this page, prioritize it
+  if (remoteSchemas.length > 0) {
+    return remoteSchemas;
+  }
+
+  const personRef = {
+    "@type": "Person",
+    name: siteConfig.author,
+    url: siteConfig.url,
+    jobTitle: "Full-Stack Web Developer",
+    sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+  };
+
+  if (normalizedPath === "/") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: siteConfig.name,
+        url: `${siteConfig.url}/`,
+        description: seo.description,
+        author: personRef,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: siteConfig.author,
+        alternateName: siteConfig.name,
+        url: `${siteConfig.url}/`,
+        image,
+        jobTitle: "Full-Stack Web Developer & Software Architect",
+        email: `mailto:${siteConfig.email}`,
+        telephone: siteConfig.phone,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Cebu",
+          addressCountry: "PH",
+        },
+        sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+      },
+    ];
+  }
+
+  if (normalizedPath === "/about") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: seo.title,
+        description: seo.description,
+        url,
+        mainEntity: personRef,
+      },
+    ];
+  }
+
+  if (normalizedPath === "/contact") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        name: seo.title,
+        description: seo.description,
+        url,
+        mainEntity: {
+          "@type": "ContactPoint",
+          contactType: "Project Inquiries",
+          email: siteConfig.email,
+          telephone: siteConfig.phone,
+          areaServed: "Worldwide",
+          availableLanguage: ["English", "Filipino"],
+        },
+      },
+    ];
+  }
+
+  if (normalizedPath === "/services") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Full-Stack Web Engineering Services",
+        description: seo.description,
+        url,
+        provider: personRef,
+        areaServed: "Worldwide",
+        serviceType: [
+          "Web Applications & SaaS",
+          "Corporate Websites",
+          "Custom Business Systems",
+          "AI Integrations",
+        ],
+      },
+    ];
+  }
+
+  if (normalizedPath === "/projects") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: seo.title,
+        description: seo.description,
+        url,
+        author: personRef,
+      },
+    ];
+  }
+
+  if (normalizedPath === "/tools") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: seo.title,
+        description: seo.description,
+        url,
+        author: personRef,
+        hasPart: toolsList.map((tool) => ({
+          "@type": "SoftwareApplication",
+          name: tool.name,
+          url: buildCanonicalUrl(`/tools/${tool.slug}`),
+          applicationCategory: tool.category,
+          operatingSystem: "Web",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        })),
+      },
+    ];
+  }
+
+  if (normalizedPath === "/news") {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        name: seo.title,
+        description: seo.description,
+        url,
+        author: personRef,
+      },
+    ];
+  }
+
+  if (normalizedPath.startsWith("/tools/")) {
+    const slug = normalizedPath.replace("/tools/", "");
+    const tool = toolsList.find((t) => t.slug === slug);
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: tool?.name || seo.title,
+        description: seo.description,
+        url,
+        image,
+        applicationCategory: tool?.category || "DeveloperApplication",
+        operatingSystem: "Web Browser",
+        isAccessibleForFree: true,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        author: personRef,
+      },
+    ];
+  }
+
+  if (normalizedPath.startsWith("/projects/")) {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "CreativeWork",
+        name: (extra?.title as string) || seo.title,
+        description: seo.description,
+        url,
+        image,
+        author: personRef,
+        ...(extra?.category ? { genre: extra.category } : {}),
+      },
+    ];
+  }
+
+  if (normalizedPath.startsWith("/news/")) {
+    return [
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: (extra?.title as string) || seo.title,
+        description: seo.description,
+        url,
+        image,
+        datePublished: (extra?.publishedAt as string) || undefined,
+        author: personRef,
+        publisher: {
+          "@type": "Organization",
+          name: siteConfig.name,
+          url: siteConfig.url,
+        },
+      },
+    ];
+  }
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: seo.title,
+      description: seo.description,
+      url,
+    },
+  ];
 }
 
 export async function fetchMyDailyKitSitemap(): Promise<SitemapResponse | null> {

@@ -19,7 +19,11 @@ export async function generateStaticParams() {
   }));
 }
 
-import { buildNextMetadata, resolveSeo } from "@/lib/mydailykit";
+import {
+  buildNextMetadata,
+  getPageStructuredData,
+  resolveSeo,
+} from "@/lib/mydailykit";
 
 export async function generateMetadata({
   params,
@@ -76,9 +80,14 @@ export default async function ProjectCaseStudyPage({
     ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
     : `${project.slug}.com`;
 
+  const schemas = getPageStructuredData(`/projects/${slug}`, seo, {
+    title: project.title,
+    category: project.category,
+  });
+
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
-      {(seo.structuredData || []).map((schema, idx) => (
+      {schemas.map((schema, idx) => (
         <script
           key={idx}
           type="application/ld+json"

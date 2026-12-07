@@ -11,6 +11,7 @@ import {
 import { Calendar, Clock, ArrowUpRight, User } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata() {
   return buildNextMetadata("/news", {
@@ -31,6 +32,7 @@ const articleCovers = [
 export default function NewsPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageJsonLd path="/news" />
       <PageBanner
         title="BLOG & INSIGHTS"
         subtitle="Perspectives on modern web architecture, Next.js performance, AI workflows, and production software engineering."
