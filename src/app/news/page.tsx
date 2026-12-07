@@ -1,13 +1,14 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { initialNewsPosts } from "@/data/news";
+import { PageBanner, SectionTitle } from "@/components/mystory/MyStoryUI";
 import {
-  Calendar,
-  Clock,
-  ArrowRight,
-  User,
-  BookOpen,
-} from "lucide-react";
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/mystory/MotionPrimitives";
+import { Calendar, Clock, ArrowUpRight, User } from "lucide-react";
 
 export const metadata = {
   title: "Insights & Technical Articles",
@@ -15,97 +16,108 @@ export const metadata = {
     "In-depth articles, case studies, and tutorials on full-stack web engineering, Next.js performance, and software architecture by Johnry Fibra.",
 };
 
+const articleCovers = [
+  "/43538253_2209919549292572_6957302018234908672_n.jpg",
+  "/864869683_1105405352340465_1137373300181445207_n.jpg",
+  "/805027235_4741147142836454_7817189755673232914_n.jpg",
+];
+
 export default function NewsPage() {
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="ambient-glow-mesh" />
-      <div className="ambient-orb-blue" />
-      <div className="ambient-orb-purple" />
-      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+    <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageBanner
+        title="BLOG & INSIGHTS"
+        subtitle="Perspectives on modern web architecture, Next.js performance, AI workflows, and production software engineering."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
+        backgroundImage="/43538253_2209919549292572_6957302018234908672_n.jpg"
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/70 border border-purple-800/80 text-purple-400 text-xs font-semibold mb-4 shadow-sm">
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Technical Insights &amp; Engineering Blog</span>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
+        <Reveal>
+          <SectionTitle
+            eyebrow="ARTICLES"
+            title="CHECK OUT MY ARTICLES"
+            align="center"
+          />
+        </Reveal>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
-            Articles &amp; <span className="text-gradient-neon">Engineering Notes</span>
-          </h1>
-
-          <p className="text-lg text-slate-300 leading-relaxed">
-            Perspectives on modern web architecture, PostgreSQL performance tuning, Next.js caching patterns, and building production-grade digital products.
-          </p>
-        </div>
-
-        {/* Articles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {initialNewsPosts.map((post) => (
-            <article
-              key={post.id}
-              className="workshop-card p-6 sm:p-8 flex flex-col justify-between group hover:border-blue-500/60"
-            >
-              <div>
-                {/* Meta Header */}
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800">
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-blue-950 text-blue-300 border border-blue-800 font-mono">
-                    {post.category}
-                  </span>
-                  <span className="flex items-center gap-1 font-mono text-[11px]">
-                    <Calendar className="w-3.5 h-3.5 text-slate-500" /> {post.publishedAt}
-                  </span>
-                  <span className="text-slate-700">•</span>
-                  <span className="flex items-center gap-1 font-mono text-[11px]">
-                    <Clock className="w-3.5 h-3.5 text-slate-500" /> {post.readingTime}
-                  </span>
-                </div>
-
-                {/* Title */}
-                <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors leading-snug">
-                  <Link href={`/news/${post.slug}`}>{post.title}</Link>
-                </h2>
-
-                {/* Excerpt */}
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
-                  {post.excerpt}
-                </p>
-              </div>
-
-              <div>
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-6">
-                  {post.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-mono"
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {initialNewsPosts.map((post, idx) => {
+            const cover =
+              post.coverImage || articleCovers[idx % articleCovers.length];
+            return (
+              <StaggerItem key={post.id}>
+                <article className="mystory-card overflow-hidden h-full flex flex-col justify-between group">
+                  <div>
+                    <Link
+                      href={`/news/${post.slug}`}
+                      className="block relative aspect-[16/10] w-full overflow-hidden bg-[#191919] border-b border-white/8"
                     >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
+                      <Image
+                        src={cover}
+                        alt={post.title}
+                        fill
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
+                      <span className="absolute top-3 left-3 font-display text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e40a2d] text-white">
+                        {post.category}
+                      </span>
+                    </Link>
 
-                {/* Footer */}
-                <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs">
-                  <div className="flex items-center gap-2 text-slate-400 font-medium">
-                    <User className="w-3.5 h-3.5 text-blue-400" />
-                    <span>{post.author}</span>
+                    <div className="p-6 sm:p-7">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" />
+                          {post.publishedAt}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#e40a2d]" />
+                          {post.readingTime}
+                        </span>
+                      </div>
+
+                      <h2 className="font-display text-2xl font-bold uppercase text-white mb-3 group-hover:text-[#e40a2d] transition-colors leading-snug">
+                        <Link href={`/news/${post.slug}`}>{post.title}</Link>
+                      </h2>
+
+                      <p className="text-sm text-[#878c8f] leading-relaxed mb-5">
+                        {post.excerpt}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {post.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="font-display text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#191919] border border-white/10 text-[#b4b8bb]"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
 
-                  <Link
-                    href={`/news/${post.slug}`}
-                    className="font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
-                  >
-                    <span>Read Article</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <div className="px-6 sm:px-7 py-4 border-t border-white/8 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-[#b4b8bb]">
+                      <User className="w-3.5 h-3.5 text-[#e40a2d]" />
+                      <span>{post.author}</span>
+                    </div>
+
+                    <Link
+                      href={`/news/${post.slug}`}
+                      className="font-display uppercase tracking-wider text-white group-hover:text-[#e40a2d] flex items-center gap-1 transition-colors"
+                    >
+                      <span>Read More</span>
+                      <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
+                    </Link>
+                  </div>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGroup>
       </div>
     </div>
   );

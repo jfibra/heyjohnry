@@ -2,12 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { initialNewsPosts } from "@/data/news";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  User,
-} from "lucide-react";
+import { PageBanner } from "@/components/mystory/MyStoryUI";
+import { Reveal } from "@/components/mystory/MotionPrimitives";
+import { ArrowLeft, Calendar, Clock, User, ArrowUpRight } from "lucide-react";
 
 export async function generateStaticParams() {
   return initialNewsPosts.map((post) => ({
@@ -22,9 +19,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const post = initialNewsPosts.find((p) => p.slug === slug);
-  if (!post) {
-    return { title: "Article Not Found" };
-  }
+  if (!post) return { title: "Article Not Found" };
   return {
     title: post.title,
     description: post.excerpt,
@@ -38,120 +33,129 @@ export default async function NewsDetailPage({
 }) {
   const { slug } = await params;
   const post = initialNewsPosts.find((p) => p.slug === slug);
-
-  if (!post) {
-    notFound();
-  }
+  if (!post) notFound();
 
   const relatedPosts = initialNewsPosts
     .filter((p) => p.slug !== slug)
     .slice(0, 2);
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
-      {/* Ambient glows */}
-      <div className="ambient-glow-mesh" />
-      <div className="ambient-orb-blue" />
-      <div className="ambient-orb-purple" />
-      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+    <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageBanner
+        title="BLOG DETAILS"
+        subtitle={post.title}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Blog", href: "/news" },
+          { label: post.category },
+        ]}
+      />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back Link */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
         <Link
           href="/news"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-blue-400 mb-8 transition-colors group"
+          className="inline-flex items-center gap-2 font-display text-xs uppercase tracking-[0.16em] text-[#b4b8bb] hover:text-[#e40a2d] transition-colors group"
         >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to Articles</span>
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform text-[#e40a2d]" />
+          <span>Back to All Articles</span>
         </Link>
 
-        {/* Article Header */}
-        <header className="mb-10 space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-950 text-blue-300 border border-blue-800 font-mono">
+        {/* Meta Header */}
+        <Reveal>
+          <div className="space-y-4">
+            <span className="inline-block font-display text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#e40a2d] text-white">
               {post.category}
             </span>
-          </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            {post.title}
-          </h1>
+            <h1 className="font-display text-3xl sm:text-5xl font-bold uppercase text-white leading-tight">
+              {post.title}
+            </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-mono border-y border-slate-800 py-3">
-            <div className="flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-blue-400" />
-              <span>{post.author}</span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              <span>{post.publishedAt}</span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
-              <span>{post.readingTime}</span>
-            </div>
-          </div>
-        </header>
-
-        {/* Article Body */}
-        <div className="workshop-panel p-6 sm:p-10 rounded-2xl border border-slate-800 space-y-6 text-sm sm:text-base text-slate-300 leading-relaxed shadow-2xl mb-12">
-          {post.content.split("\n\n").map((paragraph, idx) => {
-            if (paragraph.startsWith("## ")) {
-              return (
-                <h2
-                  key={idx}
-                  className="text-xl sm:text-2xl font-bold text-white pt-6 pb-2 border-b border-slate-800"
-                >
-                  {paragraph.replace("## ", "")}
-                </h2>
-              );
-            }
-            if (paragraph.startsWith("### ")) {
-              return (
-                <h3
-                  key={idx}
-                  className="text-lg font-bold text-blue-400 pt-4"
-                >
-                  {paragraph.replace("### ", "")}
-                </h3>
-              );
-            }
-            return <p key={idx}>{paragraph}</p>;
-          })}
-
-          {/* Tags */}
-          <div className="pt-6 border-t border-slate-800 flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-mono"
-              >
-                #{tag}
+            <div className="flex flex-wrap items-center gap-5 text-xs text-[#b4b8bb] border-y border-white/10 py-3.5">
+              <span className="flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-[#e40a2d]" />
+                {post.author}
               </span>
-            ))}
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" />
+                {post.publishedAt}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#e40a2d]" />
+                {post.readingTime}
+              </span>
+            </div>
           </div>
-        </div>
+        </Reveal>
+
+        {/* Article Content */}
+        <Reveal>
+          <article className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-10 space-y-5 text-sm sm:text-base text-[#b4b8bb] leading-relaxed">
+            {post.content
+              .trim()
+              .split("\n\n")
+              .map((paragraph, idx) => {
+                const trimmed = paragraph.trim();
+                if (trimmed.startsWith("# ")) {
+                  return null;
+                }
+                if (trimmed.startsWith("## ")) {
+                  return (
+                    <h2
+                      key={idx}
+                      className="font-display text-2xl sm:text-3xl font-bold uppercase text-white pt-4 pb-2 border-b border-white/10"
+                    >
+                      {trimmed.replace("## ", "")}
+                    </h2>
+                  );
+                }
+                if (trimmed.startsWith("### ")) {
+                  return (
+                    <h3
+                      key={idx}
+                      className="font-display text-xl font-bold uppercase text-[#e40a2d] pt-3"
+                    >
+                      {trimmed.replace("### ", "")}
+                    </h3>
+                  );
+                }
+                return <p key={idx}>{trimmed}</p>;
+              })}
+
+            <div className="pt-6 border-t border-white/10 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="font-display text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-[#191919] border border-white/10 text-white"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        </Reveal>
 
         {/* Related Articles */}
         {relatedPosts.length > 0 && (
-          <div className="space-y-6 pt-6 border-t border-slate-800">
-            <h2 className="text-xl font-bold text-white">More Engineering Notes</h2>
+          <div className="pt-8 border-t border-white/10 space-y-6">
+            <h2 className="font-display text-2xl font-bold uppercase text-white">
+              More Engineering Notes
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {relatedPosts.map((rel) => (
                 <Link
                   key={rel.id}
                   href={`/news/${rel.slug}`}
-                  className="workshop-card p-6 space-y-2 group"
+                  className="mystory-card p-6 space-y-2 group block"
                 >
-                  <div className="text-[10px] font-bold text-blue-400 uppercase font-mono">
+                  <div className="font-display text-[11px] uppercase tracking-widest text-[#e40a2d]">
                     {rel.category}
                   </div>
-                  <h3 className="text-base font-bold text-white group-hover:text-blue-400 transition-colors">
-                    {rel.title}
+                  <h3 className="font-display text-xl font-bold uppercase text-white group-hover:text-[#e40a2d] transition-colors flex items-start justify-between gap-2">
+                    <span>{rel.title}</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#e40a2d] shrink-0 mt-1" />
                   </h3>
-                  <p className="text-xs text-slate-400 line-clamp-2">
+                  <p className="text-xs text-[#878c8f] line-clamp-2">
                     {rel.excerpt}
                   </p>
                 </Link>

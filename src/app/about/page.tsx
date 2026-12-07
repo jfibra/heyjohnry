@@ -1,18 +1,21 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { siteConfig } from "@/data/siteConfig";
 import { skillGroups } from "@/data/skills";
-import { experienceTimeline } from "@/data/experience";
+import { experiences } from "@/data/experience";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import {
-  Sparkles,
-  MapPin,
-  ArrowUpRight,
-  Heart,
-  Compass,
-  Zap,
-} from "lucide-react";
+  PageBanner,
+  SectionTitle,
+  SplitPillButton,
+} from "@/components/mystory/MyStoryUI";
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+  AnimatedSkillBar,
+} from "@/components/mystory/MotionPrimitives";
+import { MapPin, Compass, Zap, Heart } from "lucide-react";
 
 export const metadata = {
   title: "About Johnry Fibra",
@@ -20,249 +23,319 @@ export const metadata = {
     "I'm Johnry. I like turning ideas into things people can actually use. Full-stack developer, software architect, and web tools creator based in Cebu, Philippines.",
 };
 
+const levelToPercent = (level: string): number => {
+  if (level === "Advanced") return 95;
+  if (level === "Specialized") return 92;
+  return 86;
+};
+
 export default function AboutPage() {
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
-      {/* Ambient Glows */}
-      <div className="ambient-glow-mesh" />
-      <div className="ambient-orb-blue" />
-      <div className="ambient-orb-purple" />
-      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+    <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageBanner
+        title="ABOUT ME"
+        subtitle="Full-stack web architect, product builder, and creator of free web tools based in Cebu, Philippines."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
+        backgroundImage="/864869683_1105405352340465_1137373300181445207_n.jpg"
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-24">
         {/* Hero Narrative Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-20">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/70 border border-blue-800/80 text-blue-400 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Full-Stack Web Architect &amp; Builder</span>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <Reveal direction="right" className="lg:col-span-7 space-y-6">
+            <SectionTitle
+              eyebrow="WHO AM I"
+              title="TURNING IDEAS INTO REAL DIGITAL PRODUCTS"
+            />
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-              I&apos;m Johnry. I like turning ideas into{" "}
-              <span className="text-gradient-neon">
-                things people actually use.
-              </span>
-            </h1>
-
-            <div className="text-base sm:text-lg text-slate-300 space-y-4 leading-relaxed">
+            <div className="text-sm sm:text-base text-[#b4b8bb] space-y-4 leading-relaxed">
               <p>
-                Based in <strong className="text-white">Cebu, Philippines</strong>, I build high-performance web applications, specialized SaaS platforms, enterprise systems, and free browser utilities for creators.
+                Based in <strong className="text-white">Cebu, Philippines</strong>
+                , I build high-performance web applications, specialized SaaS
+                platforms, enterprise systems, and free browser utilities for
+                creators.
               </p>
-              <p className="text-sm text-slate-400">
-                Over the past 7+ years, I&apos;ve engineered everything from intergalactic discount shipping calculators handling 50K+ shipments to nationwide Philippine property portals and international summit platforms in Bangkok.
+              <p className="text-[#878c8f]">
+                Over the past 5+ years, I&apos;ve engineered everything from
+                multi-carrier discount shipping calculators handling 50K+
+                shipments to nationwide Philippine property portals and
+                international summit platforms in Bangkok.
               </p>
             </div>
 
-            {/* Quick Badges */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 font-mono">
-                <MapPin className="w-3.5 h-3.5 text-blue-400" />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#141414] border border-white/10 text-xs text-white font-display uppercase tracking-wider">
+                <MapPin className="w-3.5 h-3.5 text-[#e40a2d]" />
                 <span>Cebu, Philippines</span>
               </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-800 text-xs text-emerald-300 font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-xs text-[#e40a2d] font-display uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#e40a2d] animate-pulse" />
                 <span>Open for Client Projects</span>
               </div>
             </div>
 
-            {/* Social Channels */}
-            <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
+              <SplitPillButton label="Hire Me" href="/contact" />
               <a
                 href={siteConfig.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-700 flex items-center gap-2 transition-colors"
+                className="px-5 py-3 rounded-full bg-[#141414] border border-white/12 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center gap-2 transition-colors"
               >
                 <GithubIcon className="w-4 h-4" />
-                <span>GitHub Profile</span>
+                <span>GitHub</span>
               </a>
               <a
                 href={siteConfig.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-blue-400 hover:border-slate-700 flex items-center gap-2 transition-colors"
+                className="px-5 py-3 rounded-full bg-[#141414] border border-white/12 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center gap-2 transition-colors"
               >
                 <LinkedinIcon className="w-4 h-4" />
-                <span>LinkedIn Profile</span>
+                <span>LinkedIn</span>
               </a>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Profile Portrait & Studio Frame */}
-          <div className="lg:col-span-5">
-            <div className="workshop-card p-4 sm:p-5 border border-slate-700/80 shadow-2xl relative">
-              <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-inner">
+          <Reveal direction="left" className="lg:col-span-5">
+            <div className="relative rounded-[24px] overflow-hidden border border-white/12 bg-[#141414] p-3 shadow-2xl">
+              <div className="relative aspect-[4/5] w-full rounded-[18px] overflow-hidden">
                 <Image
-                  src="/images/johnry-fibra.jpg"
+                  src="/917464222_4828860537398447_3708970638015089192_n.avif.jpeg"
                   alt="Johnry Fibra"
                   fill
+                  priority
                   className="object-cover object-top"
                   sizes="(max-width: 768px) 100vw, 450px"
-                  priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="text-base font-extrabold">Johnry Fibra</div>
-                  <div className="text-xs text-blue-400 font-mono">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-transparent to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <div className="font-display text-2xl font-bold uppercase text-white">
+                    Johnry Fibra
+                  </div>
+                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d]">
                     Full-Stack Software Engineer
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
 
-        {/* Builder Philosophy Section */}
-        <div className="mb-20">
-          <div className="max-w-3xl mb-10">
-            <div className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2 font-mono">
-              Core Principles
-            </div>
-            <h2 className="text-3xl font-extrabold text-white">
-              How I think about software &amp; product engineering.
-            </h2>
-          </div>
+        {/* Core Principles */}
+        <div>
+          <Reveal className="mb-12">
+            <SectionTitle
+              eyebrow="CORE PRINCIPLES"
+              title="ENGINEERING PHILOSOPHY"
+            />
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="workshop-card p-6 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-950 border border-blue-800 flex items-center justify-center text-blue-400">
-                <Compass className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-white">Utility First</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Pretty interfaces mean nothing if the product doesn&apos;t solve real human or business problems efficiently. Every line of code should deliver measurable utility.
-              </p>
-            </div>
-
-            <div className="workshop-card p-6 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-950 border border-purple-800 flex items-center justify-center text-purple-400">
-                <Zap className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-white">Obsessive Performance</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Speed is a core feature. Sub-second queries, minimal bundle sizes, edge rendering, and zero layout shift make digital products feel effortless.
-              </p>
-            </div>
-
-            <div className="workshop-card p-6 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-950 border border-emerald-800 flex items-center justify-center text-emerald-400">
-                <Heart className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-white">Craft &amp; Reliability</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Clean architecture, thorough validation, and strict typing. Code that is easy to maintain, scale, and hand off to teams long after deployment.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Technical Stack Section */}
-        <div className="mb-20">
-          <div className="max-w-3xl mb-10">
-            <div className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2 font-mono">
-              Technical Arsenal
-            </div>
-            <h2 className="text-3xl font-extrabold text-white">
-              Technologies &amp; Architecture Tools
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {skillGroups.map((group) => (
-              <div key={group.category} className="workshop-card p-6 space-y-4">
-                <div className="text-xs font-bold text-blue-400 uppercase tracking-wider font-mono">
-                  {group.category}
-                </div>
-                <div className="space-y-3">
-                  {group.skills.map((s) => (
-                    <div key={s.name} className="space-y-1">
-                      <div className="flex justify-between text-xs text-slate-200 font-medium">
-                        <span>{s.name}</span>
-                        <span className="text-slate-500 text-[10px] font-mono">{s.level}%</span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full"
-                          style={{ width: `${s.level}%` }}
-                        />
-                      </div>
+          <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {[
+              {
+                icon: Compass,
+                title: "Utility First",
+                desc: "Pretty interfaces mean nothing if the product doesn't solve real human or business problems efficiently. Every line of code delivers measurable utility.",
+              },
+              {
+                icon: Zap,
+                title: "Obsessive Performance",
+                desc: "Speed is a core feature. Sub-second queries, minimal bundle sizes, edge rendering, and zero layout shift make digital products feel effortless.",
+              },
+              {
+                icon: Heart,
+                title: "Craft & Reliability",
+                desc: "Clean architecture, thorough validation, and strict typing. Code that is easy to maintain, scale, and hand off to teams long after deployment.",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.title}>
+                  <div className="mystory-card p-7 space-y-4 h-full group">
+                    <div className="w-12 h-12 rounded-full bg-[#191919] border border-[#e40a2d]/50 group-hover:bg-[#e40a2d] text-[#e40a2d] group-hover:text-white flex items-center justify-center transition-all">
+                      <Icon className="w-5 h-5" />
                     </div>
-                  ))}
+                    <h3 className="font-display text-xl font-bold uppercase text-white">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#878c8f] leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
+        </div>
+
+        {/* Technical Arsenal */}
+        <div>
+          <Reveal className="mb-12">
+            <SectionTitle
+              eyebrow="TECHNICAL ARSENAL"
+              title="SKILLS & ARCHITECTURE"
+              align="center"
+            />
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+            {skillGroups.map((group) => (
+              <Reveal key={group.category}>
+                <div className="mystory-card p-7 space-y-6 h-full">
+                  <div>
+                    <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d] mb-1">
+                      SPECIALTY
+                    </div>
+                    <h3 className="font-display text-2xl font-bold uppercase text-white">
+                      {group.category}
+                    </h3>
+                    <p className="text-xs text-[#878c8f] mt-1">
+                      {group.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    {group.skills.map((s, idx) => (
+                      <AnimatedSkillBar
+                        key={s.name}
+                        name={s.name}
+                        percent={levelToPercent(s.level)}
+                        delay={idx * 0.04}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
 
-        {/* Experience Timeline */}
-        <div className="mb-20">
-          <div className="max-w-3xl mb-10">
-            <div className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2 font-mono">
-              Career Journey
-            </div>
-            <h2 className="text-3xl font-extrabold text-white">
-              Professional Milestones
-            </h2>
-          </div>
+        {/* Career Journey (MyStory Resume Spine Style) */}
+        <div>
+          <Reveal className="mb-12">
+            <SectionTitle
+              eyebrow="CAREER JOURNEY"
+              title="EXPERIENCE TIMELINE"
+            />
+          </Reveal>
 
-          <div className="space-y-6">
-            {experienceTimeline.map((item, idx) => (
-              <div
-                key={idx}
-                className="workshop-card p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start justify-between"
-              >
-                <div className="space-y-2 max-w-2xl">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-white">
-                      {item.role}
-                    </span>
-                    <span className="text-slate-500">•</span>
-                    <span className="text-sm font-semibold text-blue-400">
-                      {item.company}
+          <Reveal>
+            <div className="mystory-resume-card p-6 sm:p-10 space-y-10">
+              {experiences.map((item, idx) => (
+                <div
+                  key={item.id}
+                  className={`relative pl-4 ${
+                    idx !== experiences.length - 1
+                      ? "pb-8 border-b border-white/8"
+                      : ""
+                  }`}
+                >
+                  <span className="absolute -left-[30px] sm:-left-[46px] top-1 w-3 h-7 rounded-r-full bg-[#e40a2d]" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                    <div>
+                      <h3 className="font-display text-2xl font-bold uppercase text-white">
+                        {item.role}
+                      </h3>
+                      <div className="text-xs font-semibold text-[#e40a2d]">
+                        {item.organization} — {item.location}
+                      </div>
+                    </div>
+                    <span className="font-display text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#191919] border border-white/10 text-white self-start">
+                      {item.period}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+
+                  <p className="text-sm text-[#878c8f] leading-relaxed mb-4">
                     {item.description}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 pt-2">
-                    {item.technologies.map((t) => (
+
+                  <div className="flex flex-wrap gap-2">
+                    {item.skills.map((t) => (
                       <span
                         key={t}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-mono"
+                        className="text-[11px] font-display uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#191919] border border-white/10 text-[#b4b8bb]"
                       >
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
 
-                <div className="text-xs font-mono text-slate-400 shrink-0 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
-                  {item.period}
+        {/* Life & Builder Moments Gallery */}
+        <div>
+          <Reveal className="mb-12">
+            <SectionTitle
+              eyebrow="GALLERY"
+              title="BEHIND THE CODE"
+              align="center"
+            />
+          </Reveal>
+
+          <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                src: "/864787833_1105406539007013_2404819868445245237_n.jpg",
+                caption: "National Real Estate Convention 2026",
+              },
+              {
+                src: "/895149718_1119808177566849_5399917284327192103_n.jpeg",
+                caption: "Filipino Homes & Rent.ph Engineering",
+              },
+              {
+                src: "/43538253_2209919549292572_6957302018234908672_n.jpg",
+                caption: "Coffee & Code at the Workstation",
+              },
+              {
+                src: "/805027235_4741147142836454_7817189755673232914_n.jpg",
+                caption: "Cebu, Philippines — Studio Base",
+              },
+            ].map((photo) => (
+              <StaggerItem key={photo.src}>
+                <div className="mystory-card overflow-hidden group">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden">
+                    <Image
+                      src={photo.src}
+                      alt={photo.caption}
+                      fill
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-transparent to-transparent" />
+                    <div className="absolute bottom-3 left-3 right-3">
+                      <span className="font-display text-xs uppercase tracking-wider text-white">
+                        {photo.caption}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
         </div>
 
         {/* Bottom CTA */}
-        <div className="p-8 sm:p-12 rounded-2xl bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-800/60 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
-          <div className="max-w-xl space-y-2">
-            <h3 className="text-2xl font-extrabold text-white">
-              Let&apos;s talk about what you&apos;re building.
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Whether you need full-stack technical leadership, a custom SaaS build, or want to consult on system architecture.
-            </p>
+        <Reveal>
+          <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl space-y-2">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+                READY TO COLLABORATE
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+                LET&apos;S TALK ABOUT WHAT YOU&apos;RE BUILDING.
+              </h3>
+              <p className="text-sm text-[#878c8f]">
+                Whether you need full-stack technical leadership, a custom SaaS
+                build, or system architecture consulting.
+              </p>
+            </div>
+            <SplitPillButton label="Start a Project" href="/contact" size="lg" />
           </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 cursor-pointer"
-          >
-            <span>Start a Project</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

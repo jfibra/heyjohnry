@@ -67,10 +67,10 @@ export default function PasswordGeneratorPage() {
       return { label: "Very Strong", color: "text-emerald-400 bg-emerald-950 border-emerald-800" };
     }
     if (length >= 12 && (includeUpper || includeSymbols)) {
-      return { label: "Strong", color: "text-blue-400 bg-blue-950 border-blue-800" };
+      return { label: "Strong", color: "text-[#e40a2d] bg-[#e40a2d]/15 border-[#e40a2d]/40" };
     }
     if (length >= 8) {
-      return { label: "Moderate", color: "text-amber-400 bg-amber-950 border-amber-800" };
+      return { label: "Moderate", color: "text-amber-400 bg-[#e40a2d]/15 border-amber-800" };
     }
     return { label: "Weak", color: "text-rose-400 bg-rose-950 border-rose-800" };
   };
@@ -78,7 +78,7 @@ export default function PasswordGeneratorPage() {
   const strength = getStrength();
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -86,8 +86,8 @@ export default function PasswordGeneratorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -103,16 +103,16 @@ export default function PasswordGeneratorPage() {
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Secure Password Generator</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Generate cryptographically secure passwords and passphrases in your browser with hardware entropy.
           </p>
         </div>
 
         {/* Generator Card */}
-        <div className="max-w-2xl mx-auto workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6 shadow-2xl">
+        <div className="max-w-2xl mx-auto workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6 shadow-2xl">
           {/* Password Output Box */}
           <div className="relative">
-            <div className="p-4 sm:p-5 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#0d0d0d] border border-white/12 flex items-center justify-between gap-3">
               <span className="text-base sm:text-xl font-bold font-mono text-white tracking-wider truncate select-all">
                 {password}
               </span>
@@ -120,7 +120,7 @@ export default function PasswordGeneratorPage() {
                 <button
                   type="button"
                   onClick={() => generateWithParams()}
-                  className="p-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-2.5 rounded-lg bg-[#222222] hover:bg-slate-700 text-[#b4b8bb] hover:text-white transition-colors cursor-pointer"
                   title="Regenerate"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -128,7 +128,7 @@ export default function PasswordGeneratorPage() {
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="py-2.5 px-4 rounded-lg bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -148,7 +148,7 @@ export default function PasswordGeneratorPage() {
             {/* Strength Meter Bar */}
             <div className="mt-3 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-slate-400">Security Rating:</span>
+                <span className="text-[#878c8f]">Security Rating:</span>
                 <span className={`px-2 py-0.5 rounded-md font-bold text-[11px] border ${strength.color}`}>
                   {strength.label}
                 </span>
@@ -158,14 +158,14 @@ export default function PasswordGeneratorPage() {
           </div>
 
           {/* Controls */}
-          <div className="space-y-5 pt-4 border-t border-slate-800">
+          <div className="space-y-5 pt-4 border-t border-white/10">
             {/* Length */}
             <div>
               <div className="flex justify-between items-center text-xs mb-2">
-                <span className="font-bold text-slate-300 uppercase tracking-wider">
+                <span className="font-bold text-[#b4b8bb] uppercase tracking-wider">
                   Password Length ({length} characters)
                 </span>
-                <span className="font-mono font-bold text-blue-400">{length}</span>
+                <span className="font-mono font-bold text-[#e40a2d]">{length}</span>
               </div>
               <input
                 type="range"
@@ -177,13 +177,13 @@ export default function PasswordGeneratorPage() {
                   setLength(val);
                   generateWithParams(val, includeUpper, includeLower, includeNumbers, includeSymbols);
                 }}
-                className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
 
             {/* Character Set Toggles */}
             <div className="grid grid-cols-2 gap-3 pt-2">
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-slate-700">
+              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
                 <input
                   type="checkbox"
                   checked={includeUpper}
@@ -191,12 +191,12 @@ export default function PasswordGeneratorPage() {
                     setIncludeUpper(e.target.checked);
                     generateWithParams(length, e.target.checked, includeLower, includeNumbers, includeSymbols);
                   }}
-                  className="rounded border-slate-700 bg-slate-950 text-blue-600"
+                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
                 />
                 <span>Uppercase (A-Z)</span>
               </label>
 
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-slate-700">
+              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
                 <input
                   type="checkbox"
                   checked={includeLower}
@@ -204,12 +204,12 @@ export default function PasswordGeneratorPage() {
                     setIncludeLower(e.target.checked);
                     generateWithParams(length, includeUpper, e.target.checked, includeNumbers, includeSymbols);
                   }}
-                  className="rounded border-slate-700 bg-slate-950 text-blue-600"
+                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
                 />
                 <span>Lowercase (a-z)</span>
               </label>
 
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-slate-700">
+              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
                 <input
                   type="checkbox"
                   checked={includeNumbers}
@@ -217,12 +217,12 @@ export default function PasswordGeneratorPage() {
                     setIncludeNumbers(e.target.checked);
                     generateWithParams(length, includeUpper, includeLower, e.target.checked, includeSymbols);
                   }}
-                  className="rounded border-slate-700 bg-slate-950 text-blue-600"
+                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
                 />
                 <span>Numbers (0-9)</span>
               </label>
 
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-slate-700">
+              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
                 <input
                   type="checkbox"
                   checked={includeSymbols}
@@ -230,7 +230,7 @@ export default function PasswordGeneratorPage() {
                     setIncludeSymbols(e.target.checked);
                     generateWithParams(length, includeUpper, includeLower, includeNumbers, e.target.checked);
                   }}
-                  className="rounded border-slate-700 bg-slate-950 text-blue-600"
+                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
                 />
                 <span>Symbols (!@#$%)</span>
               </label>

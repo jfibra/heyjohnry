@@ -166,7 +166,7 @@ export default function QRCodeGeneratorPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -174,8 +174,8 @@ export default function QRCodeGeneratorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -184,14 +184,14 @@ export default function QRCodeGeneratorPage() {
 
         {/* Page Header */}
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/60 border border-blue-800/80 text-blue-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#e40a2d] text-xs font-semibold mb-3">
             <QrCode className="w-3.5 h-3.5" />
             <span>High-Resolution &amp; Vector Engine</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">QR Code Generator</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Create custom, high-resolution QR codes in seconds. Zero watermarks, zero tracking, and no account required.
           </p>
         </div>
@@ -199,10 +199,10 @@ export default function QRCodeGeneratorPage() {
         {/* Main Tool Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls Form */}
-          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
+          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
             {/* Type Selector Tabs */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2.5">
+              <label className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2.5">
                 Select QR Code Type
               </label>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -223,8 +223,8 @@ export default function QRCodeGeneratorPage() {
                       onClick={() => setQrType(item.type)}
                       className={`flex flex-col items-center justify-center p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                         isActive
-                          ? "bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/30"
-                          : "bg-slate-900/90 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800"
+                          ? "bg-[#e40a2d] text-white border-[#e40a2d] shadow-md shadow-[#e40a2d]/30"
+                          : "bg-[#191919] text-[#878c8f] border-white/10 hover:text-slate-200 hover:bg-[#222222]"
                       }`}
                     >
                       <Icon className="w-4 h-4 mb-1" />
@@ -239,7 +239,7 @@ export default function QRCodeGeneratorPage() {
             <div className="space-y-4 pt-2">
               {qrType === "url" && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
                     Website URL
                   </label>
                   <input
@@ -247,14 +247,14 @@ export default function QRCodeGeneratorPage() {
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder="https://example.com"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none font-mono"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
                   />
                 </div>
               )}
 
               {qrType === "text" && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
                     Plain Text Message
                   </label>
                   <textarea
@@ -262,7 +262,7 @@ export default function QRCodeGeneratorPage() {
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     placeholder="Enter any text or notes..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none"
                   />
                 </div>
               )}
@@ -270,7 +270,7 @@ export default function QRCodeGeneratorPage() {
               {qrType === "wifi" && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Network Name (SSID)
                     </label>
                     <input
@@ -278,11 +278,11 @@ export default function QRCodeGeneratorPage() {
                       value={wifiSsid}
                       onChange={(e) => setWifiSsid(e.target.value)}
                       placeholder="e.g. Studio_WiFi_5G"
-                      className="w-full px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="w-full px-4 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Wi-Fi Password
                     </label>
                     <input
@@ -290,16 +290,16 @@ export default function QRCodeGeneratorPage() {
                       value={wifiPassword}
                       onChange={(e) => setWifiPassword(e.target.value)}
                       placeholder="Password"
-                      className="w-full px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                      className="w-full px-4 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                     />
                   </div>
                   <div className="flex items-center gap-4">
-                    <label className="text-xs text-slate-400 flex items-center gap-2 cursor-pointer">
+                    <label className="text-xs text-[#878c8f] flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={wifiHidden}
                         onChange={(e) => setWifiHidden(e.target.checked)}
-                        className="rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-0"
+                        className="rounded border-white/12 bg-[#191919] text-blue-600 focus:ring-0"
                       />
                       <span>Hidden Network</span>
                     </label>
@@ -310,47 +310,47 @@ export default function QRCodeGeneratorPage() {
               {qrType === "vcard" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Full Name
                     </label>
                     <input
                       type="text"
                       value={vcardName}
                       onChange={(e) => setVcardName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Company / Organization
                     </label>
                     <input
                       type="text"
                       value={vcardOrg}
                       onChange={(e) => setVcardOrg(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Phone Number
                     </label>
                     <input
                       type="tel"
                       value={vcardPhone}
                       onChange={(e) => setVcardPhone(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Email Address
                     </label>
                     <input
                       type="email"
                       value={vcardEmail}
                       onChange={(e) => setVcardEmail(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                     />
                   </div>
                 </div>
@@ -359,36 +359,36 @@ export default function QRCodeGeneratorPage() {
               {qrType === "email" && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Recipient Email
                     </label>
                     <input
                       type="email"
                       value={emailTo}
                       onChange={(e) => setEmailTo(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Subject
                     </label>
                     <input
                       type="text"
                       value={emailSubject}
                       onChange={(e) => setEmailSubject(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Body Message
                     </label>
                     <textarea
                       rows={3}
                       value={emailBody}
                       onChange={(e) => setEmailBody(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -396,7 +396,7 @@ export default function QRCodeGeneratorPage() {
 
               {qrType === "phone" && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                     Phone Number
                   </label>
                   <input
@@ -404,20 +404,20 @@ export default function QRCodeGeneratorPage() {
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="+639193103370"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                   />
                 </div>
               )}
             </div>
 
             {/* Design & Color Customizer */}
-            <div className="pt-4 border-t border-slate-800 space-y-4">
-              <div className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <div className="pt-4 border-t border-white/10 space-y-4">
+              <div className="text-xs font-bold text-[#b4b8bb] uppercase tracking-wider">
                 Style &amp; Appearance
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-[#878c8f] mb-1">
                     Foreground Color
                   </label>
                   <div className="flex items-center gap-2">
@@ -427,12 +427,12 @@ export default function QRCodeGeneratorPage() {
                       onChange={(e) => setFgColor(e.target.value)}
                       className="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer"
                     />
-                    <span className="text-xs text-slate-300 font-mono">{fgColor}</span>
+                    <span className="text-xs text-[#b4b8bb] font-mono">{fgColor}</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-[#878c8f] mb-1">
                     Background Color
                   </label>
                   <div className="flex items-center gap-2">
@@ -442,18 +442,18 @@ export default function QRCodeGeneratorPage() {
                       onChange={(e) => setBgColor(e.target.value)}
                       className="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer"
                     />
-                    <span className="text-xs text-slate-300 font-mono">{bgColor}</span>
+                    <span className="text-xs text-[#b4b8bb] font-mono">{bgColor}</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-[#878c8f] mb-1">
                     Resolution Size ({qrSize}px)
                   </label>
                   <select
                     value={qrSize}
                     onChange={(e) => setQrSize(Number(e.target.value))}
-                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white"
                   >
                     <option value={200}>200 x 200 (Standard)</option>
                     <option value={300}>300 x 300 (Crisp)</option>
@@ -463,13 +463,13 @@ export default function QRCodeGeneratorPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-[#878c8f] mb-1">
                     Error Correction
                   </label>
                   <select
                     value={errorCorrection}
                     onChange={(e) => setErrorCorrection(e.target.value as "L" | "M" | "Q" | "H")}
-                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white"
                   >
                     <option value="L">Low (7%)</option>
                     <option value="M">Medium (15%)</option>
@@ -483,14 +483,14 @@ export default function QRCodeGeneratorPage() {
 
           {/* QR Preview & Action Panel */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 flex flex-col items-center justify-center text-center shadow-xl">
-              <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+            <div className="workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center shadow-xl">
+              <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider mb-4">
                 Real-Time Live Preview
               </div>
 
               {/* QR Container */}
               <div
-                className="p-4 rounded-2xl shadow-xl transition-all duration-300 max-w-[280px] sm:max-w-[320px] aspect-square flex items-center justify-center border border-slate-700/50"
+                className="p-4 rounded-2xl shadow-xl transition-all duration-300 max-w-[280px] sm:max-w-[320px] aspect-square flex items-center justify-center border border-white/12"
                 style={{ backgroundColor: bgColor }}
               >
                 <canvas ref={canvasRef} className="max-w-full h-auto rounded-lg" />
@@ -502,7 +502,7 @@ export default function QRCodeGeneratorPage() {
                   type="button"
                   onClick={handleDownloadPng}
                   disabled={downloading}
-                  className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-600/30 transition-all cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#e40a2d]/30 transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download PNG</span>
@@ -511,7 +511,7 @@ export default function QRCodeGeneratorPage() {
                 <button
                   type="button"
                   onClick={handleDownloadSvg}
-                  className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-2 border border-slate-700 transition-all cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#222222] hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-2 border border-white/12 transition-all cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Vector SVG</span>
@@ -521,7 +521,7 @@ export default function QRCodeGeneratorPage() {
               <button
                 type="button"
                 onClick={handleCopyImage}
-                className="w-full mt-3 py-2 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 border border-slate-800 transition-all cursor-pointer"
+                className="w-full mt-3 py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] text-[#b4b8bb] hover:text-white text-xs font-semibold flex items-center justify-center gap-2 border border-white/10 transition-all cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -530,7 +530,7 @@ export default function QRCodeGeneratorPage() {
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-slate-400" />
+                    <Copy className="w-4 h-4 text-[#878c8f]" />
                     <span>Copy to Clipboard</span>
                   </>
                 )}
@@ -538,19 +538,19 @@ export default function QRCodeGeneratorPage() {
             </div>
 
             {/* Need Custom Web Application? */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-blue-950/80 border border-indigo-800/60 text-left space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider">
+            <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-blue-950/80 border border-[#e40a2d]/40 text-left space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#e40a2d] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> Need Something Custom?
               </div>
               <h3 className="text-base font-bold text-white">
                 I build custom web apps, calculators &amp; business tools too.
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[#878c8f] leading-relaxed">
                 Need automated dynamic QR generation for your SaaS, ticketing platform, or retail catalog? Let&apos;s build a custom solution.
               </p>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300 pt-1"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#e40a2d] hover:text-[#ff4d6a] pt-1"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="w-3.5 h-3.5" />

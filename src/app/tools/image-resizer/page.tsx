@@ -94,7 +94,7 @@ export default function ImageResizerPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -102,8 +102,8 @@ export default function ImageResizerPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -112,14 +112,14 @@ export default function ImageResizerPage() {
 
         {/* Header */}
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-800/80 text-cyan-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#e40a2d] text-xs font-semibold mb-3">
             <Maximize2 className="w-3.5 h-3.5" />
             <span>High-Fidelity Canvas Scaling</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Image Resizer</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Resize photos to exact pixel dimensions or standard social presets with aspect ratio locking.
           </p>
         </div>
@@ -127,7 +127,7 @@ export default function ImageResizerPage() {
         {!imageSrc ? (
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="workshop-panel p-12 sm:p-20 rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-500 flex flex-col items-center justify-center text-center cursor-pointer group transition-all"
+            className="workshop-panel p-12 sm:p-20 rounded-2xl border-2 border-dashed border-white/12 hover:border-cyan-500 flex flex-col items-center justify-center text-center cursor-pointer group transition-all"
           >
             <input
               ref={fileInputRef}
@@ -136,25 +136,25 @@ export default function ImageResizerPage() {
               onChange={handleFileUpload}
               className="hidden"
             />
-            <div className="w-16 h-16 rounded-2xl bg-cyan-950/80 border border-cyan-800 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 rounded-2xl bg-[#e40a2d]/15 border border-[#e40a2d]/40 flex items-center justify-center text-[#e40a2d] mb-4 group-hover:scale-110 transition-transform">
               <UploadCloud className="w-8 h-8" />
             </div>
             <h2 className="text-lg font-bold text-white mb-1">
               Select an image to resize
             </h2>
-            <p className="text-xs text-slate-400 max-w-sm mb-4">
+            <p className="text-xs text-[#878c8f] max-w-sm mb-4">
               PNG, JPEG, WebP, or SVG. Processed in-memory locally.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Dimensions Control */}
-            <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                   Target Dimensions
                 </span>
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-[#878c8f] font-mono">
                   Original: {originalWidth} &times; {originalHeight}px
                 </span>
               </div>
@@ -162,7 +162,7 @@ export default function ImageResizerPage() {
               {/* Width & Height Inputs */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                     Width (px)
                   </label>
                   <input
@@ -171,11 +171,11 @@ export default function ImageResizerPage() {
                     max="10000"
                     value={targetWidth}
                     onChange={(e) => handleWidthChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                     Height (px)
                   </label>
                   <input
@@ -184,7 +184,7 @@ export default function ImageResizerPage() {
                     max="10000"
                     value={targetHeight}
                     onChange={(e) => handleHeightChange(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                   />
                 </div>
               </div>
@@ -195,8 +195,8 @@ export default function ImageResizerPage() {
                 onClick={() => setAspectRatioLocked(!aspectRatioLocked)}
                 className={`w-full py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   aspectRatioLocked
-                    ? "bg-blue-600/20 text-blue-400 border-blue-500/40"
-                    : "bg-slate-900 text-slate-400 border-slate-800"
+                    ? "bg-[#e40a2d]/20 text-[#e40a2d] border-[#e40a2d]/60"
+                    : "bg-[#191919] text-[#878c8f] border-white/10"
                 }`}
               >
                 {aspectRatioLocked ? (
@@ -214,14 +214,14 @@ export default function ImageResizerPage() {
 
               {/* Social Presets */}
               <div className="space-y-2 pt-2">
-                <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <label className="block text-[11px] font-bold text-[#878c8f] uppercase tracking-wider">
                   Social &amp; Platform Presets
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => applyPreset(1200, 630)}
-                    className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left text-xs transition-colors cursor-pointer"
+                    className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">OpenGraph / Web</div>
                     <div className="text-[10px] text-slate-500 font-mono">1200 &times; 630</div>
@@ -229,7 +229,7 @@ export default function ImageResizerPage() {
                   <button
                     type="button"
                     onClick={() => applyPreset(1080, 1080)}
-                    className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left text-xs transition-colors cursor-pointer"
+                    className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">Square Post</div>
                     <div className="text-[10px] text-slate-500 font-mono">1080 &times; 1080</div>
@@ -237,7 +237,7 @@ export default function ImageResizerPage() {
                   <button
                     type="button"
                     onClick={() => applyPreset(1500, 500)}
-                    className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left text-xs transition-colors cursor-pointer"
+                    className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">Twitter Banner</div>
                     <div className="text-[10px] text-slate-500 font-mono">1500 &times; 500</div>
@@ -245,7 +245,7 @@ export default function ImageResizerPage() {
                   <button
                     type="button"
                     onClick={() => applyPreset(1280, 720)}
-                    className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-left text-xs transition-colors cursor-pointer"
+                    className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">HD 720p</div>
                     <div className="text-[10px] text-slate-500 font-mono">1280 &times; 720</div>
@@ -265,12 +265,12 @@ export default function ImageResizerPage() {
             </div>
 
             {/* Canvas Viewport */}
-            <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4 flex flex-col items-center">
-              <div className="w-full flex items-center justify-between text-xs text-slate-400">
+            <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4 flex flex-col items-center">
+              <div className="w-full flex items-center justify-between text-xs text-[#878c8f]">
                 <span className="font-bold uppercase tracking-wider">Canvas Scaling Preview</span>
                 <span className="font-mono">{targetWidth} &times; {targetHeight}px</span>
               </div>
-              <div className="p-2 rounded-xl bg-slate-950 border border-slate-800 max-w-full overflow-auto max-h-[500px]">
+              <div className="p-2 rounded-xl bg-[#0d0d0d] border border-white/10 max-w-full overflow-auto max-h-[500px]">
                 <canvas ref={canvasRef} className="max-w-full h-auto rounded-lg shadow-xl" />
               </div>
             </div>

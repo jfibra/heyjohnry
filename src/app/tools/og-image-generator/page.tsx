@@ -141,7 +141,7 @@ export default function OgImageGeneratorPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -149,8 +149,8 @@ export default function OgImageGeneratorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -159,73 +159,73 @@ export default function OgImageGeneratorPage() {
 
         {/* Header */}
         <div className="max-w-3xl mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-800/80 text-purple-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#e40a2d] text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
             <span>High-Res 1200x630 Social Banner Engine</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">OG Social Image Generator</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Design high-converting OpenGraph and Twitter card banners with customizable typography and real-time PNG export.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls */}
-          <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4">
+          <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Headline Title
               </label>
               <textarea
                 rows={2}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Subtitle / Author Text
               </label>
               <input
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Category Badge
                 </label>
                 <input
                   type="text"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Website Domain
                 </label>
                 <input
                   type="text"
                   value={domain}
                   onChange={(e) => setDomain(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Themes */}
             <div className="pt-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-2">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-2">
                 Color Palette Theme
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -236,8 +236,8 @@ export default function OgImageGeneratorPage() {
                     onClick={() => setTheme(t)}
                     className={`py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer capitalize ${
                       theme === t
-                        ? "bg-blue-600 text-white border-blue-500"
-                        : "bg-slate-900 text-slate-400 border-slate-800"
+                        ? "bg-[#e40a2d] text-white border-[#e40a2d]"
+                        : "bg-[#191919] text-[#878c8f] border-white/10"
                     }`}
                   >
                     {t}
@@ -257,11 +257,11 @@ export default function OgImageGeneratorPage() {
           </div>
 
           {/* Canvas Viewport */}
-          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
+            <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider">
               Live OpenGraph Preview (1200 &times; 630)
             </div>
-            <div className="p-2 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-2xl">
+            <div className="p-2 rounded-xl bg-[#0d0d0d] border border-white/10 overflow-hidden shadow-2xl">
               <canvas ref={canvasRef} className="w-full h-auto rounded-lg" />
             </div>
           </div>

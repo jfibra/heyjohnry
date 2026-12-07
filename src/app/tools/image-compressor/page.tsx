@@ -115,7 +115,7 @@ export default function ImageCompressorPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -123,8 +123,8 @@ export default function ImageCompressorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -140,13 +140,13 @@ export default function ImageCompressorPage() {
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Image Compressor</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Compress JPG, PNG, and WebP images directly in your browser without uploading your files to any remote server.
           </p>
         </div>
 
         {/* Settings & Quality Slider */}
-        <div className="workshop-panel p-6 rounded-2xl border border-slate-800 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="workshop-panel p-6 rounded-2xl border border-white/10 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
@@ -156,7 +156,7 @@ export default function ImageCompressorPage() {
                 {quality >= 80 ? "High Quality" : quality >= 60 ? "Balanced" : "Max Compression"}
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#878c8f]">
               Lower quality generates smaller file sizes.
             </p>
           </div>
@@ -168,7 +168,7 @@ export default function ImageCompressorPage() {
               max="95"
               value={quality}
               onChange={(e) => setQuality(Number(e.target.value))}
-              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-600"
+              className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-blue-600"
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
               <span>Smallest Size</span>
@@ -180,7 +180,7 @@ export default function ImageCompressorPage() {
         {/* Upload Dropzone */}
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="workshop-panel p-12 sm:p-16 rounded-2xl border-2 border-dashed border-slate-700 hover:border-blue-500 flex flex-col items-center justify-center text-center cursor-pointer group transition-all mb-10"
+          className="workshop-panel p-12 sm:p-16 rounded-2xl border-2 border-dashed border-white/12 hover:border-[#e40a2d] flex flex-col items-center justify-center text-center cursor-pointer group transition-all mb-10"
         >
           <input
             ref={fileInputRef}
@@ -190,16 +190,16 @@ export default function ImageCompressorPage() {
             onChange={handleFileUpload}
             className="hidden"
           />
-          <div className="w-16 h-16 rounded-2xl bg-blue-950/80 border border-blue-800 flex items-center justify-center text-blue-400 mb-4 group-hover:scale-110 transition-transform">
+          <div className="w-16 h-16 rounded-2xl bg-[#e40a2d]/15 border border-[#e40a2d]/40 flex items-center justify-center text-[#e40a2d] mb-4 group-hover:scale-110 transition-transform">
             <UploadCloud className="w-8 h-8" />
           </div>
           <h2 className="text-lg font-bold text-white mb-1">
             Drop images here or click to browse
           </h2>
-          <p className="text-xs text-slate-400 max-w-sm mb-4">
+          <p className="text-xs text-[#878c8f] max-w-sm mb-4">
             Supports PNG, JPEG, and WebP up to 50MB. Processed entirely on your CPU.
           </p>
-          <span className="py-2 px-4 rounded-xl bg-blue-600 group-hover:bg-blue-500 text-white text-xs font-bold transition-colors">
+          <span className="py-2 px-4 rounded-xl bg-[#e40a2d] group-hover:bg-[#ff1e42] text-white text-xs font-bold transition-colors">
             {isProcessing ? "Optimizing..." : "Select Images"}
           </span>
         </div>
@@ -226,7 +226,7 @@ export default function ImageCompressorPage() {
               {files.map((file) => (
                 <div
                   key={file.id}
-                  className="workshop-card p-4 rounded-2xl border border-slate-800 flex items-center justify-between gap-4"
+                  className="workshop-card p-4 rounded-2xl border border-white/10 flex items-center justify-between gap-4"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="text-xs font-bold text-white truncate">
@@ -236,7 +236,7 @@ export default function ImageCompressorPage() {
                       <span className="text-slate-500 line-through">
                         {formatBytes(file.originalSize)}
                       </span>
-                      <span className="text-slate-400">&rarr;</span>
+                      <span className="text-[#878c8f]">&rarr;</span>
                       <span className="text-emerald-400 font-bold">
                         {formatBytes(file.compressedSize)}
                       </span>
@@ -249,7 +249,7 @@ export default function ImageCompressorPage() {
                   <button
                     type="button"
                     onClick={() => handleDownloadSingle(file)}
-                    className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer shrink-0"
+                    className="p-2.5 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white transition-colors cursor-pointer shrink-0"
                     title="Download compressed image"
                   >
                     <Download className="w-4 h-4" />

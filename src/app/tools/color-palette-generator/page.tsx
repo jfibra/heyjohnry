@@ -81,7 +81,7 @@ export default function ColorPaletteGeneratorPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -89,8 +89,8 @@ export default function ColorPaletteGeneratorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -99,14 +99,14 @@ export default function ColorPaletteGeneratorPage() {
 
         {/* Header */}
         <div className="max-w-3xl mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/60 border border-pink-800/80 text-pink-400 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-pink-400 text-xs font-semibold mb-3">
             <Palette className="w-3.5 h-3.5" />
             <span>Harmonious Palette Engine</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Color Palette Generator</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Generate aesthetic color schemes with individual shade locking, 1-click clipboard copy, and CSS variable / Tailwind export.
           </p>
         </div>
@@ -125,9 +125,9 @@ export default function ColorPaletteGeneratorPage() {
           <button
             type="button"
             onClick={() => setExportModal(true)}
-            className="py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+            className="py-3 px-5 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 text-slate-200 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Code className="w-4 h-4 text-blue-400" />
+            <Code className="w-4 h-4 text-[#e40a2d]" />
             <span>Export Code (CSS / Tailwind)</span>
           </button>
         </div>
@@ -137,7 +137,7 @@ export default function ColorPaletteGeneratorPage() {
           {colors.map((c, index) => (
             <div
               key={c.id}
-              className="workshop-panel rounded-2xl border border-slate-800 overflow-hidden flex flex-col group transition-transform hover:-translate-y-1 shadow-xl"
+              className="workshop-panel rounded-2xl border border-white/10 overflow-hidden flex flex-col group transition-transform hover:-translate-y-1 shadow-xl"
             >
               {/* Color Block */}
               <div
@@ -159,7 +159,7 @@ export default function ColorPaletteGeneratorPage() {
               </div>
 
               {/* Info & Copy */}
-              <div className="p-4 bg-slate-900/95 space-y-2">
+              <div className="p-4 bg-[#191919] space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-extrabold text-white font-mono">
                     {c.hex}
@@ -167,7 +167,7 @@ export default function ColorPaletteGeneratorPage() {
                   <button
                     type="button"
                     onClick={() => copyColor(c.hex, index)}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[#222222] hover:bg-slate-700 text-[#b4b8bb] hover:text-white transition-colors cursor-pointer"
                   >
                     {copiedIndex === index ? (
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -176,7 +176,7 @@ export default function ColorPaletteGeneratorPage() {
                     )}
                   </button>
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[11px] text-[#878c8f] truncate">
                   {c.name}
                 </div>
               </div>
@@ -186,33 +186,33 @@ export default function ColorPaletteGeneratorPage() {
 
         {/* Code Export Drawer */}
         {exportModal && (
-          <div className="p-6 rounded-2xl workshop-panel border border-blue-500/40 space-y-4 shadow-2xl mb-12">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="p-6 rounded-2xl workshop-panel border border-[#e40a2d]/60 space-y-4 shadow-2xl mb-12">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <span className="text-sm font-bold text-white">
                 Export Palette Code
               </span>
               <button
                 type="button"
                 onClick={() => setExportModal(false)}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[#878c8f] hover:text-white"
               >
                 Close &times;
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <div className="text-xs font-bold text-slate-400 mb-2 font-mono">
+                <div className="text-xs font-bold text-[#878c8f] mb-2 font-mono">
                   CSS Custom Variables (:root)
                 </div>
-                <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-blue-300 font-mono overflow-auto">
+                <pre className="p-4 rounded-xl bg-[#0d0d0d] border border-white/10 text-xs text-[#ff4d6a] font-mono overflow-auto">
                   {getCssVariables()}
                 </pre>
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-400 mb-2 font-mono">
+                <div className="text-xs font-bold text-[#878c8f] mb-2 font-mono">
                   Tailwind Theme Config
                 </div>
-                <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-emerald-300 font-mono overflow-auto">
+                <pre className="p-4 rounded-xl bg-[#0d0d0d] border border-white/10 text-xs text-emerald-300 font-mono overflow-auto">
                   {getTailwindConfig()}
                 </pre>
               </div>

@@ -83,7 +83,7 @@ export default function FaviconGeneratorPage() {
   const emojiList = ["⚡", "🚀", "🔥", "💡", "💎", "💻", "🌐", "🛠️", "🦄", "🎯", "🤖", "⭐"];
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -91,8 +91,8 @@ export default function FaviconGeneratorPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -108,7 +108,7 @@ export default function FaviconGeneratorPage() {
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Favicon Generator</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Create multi-size favicon packages (16x16, 32x32, 180x180 Apple Touch) with emoji and color customizer.
           </p>
         </div>
@@ -116,10 +116,10 @@ export default function FaviconGeneratorPage() {
         {/* Generator Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls */}
-          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
+          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
             {/* Choose Emoji */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2">
                 Choose Emoji Icon
               </label>
               <div className="flex flex-wrap gap-2">
@@ -130,8 +130,8 @@ export default function FaviconGeneratorPage() {
                     onClick={() => setEmoji(em)}
                     className={`w-10 h-10 rounded-xl text-lg flex items-center justify-center border transition-all cursor-pointer ${
                       emoji === em
-                        ? "bg-blue-600 border-blue-500 scale-110 shadow-md"
-                        : "bg-slate-900 border-slate-800 hover:border-slate-700"
+                        ? "bg-[#e40a2d] border-[#e40a2d] scale-110 shadow-md"
+                        : "bg-[#191919] border-white/10 hover:border-white/12"
                     }`}
                   >
                     {em}
@@ -142,7 +142,7 @@ export default function FaviconGeneratorPage() {
 
             {/* Custom Emoji Input */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Or Type Any Single Character / Emoji
               </label>
               <input
@@ -150,14 +150,14 @@ export default function FaviconGeneratorPage() {
                 maxLength={2}
                 value={emoji}
                 onChange={(e) => setEmoji(e.target.value)}
-                className="w-20 px-3 py-2 text-center text-lg rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-blue-500 focus:outline-none"
+                className="w-20 px-3 py-2 text-center text-lg rounded-xl bg-[#191919] border border-white/12 text-white focus:border-[#e40a2d] focus:outline-none"
               />
             </div>
 
             {/* Background Color & Shape */}
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Background Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -167,12 +167,12 @@ export default function FaviconGeneratorPage() {
                     onChange={(e) => setBgColor(e.target.value)}
                     className="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer"
                   />
-                  <span className="text-xs text-slate-300 font-mono">{bgColor}</span>
+                  <span className="text-xs text-[#b4b8bb] font-mono">{bgColor}</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Corner Radius
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -183,8 +183,8 @@ export default function FaviconGeneratorPage() {
                       onClick={() => setShape(s)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer capitalize ${
                         shape === s
-                          ? "bg-blue-600 text-white border-blue-500"
-                          : "bg-slate-900 text-slate-400 border-slate-800"
+                          ? "bg-[#e40a2d] text-white border-[#e40a2d]"
+                          : "bg-[#191919] text-[#878c8f] border-white/10"
                       }`}
                     >
                       {s}
@@ -196,44 +196,44 @@ export default function FaviconGeneratorPage() {
           </div>
 
           {/* Preview & Download Panel */}
-          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
+            <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider">
               Generated Sizes &amp; Preview
             </div>
 
             {/* Previews Row */}
             <div className="grid grid-cols-3 gap-4 items-end text-center">
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-2">
+              <div className="p-4 rounded-xl bg-[#0d0d0d] border border-white/10 flex flex-col items-center gap-2">
                 <canvas ref={canvas180Ref} className="w-16 h-16 shadow-lg rounded-lg" />
-                <span className="text-[11px] font-mono text-slate-400">180 &times; 180</span>
+                <span className="text-[11px] font-mono text-[#878c8f]">180 &times; 180</span>
                 <button
                   type="button"
                   onClick={() => downloadFavicon(canvas180Ref.current, 180, "apple-touch-icon.png")}
-                  className="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
+                  className="w-full py-1 rounded bg-[#222222] hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
                 >
                   Download
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-2">
+              <div className="p-4 rounded-xl bg-[#0d0d0d] border border-white/10 flex flex-col items-center gap-2">
                 <canvas ref={canvas32Ref} className="w-8 h-8 shadow-lg" />
-                <span className="text-[11px] font-mono text-slate-400">32 &times; 32</span>
+                <span className="text-[11px] font-mono text-[#878c8f]">32 &times; 32</span>
                 <button
                   type="button"
                   onClick={() => downloadFavicon(canvas32Ref.current, 32, "favicon-32x32.png")}
-                  className="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
+                  className="w-full py-1 rounded bg-[#222222] hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
                 >
                   Download
                 </button>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col items-center gap-2">
+              <div className="p-4 rounded-xl bg-[#0d0d0d] border border-white/10 flex flex-col items-center gap-2">
                 <canvas ref={canvas16Ref} className="w-4 h-4 shadow-lg" />
-                <span className="text-[11px] font-mono text-slate-400">16 &times; 16</span>
+                <span className="text-[11px] font-mono text-[#878c8f]">16 &times; 16</span>
                 <button
                   type="button"
                   onClick={() => downloadFavicon(canvas16Ref.current, 16, "favicon-16x16.png")}
-                  className="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
+                  className="w-full py-1 rounded bg-[#222222] hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition-colors cursor-pointer"
                 >
                   Download
                 </button>
@@ -243,17 +243,17 @@ export default function FaviconGeneratorPage() {
             {/* HTML Snippet */}
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-400 uppercase font-mono">HTML Header Embed</span>
+                <span className="font-bold text-[#878c8f] uppercase font-mono">HTML Header Embed</span>
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1 cursor-pointer"
+                  className="text-[#e40a2d] hover:text-[#ff4d6a] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? "Copied" : "Copy Code"}</span>
                 </button>
               </div>
-              <pre className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-emerald-300 font-mono overflow-auto">
+              <pre className="p-3.5 rounded-xl bg-[#0d0d0d] border border-white/10 text-[11px] text-emerald-300 font-mono overflow-auto">
                 {getHtmlCode()}
               </pre>
             </div>

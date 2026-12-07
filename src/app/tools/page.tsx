@@ -4,9 +4,18 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { toolsList, toolCategories } from "@/data/tools";
 import {
+  PageBanner,
+  SplitPillButton,
+} from "@/components/mystory/MyStoryUI";
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/mystory/MotionPrimitives";
+import {
   Wrench,
   Search,
-  ArrowRight,
+  ArrowUpRight,
   Sparkles,
   QrCode,
   Link2,
@@ -14,16 +23,14 @@ import {
   Minimize2,
   Maximize2,
   Palette,
-  KeyRound,
-  LayoutTemplate,
+  ShieldAlert,
+  Globe,
   Target,
 } from "lucide-react";
 
 export default function ToolsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const categories = toolCategories;
 
   const filteredTools = toolsList.filter((tool) => {
     const matchesCategory =
@@ -36,161 +43,151 @@ export default function ToolsPage() {
   });
 
   const renderIcon = (iconName: string) => {
+    const cls = "w-5 h-5";
     switch (iconName) {
       case "QrCode":
-        return <QrCode className="w-5 h-5 text-blue-400" />;
+        return <QrCode className={cls} />;
       case "Link2":
-        return <Link2 className="w-5 h-5 text-indigo-400" />;
+        return <Link2 className={cls} />;
       case "FileJson":
-        return <FileJson className="w-5 h-5 text-amber-400" />;
+        return <FileJson className={cls} />;
       case "Minimize2":
-        return <Minimize2 className="w-5 h-5 text-emerald-400" />;
+        return <Minimize2 className={cls} />;
       case "Maximize2":
-        return <Maximize2 className="w-5 h-5 text-cyan-400" />;
+        return <Maximize2 className={cls} />;
       case "Palette":
-        return <Palette className="w-5 h-5 text-pink-400" />;
-      case "KeyRound":
-        return <KeyRound className="w-5 h-5 text-violet-400" />;
+        return <Palette className={cls} />;
+      case "ShieldAlert":
+        return <ShieldAlert className={cls} />;
+      case "Globe":
+        return <Globe className={cls} />;
       case "Sparkles":
-        return <Sparkles className="w-5 h-5 text-yellow-400" />;
-      case "LayoutTemplate":
-        return <LayoutTemplate className="w-5 h-5 text-purple-400" />;
+        return <Sparkles className={cls} />;
       case "Target":
-        return <Target className="w-5 h-5 text-lime-400" />;
+        return <Target className={cls} />;
       default:
-        return <Wrench className="w-5 h-5 text-blue-400" />;
+        return <Wrench className={cls} />;
     }
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
-      {/* Ambient backgrounds */}
-      <div className="ambient-glow-mesh" />
-      <div className="ambient-orb-blue" />
-      <div className="ambient-orb-purple" />
-      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+    <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageBanner
+        title="FREE WEB TOOLS"
+        subtitle="A curated suite of 10 fast, client-side developer & creator utilities. Zero paywalls, zero telemetry, no account required."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Free Tools" }]}
+        backgroundImage="/images/digital-workshop-hero.jpg"
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/70 border border-blue-800/80 text-blue-400 text-xs font-semibold mb-4 shadow-sm">
-            <Wrench className="w-3.5 h-3.5" />
-            <span>100% Free Developer Tools</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
-            Free Web &amp; <span className="text-gradient-neon">Developer Utilities</span>
-          </h1>
-
-          <p className="text-lg text-slate-300 leading-relaxed">
-            A curated suite of fast, client-side tools built to save you time. Zero paywalls, zero telemetry, and no account required.
-          </p>
-        </div>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
         {/* Search & Category Filter */}
-        <div className="workshop-panel p-4 rounded-2xl border border-slate-800 mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Categories */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-blue-600 text-white shadow-sm shadow-blue-500/30"
-                    : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+        <Reveal>
+          <div className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
+              {toolCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full font-display text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                    selectedCategory === cat
+                      ? "bg-[#e40a2d] text-white"
+                      : "bg-[#191919] text-[#b4b8bb] hover:text-white border border-white/10 hover:border-[#e40a2d]/50"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-          {/* Search Box */}
-          <div className="relative w-full md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search 10 tools..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-            />
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#e40a2d]" />
+              <input
+                type="text"
+                placeholder="Search 10 tools..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="mystory-input pl-10 pr-4 py-2.5 text-xs"
+              />
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Tools Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTools.map((tool) => (
-            <Link
-              key={tool.id}
-              href={`/tools/${tool.slug}`}
-              className="workshop-card p-6 flex flex-col justify-between group hover:border-blue-500/60"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center group-hover:scale-105 group-hover:border-blue-500 transition-all">
-                    {renderIcon(tool.iconName)}
+            <StaggerItem key={tool.id}>
+              <Link
+                href={`/tools/${tool.slug}`}
+                className="mystory-card p-6 sm:p-7 flex flex-col justify-between h-full group"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-12 h-12 rounded-full bg-[#191919] border border-white/10 group-hover:bg-[#e40a2d] group-hover:border-[#e40a2d] text-[#e40a2d] group-hover:text-white flex items-center justify-center transition-all">
+                      {renderIcon(tool.iconName)}
+                    </div>
+                    {tool.badge && (
+                      <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#e40a2d] border border-[#e40a2d]/30">
+                        {tool.badge}
+                      </span>
+                    )}
                   </div>
-                  {tool.badge && (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800 font-mono">
-                      {tool.badge}
-                    </span>
-                  )}
+
+                  <div className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                    {tool.category}
+                  </div>
+
+                  <h2 className="font-display text-2xl font-bold uppercase text-white mb-2 group-hover:text-[#e40a2d] transition-colors">
+                    {tool.name}
+                  </h2>
+
+                  <p className="text-sm text-[#878c8f] line-clamp-2 mb-5 leading-relaxed">
+                    {tool.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5 mb-5">
+                    {tool.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="font-display text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#191919] border border-white/10 text-[#b4b8bb]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1 font-mono">
-                  {tool.category}
+                <div className="pt-4 border-t border-white/8 flex items-center justify-between font-display text-xs uppercase tracking-[0.14em] text-white group-hover:text-[#e40a2d] transition-colors">
+                  <span>Launch Tool</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
                 </div>
-
-                <h2 className="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">
-                  {tool.name}
-                </h2>
-
-                <p className="text-xs text-slate-300 line-clamp-2 mb-4 leading-relaxed">
-                  {tool.description}
-                </p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {tool.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-mono"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-blue-400 font-semibold">
-                <span>Launch Tool</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+              </Link>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
 
         {/* Custom Tools CTA */}
-        <div className="p-8 sm:p-12 rounded-2xl bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-800/60 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
-          <div className="max-w-xl space-y-2">
-            <h3 className="text-2xl font-extrabold text-white">
-              Need a bespoke calculator or internal tool?
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              I build custom calculation engines, conversion pipelines, and workflow software for businesses and SaaS products.
-            </p>
+        <Reveal>
+          <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl space-y-2">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+                CUSTOM UTILITIES
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+                NEED A BESPOKE CALCULATOR OR INTERNAL TOOL?
+              </h3>
+              <p className="text-sm text-[#878c8f]">
+                I build custom calculation engines, conversion pipelines, and
+                workflow software for businesses and SaaS products.
+              </p>
+            </div>
+            <SplitPillButton
+              label="Inquire Custom Tool"
+              href="/contact"
+              size="lg"
+            />
           </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 cursor-pointer"
-          >
-            <span>Inquire About Custom Tools</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+        </Reveal>
       </div>
     </div>
   );

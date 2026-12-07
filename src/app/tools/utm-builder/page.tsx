@@ -42,7 +42,7 @@ export default function UtmBuilderPage() {
   };
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
+    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -50,8 +50,8 @@ export default function UtmBuilderPage() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-6 font-mono">
-          <Link href="/tools" className="hover:text-blue-400 transition-colors">
+        <div className="flex items-center gap-2 text-xs text-[#878c8f] mb-6 font-mono">
+          <Link href="/tools" className="hover:text-[#e40a2d] transition-colors">
             Tools
           </Link>
           <span>/</span>
@@ -67,16 +67,16 @@ export default function UtmBuilderPage() {
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">UTM Campaign Builder</span>
           </h1>
-          <p className="text-base text-slate-300 leading-relaxed">
+          <p className="text-base text-[#b4b8bb] leading-relaxed">
             Generate clean, error-free Google Analytics and marketing campaign tracking links with parameter presets.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Form */}
-          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-4">
+          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Target Website URL <span className="text-rose-400">*</span>
               </label>
               <input
@@ -84,13 +84,13 @@ export default function UtmBuilderPage() {
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder="https://example.com/landing"
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:border-blue-500 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Campaign Source (utm_source) <span className="text-rose-400">*</span>
                 </label>
                 <input
@@ -98,12 +98,12 @@ export default function UtmBuilderPage() {
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   placeholder="google, newsletter, linkedin"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Campaign Medium (utm_medium) <span className="text-rose-400">*</span>
                 </label>
                 <input
@@ -111,13 +111,13 @@ export default function UtmBuilderPage() {
                   value={medium}
                   onChange={(e) => setMedium(e.target.value)}
                   placeholder="cpc, email, social, banner"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1">
+              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Campaign Name (utm_campaign) <span className="text-rose-400">*</span>
               </label>
               <input
@@ -125,13 +125,13 @@ export default function UtmBuilderPage() {
                 value={campaign}
                 onChange={(e) => setCampaign(e.target.value)}
                 placeholder="summer_sale, launch_2025"
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Campaign Term (utm_term)
                 </label>
                 <input
@@ -139,12 +139,12 @@ export default function UtmBuilderPage() {
                   value={term}
                   onChange={(e) => setTerm(e.target.value)}
                   placeholder="keyword search"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Campaign Content (utm_content)
                 </label>
                 <input
@@ -152,26 +152,26 @@ export default function UtmBuilderPage() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="sidebar_cta, video_ad"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-blue-500 focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
                 />
               </div>
             </div>
           </div>
 
           {/* Result Box & Shortener Integration */}
-          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-6">
-            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
+            <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider">
               Generated Campaign Tracking URL
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-3">
+            <div className="p-4 rounded-xl bg-[#0d0d0d] border border-white/12 space-y-3">
               <div className="text-xs text-lime-400 font-mono break-all leading-relaxed">
                 {finalUrl}
               </div>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -188,16 +188,16 @@ export default function UtmBuilderPage() {
             </div>
 
             {/* Shortener Shortcut */}
-            <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-[#191919] border border-white/10 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold text-slate-200">Want a cleaner link?</div>
-                <div className="text-[11px] text-slate-400">Shorten this tracking link with custom slug</div>
+                <div className="text-[11px] text-[#878c8f]">Shorten this tracking link with custom slug</div>
               </div>
               <Link
                 href={`/tools/link-shortener`}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
               >
-                <Link2 className="w-3.5 h-3.5 text-blue-400" />
+                <Link2 className="w-3.5 h-3.5 text-[#e40a2d]" />
                 <span>Shorten</span>
               </Link>
             </div>

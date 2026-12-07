@@ -1,13 +1,24 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
-import { Mail, Phone, MapPin, ArrowUpRight, Sparkles, Wrench, Layers } from "lucide-react";
+import { FollowUsStrip } from "@/components/mystory/MyStoryUI";
+import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
-  const toolLinks = [
+  const navLinks = [
+    { label: "Home", href: "/" },
+    { label: "About", href: "/about" },
+    { label: "Projects", href: "/projects" },
+    { label: "Free Tools", href: "/tools" },
+    { label: "Services", href: "/services" },
+    { label: "Blog", href: "/news" },
+    { label: "Contact", href: "/contact" },
+  ];
+
+  const popularTools = [
     { label: "QR Code Generator", href: "/tools/qr-code-generator" },
     { label: "Link Shortener", href: "/tools/link-shortener" },
     { label: "JSON Formatter", href: "/tools/json-formatter" },
@@ -16,153 +27,159 @@ export function Footer() {
     { label: "Password Generator", href: "/tools/password-generator" },
   ];
 
-  const exploreLinks = [
-    { label: "All Projects", href: "/projects" },
-    { label: "Free Web Tools", href: "/tools" },
-    { label: "Services", href: "/services" },
-    { label: "About Johnry", href: "/about" },
-    { label: "Technical Insights", href: "/news" },
-    { label: "Start a Project", href: "/contact" },
-  ];
-
   return (
-    <footer className="relative bg-[#060910] border-t border-slate-800 text-slate-400 text-sm overflow-hidden">
-      {/* Subtle top glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
-          {/* Brand Col */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2 group">
-              <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-blue-400 transition-colors">
-                HeyJohnry
-              </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800 font-mono">
-                studio
-              </span>
+    <>
+      <FollowUsStrip />
+
+      <footer className="relative bg-[#0d0d0d] mystory-grain border-t border-white/10 text-[#878c8f] overflow-hidden">
+        {/* Subtle Editorial Photo Texture in Footer Background */}
+        <div className="pointer-events-none absolute inset-0 select-none">
+          <Image
+            src="/864869683_1105405352340465_1137373300181445207_n.jpg"
+            alt=""
+            fill
+            className="object-cover object-center opacity-[0.07] grayscale"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0d0d0d]/90 via-[#0d0d0d]/85 to-[#0d0d0d]" />
+        </div>
+
+        {/* Corner Crimson Radial Glows */}
+        <div className="mystory-glow-tl opacity-65" />
+        <div className="mystory-glow-tr opacity-65" />
+
+        {/* Subtle Concentric Arc Motif */}
+        <div className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full border border-white/[0.04]" />
+        <div className="pointer-events-none absolute -top-64 left-1/2 -translate-x-1/2 w-[920px] h-[920px] rounded-full border border-white/[0.025]" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
+          {/* Centered Brand Logo Flanked by Hairline Dividers */}
+          <div className="flex items-center gap-6 mb-8">
+            <div className="flex-1 h-px bg-white/12" />
+            <Link
+              href="/"
+              className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wider text-white hover:opacity-90 transition-opacity"
+            >
+              Hey<span className="text-[#e40a2d]">Johnry</span>
             </Link>
+            <div className="flex-1 h-px bg-white/12" />
+          </div>
 
-            <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-              <strong className="text-slate-200">I build things for the web.</strong> From modern SaaS platforms and high-speed web apps to free utilities for builders.
-            </p>
+          {/* Primary Footer Navigation Bar (Always Prominent & Visible) */}
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-9 gap-y-3 py-5 mb-10 border-y border-white/10 bg-[#141414]/60 rounded-2xl px-4"
+          >
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-display text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-white hover:text-[#e40a2d] transition-colors flex items-center gap-1.5 group"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#e40a2d] opacity-75 group-hover:opacity-100" />
+                <span>{link.label}</span>
+              </Link>
+            ))}
+          </nav>
 
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href={siteConfig.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all"
-                aria-label="GitHub"
-              >
-                <GithubIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={siteConfig.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-blue-400 hover:border-slate-700 transition-all"
-                aria-label="LinkedIn"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-[11px] text-emerald-300 font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Available for projects</span>
+          {/* 3-Column Footer Grid: Contact Cards + Popular Tools */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <a
+              href={`mailto:${siteConfig.email}`}
+              className="mystory-bracket-left p-4 flex items-center gap-4 group"
+            >
+              <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Mail className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                  Write Email
+                </div>
+                <div className="text-sm font-bold text-white group-hover:text-[#e40a2d] transition-colors truncate">
+                  {siteConfig.email}
+                </div>
+              </div>
+            </a>
+
+            <a
+              href={`tel:${siteConfig.phoneRaw}`}
+              className="mystory-bracket-left p-4 flex items-center gap-4 group"
+            >
+              <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Phone className="w-4 h-4" />
+              </span>
+              <div>
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                  Call / WhatsApp
+                </div>
+                <div className="text-sm font-bold text-white group-hover:text-[#e40a2d] transition-colors">
+                  {siteConfig.phone}
+                </div>
+              </div>
+            </a>
+
+            <div className="mystory-bracket-left p-4 flex items-center gap-4">
+              <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0">
+                <MapPin className="w-4 h-4" />
+              </span>
+              <div>
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                  Studio Base
+                </div>
+                <div className="text-sm font-bold text-white">
+                  {siteConfig.location}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Tools Links */}
-          <div>
-            <div className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
-              <Wrench className="w-3.5 h-3.5 text-blue-400" />
-              <span>Popular Free Tools</span>
-            </div>
-            <ul className="space-y-2.5 text-xs">
-              {toolLinks.map((t) => (
-                <li key={t.href}>
-                  <Link
-                    href={t.href}
-                    className="text-slate-400 hover:text-blue-400 transition-colors"
-                  >
-                    {t.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Studio Navigation */}
-          <div>
-            <div className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-purple-400" />
-              <span>Navigation</span>
-            </div>
-            <ul className="space-y-2.5 text-xs">
-              {exploreLinks.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-slate-400 hover:text-white transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Direct Contact */}
-          <div>
-            <div className="text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>Direct Contact</span>
-            </div>
-            <div className="space-y-3 text-xs">
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="flex items-center gap-2 text-slate-300 hover:text-blue-400 transition-colors font-mono"
-              >
-                <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                <span>{siteConfig.email}</span>
-              </a>
-              <a
-                href={`tel:${siteConfig.phoneRaw}`}
-                className="flex items-center gap-2 text-slate-300 hover:text-blue-400 transition-colors font-mono"
-              >
-                <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                <span>{siteConfig.phone}</span>
-              </a>
-              <div className="flex items-center gap-2 text-slate-400">
-                <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>{siteConfig.location}</span>
-              </div>
-              <div className="pt-2">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-blue-400 hover:text-blue-300"
-                >
-                  <span>Start a project inquiry</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            &copy; {currentYear} HeyJohnry. Engineered by Johnry Fibra.
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-[11px] text-slate-600">
-              Next.js 16 • React 19 • Supabase
+          {/* Popular Free Tools Row */}
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-2.5">
+            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mr-2">
+              Free Tools:
             </span>
+            {popularTools.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/10 hover:border-[#e40a2d] text-xs text-white/85 hover:text-white transition-colors inline-flex items-center gap-1"
+              >
+                <span>{tool.label}</span>
+                <ArrowUpRight className="w-3 h-3 text-[#e40a2d]" />
+              </Link>
+            ))}
+          </div>
+
+          {/* Bottom Copyright Bar */}
+          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#b4b8bb]">
+            <p>
+              &copy; {currentYear}{" "}
+              <span className="text-white font-semibold">HeyJohnry</span> —{" "}
+              {siteConfig.author}. All Rights Reserved.
+            </p>
+            <div className="flex items-center gap-6 font-display uppercase tracking-wider">
+              <Link
+                href="/tools"
+                className="text-white/80 hover:text-[#e40a2d] transition-colors"
+              >
+                Tools Directory
+              </Link>
+              <Link
+                href="/projects"
+                className="text-white/80 hover:text-[#e40a2d] transition-colors"
+              >
+                Projects
+              </Link>
+              <Link
+                href="/contact"
+                className="text-[#e40a2d] hover:text-white transition-colors"
+              >
+                Hire Me
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

@@ -3,29 +3,21 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { initialProjects } from "@/data/projects";
+import { initialProjects, projectCategories } from "@/data/projects";
 import {
-  Globe,
-  Lock,
-  ArrowRight,
-  Sparkles,
-  Search,
-  ArrowUpRight,
-} from "lucide-react";
+  PageBanner,
+  SplitPillButton,
+} from "@/components/mystory/MyStoryUI";
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/mystory/MotionPrimitives";
+import { Globe, Search, ArrowUpRight } from "lucide-react";
 
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const categories = [
-    "All",
-    "Web Application",
-    "Real Estate Platform",
-    "SaaS Platform",
-    "Medical & Rental",
-    "Corporate & BPO",
-    "Brand & E-Commerce",
-  ];
 
   const filteredProjects = initialProjects.filter((p) => {
     const matchesCat =
@@ -38,184 +30,170 @@ export default function ProjectsPage() {
   });
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#080c14] min-h-screen overflow-hidden">
-      {/* Ambient Glows */}
-      <div className="ambient-glow-mesh" />
-      <div className="ambient-orb-blue" />
-      <div className="ambient-orb-purple" />
-      <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
+    <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
+      <PageBanner
+        title="PROJECTS"
+        subtitle="Real web applications, SaaS platforms, marketplaces, and digital experiences built from scratch for real clients."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
+        backgroundImage="/images/workspace-banner.jpg"
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/70 border border-blue-800/80 text-blue-400 text-xs font-semibold mb-4 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Proven Production Track Record</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 leading-tight">
-            Client Platforms &amp; <span className="text-gradient-neon">Case Studies</span>
-          </h1>
-
-          <p className="text-lg text-slate-300 leading-relaxed">
-            Real websites, custom web applications, SaaS tools, and business platforms built from scratch for real companies and high-growth organizations.
-          </p>
-        </div>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
         {/* Filter & Search Bar */}
-        <div className="workshop-panel p-4 rounded-2xl border border-slate-800 mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Category Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-blue-600 text-white shadow-sm shadow-blue-500/30"
-                    : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+        <Reveal>
+          <div className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
+              {projectCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full font-display text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+                    selectedCategory === cat
+                      ? "bg-[#e40a2d] text-white"
+                      : "bg-[#191919] text-[#b4b8bb] hover:text-white border border-white/10 hover:border-[#e40a2d]/50"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#e40a2d]" />
+              <input
+                type="text"
+                placeholder="Search projects or tech..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="mystory-input pl-10 pr-4 py-2.5 text-xs"
+              />
+            </div>
           </div>
+        </Reveal>
 
-          {/* Search Input */}
-          <div className="relative w-full md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search projects by tech or name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-            />
-          </div>
-        </div>
-
-        {/* Projects Editorial Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-          {filteredProjects.map((project) => {
-            const domainName = project.liveUrl
-              ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
-              : `${project.slug}.com`;
-
-            return (
-              <div
-                key={project.id}
-                className="workshop-card overflow-hidden flex flex-col justify-between group hover:border-blue-500/60"
-              >
+        {/* Projects Grid (MyStory Portfolio Card Style) */}
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filteredProjects.map((project) => (
+            <StaggerItem key={project.id}>
+              <div className="mystory-card overflow-hidden flex flex-col justify-between h-full group">
                 <div>
-                  {/* Browser Mockup Header */}
-                  <div className="browser-frame-dark m-3 mb-4">
-                    <div className="browser-header-dark">
-                      <div className="browser-dot bg-rose-500" />
-                      <div className="browser-dot bg-amber-500" />
-                      <div className="browser-dot bg-emerald-500" />
-                      <div className="browser-address-dark">
-                        <Lock className="w-2.5 h-2.5 text-slate-500 mr-1 shrink-0" />
-                        <span>{domainName}</span>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191919] border-b border-white/8">
+                    <Image
+                      src={
+                        project.image || `/images/projects/${project.slug}.jpg`
+                      }
+                      alt={project.title}
+                      fill
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
+
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-full bg-[#e40a2d] hover:bg-white hover:text-[#0d0d0d] text-white font-display text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors"
+                        >
+                          <Globe className="w-3 h-3" />
+                          <span>Live Demo</span>
+                        </a>
+                      )}
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="px-3 py-1.5 rounded-full bg-[#0d0d0d]/85 border border-white/15 hover:border-[#e40a2d] text-white font-display text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors"
+                      >
+                        <span>Details</span>
+                        <ArrowUpRight className="w-3 h-3 text-[#e40a2d]" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="p-6 space-y-4">
+                    <div>
+                      <h2 className="font-display text-2xl font-bold uppercase text-white group-hover:text-[#e40a2d] transition-colors">
+                        <Link href={`/projects/${project.slug}`}>
+                          {project.title}
+                        </Link>
+                      </h2>
+                      <p className="text-xs text-[#878c8f] mt-1.5 line-clamp-2 leading-relaxed">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-white/8 space-y-2">
+                      <div className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e40a2d]">
+                        PROJECT INFO
+                      </div>
+                      <div className="space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-[#878c8f]">
+                            <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full" />
+                            Category
+                          </span>
+                          <span className="text-white font-medium">
+                            {project.category}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-[#878c8f]">
+                            <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full" />
+                            Status
+                          </span>
+                          <span className="text-white font-medium">
+                            {project.badge || "Live Platform"}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 text-[#878c8f]">
+                            <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full" />
+                            Stack
+                          </span>
+                          <span className="text-white font-medium truncate max-w-[160px]">
+                            {project.tags.slice(0, 2).join(", ")}
+                          </span>
+                        </div>
                       </div>
                     </div>
-
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
-                      <Image
-                        src={project.image || `/images/projects/${project.slug}.jpg`}
-                        alt={project.title}
-                        fill
-                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    </div>
                   </div>
-
-                  {/* Project Info */}
-                  <div className="px-5 pb-2">
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider font-mono">
-                        {project.category}
-                      </span>
-                      {project.badge && (
-                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800 font-mono">
-                          {project.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <h2 className="text-xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">
-                      <Link href={`/projects/${project.slug}`}>{project.title}</Link>
-                    </h2>
-
-                    <p className="text-xs text-slate-300 line-clamp-3 mb-4 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Tags */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-mono"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {project.tags.length > 3 && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-900 text-slate-500 font-mono">
-                          +{project.tags.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Actions */}
-                <div className="px-5 py-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform"
-                  >
-                    <span>Read Case Study</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-400 hover:text-white flex items-center gap-1 font-medium"
-                    >
-                      <Globe className="w-3.5 h-3.5" />
-                      <span>Live Site</span>
-                    </a>
-                  )}
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
 
-        {/* Start a Project Banner */}
-        <div className="p-8 sm:p-12 rounded-2xl bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-800/60 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
-          <div className="max-w-xl space-y-2">
-            <h3 className="text-2xl font-extrabold text-white">
-              Have a project you want to bring to life?
-            </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              From full SaaS architectures to customized business portals, let&apos;s turn your vision into code.
+        {filteredProjects.length === 0 && (
+          <div className="text-center py-16 rounded-[20px] bg-[#141414] border border-white/10">
+            <p className="font-display text-xl uppercase text-white mb-2">
+              No Matching Projects Found
+            </p>
+            <p className="text-sm text-[#878c8f]">
+              Try clearing the search query or selecting &ldquo;All&rdquo;.
             </p>
           </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 transition-all shrink-0 cursor-pointer"
-          >
-            <span>Start a Project</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
+        )}
+
+        {/* Start a Project CTA */}
+        <Reveal>
+          <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="max-w-xl space-y-2">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+                START A PROJECT
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">
+                HAVE A PROJECT YOU WANT TO BRING TO LIFE?
+              </h3>
+              <p className="text-sm text-[#878c8f]">
+                From full SaaS architectures to custom business portals,
+                let&apos;s turn your vision into fast production code.
+              </p>
+            </div>
+            <SplitPillButton label="Start a Project" href="/contact" size="lg" />
+          </div>
+        </Reveal>
       </div>
     </div>
   );
