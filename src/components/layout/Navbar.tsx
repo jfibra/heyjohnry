@@ -466,10 +466,10 @@ export function Navbar() {
                 <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#141414] border border-white/8">
                   <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#e40a2d] shrink-0">
                     <Image
-                      src="/images/johnry-fibra.jpg"
+                      src="/images/johnry-fibra-avatar.jpg"
                       alt={siteConfig.author}
                       fill
-                      className="object-cover object-top"
+                      className="object-cover"
                       sizes="64px"
                     />
                   </div>
