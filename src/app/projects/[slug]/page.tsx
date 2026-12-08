@@ -203,8 +203,9 @@ export default async function ProjectCaseStudyPage({
                 alt={`${project.title} Showcase`}
                 fill
                 priority
+                quality={95}
                 className="object-cover object-top"
-                sizes="(max-width: 1200px) 100vw, 1100px"
+                sizes="(max-width: 1200px) 100vw, 1200px"
               />
             </div>
           </div>

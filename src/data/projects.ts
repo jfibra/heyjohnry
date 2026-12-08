@@ -5,10 +5,15 @@ export interface Project {
   tagline: string;
   description: string;
   longDescription?: string;
-  category: "Full Stack" | "Web Apps" | "SaaS & Finance" | "Platform & Marketplace" | "Healthcare & Web" | "Enterprise & BPO" | "Event & PropTech" | "E-Commerce & Brand";
+  category:
+    | "Healthcare & Biotech"
+    | "E-Commerce & Research"
+    | "Local Service & Rentals"
+    | "Hospitality & Events"
+    | "Enterprise & BPO";
   tags: string[];
-  image?: string;
-  liveUrl?: string;
+  image: string;
+  liveUrl: string;
   githubUrl?: string;
   featured: boolean;
   badge?: string;
@@ -21,214 +26,283 @@ export interface Project {
 
 export const projectCategories = [
   "All",
-  "Full Stack",
-  "Web Apps",
-  "SaaS & Finance",
-  "Platform & Marketplace",
+  "E-Commerce & Research",
+  "Healthcare & Biotech",
+  "Local Service & Rentals",
+  "Hospitality & Events",
   "Enterprise & BPO",
-  "Event & PropTech",
 ] as const;
 
 export const projects: Project[] = [
   {
-    id: "alienshipper",
-    slug: "alienshipper",
-    title: "AlienShipper",
-    tagline: "Intergalactic Shipping Solutions & Rate Calculator",
-    description:
-      "A modern, high-speed discount shipping platform connecting e-commerce merchants and businesses to up to 87% savings across USPS, UPS, and FedEx carriers with instant rate calculation and automated workflows.",
-    longDescription:
-      "AlienShipper is an innovative logistics web platform designed to streamline domestic and international package shipping. Built with high-performance Next.js and API integrations, it offers live rate calculations, seamless carrier discounts, batch processing, and a responsive customer portal.",
-    category: "Web Apps",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Carrier APIs", "Rate Engine", "Supabase"],
-    image: "/images/projects/alienshipper.jpg",
-    liveUrl: "https://alienshipper.com",
-    featured: true,
-    badge: "Live Platform",
-    metrics: [
-      "Up to 87% carrier rate discounts",
-      "Instant multi-carrier rate calculations",
-      "50K+ shippers supported across systems",
-    ],
-    challenges:
-      "Integrating disparate carrier APIs (USPS, UPS, FedEx) while delivering instant sub-second rate calculations without layout shift.",
-    solutions:
-      "Engineered edge-cached API routes, optimized state handling, and designed an intuitive calculator UI with clear visual comparisons.",
-  },
-  {
-    id: "homes-ph",
-    slug: "homes-ph",
-    title: "Homes.ph",
-    tagline: "Philippine Real Estate Marketplace & Agent Portal",
-    description:
-      "The premier nationwide property marketplace in the Philippines connecting property buyers, investors, and licensed brokers with verified residential and commercial listings across all regions.",
-    longDescription:
-      "Homes.ph is a high-traffic nationwide property platform featuring intelligent search filters, dynamic regional mapping, broker lead management, mortgage computation tools, and comprehensive property showcases.",
-    category: "Platform & Marketplace",
-    tags: ["Next.js", "React", "TypeScript", "PostgreSQL", "Tailwind CSS", "SEO Architecture"],
-    image: "/images/projects/homes-ph.jpg",
-    liveUrl: "https://homes.ph",
-    featured: true,
-    badge: "Flagship Portal",
-    metrics: [
-      "Nationwide Philippine real estate coverage",
-      "Multi-region geo search & filter engine",
-      "Verified broker & property directory",
-    ],
-    challenges:
-      "Managing massive real estate datasets, high media volume, and maintaining fast search indexing and SEO ranking across thousands of property pages.",
-    solutions:
-      "Implemented server-side rendering with incremental static regeneration (ISR), structured JSON-LD schema, and high-performance cloud media storage.",
-  },
-  {
-    id: "asian-real-estate-summit",
-    slug: "asian-real-estate-summit",
-    title: "Asian Real Estate Summit (ARES)",
-    tagline: "Asia's Premier Biennial Real Estate & PropTech Conference",
-    description:
-      "International conference and summit platform for ARES in Bangkok, Thailand, uniting over 400+ real estate leaders, developers, and proptech pioneers with interactive video teasers, speaker lineups, and registration funnels.",
-    longDescription:
-      "Built for the prestigious Asian Real Estate Summit organized with Filipino Homes. The web platform features high-impact cinematic video embeds, speaker schedules, ticket booking integration, and multimedia galleries.",
-    category: "Event & PropTech",
-    tags: ["Next.js", "Tailwind CSS", "Video Player", "Event Ticketing", "AWS S3 Assets", "Responsive Design"],
-    image: "/images/projects/asian-real-estate-summit.jpg",
-    liveUrl: "https://asianrealestatesummit.com",
-    featured: true,
-    badge: "International Summit",
-    metrics: [
-      "400+ International attendees & delegates",
-      "12+ Keynote speaker profiles & tracks",
-      "High-definition video & gallery showcase",
-    ],
-    challenges:
-      "Delivering an immersive visual experience with video trailers and high-res photography while maintaining rapid load times on mobile devices.",
-    solutions:
-      "Leveraged AWS S3 cloud media streaming, responsive poster fallbacks, and sleek glassmorphic interactive elements.",
-  },
-  {
-    id: "mytallybee",
-    slug: "mytallybee",
-    title: "MyTallyBee",
-    tagline: "Remote QuickBooks Online Bookkeeping & Accounting SaaS",
-    description:
-      "Specialized financial SaaS platform providing small businesses with certified QuickBooks Online ProAdvisor bookkeeping, monthly reconciliations, audit-ready compliance, and transparent pricing.",
-    longDescription:
-      "MyTallyBee provides clean, accurate financial management for growing businesses. The web platform showcases service tiers, interactive financial dashboard previews, automated appointment scheduling, and customer testimonials.",
-    category: "SaaS & Finance",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Financial UI", "Calendly API", "Lead Conversion"],
-    image: "/images/projects/mytallybee.jpg",
-    liveUrl: "https://mytallybee.com",
-    featured: true,
-    badge: "Financial SaaS",
-    metrics: [
-      "98% Audit-ready compliance rate",
-      "Direct QuickBooks ProAdvisor certification",
-      "Interactive consultation scheduling",
-    ],
-    challenges:
-      "Translating complex financial services into a friendly, clear, high-converting digital landing experience.",
-    solutions:
-      "Built animated financial SVG charts, structured feature breakdowns, clear FAQ accordions, and frictionless quote request flows.",
-  },
-  {
     id: "oc-hospital-beds",
     slug: "oc-hospital-beds",
     title: "OC Hospital Beds",
-    tagline: "Southern California Medical Equipment Rental Platform",
+    tagline: "Southern California Medical Equipment & Hospital Bed Rental Platform",
     description:
-      "Comprehensive healthcare and hospital bed rental portal serving Orange County, Los Angeles, San Diego, Riverside, and San Bernardino with quote generation and multi-channel patient support.",
+      "Comprehensive home medical equipment and electric hospital bed rental portal serving Southern California with free delivery, white-glove setup, quote generation, and 24/7 patient support.",
     longDescription:
-      "A dedicated home medical equipment platform allowing patients and caregivers to explore hospital bed configurations, therapeutic mattresses, and mobility accessories with same-day delivery coordination.",
-    category: "Healthcare & Web",
-    tags: ["Next.js", "React", "Local SEO", "Tailwind CSS", "Schema.org", "Lead Funnel"],
+      "OC Hospital Beds enables families, caregivers, and healthcare coordinators across Orange County, Los Angeles, San Diego, Riverside, and San Bernardino to compare hospital bed configurations, therapeutic mattresses, and mobility accessories with fast delivery and 24/7 support.",
+    category: "Healthcare & Biotech",
+    tags: ["Next.js", "TypeScript", "Local SEO", "Tailwind CSS", "Schema.org", "Lead Funnel"],
     image: "/images/projects/oc-hospital-beds.jpg",
-    liveUrl: "https://www.ochospitalbeds.com/",
+    liveUrl: "https://www.ochospitalbeds.com",
     featured: true,
     badge: "Healthcare Platform",
+    clientName: "OC Hospital Beds",
+    clientLocation: "Southern California, USA",
     metrics: [
       "5 Southern California counties served",
-      "24/7 Multi-channel support integration",
-      "Structured MedicalBusiness Schema markup",
+      "Free delivery, setup & 24/7 patient support",
+      "MedicalBusiness Schema & geo-targeted local SEO",
     ],
     challenges:
-      "Ensuring local search prominence across multiple California counties and making medical equipment selection straightforward for families.",
+      "Ensuring strong local search visibility across five California counties while making medical bed selection clear and stress-free for families.",
     solutions:
-      "Implemented comprehensive local SEO geo-tagging, schema structured data, clean product categorization, and 1-click phone and quote routing.",
+      "Engineered structured MedicalBusiness JSON-LD, county-level SEO landing pages, clear equipment catalogs, and one-click phone and quote routing.",
+  },
+  {
+    id: "peptide-punch",
+    slug: "peptide-punch",
+    title: "Peptide Punch",
+    tagline: "Next-Gen High-Purity Research Peptides Storefront",
+    description:
+      "Dark, high-impact e-commerce storefront for ultra-pure, third-party tested research peptides featuring multi-faceted category, dosage, formulation, and price-range filtering with expedited cold shipping.",
+    longDescription:
+      "Peptide Punch delivers a sleek laboratory-grade shopping experience for research compounds (BPC-157, GHK-Cu, Glow 70, longevity, and recovery peptides) complete with purity badges, cold-ship indicators, reseller onboarding, and interactive catalog filtering.",
+    category: "E-Commerce & Research",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "E-Commerce", "Faceted Search", "Cold-Chain UI"],
+    image: "/images/projects/peptide-punch.jpg",
+    liveUrl: "https://peptidepunch.com",
+    featured: true,
+    badge: "Research E-Commerce",
+    clientName: "Peptide Punch",
+    clientLocation: "United States",
+    metrics: [
+      "99%+ third-party tested purity indicators",
+      "Real-time category, dosage & price-range filtering",
+      "Dedicated reseller & customer account workflows",
+    ],
+    challenges:
+      "Presenting technical dosage, formulation, and purity data in a high-contrast dark UI that stays fast and effortless to filter on both desktop and mobile.",
+    solutions:
+      "Built a responsive dark-mode storefront with instant client-side faceted filtering, clear cold-ship badges, and streamlined checkout flows.",
+  },
+  {
+    id: "chiloquin-lawn-care",
+    slug: "chiloquin-lawn-care",
+    title: "Chiloquin Lawn Care",
+    tagline: "ODF Award-Winning Fire Abatement, Lot Clearing & Lawn Care",
+    description:
+      "Service platform for an Oregon Department of Forestry Award of Merit winner specializing in wildfire defense, defensible space fuels reduction, heavy brush clearing, and all-season lawn care across Klamath County.",
+    longDescription:
+      "Chiloquin Lawn Care & Fire Abatement pairs high-trust local credibility with instant service booking, free quote funnels, a customer portal, and seamless cross-linking to its sister heavy equipment rental fleet in Chiloquin, Oregon.",
+    category: "Local Service & Rentals",
+    tags: ["Next.js", "Tailwind CSS", "Booking Funnel", "Customer Portal", "Local SEO"],
+    image: "/images/projects/chiloquin-lawn-care.jpg",
+    liveUrl: "https://chiloquinlawncare.com",
+    featured: true,
+    badge: "ODF Award Winner",
+    clientName: "Chiloquin Lawn Care & Fire Abatement",
+    clientLocation: "Chiloquin & Klamath County, OR",
+    metrics: [
+      "Oregon Dept. of Forestry Award of Merit showcase",
+      "Integrated online service booking & quote requests",
+      "Connected customer portal & equipment fleet hub",
+    ],
+    challenges:
+      "Communicating both residential lawn maintenance and heavy wildfire-defense lot clearing clearly to Klamath County property owners.",
+    solutions:
+      "Designed a rugged, high-contrast hero and modular service breakdown with prominent phone/quote CTAs and fast local SEO architecture.",
+  },
+  {
+    id: "chiloquin-equipment-rentals",
+    slug: "chiloquin-equipment-rentals",
+    title: "Chiloquin Equipment Rentals",
+    tagline: "Heavy Machinery Fleet & Job-Site Equipment Reservation Platform",
+    description:
+      "Heavy equipment and tool rental platform offering John Deere track loaders and excavators delivered directly to Klamath County job sites in Chiloquin, Agency Lake, Fort Klamath, and Sprague River.",
+    longDescription:
+      "Built for contractors and landowners in Southern Oregon, Chiloquin Equipment Rentals streamlines fleet browsing, daily/weekly rate transparency, custom quotes, and online machine reservations with live dispatch status.",
+    category: "Local Service & Rentals",
+    tags: ["Next.js", "TypeScript", "Fleet Reservations", "Tailwind CSS", "Quote Engine"],
+    image: "/images/projects/chiloquin-equipment-rentals.jpg",
+    liveUrl: "https://chiloquinequipmentrentals.com",
+    featured: true,
+    badge: "Heavy Machinery",
+    clientName: "Chiloquin Heavy Equipment & Tool Rentals",
+    clientLocation: "Chiloquin, Oregon",
+    metrics: [
+      "Direct Klamath County job-site delivery dispatch",
+      "Online machine reservation & custom quote flow",
+      "Dedicated fleet catalog with transparent rates",
+    ],
+    challenges:
+      "Making heavy machinery reservations, delivery areas, and rental rates effortless for contractors booking from the field on mobile devices.",
+    solutions:
+      "Engineered a bold industrial UI with one-click reservation flows, clear fleet availability, and mobile-first quote capture.",
+  },
+  {
+    id: "barako-brews",
+    slug: "barako-brews",
+    title: "BarakoBrews",
+    tagline: "Southern California Mobile Coffee & Espresso Bar Catering",
+    description:
+      "Editorial hospitality website for Southern California's premier mobile espresso bar catering weddings, brand activations, and private celebrations with specialty coffee and modern Filipino brews.",
+    longDescription:
+      "BarakoBrews captures the warmth of artisanal mobile coffee catering through rich espresso-toned design, interactive service packages, curated drink menus, event galleries, and frictionless quote requests.",
+    category: "Hospitality & Events",
+    tags: ["Next.js", "Tailwind CSS", "Event Catering", "Quote Funnel", "Brand Design"],
+    image: "/images/projects/barako-brews.jpg",
+    liveUrl: "https://barakobrews.com",
+    featured: true,
+    badge: "Mobile Coffee Bar",
+    clientName: "BarakoBrews Mobile Coffee Catering",
+    clientLocation: "Southern California, USA",
+    metrics: [
+      "Weddings, corporate activations & private events",
+      "Curated packages, drink menus & visual gallery",
+      "High-converting mobile-first quote request flow",
+    ],
+    challenges:
+      "Translating the sensory, boutique hospitality feel of a live mobile espresso cart into a high-converting digital booking experience.",
+    solutions:
+      "Crafted a warm espresso-and-cream visual system with expressive typography, clear event packages, and frictionless quote CTAs.",
+  },
+  {
+    id: "peptide-health-digest",
+    slug: "peptide-health-digest",
+    title: "Peptide Health Digest",
+    tagline: "Evidence-Based Bioactive Peptide Research & Knowledge Platform",
+    description:
+      "Structured biomedical research repository indexing 20+ bioactive peptides, 16+ peer-reviewed clinical studies, pharmacokinetic profiles, reconstitution guides, and an educational dosage calculator.",
+    longDescription:
+      "Peptide Health Digest organizes complex clinical literature, receptor mechanisms, PubMed/DOI-traceable citations, and research guides into an accessible, searchable scientific knowledge graph.",
+    category: "Healthcare & Biotech",
+    tags: ["Next.js", "TypeScript", "Knowledge Graph", "Dosage Calculator", "Clinical Search"],
+    image: "/images/projects/peptide-health-digest.jpg",
+    liveUrl: "https://peptidehealthdigest.com",
+    featured: true,
+    badge: "Biomedical Research",
+    clientName: "Peptide Health Digest",
+    clientLocation: "Global",
+    metrics: [
+      "20+ indexed bioactive peptides & 8 research domains",
+      "16+ clinical studies with PubMed & DOI citations",
+      "Built-in reconstitution & dosage calculator",
+    ],
+    challenges:
+      "Structuring dense clinical studies, molecular pathways, and preparation math so researchers can search and cross-reference data effortlessly.",
+    solutions:
+      "Architected a clean scientific UI with live compound search, categorized research hubs, traceable citations, and an interactive calculator.",
+  },
+  {
+    id: "inspira-peptides",
+    slug: "inspira-peptides",
+    title: "Inspira Peptide Labs",
+    tagline: "USA-Made Research Peptides Catalog, COA Lookup & Admin Portal",
+    description:
+      "Full-featured catalog and operations platform for Inspira Peptide Labs showcasing 95+ research-grade compounds with COA verification lookup, grid/table views, multi-parameter filtering, and an admin dashboard.",
+    longDescription:
+      "Inspira Peptide Labs combines a clean clinical storefront with a full-stack admin dashboard, Certificate of Analysis (COA) lookup, reseller portal, dosage/formulation filters, and cold-ship inventory tracking.",
+    category: "E-Commerce & Research",
+    tags: ["Next.js", "TypeScript", "Admin Dashboard", "COA Lookup", "E-Commerce", "Tailwind CSS"],
+    image: "/images/projects/inspira-peptides.jpg",
+    liveUrl: "https://v0-inspira-peptides.vercel.app",
+    featured: true,
+    badge: "Full-Stack Catalog",
+    clientName: "Inspira Peptide Labs",
+    clientLocation: "United States",
+    metrics: [
+      "95+ research-grade compounds with ≥99% purity",
+      "Interactive COA Lookup & Grid/Table catalog toggle",
+      "Integrated Admin Dashboard & reseller management",
+    ],
+    challenges:
+      "Supporting a large 95+ SKU catalog with technical CAS/sequence search, COA verification, and role-based admin controls in one cohesive app.",
+    solutions:
+      "Built dual Grid/Table browsing, multi-criteria filtering (category, price, dosage, formulation), COA lookup, and a unified admin workspace.",
+  },
+  {
+    id: "sugar-splash",
+    slug: "sugar-splash",
+    title: "Sugar Splash",
+    tagline: "Freshly Squeezed Lemonade Cart Catering in Southern California",
+    description:
+      "Bright, conversion-focused event catering website for Sugar Splash Lemonade Cart serving weddings, birthdays, corporate events, and celebrations across Orange County, Los Angeles, and San Diego.",
+    longDescription:
+      "Sugar Splash showcases handcrafted citrus infusions (classic, strawberry, and honey lemonades), customizable event cart setups, catering packages, galleries, and instant date availability checks.",
+    category: "Hospitality & Events",
+    tags: ["Next.js", "Tailwind CSS", "Event Booking", "Catering UI", "Responsive Web"],
+    image: "/images/projects/sugar-splash.jpg",
+    liveUrl: "https://sugarsplash.vercel.app",
+    featured: false,
+    badge: "Event Catering",
+    clientName: "Sugar Splash Lemonade Cart Catering",
+    clientLocation: "Southern California, USA",
+    metrics: [
+      "Serving Orange County, LA & San Diego events",
+      "Interactive availability check & cart packages",
+      "Vibrant editorial brand storytelling & gallery",
+    ],
+    challenges:
+      "Creating a refreshing, high-energy visual brand that makes event planners want to check availability and book within seconds.",
+    solutions:
+      "Paired crisp serif display typography with sunny citrus accents, clear package breakdowns, and prominent availability CTAs.",
+  },
+  {
+    id: "discount-peptides",
+    slug: "discount-peptides",
+    title: "Discount Peptides",
+    tagline: "Independent Daily Research Peptide Price Comparison Index",
+    description:
+      "Real-time vendor comparison platform tracking 247+ research-use-only peptide listings across vials, nasal sprays, capsules, and oral formulations with daily price checks, watchlists, and verified discount codes.",
+    longDescription:
+      "Discount Peptides brings transparency to the research peptide market with like-for-like vial size normalization, multi-category browsing, supplier directories, price alerts, and saved watchlists.",
+    category: "E-Commerce & Research",
+    tags: ["Next.js", "TypeScript", "Price Index", "Comparison Engine", "Watchlist", "Tailwind CSS"],
+    image: "/images/projects/discount-peptides.jpg",
+    liveUrl: "https://discount-peptides.vercel.app",
+    featured: true,
+    badge: "Live Price Index",
+    clientName: "Discount Peptides",
+    clientLocation: "Global",
+    metrics: [
+      "247+ indexed compounds across 6+ categories",
+      "Daily automated vendor price checks & promo codes",
+      "Saved watchlists, alerts & supplier directory",
+    ],
+    challenges:
+      "Normalizing disparate vendor pricing, vial sizes, and promo codes into a fast, scannable comparison index without visual clutter.",
+    solutions:
+      "Engineered a clean dark emerald index UI with instant category/formulation filtering, live search, watchlists, and transparent methodology pages.",
   },
   {
     id: "signature-outsourcing",
     slug: "signature-outsourcing",
     title: "Signature Outsourcing",
-    tagline: "Offshore Staffing & Remote Engineering Talent BPO",
+    tagline: "Dedicated Offshore Engineering, CAD & Remote Talent in Cebu",
     description:
-      "Corporate offshore staffing and remote talent platform connecting international enterprises with top engineering, quantity surveying, CAD drafting, and structural design professionals in the Philippines.",
+      "Enterprise offshore staffing platform connecting international businesses with top 1% vetted CAD designers, civil engineers, quantity surveyors, and operations specialists backed by Cebu I.T. Park HR and IT management.",
     longDescription:
-      "Signature Outsourcing helps companies scale their technical workforce while cutting costs by up to 75%. The website presents dedicated staffing roles, recruitment workflows, and direct enterprise inquiry funnels.",
+      "Signature Outsourcing helps global companies scale dedicated full-time teams working in their exact local timezone while reducing staffing costs by up to 75%, complete with direct daily reporting and quote scheduling.",
     category: "Enterprise & BPO",
-    tags: ["Responsive Web", "BPO Platform", "Talent Showcase", "Lead Generation", "Tailwind CSS"],
+    tags: ["Next.js", "Tailwind CSS", "Enterprise BPO", "Talent Showcase", "Quote Funnel"],
     image: "/images/projects/signature-outsourcing.jpg",
-    liveUrl: "http://signatureoutsourcing.com/",
-    featured: false,
+    liveUrl: "https://www.signatureoutsourcing.com",
+    featured: true,
     badge: "Enterprise Staffing",
+    clientName: "Signature Outsourcing",
+    clientLocation: "Cebu I.T. Park, Philippines",
     metrics: [
-      "Up to 75% client cost reduction",
-      "Specialized in CAD & Engineering staffing",
-      "Streamlined candidate recruitment funnel",
+      "Up to 75% offshore staffing cost reduction",
+      "Top 1% vetted CAD & civil engineering talent",
+      "Dedicated full-time teams aligned to client timezone",
     ],
     challenges:
-      "Articulating enterprise staffing capabilities and specialized technical roles clearly to international corporate clients.",
+      "Communicating enterprise reliability, timezone alignment, and specialized technical roles clearly to international engineering firms.",
     solutions:
-      "Designed clean modular staffing cards, clear workflow diagrams, and direct contact inquiry channels.",
-  },
-  {
-    id: "global-partners",
-    slug: "global-partners",
-    title: "Global Partners",
-    tagline: "International Real Estate Affiliate & OFW Partner Network",
-    description:
-      "A global affiliate and network platform by Filipino Homes connecting overseas Filipino workers (OFWs) and international property investors with accredited real estate developments and investment partnerships.",
-    longDescription:
-      "Global Partners empowers Filipinos worldwide to participate in real estate brokerage and property investments with dedicated regional chapters, partner resources, and onboarding portals.",
-    category: "Platform & Marketplace",
-    tags: ["React", "Vite", "Affiliate Network", "International Portal", "Tailwind CSS"],
-    image: "/images/projects/global-partners.jpg",
-    liveUrl: "http://globalpartners.ph/",
-    featured: false,
-    badge: "Global Network",
-    metrics: [
-      "Global OFW & partner reach",
-      "Real-time affiliate inquiry handling",
-      "Direct integration with Filipino Homes",
-    ],
-    challenges:
-      "Creating a unified platform for agents and partners dispersed across multiple international time zones.",
-    solutions:
-      "Built a modern, lightweight single-page application with instant asset delivery and streamlined registration.",
-  },
-  {
-    id: "barako-brews",
-    slug: "barako-brews",
-    title: "Barako Brews",
-    tagline: "Artisanal Philippine Craft Beer & Brewery Showcase",
-    description:
-      "A distinct digital brand experience for Barako Brews, celebrating authentic Philippine craft beer brewing, local ingredients, and brewery newsletter community updates.",
-    longDescription:
-      "A vibrant brand website capturing the artisanal spirit of craft beer in the Philippines with high-impact typography, brewery storytelling, and community newsletter registration.",
-    category: "E-Commerce & Brand",
-    tags: ["Brand Experience", "E-Commerce", "Digital Storytelling", "Responsive Layout"],
-    image: "/images/projects/barako-brews.jpg",
-    liveUrl: "https://barakobrews.com",
-    featured: false,
-    badge: "Craft Beverage",
-    metrics: [
-      "Authentic Philippine brand identity",
-      "Integrated community newsletter",
-      "Optimized mobile browsing experience",
-    ],
-    challenges:
-      "Establishing an unmistakable craft brand identity online that translates the sensory experience of craft brewing.",
-    solutions:
-      "Implemented rich serif typography (Playfair Display), bold artisanal color palettes, and responsive storytelling sections.",
+      "Built a high-impact dark corporate interface with interactive role showcases, clear onboarding steps, and instant quote/call scheduling.",
   },
 ];
 

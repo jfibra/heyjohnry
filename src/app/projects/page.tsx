@@ -85,8 +85,9 @@ export default function ProjectsPage() {
                       }
                       alt={project.title}
                       fill
+                      quality={90}
                       className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 480px"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
 

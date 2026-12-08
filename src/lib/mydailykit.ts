@@ -113,7 +113,7 @@ export const ROUTE_SEO_DEFAULTS: Record<
   "/projects": {
     title: "Client Projects & Case Studies | HeyJohnry",
     description:
-      "Browse 8 live client case studies across logistics, Philippine real estate, healthcare, and fintech—complete with architecture breakdowns.",
+      "Browse 10 live client case studies across healthcare, biotech e-commerce, BPO staffing, event catering, and heavy equipment rentals.",
   },
   "/tools": {
     title: "10 Free Browser Utilities for Developers & Creators | HeyJohnry",
