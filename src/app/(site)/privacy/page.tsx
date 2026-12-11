@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import { PageBanner } from "@/components/mystory/MyStoryUI";
+import { getPublicSettings } from "@/lib/content/public";
+import { buildNextMetadata } from "@/lib/mydailykit";
+import { siteConfig } from "@/data/siteConfig";
+import { AnalyticsPreference } from "./AnalyticsPreference";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildNextMetadata("/privacy", {
+    fallback: {
+      title: "Privacy & Analytics | HeyJohnry",
+      description: "What heyjohnry.com collects, why, how long it is kept, and how to opt out.",
+    },
+  });
+}
+
+const H2 = "font-display text-xl sm:text-2xl font-bold uppercase text-white pt-4";
+
+export default async function PrivacyPage() {
+  const analytics = await getPublicSettings("analytics");
+  const retentionMonths = Math.max(1, Math.round(analytics.raw_retention_days / 30));
+
+  return (
+    <div className="bg-[#0d0d0d] min-h-screen">
+      <PageBanner
+        title="PRIVACY"
+        subtitle="What this site collects, why, and how to opt out."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Privacy" }]}
+      />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-6 text-sm sm:text-base leading-relaxed text-[#b4b8bb]">
+        <AnalyticsPreference respectGpc={analytics.respect_gpc} />
+
+        <h2 className={H2}>First-party analytics</h2>
+        <p>
+          To understand which pages and tools are useful, this site records anonymous, first-party usage data on its own
+          servers. {analytics.enabled ? "It is currently enabled." : "It is currently disabled."} It does not use cookies,
+          advertising identifiers or fingerprinting, and it never stores your IP address.
+        </p>
+        <ul className="list-disc pl-6 space-y-2 marker:text-[#e40a2d]">
+          <li>A random visitor ID and session ID kept in your browser&apos;s local storage (delete them any time by clearing site data).</li>
+          <li>Pages viewed (without query strings), time on page and scroll depth.</li>
+          <li>Clicks on contact links, calls to action, outbound links and tool buttons — never what you type.</li>
+          <li>Country and region supplied by the hosting network, device type, browser, operating system, screen size and language.</li>
+          <li>The referring website and campaign (UTM) tags, and page-speed measurements (Core Web Vitals).</li>
+          <li>Anonymous JavaScript error reports with personal data removed.</li>
+        </ul>
+        <p>
+          The free tools run in your browser. Text you enter, passwords you generate and files you upload are not sent to
+          or stored by the analytics system.
+        </p>
+        <p>
+          Detailed records are kept for about {retentionMonths} months and then deleted; only aggregated daily totals are
+          kept after that. {analytics.respect_gpc ? "Global Privacy Control and Do Not Track signals are honoured." : ""}
+        </p>
+
+        <h2 className={H2}>Contact form</h2>
+        <p>
+          When you send an inquiry, the details you enter (name, email, optional phone, company, budget, timeline and
+          message) are stored so I can reply and manage the project. If you were browsing with analytics enabled, the
+          inquiry is linked to that anonymous visit (for example, which page you arrived on). Inquiries are never sold or
+          shared for marketing.
+        </p>
+
+        <h2 className={H2}>Google Tag Manager</h2>
+        <p>
+          This site also loads Google Tag Manager, which may set Google cookies according to Google&apos;s own policies.
+          You can block it with your browser&apos;s tracking protection or an extension without affecting the site.
+        </p>
+
+        <h2 className={H2}>Your requests</h2>
+        <p>
+          To access or delete inquiry data you submitted, email{" "}
+          <a className="text-[#e40a2d] underline underline-offset-2 hover:text-white" href={`mailto:${siteConfig.email}`}>
+            {siteConfig.email}
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  );
+}

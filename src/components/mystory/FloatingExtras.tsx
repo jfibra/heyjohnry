@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, CheckCircle2, Loader2 } from "lucide-react";
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
 /**
  * Subtle dual-ring crimson cursor on desktop fine-pointer devices only
@@ -10,15 +11,12 @@ import { MessageSquare, X, Send, CheckCircle2, Loader2 } from "lucide-react";
 export function CustomCursor() {
   const outerRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
-  const [enabled, setEnabled] = useState(false);
+  const fine = useMediaQuery("(pointer: fine)");
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const enabled = fine && !reduced;
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) return;
-
-    setEnabled(true);
+    if (!enabled) return;
 
     let rafId = 0;
     let mouseX = -100;
@@ -72,7 +70,7 @@ export function CustomCursor() {
       window.removeEventListener("mouseup", onUp);
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [enabled]);
 
   if (!enabled) return null;
 

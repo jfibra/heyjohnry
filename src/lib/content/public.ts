@@ -1,0 +1,475 @@
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { getSupabasePublic } from "@/lib/supabase/public";
+import { SUPABASE_URL } from "@/lib/supabase/env";
+import { CONTENT_TAGS } from "./tags";
+import { SETTINGS_DEFAULTS, withDefaults } from "./defaults";
+import { projects as staticProjects, type Project } from "@/data/projects";
+import { initialNewsPosts, type NewsPost } from "@/data/news";
+import { toolsList, type ToolItem } from "@/data/tools";
+import { experiences as staticExperiences, type ExperienceItem } from "@/data/experience";
+import { skillGroups as staticSkillGroups, type SkillGroup, type SkillItem } from "@/data/skills";
+import { servicesList, type ServiceItem } from "@/data/services";
+import { homepageFaqs } from "@/data/faqs";
+import { homepageSkillBars } from "@/data/homepage";
+import { localDateString } from "@/lib/studio/date-range";
+import type {
+  BlogPost,
+  DeveloperTool,
+  Experience,
+  Faq,
+  PortfolioProject,
+  ProjectImage,
+  SeoPage,
+  Service,
+  SettingsKey,
+  SettingsMap,
+  Skill,
+  SkillCategory,
+  Testimonial,
+} from "@/lib/studio/types";
+
+/**
+ * Public website content, read from Supabase with the publishable key (RLS:
+ * published rows only), cached with tags so Studio edits appear immediately.
+ * If the database is unreachable the bundled static content is served
+ * instead, so the public site never breaks.
+ */
+
+const REVALIDATE_SECONDS = 3600;
+
+class ContentUnavailable extends Error {}
+
+function client() {
+  const supabase = getSupabasePublic();
+  if (!supabase) throw new ContentUnavailable("Supabase is not configured");
+  return supabase;
+}
+
+async function cached<T>(
+  keyParts: string[],
+  tags: string[],
+  fetcher: () => Promise<T>,
+  fallback: () => T,
+  revalidate = REVALIDATE_SECONDS
+): Promise<T> {
+  try {
+    return await unstable_cache(fetcher, ["public-content", ...keyParts], { tags, revalidate })();
+  } catch (err) {
+    if (!(err instanceof ContentUnavailable)) {
+      console.warn(`[content] ${keyParts.join(":")} unavailable, serving bundled content:`, err instanceof Error ? err.message : err);
+    }
+    return fallback();
+  }
+}
+
+function check<T>(result: { data: T | null; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return (result.data ?? ([] as unknown)) as T;
+}
+
+// ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+const storageHost = (() => {
+  try {
+    return SUPABASE_URL ? new URL(SUPABASE_URL).hostname : null;
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * Returns `value` when next/image can render it (a site path or a Supabase
+ * Storage public URL — the only remote host in next.config.ts), otherwise
+ * `fallback`. Guards public pages against unusable CMS image URLs.
+ */
+export function safePublicImage(value: unknown, fallback: string): string;
+export function safePublicImage(value: unknown, fallback: null): string | null;
+export function safePublicImage(value: unknown, fallback: string | null): string | null {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  const url = value.trim();
+  if (url.startsWith("/") && !url.startsWith("//")) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" && parsed.hostname === storageHost && parsed.pathname.startsWith("/storage/v1/object/public/")) {
+      return url;
+    }
+  } catch {
+    // not a URL
+  }
+  return fallback;
+}
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+export async function getPublicSettings<K extends SettingsKey>(key: K): Promise<SettingsMap[K]> {
+  return cached(
+    ["settings", key],
+    [CONTENT_TAGS.settings],
+    async () => {
+      const row = check(await client().from("site_settings").select("value").eq("key", key).maybeSingle()) as { value: unknown } | null;
+      return withDefaults(key, row?.value);
+    },
+    () => SETTINGS_DEFAULTS[key]
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Portfolio
+// ---------------------------------------------------------------------------
+export interface PublicProject extends Project {
+  gallery: { url: string; alt: string | null; caption: string | null }[];
+  caseStudy?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImage?: string;
+  updatedAt?: string;
+}
+
+function mapProject(row: PortfolioProject & { project_images?: ProjectImage[] }): PublicProject {
+  return {
+    id: row.legacy_id || row.id,
+    slug: row.slug,
+    title: row.title,
+    tagline: row.tagline,
+    description: row.description,
+    longDescription: row.long_description ?? undefined,
+    category: row.category,
+    tags: row.tags ?? [],
+    image: row.thumbnail_url || `/images/projects/${row.slug}.jpg`,
+    liveUrl: row.live_url ?? "",
+    githubUrl: row.github_url ?? undefined,
+    featured: row.is_featured,
+    badge: row.badge ?? undefined,
+    clientName: row.client_name ?? undefined,
+    clientLocation: row.client_location ?? undefined,
+    metrics: row.metrics ?? [],
+    challenges: row.challenges ?? undefined,
+    solutions: row.solutions ?? undefined,
+    caseStudy: row.case_study ?? undefined,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
+    ogImage: row.og_image_url ?? undefined,
+    updatedAt: row.updated_at,
+    gallery: (row.project_images ?? [])
+      .slice()
+      .sort((a, b) => a.display_order - b.display_order)
+      .map((img) => ({ url: img.url, alt: img.alt, caption: img.caption })),
+  };
+}
+
+const staticProjectList = (): PublicProject[] => staticProjects.map((p) => ({ ...p, gallery: [] }));
+
+export async function getPublishedProjects(): Promise<PublicProject[]> {
+  return cached(
+    ["projects"],
+    [CONTENT_TAGS.projects],
+    async () => {
+      const rows = check(
+        await client()
+          .from("projects")
+          .select("*, project_images(*)")
+          .eq("status", "published")
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: true })
+      ) as (PortfolioProject & { project_images: ProjectImage[] })[];
+      return rows.map(mapProject);
+    },
+    staticProjectList
+  );
+}
+
+export async function getProjectBySlug(slug: string): Promise<PublicProject | null> {
+  const list = await getPublishedProjects();
+  return list.find((p) => p.slug === slug) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Blog
+// ---------------------------------------------------------------------------
+export interface PublicPost extends NewsPost {
+  seoTitle?: string;
+  seoDescription?: string;
+  updatedAt?: string;
+  publishedAtIso?: string;
+}
+
+type PostRow = BlogPost & {
+  blog_categories: { name: string; slug: string } | null;
+  blog_post_tags: { blog_tags: { name: string } | null }[];
+};
+
+function mapPost(row: PostRow): PublicPost {
+  const minutes = row.reading_time_minutes ?? Math.max(1, Math.round(row.content.split(/\s+/).length / 220));
+  return {
+    id: row.legacy_id || row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    content: row.content,
+    category: row.blog_categories?.name ?? "Engineering",
+    tags: (row.blog_post_tags ?? []).map((t) => t.blog_tags?.name).filter((t): t is string => Boolean(t)),
+    author: row.author_name,
+    readingTime: `${minutes} min read`,
+    publishedAt: row.published_at ? localDateString(new Date(row.published_at)) : "",
+    publishedAtIso: row.published_at ?? undefined,
+    coverImage: row.cover_image_url ?? undefined,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function getPublishedPosts(): Promise<PublicPost[]> {
+  return cached(
+    ["posts"],
+    [CONTENT_TAGS.posts],
+    async () => {
+      const rows = check(
+        await client()
+          .from("blog_posts")
+          .select("*, blog_categories(name, slug), blog_post_tags(blog_tags(name))")
+          .eq("status", "published")
+          .lte("published_at", new Date().toISOString())
+          .order("published_at", { ascending: false })
+      ) as PostRow[];
+      return rows.map(mapPost);
+    },
+    () => initialNewsPosts,
+    // Short revalidation so scheduled posts appear close to their publish time
+    300
+  );
+}
+
+export async function getPostBySlug(slug: string): Promise<PublicPost | null> {
+  const posts = await getPublishedPosts();
+  return posts.find((p) => p.slug === slug) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Developer tools directory
+// ---------------------------------------------------------------------------
+export async function getPublishedTools(): Promise<ToolItem[]> {
+  return cached(
+    ["tools"],
+    [CONTENT_TAGS.tools],
+    async () => {
+      const rows = check(
+        await client().from("developer_tools").select("*").eq("status", "published").order("display_order")
+      ) as DeveloperTool[];
+      return rows.map((t) => ({
+        id: t.slug,
+        slug: t.slug,
+        name: t.name,
+        description: t.description,
+        category: t.category,
+        iconName: t.icon_name,
+        popular: t.is_featured,
+        newTool: t.is_new,
+        badge: t.badge ?? undefined,
+        tags: t.tags ?? [],
+        url: t.url ?? undefined,
+      }));
+    },
+    () => toolsList
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Services, FAQs, testimonials
+// ---------------------------------------------------------------------------
+export interface PublicService extends ServiceItem {
+  summary?: string | null;
+  priceLabel?: string | null;
+  isFeatured?: boolean;
+  ctaLabel?: string | null;
+  ctaHref?: string | null;
+}
+
+export async function getPublishedServices(): Promise<PublicService[]> {
+  return cached(
+    ["services"],
+    [CONTENT_TAGS.services],
+    async () => {
+      // Explicit columns: the public key may only read these (price_label is
+      // private; public_price_label is filled only when pricing is shown).
+      const rows = check(
+        await client()
+          .from("services")
+          .select("slug, title, icon, badge, description, outcomes, summary, public_price_label, is_featured, cta_label, cta_href")
+          .eq("status", "published")
+          .order("display_order")
+      ) as (Pick<Service, "slug" | "title" | "icon" | "badge" | "description" | "outcomes" | "summary" | "is_featured" | "cta_label" | "cta_href"> & {
+        public_price_label: string | null;
+      })[];
+      return rows.map((s) => ({
+        slug: s.slug,
+        title: s.title,
+        icon: s.icon,
+        badge: s.badge,
+        description: s.description,
+        outcomes: s.outcomes ?? [],
+        summary: s.summary,
+        priceLabel: s.public_price_label,
+        isFeatured: s.is_featured,
+        ctaLabel: s.cta_label,
+        ctaHref: s.cta_href,
+      }));
+    },
+    () => servicesList
+  );
+}
+
+export async function getPublishedFaqs(placement = "homepage"): Promise<{ q: string; a: string }[]> {
+  return cached(
+    ["faqs", placement],
+    [CONTENT_TAGS.faqs],
+    async () => {
+      const rows = check(
+        await client().from("faqs").select("*").eq("status", "published").eq("placement", placement).order("display_order")
+      ) as Faq[];
+      return rows.map((f) => ({ q: f.question, a: f.answer }));
+    },
+    () => (placement === "homepage" ? homepageFaqs : [])
+  );
+}
+
+export interface PublicTestimonial {
+  id: string;
+  clientName: string;
+  clientTitle: string | null;
+  company: string | null;
+  content: string;
+  avatarUrl: string | null;
+  rating: number | null;
+  isFeatured: boolean;
+}
+
+export async function getPublishedTestimonials(): Promise<PublicTestimonial[]> {
+  return cached(
+    ["testimonials"],
+    [CONTENT_TAGS.testimonials],
+    async () => {
+      const rows = check(
+        await client()
+          .from("testimonials")
+          .select("*")
+          .eq("status", "published")
+          .order("is_featured", { ascending: false })
+          .order("display_order")
+      ) as Testimonial[];
+      return rows.map((t) => ({
+        id: t.id,
+        clientName: t.client_name,
+        clientTitle: t.client_title,
+        company: t.company,
+        content: t.content,
+        avatarUrl: t.avatar_url,
+        rating: t.rating,
+        isFeatured: t.is_featured,
+      }));
+    },
+    () => []
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Skills & experience
+// ---------------------------------------------------------------------------
+export type PublicSkillGroup = Omit<SkillGroup, "skills"> & { skills: (SkillItem & { percent?: number })[] };
+
+export interface PublicSkills {
+  /** About page groups (`percent` is set when Studio stores a proficiency) */
+  groups: PublicSkillGroup[];
+  /** Homepage skill bars */
+  bars: { name: string; percent: number }[];
+}
+
+const LEVEL_PERCENT: Record<string, number> = { Specialized: 94, Advanced: 92, Proficient: 85, Intermediate: 72 };
+
+export async function getPublicSkills(): Promise<PublicSkills> {
+  return cached(
+    ["skills"],
+    [CONTENT_TAGS.skills],
+    async () => {
+      const rows = check(
+        await client().from("skill_categories").select("*, skills(*)").eq("is_visible", true).order("display_order")
+      ) as (SkillCategory & { skills: Skill[] })[];
+      const sorted = (skills: Skill[]) => skills.filter((s) => s.is_visible).sort((a, b) => a.display_order - b.display_order);
+      return {
+        groups: rows
+          .filter((c) => c.placement !== "homepage")
+          .map((c) => ({
+            category: c.name,
+            description: c.description ?? "",
+            color: c.color ?? "",
+            skills: sorted(c.skills ?? []).map((s) => ({
+              name: s.name,
+              level: (["Advanced", "Proficient", "Specialized"].includes(s.level) ? s.level : "Proficient") as "Advanced" | "Proficient" | "Specialized",
+              iconName: s.icon ?? "Code2",
+              highlight: s.is_highlighted,
+              ...(s.proficiency !== null && s.proficiency !== undefined ? { percent: s.proficiency } : {}),
+            })),
+          })),
+        bars: rows
+          .filter((c) => c.placement !== "about")
+          .flatMap((c) => sorted(c.skills ?? []))
+          .map((s) => ({ name: s.name, percent: s.proficiency ?? LEVEL_PERCENT[s.level] ?? 85 })),
+      };
+    },
+    () => ({ groups: staticSkillGroups, bars: homepageSkillBars })
+  );
+}
+
+export async function getPublicExperiences(): Promise<ExperienceItem[]> {
+  return cached(
+    ["experiences"],
+    [CONTENT_TAGS.experiences],
+    async () => {
+      const rows = check(
+        await client().from("experiences").select("*").eq("is_visible", true).order("display_order")
+      ) as Experience[];
+      return rows.map((e) => ({
+        id: e.legacy_id || e.id,
+        role: e.role,
+        organization: e.organization,
+        period: e.period,
+        location: e.location ?? "",
+        description: e.description ?? "",
+        achievements: e.achievements ?? [],
+        skills: e.skills ?? [],
+        type: (["Full-time", "Contract / Freelance", "Open Source"].includes(e.employment_type)
+          ? e.employment_type
+          : "Full-time") as ExperienceItem["type"],
+      }));
+    },
+    () => staticExperiences
+  );
+}
+
+// ---------------------------------------------------------------------------
+// SEO overrides (Studio → SEO Management), layered over MyDailyKit
+// ---------------------------------------------------------------------------
+export async function getSeoOverrides(): Promise<SeoPage[]> {
+  return cached(
+    ["seo-pages"],
+    [CONTENT_TAGS.seo],
+    async () =>
+      check(
+        await client()
+          .from("seo_pages")
+          .select(
+            "id, path, title, description, og_title, og_description, og_image_url, canonical_url, robots_index, robots_follow, include_in_sitemap, sitemap_priority, change_frequency, created_at, updated_at"
+          )
+      ) as SeoPage[],
+    () => []
+  );
+}
+
+export async function getSeoOverride(path: string): Promise<SeoPage | null> {
+  const normalized = path === "/" ? "/" : path.replace(/\/+$/, "");
+  const all = await getSeoOverrides();
+  return all.find((p) => p.path === normalized) ?? null;
+}

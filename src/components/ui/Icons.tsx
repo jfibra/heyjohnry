@@ -3,7 +3,7 @@ import React from "react";
 export function GithubIcon({ className = "w-5 h-5", ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
@@ -17,7 +17,7 @@ export function GithubIcon({ className = "w-5 h-5", ...props }: React.SVGProps<S
 export function LinkedinIcon({ className = "w-5 h-5", ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
@@ -31,7 +31,7 @@ export function LinkedinIcon({ className = "w-5 h-5", ...props }: React.SVGProps
 export function TwitterXIcon({ className = "w-5 h-5", ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}

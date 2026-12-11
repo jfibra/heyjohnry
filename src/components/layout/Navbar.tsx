@@ -62,12 +62,14 @@ export function Navbar() {
     };
   }, [mobileDrawerOpen, infoDrawerOpen]);
 
-  // Close mobile drawer on route change
-  useEffect(() => {
+  // Close drawers on route change (state reset during render, not in an effect)
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setMobileDrawerOpen(false);
     setInfoDrawerOpen(false);
     setDesktopToolsOpen(false);
-  }, [pathname]);
+  }
 
   const isRouteActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);

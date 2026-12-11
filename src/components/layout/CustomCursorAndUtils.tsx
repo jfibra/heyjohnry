@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, Mail, Phone, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
 export function CustomCursorAndUtils() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -14,13 +15,10 @@ export function CustomCursorAndUtils() {
   // Desktop custom dual-ring cursor refs
   const ringRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
-  const [isPointerFine, setIsPointerFine] = useState(false);
+  const isPointerFine = useMediaQuery("(pointer: fine)");
   const [isHoveringLink, setIsHoveringLink] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
-    setIsPointerFine(mq.matches);
-
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       const docHeight =

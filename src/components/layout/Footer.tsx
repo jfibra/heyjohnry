@@ -171,7 +171,14 @@ export function Footer() {
                 Projects
               </Link>
               <Link
+                href="/privacy"
+                className="text-white/80 hover:text-[#e40a2d] transition-colors"
+              >
+                Privacy
+              </Link>
+              <Link
                 href="/contact"
+                data-track="hire_me_click"
                 className="text-[#e40a2d] hover:text-white transition-colors"
               >
                 Hire Me

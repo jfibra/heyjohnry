@@ -1,6 +1,13 @@
 import type { MetadataRoute } from "next";
 import { fetchMyDailyKitRobots } from "@/lib/mydailykit";
 
+/** The private admin (HeyJohnry Studio) is never crawled. */
+const ALWAYS_DISALLOW = ["/studio"];
+
+function withPrivatePaths(paths: string[]): string[] {
+  return [...paths, ...ALWAYS_DISALLOW.filter((p) => !paths.includes(p))];
+}
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const remoteText = await fetchMyDailyKitRobots();
 
@@ -29,7 +36,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       rules: {
         userAgent: "*",
         allow: allow.length > 0 ? allow : "/",
-        ...(disallow.length > 0 ? { disallow } : { disallow: ["/api/"] }),
+        disallow: withPrivatePaths(disallow.length > 0 ? disallow : ["/api/"]),
       },
       sitemap: sitemapUrl,
     };
@@ -39,7 +46,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/"],
+      disallow: withPrivatePaths(["/api/"]),
     },
     sitemap: "https://heyjohnry.com/sitemap.xml",
   };

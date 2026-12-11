@@ -1,10 +1,13 @@
+import "server-only";
 import { S3Client, PutObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 
+// Credentials come from the environment only. (Earlier versions of this file
+// contained a hard-coded fallback key pair — rotate those keys in Supabase.)
 const bucketName = process.env.S3_BUCKET_NAME || "heyjohnry";
-const endpoint = process.env.S3_ENDPOINT || "https://aatnogirkheaivvtheva.storage.supabase.co/storage/v1/s3";
+const endpoint = process.env.S3_ENDPOINT || "";
 const region = process.env.S3_REGION || "ap-southeast-2";
-const accessKeyId = process.env.S3_ACCESS_KEY_ID || "cc7d2e5f7f22ec868f26739409dc2868";
-const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY || "16853bccee0687c1d8aa814476ebef17115a9970ca83cfd1eef8472bd910d71c";
+const accessKeyId = process.env.S3_ACCESS_KEY_ID || "";
+const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY || "";
 
 export const s3Client = new S3Client({
   region,
@@ -51,6 +54,6 @@ export async function listS3Objects(prefix?: string) {
  * Generate public URL for an asset in Supabase storage
  */
 export function getPublicStorageUrl(key: string): string {
-  const baseUrl = process.env.NEXT_PUBLIC_STORAGE_URL || "https://aatnogirkheaivvtheva.supabase.co/storage/v1/object/public/heyjohnry";
+  const baseUrl = process.env.NEXT_PUBLIC_STORAGE_URL || "";
   return `${baseUrl}/${key}`;
 }

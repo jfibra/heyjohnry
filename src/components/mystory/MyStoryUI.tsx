@@ -56,7 +56,7 @@ export function FollowUsStrip() {
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center gap-2.5 mb-2">
             <span className="w-8 h-[2px] bg-[#e40a2d]" />
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#e40a2d]">
+            <span className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
               CONNECT WITH ME
             </span>
             <span className="w-8 h-[2px] bg-[#e40a2d]" />

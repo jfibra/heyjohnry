@@ -1,21 +1,6 @@
-import type { Metadata, Viewport } from "next";
-import Script from "next/script";
-import { Oswald, Lato, Geist_Mono } from "next/font/google";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { PageTransition } from "@/components/mystory/MotionPrimitives";
-import {
-  CustomCursor,
-  ScrollToTopBar,
-  QuickChatWidget,
-} from "@/components/mystory/FloatingExtras";
-import {
-  buildNextMetadata,
-  buildNextViewport,
-  getOrganizationJsonLd,
-  getPageStructuredData,
-  resolveSeo,
-} from "@/lib/mydailykit";
+import type { Metadata } from "next";
+import { Oswald, Lato, Geist_Mono, Inter, Outfit } from "next/font/google";
+import { siteConfig } from "@/data/siteConfig";
 import "./globals.css";
 
 const oswald = Oswald({
@@ -38,79 +23,42 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildNextMetadata("/");
-}
+// Inter + Outfit are used by HeyJohnry Studio only; `preload: false` keeps them off public pages.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
 
-export async function generateViewport(): Promise<Viewport> {
-  return buildNextViewport("/");
-}
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
 
-export default async function RootLayout({
+// Site-wide SEO metadata lives in `(site)/layout.tsx`; the Studio sets its own.
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+};
+
+/**
+ * Root shell shared by the public website and HeyJohnry Studio. Each area
+ * brings its own chrome (navigation, analytics, fonts) through its layout.
+ */
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const rootSeo = await resolveSeo("/");
-  const jsonLdItems = [
-    getOrganizationJsonLd(rootSeo),
-    ...getPageStructuredData("/", rootSeo),
-  ];
-
   return (
     <html
-      lang={rootSeo.locale || "en"}
-      className={`${oswald.variable} ${lato.variable} ${geistMono.variable} h-full antialiased dark scroll-smooth`}
+      lang="en"
+      className={`${oswald.variable} ${lato.variable} ${geistMono.variable} ${inter.variable} ${outfit.variable} h-full antialiased dark scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-[#0d0d0d] text-[#878c8f] selection:bg-[#e40a2d] selection:text-white relative">
-        {/* Google Tag Manager & Google Analytics (gtag / dataLayer) */}
-        <Script id="gtm-datalayer-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){window.dataLayer.push(arguments);}
-            gtag('js', new Date());
-            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-          `}
-        </Script>
-        <Script
-          id="gtm-5rmg9kqc"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-5RMG9KQC"
-          strategy="afterInteractive"
-        />
-        <Script
-          id="gtm-p3d6lcrq"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-P3D6LCRQ"
-          strategy="afterInteractive"
-        />
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5RMG9KQC"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-P3D6LCRQ"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
-        {jsonLdItems.map((schema, idx) => (
-          <script
-            key={idx}
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-          />
-        ))}
-        <CustomCursor />
-        <Navbar />
-        <main className="flex-1 relative z-10">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <Footer />
-        <ScrollToTopBar />
-        <QuickChatWidget />
+        {children}
       </body>
     </html>
   );

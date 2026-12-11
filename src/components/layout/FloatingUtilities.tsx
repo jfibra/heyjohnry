@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Mail, Phone, ArrowUpRight, Send } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
+import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
 export function FloatingUtilities() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -13,12 +14,9 @@ export function FloatingUtilities() {
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [cursorHover, setCursorHover] = useState(false);
   const [cursorPressed, setCursorPressed] = useState(false);
-  const [isFinePointer, setIsFinePointer] = useState(false);
+  const isFinePointer = useMediaQuery("(pointer: fine)");
 
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
-    setIsFinePointer(mq.matches);
-
     const handleScroll = () => {
       const scrollTop = window.scrollY;
       const docHeight =

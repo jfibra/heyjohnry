@@ -9,6 +9,8 @@ export interface ToolItem {
   newTool?: boolean;
   badge?: string;
   tags: string[];
+  /** Optional external URL (defaults to /tools/{slug}) */
+  url?: string;
 }
 
 export const toolCategories = [

@@ -1,0 +1,230 @@
+import HomeClient, {
+  type HomeClientProps,
+  type HomeExperience,
+  type HomePost,
+  type HomeProject,
+  type HomeTestimonial,
+  type HomeTool,
+} from "./HomeClient";
+import {
+  getPublicExperiences,
+  getPublicSettings,
+  getPublicSkills,
+  getPublishedFaqs,
+  getPublishedPosts,
+  getPublishedProjects,
+  getPublishedTestimonials,
+  getPublishedTools,
+  safePublicImage as safeImage,
+} from "@/lib/content/public";
+import { homepageContent } from "@/data/homepage";
+import { ContentIcon } from "./content-icons";
+import type { HomepageSettings } from "@/lib/studio/types";
+import {
+  HOME_SECTION_KEYS,
+  type HomeSectionKey,
+} from "@/components/studio/cms/site/options";
+
+/**
+ * Homepage. Content comes from HeyJohnry Studio (site_settings.homepage and
+ * the CMS tables) through the cached loaders in `@/lib/content/public`, which
+ * fall back to the bundled content in `src/data` when the database is
+ * unavailable. Any missing or malformed setting falls back field by field.
+ * Metadata for "/" is produced by `(site)/layout.tsx`.
+ */
+
+const text = (value: unknown, fallback: string): string =>
+  typeof value === "string" && value.trim() ? value : fallback;
+
+function list<T>(
+  value: unknown,
+  fallback: T[],
+  pick: (item: Record<string, unknown>) => T | null
+): T[] {
+  if (!Array.isArray(value)) return fallback;
+  const items = value
+    .filter((v): v is Record<string, unknown> => !!v && typeof v === "object")
+    .map(pick)
+    .filter((v): v is T => v !== null);
+  return items.length > 0 ? items : fallback;
+}
+
+const strings = (value: unknown, fallback: string[]): string[] => {
+  if (!Array.isArray(value)) return fallback;
+  const items = value.filter(
+    (v): v is string => typeof v === "string" && v.trim().length > 0
+  );
+  return items.length > 0 ? items : fallback;
+};
+
+const link = (value: unknown, fallback: { label: string; href: string }) => {
+  const v = (value ?? {}) as { label?: unknown; href?: unknown };
+  return { label: text(v.label, fallback.label), href: text(v.href, fallback.href) };
+};
+
+function resolveContent(stored: HomepageSettings): HomepageSettings {
+  const d = homepageContent;
+  return {
+    hero_badge: text(stored.hero_badge, d.hero_badge),
+    hero_title: text(stored.hero_title, d.hero_title),
+    hero_role: text(stored.hero_role, d.hero_role),
+    hero_description: text(stored.hero_description, d.hero_description),
+    hero_image: safeImage(stored.hero_image, d.hero_image),
+    hero_image_alt: text(stored.hero_image_alt, d.hero_image_alt),
+    hero_location_label: text(stored.hero_location_label, d.hero_location_label),
+    cta_primary: link(stored.cta_primary, d.cta_primary),
+    cta_secondary: link(stored.cta_secondary, d.cta_secondary),
+    marquee_items: strings(stored.marquee_items, d.marquee_items),
+    about_eyebrow: text(stored.about_eyebrow, d.about_eyebrow),
+    about_title: text(stored.about_title, d.about_title),
+    about_description: text(stored.about_description, d.about_description),
+    about_body: text(stored.about_body, d.about_body),
+    personal_info: list(stored.personal_info, d.personal_info, (i) =>
+      typeof i.label === "string" && typeof i.value === "string"
+        ? { label: i.label, value: i.value }
+        : null
+    ),
+    stats: list(stored.stats, d.stats, (i) => {
+      const value = Number(i.value);
+      return Number.isFinite(value) && typeof i.label === "string"
+        ? { value, suffix: typeof i.suffix === "string" ? i.suffix : "", label: i.label }
+        : null;
+    }),
+    service_highlights: list(stored.service_highlights, d.service_highlights, (i) =>
+      typeof i.title === "string"
+        ? {
+            title: i.title,
+            icon: typeof i.icon === "string" ? i.icon : "LayoutDashboard",
+            description: typeof i.description === "string" ? i.description : "",
+            href: text(i.href, "/services"),
+          }
+        : null
+    ),
+    capability_milestones: list(stored.capability_milestones, d.capability_milestones, (i) =>
+      typeof i.title === "string"
+        ? {
+            title: i.title,
+            subtitle: typeof i.subtitle === "string" ? i.subtitle : "",
+            description: typeof i.description === "string" ? i.description : "",
+          }
+        : null
+    ),
+    client_platforms: strings(stored.client_platforms, d.client_platforms),
+    featured_project_slugs: strings(stored.featured_project_slugs, []),
+  };
+}
+
+export default async function HomePage() {
+  const [
+    stored,
+    projects,
+    posts,
+    tools,
+    skills,
+    faqs,
+    experiences,
+    testimonials,
+  ] = await Promise.all([
+    getPublicSettings("homepage"),
+    getPublishedProjects(),
+    getPublishedPosts(),
+    getPublishedTools(),
+    getPublicSkills(),
+    getPublishedFaqs("homepage"),
+    getPublicExperiences(),
+    getPublishedTestimonials(),
+  ]);
+
+  const content = resolveContent(stored);
+  const hiddenRaw = (stored as HomepageSettings & { hidden_sections?: unknown })
+    .hidden_sections;
+  const hiddenSections = (Array.isArray(hiddenRaw) ? hiddenRaw : []).filter(
+    (key): key is HomeSectionKey =>
+      (HOME_SECTION_KEYS as string[]).includes(key as string)
+  );
+
+  // Carousel: the slugs picked in Studio (in that order), otherwise every
+  // published project in portfolio order.
+  const bySlug = new Map(projects.map((p) => [p.slug, p]));
+  const picked = content.featured_project_slugs
+    .map((slug) => bySlug.get(slug))
+    .filter((p): p is (typeof projects)[number] => Boolean(p));
+  const carousel: HomeProject[] = (picked.length > 0 ? picked : projects).map(
+    (p) => ({
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      tagline: p.tagline,
+      image: safeImage(p.image, `/images/projects/${p.slug}.jpg`),
+      liveUrl: p.liveUrl,
+      category: p.category,
+      badge: p.badge,
+      tags: p.tags,
+    })
+  );
+
+  // Tools spotlight: featured tools first, four cards.
+  const spotlight: HomeTool[] = [
+    ...tools.filter((t) => t.popular),
+    ...tools.filter((t) => !t.popular),
+  ]
+    .slice(0, 4)
+    .map((t) => ({
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      description: t.description,
+      icon: <ContentIcon name={t.iconName} className="w-5 h-5" />,
+      badge: t.badge,
+      href: t.url || `/tools/${t.slug}`,
+    }));
+
+  const latestPosts: HomePost[] = posts.slice(0, 3).map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    excerpt: p.excerpt,
+    category: p.category,
+    publishedAt: p.publishedAt,
+    author: p.author,
+    readingTime: p.readingTime,
+    coverImage: safeImage(p.coverImage, null) ?? undefined,
+  }));
+
+  const timeline: HomeExperience[] = experiences.map((e) => ({
+    id: e.id,
+    role: e.role,
+    organization: e.organization,
+    location: e.location,
+    period: e.period,
+    description: e.description,
+  }));
+
+  const quotes: HomeTestimonial[] = testimonials.map((t) => ({
+    id: t.id,
+    clientName: t.clientName,
+    clientTitle: t.clientTitle,
+    company: t.company,
+    content: t.content,
+    avatarUrl: safeImage(t.avatarUrl, null),
+    rating: t.rating,
+  }));
+
+  const props: HomeClientProps = {
+    content,
+    serviceIcons: content.service_highlights.map((srv) => (
+      <ContentIcon key={srv.title} name={srv.icon} fallback="LayoutDashboard" className="w-7 h-7" />
+    )),
+    hiddenSections,
+    projects: carousel,
+    posts: latestPosts,
+    tools: spotlight,
+    toolCount: tools.length,
+    experiences: timeline,
+    skillBars: skills.bars,
+    faqs,
+    testimonials: quotes,
+  };
+
+  return <HomeClient {...props} />;
+}

@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createShortLink, getShortLinkBySlug } from "@/lib/shortLinks";
+import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 
 export async function POST(request: NextRequest) {
+  const limit = rateLimit(clientKey(request.headers, "shorten"), 20, 10 * 60 * 1000);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Too many links created. Please wait a few minutes and try again." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
   try {
     const body = await request.json();
     const { url, customSlug } = body;

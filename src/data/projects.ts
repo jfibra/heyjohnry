@@ -5,12 +5,8 @@ export interface Project {
   tagline: string;
   description: string;
   longDescription?: string;
-  category:
-    | "Healthcare & Biotech"
-    | "E-Commerce & Research"
-    | "Local Service & Rentals"
-    | "Hospitality & Events"
-    | "Enterprise & BPO";
+  /** Free-form; managed in HeyJohnry Studio → Portfolio */
+  category: string;
   tags: string[];
   image: string;
   liveUrl: string;

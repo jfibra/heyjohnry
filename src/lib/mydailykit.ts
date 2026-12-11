@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/data/siteConfig";
 import { toolsList } from "@/data/tools";
+import { getSeoOverride } from "@/lib/content/public";
+import type { SeoPage } from "@/lib/studio/types";
 
 export interface MyDailyKitSeo {
   path: string;
@@ -307,6 +309,18 @@ export async function resolveSeo(
   }
 }
 
+/**
+ * Studio → SEO Management override for a path (seo_pages). Never throws:
+ * a database problem must not break page metadata.
+ */
+async function loadSeoOverride(path: string): Promise<SeoPage | null> {
+  try {
+    return await getSeoOverride(path);
+  } catch {
+    return null;
+  }
+}
+
 export async function buildNextMetadata(
   path: string,
   options?: {
@@ -316,16 +330,48 @@ export async function buildNextMetadata(
   }
 ): Promise<Metadata> {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const seo = await resolveSeo(normalizedPath, options);
-  const canonical = seo.canonical || buildCanonicalUrl(normalizedPath);
+  const [seo, override] = await Promise.all([
+    resolveSeo(normalizedPath, options),
+    loadSeoOverride(normalizedPath),
+  ]);
 
-  const ogTitle = seo.openGraph?.title || seo.title;
-  const ogDescription = seo.openGraph?.description || seo.description;
-  const ogImage = seo.openGraph?.image || MYDAILYKIT_FALLBACK_ASSETS.ogImage;
+  // Studio overrides win field by field; empty override fields keep the
+  // MyDailyKit / built-in values.
+  const title = override?.title || seo.title;
+  const description = override?.description || seo.description;
+  const canonical =
+    override?.canonical_url || seo.canonical || buildCanonicalUrl(normalizedPath);
 
-  const twitterTitle = seo.twitter?.title || ogTitle;
-  const twitterDescription = seo.twitter?.description || ogDescription;
-  const twitterImage = seo.twitter?.image || ogImage;
+  const ogTitle =
+    override?.og_title || override?.title || seo.openGraph?.title || seo.title;
+  const ogDescription =
+    override?.og_description ||
+    override?.description ||
+    seo.openGraph?.description ||
+    seo.description;
+  const ogImage =
+    override?.og_image_url ||
+    seo.openGraph?.image ||
+    MYDAILYKIT_FALLBACK_ASSETS.ogImage;
+  const ogImageAlt = override?.og_image_url
+    ? ogTitle
+    : seo.openGraph?.imageAlt || ogTitle;
+
+  const twitterTitle =
+    override?.og_title || override?.title || seo.twitter?.title || ogTitle;
+  const twitterDescription =
+    override?.og_description ||
+    override?.description ||
+    seo.twitter?.description ||
+    ogDescription;
+  const twitterImage =
+    override?.og_image_url || seo.twitter?.image || ogImage;
+
+  // Studio can only restrict indexing (noindex / nofollow), never force it.
+  const robotsIndex =
+    (seo.robots?.index ?? true) && (override?.robots_index ?? true);
+  const robotsFollow =
+    (seo.robots?.follow ?? true) && (override?.robots_follow ?? true);
 
   const favicon = seo.branding?.favicon || MYDAILYKIT_FALLBACK_ASSETS.favicon;
   const appleTouchIcon =
@@ -357,8 +403,8 @@ export async function buildNextMetadata(
       : undefined;
 
   return {
-    title: seo.title,
-    description: seo.description,
+    title,
+    description,
     ...(seo.keywords && seo.keywords.length > 0
       ? { keywords: seo.keywords }
       : {}),
@@ -369,13 +415,13 @@ export async function buildNextMetadata(
       ...(languages ? { languages } : {}),
     },
     robots: {
-      index: seo.robots?.index ?? true,
-      follow: seo.robots?.follow ?? true,
+      index: robotsIndex,
+      follow: robotsFollow,
     },
     openGraph: {
       type: (seo.openGraph?.type as "website" | "article") || "website",
       locale: seo.locale === "en" ? "en_US" : seo.locale || "en_US",
-      url: seo.openGraph?.url || canonical,
+      url: override?.canonical_url || seo.openGraph?.url || canonical,
       title: ogTitle,
       description: ogDescription,
       siteName: seo.openGraph?.siteName || siteConfig.name,
@@ -386,7 +432,7 @@ export async function buildNextMetadata(
                 url: ogImage,
                 width: 1200,
                 height: 630,
-                alt: seo.openGraph?.imageAlt || ogTitle,
+                alt: ogImageAlt,
               },
             ],
           }

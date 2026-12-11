@@ -1,0 +1,42 @@
+/* HeyJohnry Studio — scoped base styles (the public site keeps globals.css). */
+.studio-root {
+  color-scheme: light;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: #f6f6f7;
+  color: #18181b;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.studio-root ::selection {
+  background-color: rgba(228, 10, 45, 0.16);
+  color: inherit;
+}
+
+.studio-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.studio-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-root ::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+
+.studio-root .studio-sidebar ::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-root *,
+  .studio-root *::before,
+  .studio-root *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

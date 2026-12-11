@@ -1,0 +1,32 @@
+import { getPublishedProjects } from "@/lib/content/public";
+import { projectCategories } from "@/data/projects";
+import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
+
+/**
+ * Projects grid. Content comes from HeyJohnry Studio → Portfolio (published
+ * projects, cached with the `content:projects` tag); when the database is
+ * unavailable getPublishedProjects() serves the bundled src/data projects.
+ */
+export default async function ProjectsPage() {
+  const projects = await getPublishedProjects();
+
+  // Known categories keep their original order; new ones from the CMS follow.
+  const used = new Set(projects.map((p) => p.category));
+  const known = projectCategories.filter((c) => c !== "All" && used.has(c));
+  const extra = [...used].filter((c) => !(known as readonly string[]).includes(c));
+  const categories = ["All", ...known, ...extra];
+
+  const cards: ProjectCardData[] = projects.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    description: p.description,
+    category: p.category,
+    tags: p.tags,
+    image: p.image,
+    liveUrl: p.liveUrl,
+    badge: p.badge,
+  }));
+
+  return <ProjectsClient projects={cards} categories={categories} />;
+}
