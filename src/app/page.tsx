@@ -353,7 +353,7 @@ export default function HomePage() {
                 <div className="relative rounded-[24px] overflow-hidden border border-white/12 bg-[#141414] shadow-[0_30px_80px_rgba(0,0,0,0.85)]">
                   <div className="relative aspect-[4/5] w-full">
                     <Image
-                      src="/864787833_1105406539007013_2404819868445245237_n.jpg"
+                      src="/johnry-fibra-profile.jpg"
                       alt="Johnry Fibra — Full-Stack Developer"
                       fill
                       priority

@@ -446,10 +446,15 @@ export function getPageStructuredData(
     return remoteSchemas;
   }
 
+  // A real photo of the person (not the generic OG card) so search engines can
+  // associate a face with the Person entity.
+  const personImage = `${siteConfig.url}/johnry-fibra-profile.jpg`;
+
   const personRef = {
     "@type": "Person",
     name: siteConfig.author,
     url: siteConfig.url,
+    image: personImage,
     jobTitle: "Full-Stack Web Developer",
     sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
   };
@@ -470,7 +475,7 @@ export function getPageStructuredData(
         name: siteConfig.author,
         alternateName: siteConfig.name,
         url: `${siteConfig.url}/`,
-        image,
+        image: personImage,
         jobTitle: "Full-Stack Web Developer & Software Architect",
         email: `mailto:${siteConfig.email}`,
         telephone: siteConfig.phone,
