@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShieldAlert,
@@ -41,10 +41,18 @@ export default function PasswordGeneratorPage() {
   const [includeLower, setIncludeLower] = useState(true);
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeSymbols, setIncludeSymbols] = useState(true);
-  const [password, setPassword] = useState(() =>
-    createPassword(18, true, true, true, true)
-  );
+  // Empty on the server and the first client render, so the HTML matches and
+  // no password is ever baked into the cached page; the browser generates it
+  // with Web Crypto right after hydration.
+  const [password, setPassword] = useState("");
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      setPassword(createPassword(18, true, true, true, true))
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const generateWithParams = (
     l = length,
@@ -114,7 +122,7 @@ export default function PasswordGeneratorPage() {
           <div className="relative">
             <div className="p-4 sm:p-5 rounded-xl bg-[#0d0d0d] border border-white/12 flex items-center justify-between gap-3">
               <span className="text-base sm:text-xl font-bold font-mono text-white tracking-wider truncate select-all">
-                {password}
+                {password || " "}
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <button
