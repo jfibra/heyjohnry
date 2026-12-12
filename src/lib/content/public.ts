@@ -264,7 +264,7 @@ function postImages(slug: string, title: string, category: string, stored: strin
     coverImage: generated ?? DEFAULT_POST_COVER,
     ogImage: repo?.ogImage ?? generated ?? undefined,
     coverAlt: generated
-      ? `Branded cover for “${title}”, a ${category} article by Johnry Fibra`
+      ? `Branded cover for “${title}”, ${/^[aeiou]/i.test(category) ? "an" : "a"} ${category} article by Johnry Fibra`
       : "HeyJohnry blog cover with the HeyJohnry logo and a code-bracket illustration",
   };
 }

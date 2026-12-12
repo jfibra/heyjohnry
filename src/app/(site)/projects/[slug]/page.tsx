@@ -224,7 +224,7 @@ export default async function ProjectCaseStudyPage({
               <Image
                 src={showcaseImage}
                 unoptimized={!isOptimizableImage(showcaseImage)}
-                alt={`${project.title} Showcase`}
+                alt={`${project.title} website, homepage screenshot`}
                 fill
                 preload
                 quality={95}

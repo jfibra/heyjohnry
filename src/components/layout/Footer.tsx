@@ -31,18 +31,9 @@ export function Footer() {
   return (
     <>
       <footer className="relative bg-[#0d0d0d] mystory-grain border-t border-white/10 text-[#878c8f] overflow-hidden">
-        {/* Subtle Editorial Photo Texture in Footer Background */}
-        <div className="pointer-events-none absolute inset-0 select-none">
-          <Image
-            src="/864869683_1105405352340465_1137373300181445207_n.jpg"
-            alt=""
-            aria-hidden="true"
-            fill
-            className="object-cover object-center opacity-[0.07] grayscale"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0d0d0d]/90 via-[#0d0d0d]/85 to-[#0d0d0d]" />
-        </div>
+        {/* Branded backdrop (pure CSS, no image request): a faint grid that
+            fades out from the top, like the blog covers, under the red glows. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none footer-grid" />
 
         {/* Corner Crimson Radial Glows */}
         <div className="mystory-glow-tl opacity-65" />

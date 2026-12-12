@@ -589,7 +589,7 @@ export default function HomeClient({
                       src={
                         project.image || `/images/projects/${project.slug}.jpg`
                       }
-                      alt={project.title}
+                      alt={`${project.title} website screenshot`}
                       fill
                       quality={75}
                       className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
