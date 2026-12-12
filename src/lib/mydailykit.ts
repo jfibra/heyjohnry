@@ -10,6 +10,13 @@ import type { SeoPage } from "@/lib/studio/types";
 /** Google Search Console verification token for heyjohnry.com (public by design). */
 const GOOGLE_SITE_VERIFICATION = "Y5MaqaVit6eeoBqKAg1xl7OlDGbh5Alio6rGLc5g3sM";
 
+/**
+ * Bing Webmaster Tools verification: do not remove. Rendered on every page as
+ * <meta name="msvalidate.01" content="…">; Bing re-checks it, and removing it
+ * unverifies the site.
+ */
+const BING_SITE_VERIFICATION = "A4BE59A932864886DF4352BB65229DAF";
+
 export interface MyDailyKitSeo {
   path: string;
   locale: string;
@@ -451,17 +458,19 @@ async function buildNextMetadataRaw(
 
   // Google Search Console ownership token, used when MyDailyKit has none.
   const googleVerification = seo.verification?.google || GOOGLE_SITE_VERIFICATION;
-  const verification: Metadata["verification"] =
-    googleVerification || seo.verification?.bing
-      ? {
-          ...(googleVerification
-            ? { google: googleVerification }
-            : {}),
-          ...(seo.verification?.bing
-            ? { other: { "msvalidate.01": seo.verification.bing } }
-            : {}),
-        }
-      : undefined;
+  // The Bing token is always rendered; a different one from MyDailyKit is
+  // added next to it rather than replacing it.
+  const bingTokens = [
+    ...new Set([BING_SITE_VERIFICATION, seo.verification?.bing].filter(
+      (t): t is string => Boolean(t),
+    )),
+  ];
+  const verification: Metadata["verification"] = {
+    ...(googleVerification ? { google: googleVerification } : {}),
+    other: {
+      "msvalidate.01": bingTokens.length === 1 ? bingTokens[0] : bingTokens,
+    },
+  };
 
   const languages: Record<string, string> | undefined =
     seo.hreflang && seo.hreflang.length > 0
@@ -513,7 +522,7 @@ async function buildNextMetadataRaw(
       ...(twitterImage ? { images: [twitterImage] } : {}),
     },
     ...(icons ? { icons } : {}),
-    ...(verification ? { verification } : {}),
+    verification,
   };
 }
 
