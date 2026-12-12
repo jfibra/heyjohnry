@@ -1,0 +1,978 @@
+/**
+ * Help content shown under each free tool (never above it): intro, how-to
+ * steps, features, optional extra sections, a visible FAQ and three related
+ * tools. The FAQ strings are also the page's FAQPage JSON-LD, so they are
+ * plain text. Intro, feature and section text may contain [anchor](/path)
+ * links to pages on this site.
+ *
+ * Every statement must match what the tool really does (see each
+ * src/app/(site)/tools/<slug>/*Tool.tsx). Server-only: no client component
+ * imports this file.
+ */
+export interface ToolGuide {
+  route: string;
+  /** Heading of the intro block. */
+  title: string;
+  intro: string[];
+  howToTitle: string;
+  steps: string[];
+  featuresTitle?: string;
+  features?: { title: string; text: string }[];
+  sections?: { title: string; paragraphs: string[] }[];
+  faqs: { q: string; a: string }[];
+  related: { href: string; anchor: string; text: string }[];
+}
+
+const compressorSizeLinks =
+  "Working to a fixed limit? These pages open the compressor with the size already chosen: [compress an image to 100KB](/tools/image-compressor/100kb), [compress an image to 200KB](/tools/image-compressor/200kb) and [compress an image to 1MB](/tools/image-compressor/1mb).";
+
+export const toolGuides: ToolGuide[] = [
+  {
+    route: "/tools/image-compressor",
+    title: "About this free image compressor",
+    intro: [
+      "This free image compressor online makes JPG, PNG and WebP files smaller without sending them anywhere. Your browser decodes each image, redraws it on a canvas and saves a new copy at the quality or file size you pick. The photos never leave your device, so it is safe to use for ID scans, client work and anything else you would rather not upload to a stranger's server.",
+      "There are two ways to work. Choose a quality, and every image is saved at that setting: the quickest way to slim down photos for a website. Or choose a target size such as 100 KB or 1 MB when a form, job portal or email provider tells you exactly how big a file may be.",
+    ],
+    howToTitle: "How to compress an image online",
+    steps: [
+      "Pick a target file size (20 KB, 100 KB, 200 KB, 500 KB or 1 MB), or choose Set quality and move the slider.",
+      "Choose the format to save as: JPG works almost everywhere, while WebP is usually smaller at the same quality.",
+      "Drop your images on the box, or click it to browse. You can add several at once.",
+      "Check the new size and dimensions on each result card, then press its download button.",
+      "Change the size, quality or format at any time: every image is compressed again with the new settings.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Compress to an exact size",
+        text: "With a target size, the tool searches for the highest quality that still fits, so you get the best-looking file under the limit rather than an over-squashed one. If even the lowest quality is too big, it reduces the dimensions step by step until the file fits.",
+      },
+      {
+        title: "No upload, no account",
+        text: "Compression happens in your browser with the Canvas API. Nothing is sent to a server, there is no sign-up, and no watermark is added.",
+      },
+      {
+        title: "Batch compression",
+        text: "Add a whole set of photos at once. Each image gets its own card with the before and after size, the saving and the final dimensions.",
+      },
+      {
+        title: "JPG or WebP output",
+        text: "Save as JPG for the widest support in upload forms and email, or WebP for smaller files on your own website. When a transparent PNG is saved as JPG, the transparent areas become white.",
+      },
+      {
+        title: "Location data removed",
+        text: "A compressed file is drawn from the pixels alone, so camera details and GPS location stored in the original's EXIF data are not copied into it.",
+      },
+      {
+        title: "When to use it",
+        text: "Before uploading photos to a website or CMS, when an application form rejects a file as too large, before emailing pictures, or when a page speed report flags oversized images.",
+      },
+    ],
+    sections: [{ title: "Compress to a common size", paragraphs: [compressorSizeLinks] }],
+    faqs: [
+      {
+        q: "Are my images uploaded to a server?",
+        a: "No. Your browser reads, compresses and saves each image on your own device. Nothing is sent to HeyJohnry or anyone else, and the images are cleared from memory when you close or reload the page.",
+      },
+      {
+        q: "How does compressing to a target size work?",
+        a: "The tool saves the image at a high quality first. If that is over the limit, it tries lower qualities and keeps the best one that fits. If even the lowest quality is too large, it reduces the width and height and tries again.",
+      },
+      {
+        q: "Does 100 KB mean 100,000 or 102,400 bytes?",
+        a: "The tool counts 1 KB as 1,000 bytes, so a file it makes under 100 KB is also under the limit on sites that count 1 KB as 1,024 bytes.",
+      },
+      {
+        q: "Why couldn't my image reach the size I chose?",
+        a: "Very large or detailed images, or tiny targets like 20 KB, sometimes can't fit even at the smallest quality and size the tool allows. The card says so and gives you the smallest version it made. Cropping the image first usually helps.",
+      },
+      {
+        q: "Should I save as JPG or WebP?",
+        a: "Choose JPG when a form or a person will receive the file, because almost every system accepts it. Choose WebP for images on your own website: all modern browsers support it, and it is usually smaller at the same quality.",
+      },
+      {
+        q: "Will it remove the location data from my photos?",
+        a: "Yes, for every file it re-saves: the new image is drawn from the pixels only, so EXIF data such as GPS location, camera model and date is left out. The one exception is an image that was already under your target size in the same format, which is kept unchanged.",
+      },
+      {
+        q: "Is there a limit on file size or the number of images?",
+        a: "There is no fixed limit. Very large images use more memory, so on an older phone it is best to add a few at a time.",
+      },
+    ],
+    related: [
+      { href: "/tools/image-resizer", anchor: "Resize an image to exact pixels or KB", text: "Change the width and height, or cap the file size, before you upload." },
+      { href: "/tools/og-image-generator", anchor: "Design a 1200×630 OG image", text: "Make the picture shown when your page is shared on social media." },
+      { href: "/tools/favicon-generator", anchor: "Make a favicon and apple touch icon", text: "Create 16×16, 32×32 and 180×180 icons for your website." },
+    ],
+  },
+  {
+    route: "/tools/image-resizer",
+    title: "About this free image resizer",
+    intro: [
+      "This free image resizer online changes an image's width and height in pixels, and can also keep the file under a size you set in KB or MB. It runs in your browser: the image is drawn on a canvas on your device and saved from there, so nothing is uploaded and there is nothing to sign up for.",
+      "Use pixel sizes when a website, template or social network asks for exact dimensions. Add a maximum file size when a form also has an upload limit, such as 200 KB for an application photo or 1 MB for an attachment.",
+    ],
+    howToTitle: "How to resize an image in pixels, KB or MB",
+    steps: [
+      "Click the box and choose an image: JPG, PNG, WebP or another format your browser can open.",
+      "Type a new width or height. With the aspect ratio locked, the other side follows automatically; unlock it to set both freely, or tap a preset such as 1080 × 1080.",
+      "Pick the format to save as: PNG, JPG or WebP.",
+      "Optionally, enter a maximum file size and choose KB or MB.",
+      "Press Download Resized Image. The note under the button shows the final dimensions and file size.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Exact pixel dimensions",
+        text: "Set any width and height from 10 to 10,000 pixels. The live preview shows the result before you save.",
+      },
+      {
+        title: "Aspect ratio lock",
+        text: "Keep the original proportions so nothing looks stretched. Unlock it when you need an exact shape and don't mind the picture stretching to fill it.",
+      },
+      {
+        title: "Social and web presets",
+        text: "One tap sets 1200 × 630 (link previews), 1080 × 1080 (square posts), 1500 × 500 (X header) or 1280 × 720 (HD).",
+      },
+      {
+        title: "Resize to a file size in KB or MB",
+        text: "With a limit, JPG and WebP are saved at the best quality that fits. PNG has no quality setting, so a PNG is made smaller in pixels until it fits, and the note tells you the new size.",
+      },
+      {
+        title: "Private by design",
+        text: "Your image is processed on your device and never uploaded. The saved file contains only the picture, without the original's camera or location data.",
+      },
+      {
+        title: "When to use it",
+        text: "Preparing product photos for an online store, profile pictures for a portal with strict rules, banners for social media, or screenshots for documentation.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Is my image uploaded when I resize it?",
+        a: "No. Resizing happens in your browser on a canvas. The image stays on your device and nothing is stored.",
+      },
+      {
+        q: "How do I resize an image to a size in KB?",
+        a: "Set the width and height you need, choose JPG or WebP, type the limit (for example 200) under Maximum file size and pick KB. The tool saves the best quality that fits under that limit.",
+      },
+      {
+        q: "What is the difference between resizing and compressing?",
+        a: "Resizing changes the number of pixels, which makes the picture itself smaller. Compressing keeps the pixels but stores them more efficiently. For the smallest files, do both: resize to the size the image is shown at, then compress.",
+      },
+      {
+        q: "Why did my PNG come out smaller than the dimensions I typed?",
+        a: "A PNG can't be saved at a lower quality, so with a size limit the only way to shrink it is to reduce its dimensions. Choose JPG or WebP to keep your exact dimensions.",
+      },
+      {
+        q: "Will enlarging a small image make it sharper?",
+        a: "No. Enlarging stretches the existing pixels, so the image gets bigger but not more detailed. Start from the largest original you have.",
+      },
+      {
+        q: "What size should an image be for social media?",
+        a: "Common sizes are 1200 × 630 for link previews, 1080 × 1080 for square posts and 1500 × 500 for an X header. Networks change their recommendations from time to time, so check their help pages for the latest.",
+      },
+    ],
+    related: [
+      { href: "/tools/image-compressor", anchor: "Compress images to 100 KB or 1 MB", text: "Shrink file sizes in bulk without changing what the image shows." },
+      { href: "/tools/og-image-generator", anchor: "Create a social share image", text: "Design a 1200×630 Open Graph card with your title and brand." },
+      { href: "/tools/color-palette-generator", anchor: "Get a color palette from an image", text: "Find the dominant colors in a photo, logo or screenshot." },
+    ],
+  },
+  {
+    route: "/tools/qr-code-generator",
+    title: "About this free QR code generator",
+    intro: [
+      "This free QR code generator makes static QR codes: the link, text or details you enter are written straight into the pattern of squares. Nothing redirects through a server, so a code never expires, never stops working because a subscription lapsed, and needs no account. The code is drawn in your browser, and what you type isn't sent anywhere.",
+      "You can encode a website or Google Form link, plain text, a Wi-Fi login, a contact card (vCard), an email or a phone number; choose the colors; add your logo in the centre; and download a PNG for screens or an SVG for print.",
+    ],
+    howToTitle: "How to make a QR code",
+    steps: [
+      "Choose what the code should do: open a URL, show text, join Wi-Fi, save a contact, start an email or call a number.",
+      "Fill in the fields. The preview updates as you type.",
+      "Pick foreground and background colors, a size and an error correction level. Dark squares on a light background scan best.",
+      "Optionally add a logo; error correction switches to High (H) automatically.",
+      "Download a PNG or SVG, or copy the PNG, and test-scan it with your phone before you print.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "No expiration, no sign-up",
+        text: "Static codes keep working for as long as the link or details inside them are valid. Nothing is tracked, and nothing can be switched off later.",
+      },
+      {
+        title: "QR code with your logo",
+        text: "Upload a PNG, JPG, SVG or WebP logo and it is placed on a small square in the middle. High error correction lets phones read the code even with the centre covered.",
+      },
+      {
+        title: "Wi-Fi, contact, email and phone codes",
+        text: "Guests can join a WPA/WPA2 network without typing the password, save your contact details in one tap, or start an email or a call.",
+      },
+      {
+        title: "PNG and SVG downloads",
+        text: "PNG at up to 800 × 800 pixels for slides and screens, and SVG for printing at any size without blur. You can also copy the PNG straight to your clipboard.",
+      },
+      {
+        title: "When to use it",
+        text: "Flyers, restaurant menus, product packaging, event badges, business cards, posters and feedback forms.",
+      },
+    ],
+    sections: [
+      {
+        title: "Example: a QR code for a Google Form",
+        paragraphs: [
+          "Say you want people at an event to fill in a feedback form. Open the form in Google Forms and click Send. Choose the link tab, tick Shorten URL and copy the forms.gle link.",
+          "Paste the link into the Website URL field above. Add your logo if you like, download the PNG, and put it on a slide or a printed card next to a line such as \"Scan to give feedback\". Because the code holds the form's address directly, it works for as long as the form accepts responses.",
+          "Want to know how many people opened it? A static code can't count scans, so first make a short link with the [free link shortener](/tools/link-shortener), which counts every click, then turn that short link into a QR code here.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Do these QR codes expire?",
+        a: "No. They are static codes, so the content is stored in the code itself and nothing runs on a server. A code only stops working if the link inside it stops working, for example when the web page is taken down.",
+      },
+      {
+        q: "Can I add a logo to my QR code?",
+        a: "Yes. Click Add a logo in the centre and choose an image. Error correction is locked to High (H), which lets scanners rebuild up to 30% of the code, so the logo doesn't break it. Always test-scan before printing.",
+      },
+      {
+        q: "Why is error correction locked to H when I add a logo?",
+        a: "The logo hides some of the squares. Level H stores the most backup data, so the hidden part can be recovered. Lower levels make a simpler code, but it may not scan with a logo on top.",
+      },
+      {
+        q: "How do I make a QR code for a Google Form?",
+        a: "In Google Forms, click Send, choose the link tab, tick Shorten URL and copy the link. Paste it into the Website URL field and download your code.",
+      },
+      {
+        q: "Can I track how many people scan my code?",
+        a: "Not with a static code, because scans don't pass through any server. If you need a count, create a short link with the free link shortener, which counts clicks, and put that link in the QR code.",
+      },
+      {
+        q: "Should I download a PNG or an SVG?",
+        a: "PNG is best for screens, documents and social posts. SVG is a vector file that stays sharp at any size, which makes it the better choice for print and large signs.",
+      },
+      {
+        q: "Do I need to sign up or pay?",
+        a: "No. The generator is free, needs no account and adds no watermark.",
+      },
+    ],
+    related: [
+      { href: "/tools/link-shortener", anchor: "Shorten a link with a custom name", text: "Make a short, readable link that counts clicks, then put it in your QR code." },
+      { href: "/tools/utm-builder", anchor: "Add UTM tracking for GA4", text: "Tag the link in a printed QR code so visits show up in Google Analytics." },
+      { href: "/tools/color-palette-generator", anchor: "Pick brand colors for your QR code", text: "Build a palette and check contrast before you choose QR colors." },
+    ],
+  },
+  {
+    route: "/tools/link-shortener",
+    title: "About this free link shortener",
+    intro: [
+      "This free link shortener turns a long address into a short heyjohnry.com/s/ link. Give it a custom name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
+      "Unlike the other tools here, a short link has to be stored so it can send people on. Only four things are saved: the name, the destination URL, a running count of clicks and the date the link was created. Clicks are counted, not logged: no IP addresses, locations or referrers are recorded. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
+    ],
+    howToTitle: "How to shorten a link",
+    steps: [
+      "Paste the long URL you want to share into Destination URL.",
+      "Type a custom name if you want one. Letters, numbers, hyphens and underscores work, and the preview shows your final link.",
+      "Click Shorten URL. If the name is taken, try another.",
+      "Copy the short link, test it, or turn it into a QR code.",
+      "Come back any time and enter the link under How many clicks? to see its total.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Custom names",
+        text: "A readable name tells people where a link goes and is easy to say out loud, print on a flyer or type from a slide. Names are lowercase and 2 to 50 characters long.",
+      },
+      {
+        title: "Click tracking you can check",
+        text: "Every visit to a short link adds one to its counter. Look it up whenever you like; there's no dashboard or login.",
+      },
+      {
+        title: "A QR code in one click",
+        text: "Send a short link straight to the [QR code generator](/tools/qr-code-generator). Shorter links make simpler QR codes that scan more easily.",
+      },
+      {
+        title: "No ads or waiting pages",
+        text: "Visitors go straight to your destination with a standard redirect: no countdowns, no adverts.",
+      },
+      {
+        title: "When to use it",
+        text: "Social media bios, printed materials, podcasts and videos where people must type the link, text messages, and anywhere a long tracking URL looks messy.",
+      },
+    ],
+    faqs: [
+      {
+        q: "What does this link shortener store?",
+        a: "The short name, the destination URL, the number of clicks and the date the link was created. No account, IP address or per-click details are stored.",
+      },
+      {
+        q: "Can I choose my own short link name?",
+        a: "Yes. Type it in the Custom name field. Use lowercase letters, numbers, hyphens or underscores, between 2 and 50 characters; other characters are removed. If a name is already taken, you'll be asked to choose another.",
+      },
+      {
+        q: "How do I see how many clicks my link got?",
+        a: "Enter the short link or its name in the How many clicks? box and press Check. It shows the total number of clicks since the link was created.",
+      },
+      {
+        q: "Do short links expire?",
+        a: "Links are created without an expiry date.",
+      },
+      {
+        q: "Can I edit or delete a short link?",
+        a: "There are no accounts, so a link can't be changed from this page after it is created. If the destination changes, create a new short link.",
+      },
+      {
+        q: "Can other people see where my link goes?",
+        a: "Yes. Anyone who opens a short link is taken to its destination, so don't shorten private links such as password reset or document sharing links.",
+      },
+    ],
+    related: [
+      { href: "/tools/qr-code-generator", anchor: "Turn your short link into a QR code", text: "Free static QR codes with your colors and logo, in PNG or SVG." },
+      { href: "/tools/utm-builder", anchor: "Build a UTM campaign URL for GA4", text: "Tag the long URL first, then shorten it for sharing." },
+      { href: "/tools/og-image-generator", anchor: "Design the preview image for your links", text: "Make the 1200×630 card people see when a link is shared." },
+    ],
+  },
+  {
+    route: "/tools/json-formatter",
+    title: "About this JSON formatter and validator",
+    intro: [
+      "Paste JSON into this JSON formatter and validator to check that it is valid and make it readable. It indents nested objects and arrays, shows the parser's message when there is a syntax error, and can minify JSON back to a single line for production or for pasting into a config value.",
+      "Everything runs in your browser with its built-in JSON parser. Your data is not uploaded, logged or stored, so you can use it with API responses, configuration files and payloads that contain customer details. (If you ever paste a secret key somewhere you don't control, rotate it.)",
+    ],
+    howToTitle: "How to format and validate JSON",
+    steps: [
+      "Paste or type your JSON into the input box.",
+      "Click Beautify (2 Spaces) or Beautify (4 Spaces) to validate and indent it, or Minify (1 Line) to remove all whitespace.",
+      "If the JSON is invalid, read the syntax error, fix the spot it describes and try again.",
+      "Copy the result or download it as a .json file.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Validation with clear errors",
+        text: "Invalid JSON is caught as soon as you format it, with the browser's message describing what went wrong, such as an unexpected token or a missing comma.",
+      },
+      {
+        title: "Beautify or minify",
+        text: "Pretty-print with 2 or 4 spaces for reading and code reviews, or minify to the smallest valid JSON for network payloads and environment variables.",
+      },
+      {
+        title: "Quick stats",
+        text: "See the size in bytes, the number of lines and the number of keys at a glance.",
+      },
+      {
+        title: "Private: nothing is uploaded",
+        text: "Parsing happens on your device. Close the tab and the data is gone.",
+      },
+      {
+        title: "When to use it",
+        text: "Debugging API responses, checking webhook payloads, tidying package.json or tsconfig files, reviewing data exports, and preparing examples for documentation.",
+      },
+    ],
+    sections: [
+      {
+        title: "The most common JSON errors",
+        paragraphs: [
+          "Most invalid JSON comes from habits that JavaScript allows but JSON doesn't: a trailing comma after the last item, single quotes instead of double quotes, keys without quotes, comments, and values like undefined or NaN. Line breaks and double quotes inside a string must also be escaped.",
+          "If you copied JSON from a document or a chat app, look for curly “smart” quotes. They look like straight quotes but are not valid JSON.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is my JSON sent to a server?",
+        a: "No. The formatter uses your browser's built-in JSON parser, so the data never leaves your device and nothing is saved.",
+      },
+      {
+        q: "What does a JSON validator check?",
+        a: "That the text follows the JSON standard: double-quoted keys and strings, no trailing commas, no comments, and only valid values (strings, numbers, true, false, null, objects and arrays).",
+      },
+      {
+        q: "Why does my JSON fail with an unexpected token error?",
+        a: "Usually because of a trailing comma, single quotes, an unquoted key, a comment or a smart quote copied from a document. The error message describes where the parser stopped.",
+      },
+      {
+        q: "What is the difference between formatting and minifying JSON?",
+        a: "Formatting adds line breaks and indentation so people can read it. Minifying removes all unnecessary whitespace so the file is as small as possible. Both contain exactly the same data.",
+      },
+      {
+        q: "Should I indent JSON with 2 or 4 spaces?",
+        a: "Either is valid. Two spaces is common in JavaScript projects; use whatever your codebase or team already uses.",
+      },
+      {
+        q: "Can formatting change my data?",
+        a: "Keys, values and their order stay the same; only whitespace changes. One caveat: whole numbers longer than about 15 digits can lose precision in JavaScript, so check very long numeric IDs.",
+      },
+    ],
+    related: [
+      { href: "/tools/password-generator", anchor: "Generate a strong random secret", text: "Create passwords and API secrets with your browser's secure random numbers." },
+      { href: "/tools/utm-builder", anchor: "Build campaign URLs with clean query strings", text: "Add correctly encoded UTM parameters to any link." },
+      { href: "/tools/color-palette-generator", anchor: "Export a color palette as CSS or Tailwind tokens", text: "Turn a palette into code you can paste into a project." },
+    ],
+  },
+  {
+    route: "/tools/color-palette-generator",
+    title: "About this color palette generator",
+    intro: [
+      "This color palette generator gives you five colors that work together, three ways: at random, from a hex code you already use, or from the colors in an image. Lock the swatches you like and generate again to replace the rest.",
+      "Each swatch shows its WCAG contrast ratio against white and black text, so you can see at once which colors are readable as backgrounds. When the palette is ready, export it as CSS custom properties or a Tailwind config snippet. Images you use are read in your browser and never uploaded.",
+    ],
+    howToTitle: "How to create a color palette",
+    steps: [
+      "Click Generate New Palette, or press the space bar, for a random set of five colors.",
+      "To build around a brand color, enter its hex code under Start from a hex code and click Build.",
+      "To match a photo, logo or screenshot, click Choose a photo, logo or screenshot under Palette from an image.",
+      "Lock the colors you want to keep with the padlock, then generate again to change the others.",
+      "Check the contrast badges, copy any hex value, or click Export Code for CSS and Tailwind.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Color palette from an image",
+        text: "The tool shrinks your image in the browser, groups its pixels into five clusters and lists the dominant colors from most to least common, with the share of the image each one covers.",
+      },
+      {
+        title: "Color palette from a hex code",
+        text: "Starting from your color, it adds a deep shade, an analogous neighbour 30° around the color wheel, the complementary color opposite it, and a soft tint for backgrounds.",
+      },
+      {
+        title: "WCAG contrast checker",
+        text: "Every swatch is tested against white and black text with the WCAG 2 formula and marked AAA (7:1), AA (4.5:1), AA Large (3:1) or Fail.",
+      },
+      {
+        title: "Locks and one-click copy",
+        text: "Locked colors stay put when you generate, build from a hex or load an image. Each hex value has its own copy button.",
+      },
+      {
+        title: "When to use it",
+        text: "Starting a brand or website theme, matching a slide deck to a product photo, choosing accessible button and background colors, or handing a palette to a developer as tokens.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How do I get a color palette from an image?",
+        a: "Under Palette from an image, choose a photo, logo or screenshot. The tool finds its five dominant colors and fills the unlocked swatches, most common first. The image stays on your device.",
+      },
+      {
+        q: "Can I build a palette from my brand's hex code?",
+        a: "Yes. Enter the hex code, with or without the #, under Start from a hex code and click Build. You get your color plus a dark shade, an analogous color, a complementary color and a light tint.",
+      },
+      {
+        q: "What do the AA and AAA contrast labels mean?",
+        a: "They are WCAG 2 levels for text contrast. AA needs at least 4.5:1 for normal text, AAA needs 7:1, and AA Large needs 3:1 for large text (about 18pt, or 14pt bold). Fail means the pair is below 3:1.",
+      },
+      {
+        q: "Which text color should I use on each swatch?",
+        a: "Use whichever of white or black has the higher ratio and at least an AA badge for body text. If neither passes, keep that color for decoration or large headings.",
+      },
+      {
+        q: "How do I export my palette?",
+        a: "Click Export Code (CSS / Tailwind), then copy the CSS custom properties into your stylesheet or the colors block into your Tailwind config.",
+      },
+      {
+        q: "Are my images uploaded?",
+        a: "No. Images are read with a canvas in your browser. Nothing is uploaded or stored.",
+      },
+    ],
+    related: [
+      { href: "/tools/qr-code-generator", anchor: "Make a branded QR code in your colors", text: "Use your palette for a QR code with your logo in the centre." },
+      { href: "/tools/og-image-generator", anchor: "Design a social share image", text: "Create a 1200×630 card for links shared on social media." },
+      { href: "/tools/favicon-generator", anchor: "Create a favicon in your brand color", text: "Turn an emoji or letter into a tab icon and apple touch icon." },
+    ],
+  },
+  {
+    route: "/tools/password-generator",
+    title: "About this strong password generator",
+    intro: [
+      "This strong password generator creates random passwords from 8 to 64 characters with your browser's cryptographic random number generator (crypto.getRandomValues), the source browsers use for security features. Each password is made on your device and is never sent, logged or saved.",
+      "Choose which characters to include: uppercase, lowercase, numbers and symbols. Characters that are easy to confuse, such as O and 0 or l and 1, are left out, so a password is easier to read and type when you have to.",
+    ],
+    howToTitle: "How to generate a secure password",
+    steps: [
+      "Set the length with the slider. Sixteen characters or more is a good default for accounts.",
+      "Turn character types on or off to match the site's password rules.",
+      "Check the Security Rating next to the password.",
+      "Click Copy and paste the password into your password manager or the sign-up form.",
+      "Want a different one? Click the regenerate button.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Cryptographically secure randomness",
+        text: "Characters are picked with crypto.getRandomValues, not Math.random, which is predictable and unsuitable for passwords.",
+      },
+      {
+        title: "Nothing leaves your browser",
+        text: "There is no server call and no storage. The password exists only on your screen and wherever you paste it.",
+      },
+      {
+        title: "Easy-to-read characters",
+        text: "The tool skips I, O, l, 0 and 1, which look alike in many fonts. You lose very little strength and avoid typing mistakes.",
+      },
+      {
+        title: "Instant strength rating",
+        text: "A quick rating based on length and character variety helps you spot weak settings before you copy.",
+      },
+      {
+        title: "When to use it",
+        text: "New accounts, Wi-Fi networks, database and server passwords, secrets in .env files, and replacing a password after a data breach.",
+      },
+    ],
+    sections: [
+      {
+        title: "How the Security Rating works",
+        paragraphs: [
+          "The rating is a quick guide to your settings, not a crack-time estimate. Very Strong means at least 16 characters with all four character types switched on. Strong means at least 12 characters with uppercase letters or symbols. Moderate covers anything shorter, down to the 8-character minimum.",
+          "A strong password is only half the job. Keep it in a password manager rather than a note or spreadsheet, and turn on two-factor authentication wherever a site offers it, so a stolen password alone isn't enough to get in.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Is this password generator safe to use?",
+        a: "Yes. Passwords are created in your browser with its cryptographic random number generator and are never sent over the network or stored. Once you close the page, the password exists only where you pasted it.",
+      },
+      {
+        q: "How long should a password be?",
+        a: "For accounts, 16 characters or more with mixed character types is a sensible default. Go longer wherever a site allows it, especially for email, banking and admin accounts.",
+      },
+      {
+        q: "Why are some letters and numbers missing?",
+        a: "I, O, l, 0 and 1 are left out because they are easy to mix up when reading or typing a password. The remaining characters still give an enormous number of combinations.",
+      },
+      {
+        q: "Can I reuse a strong password?",
+        a: "Better not. Use a different password for every account so that one leak can't unlock the others. A password manager makes that practical.",
+      },
+      {
+        q: "What makes a password strong?",
+        a: "Length and randomness. A long password chosen at random from a large set of characters is far harder to guess than a short one with predictable substitutions like P@ssw0rd.",
+      },
+      {
+        q: "Does this site store the passwords I generate?",
+        a: "No. No server is involved in generating them, and there is no database behind this tool.",
+      },
+    ],
+    related: [
+      { href: "/tools/qr-code-generator", anchor: "Share Wi-Fi with a QR code", text: "Let guests join your network by scanning instead of typing the password." },
+      { href: "/tools/json-formatter", anchor: "Format and validate JSON config files", text: "Check settings files and API payloads in your browser." },
+      { href: "/tools/link-shortener", anchor: "Shorten a link with a custom name", text: "Make long links short and readable, with a click count." },
+    ],
+  },
+  {
+    route: "/tools/og-image-generator",
+    title: "About this OG image generator",
+    intro: [
+      "An OG image (Open Graph image) is the picture that appears when someone shares your page on Facebook, LinkedIn, X, Slack, WhatsApp or iMessage. This OG image generator makes one at the standard 1200 × 630 pixels: type a title and tagline, add a category, your brand name and your domain, pick a theme, and download a PNG.",
+      "The card is drawn on a canvas in your browser, so there is no account, no upload and no watermark. Use it for blog posts, landing pages, product launches and event pages that would otherwise be shared with no image, or a badly cropped one.",
+    ],
+    howToTitle: "How to create an OG image",
+    steps: [
+      "Enter the title people should see; keep it short enough to read on a phone.",
+      "Add a tagline, a category badge, your brand name and your website's domain.",
+      "Choose one of the four color themes and check the live preview.",
+      "Click Download 1200x630 PNG.",
+      "Upload the image to your site and point the page's og:image tag at it.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "The right size",
+        text: "1200 × 630 pixels (1.91:1) is the size the major networks use for large link previews, so your card isn't cropped awkwardly.",
+      },
+      {
+        title: "Live preview",
+        text: "Every change shows up instantly, so you can check the text fits before downloading.",
+      },
+      {
+        title: "Your branding, not ours",
+        text: "Set the brand name and domain shown along the bottom of the card. Nothing else is added.",
+      },
+      {
+        title: "When to use it",
+        text: "Blog posts, landing pages, product and event announcements, documentation pages and any link you expect to be shared in chats or on social media.",
+      },
+    ],
+    sections: [
+      {
+        title: "Adding the image to your page",
+        paragraphs: [
+          "Upload the PNG to your website, then add Open Graph tags to the page's head: og:image with the full https URL of the image, og:image:width set to 1200 and og:image:height set to 630. Add twitter:card set to summary_large_image so X shows the large version. Frameworks such as Next.js can set these for you through their metadata settings.",
+          "Social networks cache previews. After changing an image, refresh it with the platform's tool, such as Facebook's Sharing Debugger or LinkedIn's Post Inspector.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "What size should an OG image be?",
+        a: "1200 × 630 pixels is the standard. It suits large previews on Facebook, LinkedIn and X, and other apps scale it down. Keep important text away from the edges, since some apps crop slightly.",
+      },
+      {
+        q: "Is this OG image generator free?",
+        a: "Yes. No sign-up, no watermark and no limits. The image is created in your browser.",
+      },
+      {
+        q: "Can it make an OG image from a URL?",
+        a: "No. It doesn't fetch web pages; you type the title and text yourself. That keeps it private, and it works for pages that aren't published yet.",
+      },
+      {
+        q: "Why doesn't my new image show when I share the link?",
+        a: "Networks cache previews for a while. Check that the og:image tag uses a full https URL, refresh the cache with the platform's debugging tool and share again.",
+      },
+      {
+        q: "Is PNG or JPG better for OG images?",
+        a: "This tool saves PNG, which keeps text crisp. If the file is large, convert it to JPG or compress it with the image compressor before uploading.",
+      },
+      {
+        q: "Do I need a separate image for X (Twitter)?",
+        a: "No. With twitter:card set to summary_large_image, X uses the same 1200 × 630 Open Graph image.",
+      },
+    ],
+    related: [
+      { href: "/tools/image-compressor", anchor: "Compress your OG image before uploading", text: "Shrink PNG and JPG files in your browser, with no upload." },
+      { href: "/tools/favicon-generator", anchor: "Generate a matching favicon", text: "Make a tab icon and apple touch icon for the same site." },
+      { href: "/tools/utm-builder", anchor: "Tag shared links with UTM parameters", text: "See which posts and channels bring visitors in GA4." },
+    ],
+  },
+  {
+    route: "/tools/favicon-generator",
+    title: "About this favicon generator",
+    intro: [
+      "A favicon is the small icon in browser tabs, bookmarks and search results. This favicon generator builds one from an emoji or a letter on a colored background, in a rounded, square or circle shape, and gives you three PNG files: 16 × 16 and 32 × 32 for browsers, plus a 180 × 180 apple touch icon for iPhone and iPad home screens.",
+      "It also gives you the HTML link tags to paste into your site's head. Everything is drawn in your browser, so it's quick, private and free: ideal for side projects, prototypes, internal tools and new sites that need an icon today.",
+    ],
+    howToTitle: "How to make a favicon",
+    steps: [
+      "Pick one of the suggested emoji, or type your own emoji or letter.",
+      "Choose a background color and a shape: rounded, square or circle.",
+      "Check the previews at each size; the 16-pixel version shows whether the icon is still readable.",
+      "Download the 16 × 16, 32 × 32 and 180 × 180 PNG files.",
+      "Upload them to your site's root folder and copy the HTML tags into the head of your pages.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "Favicon and apple touch icon together",
+        text: "One design gives you the two browser sizes and the 180 × 180 icon Apple devices use for home-screen shortcuts.",
+      },
+      {
+        title: "Emoji and letter favicons",
+        text: "Bold emoji and single letters stay recognisable at 16 pixels, where a detailed logo often turns into a smudge.",
+      },
+      {
+        title: "Copy-ready HTML",
+        text: "The link tags for all three files are written for you, with the right sizes and file names.",
+      },
+      {
+        title: "When to use it",
+        text: "New websites, side projects, prototypes, documentation sites, internal dashboards and anything still showing the framework's default icon.",
+      },
+    ],
+    sections: [
+      {
+        title: "Tips for a favicon people recognise",
+        paragraphs: [
+          "At 16 pixels there is room for one idea. Use a single bold emoji or one letter, and give it strong contrast with the background so it stands out in a row of tabs, in both light and dark browser themes.",
+          "Check the smallest preview before you download: if you can't tell what it is at 16 × 16, simplify it. Then use the same icon everywhere your brand appears small, such as the apple touch icon and your social profile pictures, so people learn to spot it.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "What sizes does a favicon need?",
+        a: "Browsers use 16 × 16 and 32 × 32 pixel icons in tabs and bookmarks, and Apple devices use a 180 × 180 apple touch icon for home-screen shortcuts. This tool creates all three.",
+      },
+      {
+        q: "What is an apple touch icon?",
+        a: "It's the icon iPhone and iPad show when someone adds your site to their home screen. Without one, the device falls back to a page screenshot or a plain letter.",
+      },
+      {
+        q: "Do I still need a favicon.ico file?",
+        a: "Modern browsers accept PNG favicons through the link tags. Some older tools and crawlers still request /favicon.ico, so to cover them too, convert the 32 × 32 PNG to .ico with a converter. This tool doesn't create .ico files.",
+      },
+      {
+        q: "Why does my emoji look different on another device?",
+        a: "The preview uses your device's emoji font, and the PNG captures exactly what you see. Once saved, the image looks the same everywhere.",
+      },
+      {
+        q: "Can I use my logo instead of an emoji?",
+        a: "Not in this tool, which works with emoji and letters. For a logo, export it as square PNGs at 16, 32 and 180 pixels and use the same HTML tags.",
+      },
+      {
+        q: "Where do I put the favicon files?",
+        a: "Upload them to the root of your website and paste the tags into the head of every page. In Next.js you can instead place icon and apple-icon files in the app folder.",
+      },
+    ],
+    related: [
+      { href: "/tools/og-image-generator", anchor: "Create a 1200×630 social share image", text: "Design the preview card shown when your site is shared." },
+      { href: "/tools/color-palette-generator", anchor: "Choose brand colors with a palette generator", text: "Pick a background color that matches the rest of your site." },
+      { href: "/tools/image-resizer", anchor: "Resize a logo to exact pixel sizes", text: "Make square versions of your logo in your browser." },
+    ],
+  },
+  {
+    route: "/tools/utm-builder",
+    title: "About this UTM builder for GA4",
+    intro: [
+      "UTM parameters are short tags at the end of a link, like ?utm_source=newsletter&utm_medium=email, that tell Google Analytics 4 where a visitor came from. This UTM builder for GA4 adds them correctly: fill in the fields and it encodes the values and joins them to your URL, ready to copy.",
+      "Without UTMs, clicks from emails, PDFs, QR codes and many apps show up as direct traffic, and you can't tell which campaign worked. The builder runs in your browser and doesn't store the links you make.",
+    ],
+    howToTitle: "How to build a campaign URL",
+    steps: [
+      "Paste the address of the page you want to send people to.",
+      "Fill in Campaign Source (where the link is placed, such as newsletter), Campaign Medium (the type of channel, such as email) and Campaign Name (such as spring_sale).",
+      "Optionally add Campaign Term for paid keywords and Campaign Content to tell apart two links in the same campaign.",
+      "Copy the full campaign URL and use it in your email, ad, post or QR code.",
+      "Optionally shorten it with the link shortener so it looks tidy.",
+    ],
+    featuresTitle: "Features and when to use it",
+    features: [
+      {
+        title: "GA4-ready parameters",
+        text: "utm_source, utm_medium and utm_campaign fill GA4's Session source, Session medium and Session campaign; utm_term and utm_content fill the manual term and manual ad content dimensions.",
+      },
+      {
+        title: "Correct encoding",
+        text: "Spaces and special characters are encoded for you, and existing query parameters on your URL are kept, so links don't break.",
+      },
+      {
+        title: "Private",
+        text: "Links are built in your browser. Nothing is sent or saved.",
+      },
+      {
+        title: "When to use it",
+        text: "Email newsletters, social posts, ads on networks without auto-tagging, partner and influencer links, QR codes on print, and links inside PDFs. Then shorten the result with the [free link shortener](/tools/link-shortener).",
+      },
+    ],
+    sections: [
+      {
+        title: "Naming tips for clean GA4 reports",
+        paragraphs: [
+          "GA4 treats Email and email as two different values, so pick lowercase and stick to it, with underscores or hyphens instead of spaces.",
+          "Use mediums GA4 recognises in its default channel groups, such as email, cpc, social or referral, so traffic lands in the right channel instead of Unassigned.",
+          "Don't add UTM tags to links between pages of your own site. They overwrite where the visit really came from.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Which UTM parameters does GA4 need?",
+        a: "Always fill in utm_source, utm_medium and utm_campaign. utm_term and utm_content are optional.",
+      },
+      {
+        q: "What is the difference between source and medium?",
+        a: "Source is where the traffic comes from, such as google, newsletter or linkedin. Medium is the type of channel, such as cpc, email or social. Together they decide which default channel group a visit falls into.",
+      },
+      {
+        q: "Are UTM parameters case-sensitive?",
+        a: "Yes. GA4 reports Facebook and facebook as separate sources, so use lowercase everywhere to keep reports tidy.",
+      },
+      {
+        q: "Where do I see UTM data in GA4?",
+        a: "In Reports, open Acquisition, then Traffic acquisition, and change the primary dimension to Session source / medium or Session campaign.",
+      },
+      {
+        q: "Should I use UTMs on Google Ads links?",
+        a: "Usually not. With Google Ads linked to GA4 and auto-tagging on, the gclid parameter already records the campaign. Use UTMs for other ad networks and for links Google can't tag.",
+      },
+      {
+        q: "Do UTM parameters affect SEO?",
+        a: "Not on links you share outside your site. Pages that declare a canonical URL tell search engines that tagged versions are the same page. Just avoid UTMs on internal links.",
+      },
+    ],
+    related: [
+      { href: "/tools/link-shortener", anchor: "Shorten your campaign URL with a custom name", text: "Turn a long tagged link into a tidy one that counts clicks." },
+      { href: "/tools/qr-code-generator", anchor: "Put a tagged link in a QR code", text: "Track visits from flyers, posters and packaging in GA4." },
+      { href: "/tools/og-image-generator", anchor: "Design the preview image for shared links", text: "Make a 1200×630 card for social posts and chats." },
+    ],
+  },
+];
+
+/** /tools/image-compressor/[size] pages: the compressor preset to one target size. */
+export interface CompressorSize {
+  /** URL segment: "100kb", "200kb", "1mb". */
+  slug: string;
+  bytes: number;
+  guide: ToolGuide;
+}
+
+const KB = 1000;
+
+const sizeRelated = (self: string): ToolGuide["related"] =>
+  [
+    { href: "/tools/image-compressor", anchor: "Compress images at any quality or size", text: "The full image compressor, with every preset and a quality slider." },
+    { href: "/tools/image-compressor/100kb", anchor: "Compress an image to 100KB", text: "For application photos, signatures and scanned documents." },
+    { href: "/tools/image-compressor/200kb", anchor: "Compress an image to 200KB", text: "For profile pictures and fast-loading website images." },
+    { href: "/tools/image-compressor/1mb", anchor: "Compress an image to 1MB", text: "For email attachments and upload fields with a 1 MB limit." },
+    { href: "/tools/image-resizer", anchor: "Resize an image to exact pixels", text: "Set the width and height first, with an optional size limit." },
+  ]
+    .filter((r) => r.href !== self)
+    .slice(0, 3);
+
+export const compressorSizes: CompressorSize[] = [
+  {
+    slug: "100kb",
+    bytes: 100 * KB,
+    guide: {
+      route: "/tools/image-compressor/100kb",
+      title: "Why compress an image to 100KB?",
+      intro: [
+        "Many online forms cap uploads at 100 KB. Job applications, school and exam portals, government services and membership sites often set this limit for photos, signatures and scanned documents. This page opens the free image compressor with the 100 KB target already selected.",
+        "Drop in a JPG, PNG or WebP and the tool finds the highest quality that fits under 100 KB. It all happens in your browser, so personal documents such as ID photos and signatures are never uploaded.",
+      ],
+      howToTitle: "How to compress an image to 100KB",
+      steps: [
+        "Check that ≤ 100 KB is selected above the drop zone.",
+        "Leave Save as on JPG, the format upload forms accept most often.",
+        "Drop your image on the box or click it to browse.",
+        "When the card shows a green size under 100 KB, press the download button.",
+      ],
+      sections: [
+        {
+          title: "Tips for getting a photo under 100 KB",
+          paragraphs: [
+            "A 100 KB budget is plenty for a passport-style photo or a signature. A head-and-shoulders photo of around 600 to 1,000 pixels across usually fits at a good quality. A full-resolution phone photo is often several megabytes, so it has to lose more detail, and the tool may reduce its dimensions to make it fit.",
+            "For scanned documents, crop away the empty margins first and, if the portal allows it, scan in grayscale. Text stays readable at lower quality than photos do, so documents compress well.",
+            "If the form also asks for exact dimensions, set them first with the [image resizer](/tools/image-resizer), then bring the file back here.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          q: "How do I compress an image to 100KB?",
+          a: "Drop your image on this page with ≤ 100 KB selected. The tool saves it at the best quality that fits under 100 KB, and you can download it straight away.",
+        },
+        {
+          q: "Will my photo still look good at 100 KB?",
+          a: "For a photo shown on a form or profile, usually yes. The tool keeps as much quality as the limit allows and only reduces the dimensions if quality alone isn't enough.",
+        },
+        {
+          q: "Does it work for signatures and scanned documents?",
+          a: "Yes. Signatures and documents have large plain areas, which compress very well. Crop the empty space first for the sharpest result.",
+        },
+        {
+          q: "Is 100 KB the same as 0.1 MB?",
+          a: "Yes, counting 1 KB as 1,000 bytes. The tool counts this way, so its files are also under the limit on forms that count 1 KB as 1,024 bytes.",
+        },
+        {
+          q: "Is my photo uploaded anywhere?",
+          a: "No. Compression runs in your browser, and the file never leaves your device.",
+        },
+      ],
+      related: sizeRelated("/tools/image-compressor/100kb"),
+    },
+  },
+  {
+    slug: "200kb",
+    bytes: 200 * KB,
+    guide: {
+      route: "/tools/image-compressor/200kb",
+      title: "Why compress an image to 200KB?",
+      intro: [
+        "200 KB is a common limit for profile pictures and application photos, and a sensible budget for a large image on a fast website. This page opens the free image compressor with the 200 KB target selected, so you can drop a file in and download a version that fits.",
+        "The compressor searches for the best quality under 200 KB and only shrinks the dimensions if it has to. Your images are processed on your own device and never uploaded.",
+      ],
+      howToTitle: "How to reduce an image to 200KB",
+      steps: [
+        "Check that ≤ 200 KB is selected above the drop zone.",
+        "Choose JPG for forms and email, or WebP for your own website.",
+        "Drop one or more images on the box, or click it to browse.",
+        "Download each result once its size shows under 200 KB.",
+      ],
+      sections: [
+        {
+          title: "Using 200 KB images on a website",
+          paragraphs: [
+            "For web pages, 200 KB is a good ceiling for a large photo such as a blog header or a hero image. Resize it to the width it is actually displayed at, often 1,200 to 1,600 pixels, then compress it here. Save as WebP if your site supports it for a sharper result at the same size.",
+            "Smaller images such as thumbnails, team photos and logos should be much lighter. Lighter pages load faster on mobile data, which visitors notice and Core Web Vitals measure.",
+            "For portals and forms, keep JPG, which is accepted almost everywhere. If a form also sets a minimum size, check the dimensions shown on the result card.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          q: "How do I reduce an image to under 200KB?",
+          a: "Open this page, keep ≤ 200 KB selected and drop your image in. The tool saves the highest quality that fits under 200 KB, ready to download.",
+        },
+        {
+          q: "Is 200 KB a good size for website images?",
+          a: "For large photos it is a reasonable upper limit. Thumbnails, icons and small photos should be much lighter.",
+        },
+        {
+          q: "Should I use JPG or WebP at 200 KB?",
+          a: "WebP usually looks better at the same file size and works in all modern browsers, so use it on your own site. Use JPG when uploading to forms or sending to people.",
+        },
+        {
+          q: "Can I compress many images to 200 KB at once?",
+          a: "Yes. Select or drop several images; each is compressed to fit under 200 KB and can be downloaded separately.",
+        },
+        {
+          q: "Why did the dimensions of my image change?",
+          a: "If an image can't fit under 200 KB even at the lowest quality the tool uses, it reduces the width and height until it does. The new dimensions are shown on the card.",
+        },
+      ],
+      related: sizeRelated("/tools/image-compressor/200kb"),
+    },
+  },
+  {
+    slug: "1mb",
+    bytes: 1000 * KB,
+    guide: {
+      route: "/tools/image-compressor/1mb",
+      title: "Why compress an image to 1MB?",
+      intro: [
+        "1 MB is enough for a sharp, full-screen photo, yet small enough for upload fields with a 1 MB limit, for email attachments and for chat apps that shrink larger files on their own. This page opens the free image compressor set to 1 MB.",
+        "Phone cameras often produce photos of several megabytes. Many fit under 1 MB with only a small drop in quality and no resizing at all. The compression happens in your browser, so your photos stay on your device.",
+      ],
+      howToTitle: "How to compress a photo to 1MB",
+      steps: [
+        "Check that ≤ 1 MB is selected above the drop zone.",
+        "Choose JPG, or WebP to keep a PNG's transparency.",
+        "Drop your photos on the box or click it to browse.",
+        "Download each photo once its card shows a size under 1 MB.",
+      ],
+      sections: [
+        {
+          title: "Getting the most out of 1 MB",
+          paragraphs: [
+            "With a 1 MB budget the tool can usually keep the original dimensions, so the photo still looks good full screen and when zoomed in. Very large panoramas and high-megapixel images may still be resized to fit.",
+            "Sending several photos by email? Providers limit the total size of a message, so compressing each photo to 1 MB lets you attach more of them.",
+            "For a website, 1 MB is heavy for a single image. Aim lower with the [200 KB preset](/tools/image-compressor/200kb) instead.",
+          ],
+        },
+      ],
+      faqs: [
+        {
+          q: "How do I compress a photo to 1MB?",
+          a: "Drop the photo on this page with ≤ 1 MB selected. The tool saves the best quality that fits under 1 MB, and you can download it right away.",
+        },
+        {
+          q: "Will compressing to 1 MB reduce the resolution?",
+          a: "Usually not. Most photos fit under 1 MB just by lowering the quality slightly. The dimensions are only reduced when that isn't enough.",
+        },
+        {
+          q: "Can I compress a PNG to 1 MB?",
+          a: "Yes. It is saved as JPG or WebP. Saving as JPG puts transparent areas on a white background, so choose WebP to keep transparency.",
+        },
+        {
+          q: "Is 1 MB 1,000 KB or 1,024 KB?",
+          a: "The tool counts 1 MB as 1,000,000 bytes, slightly less than 1,024 × 1,024 bytes, so the result passes either definition.",
+        },
+        {
+          q: "Is it safe for personal photos?",
+          a: "Yes. Your photos are compressed in your browser and never uploaded or stored.",
+        },
+      ],
+      related: sizeRelated("/tools/image-compressor/1mb"),
+    },
+  },
+];
+
+const BY_ROUTE = new Map(
+  [...toolGuides, ...compressorSizes.map((s) => s.guide)].map((g) => [g.route, g])
+);
+
+export function guideFor(route: string): ToolGuide | undefined {
+  return BY_ROUTE.get(route);
+}

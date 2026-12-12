@@ -1,9 +1,26 @@
+import type { Metadata } from "next";
 import OgImageGeneratorTool from "./OgImageGeneratorTool";
 import { toolChrome } from "../ToolChrome";
+import { ToolGuide, ToolJsonLd } from "../ToolGuide";
+import { buildNextMetadata } from "@/lib/mydailykit";
 
 const ROUTE = "/tools/og-image-generator";
 
-/** Server wrapper: H1, intro and breadcrumb come from src/data/seoKeywords.ts. */
+export async function generateMetadata(): Promise<Metadata> {
+  return buildNextMetadata(ROUTE);
+}
+
+/**
+ * Server page: the H1, intro and breadcrumb (src/data/seoKeywords.ts) are
+ * passed to the interactive tool; the guide and FAQ (src/data/toolGuides.ts)
+ * render underneath it.
+ */
 export default function Page() {
-  return <OgImageGeneratorTool {...toolChrome(ROUTE)} />;
+  return (
+    <>
+      <ToolJsonLd route={ROUTE} />
+      <OgImageGeneratorTool {...toolChrome(ROUTE)} />
+      <ToolGuide route={ROUTE} />
+    </>
+  );
 }

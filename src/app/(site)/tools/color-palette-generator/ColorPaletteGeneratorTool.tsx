@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Palette,
   RefreshCw,
@@ -10,7 +10,16 @@ import {
   Copy,
   Check,
   Code,
+  ImageIcon,
+  Pipette,
 } from "lucide-react";
+import {
+  contrastRatio,
+  paletteFromHex,
+  paletteFromImage,
+  normalizeHex,
+  wcagLevel,
+} from "@/lib/tools/color";
 
 interface ColorItem {
   id: string;
@@ -43,8 +52,8 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
   };
 
   const generateNewPalette = () => {
-    setColors(
-      colors.map((c) => {
+    setColors((current) =>
+      current.map((c) => {
         if (c.locked) return c;
         const newHex = getRandomHex();
         return {
@@ -56,9 +65,68 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
     );
   };
 
+  /** Replaces the unlocked swatches, in order, with the given colors. */
+  const fillUnlocked = (next: { hex: string; name: string }[]) => {
+    setColors((current) => {
+      let i = 0;
+      return current.map((c) => {
+        if (c.locked || i >= next.length) return c;
+        const { hex, name } = next[i++];
+        return { ...c, hex, name };
+      });
+    });
+  };
+
+  const [baseHex, setBaseHex] = useState("#E40A2D");
+  const [hexError, setHexError] = useState<string | null>(null);
+  const [imageNote, setImageNote] = useState<string | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+
+  const buildFromHex = () => {
+    const hex = normalizeHex(baseHex);
+    if (!hex) {
+      setHexError("Enter a hex color like #E40A2D or E40A2D.");
+      return;
+    }
+    setHexError(null);
+    setBaseHex(hex);
+    fillUnlocked(paletteFromHex(hex));
+  };
+
+  const buildFromImage = async (file: File | undefined) => {
+    setImageNote(null);
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const swatches = await paletteFromImage(file, 5);
+      fillUnlocked(swatches);
+      setImageNote(`Palette taken from ${file.name}. Your image stays in your browser.`);
+    } catch (err) {
+      setImageNote(err instanceof Error ? err.message : "This image could not be read.");
+    }
+  };
+
+  // Space bar makes a new random palette (unless you're typing or on a control).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      const el = e.target as HTMLElement | null;
+      if (el && el.closest("input, textarea, select, button, a, [contenteditable]")) return;
+      e.preventDefault();
+      setColors((current) =>
+        current.map((c) => {
+          if (c.locked) return c;
+          const newHex = getRandomHex();
+          return { ...c, hex: newHex, name: `Shade ${newHex}` };
+        })
+      );
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const toggleLock = (id: string) => {
-    setColors(
-      colors.map((c) => (c.id === id ? { ...c, locked: !c.locked } : c))
+    setColors((current) =>
+      current.map((c) => (c.id === id ? { ...c, locked: !c.locked } : c))
     );
   };
 
@@ -120,6 +188,71 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
           </button>
         </div>
 
+        {/* Start from a hex or an image */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+          <div className="workshop-panel p-5 rounded-2xl border border-white/10 space-y-3">
+            <label htmlFor="base-hex" className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
+              <Pipette className="w-4 h-4 text-[#e40a2d]" />
+              <span>Start from a hex code</span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="color"
+                aria-label="Pick the base color"
+                value={normalizeHex(baseHex) ?? "#E40A2D"}
+                onChange={(e) => setBaseHex(e.target.value.toUpperCase())}
+                className="w-11 h-11 shrink-0 rounded-xl bg-transparent border border-white/12 cursor-pointer"
+              />
+              <input
+                id="base-hex"
+                type="text"
+                value={baseHex}
+                onChange={(e) => setBaseHex(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && buildFromHex()}
+                spellCheck={false}
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={buildFromHex}
+                className="px-4 py-2 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Build
+              </button>
+            </div>
+            <p className={`text-[11px] ${hexError ? "text-rose-300" : "text-[#878c8f]"}`}>
+              {hexError ?? "Makes a dark shade, analogous, complementary and light tint around your color."}
+            </p>
+          </div>
+
+          <div className="workshop-panel p-5 rounded-2xl border border-white/10 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
+              <ImageIcon className="w-4 h-4 text-[#e40a2d]" />
+              <span>Palette from an image</span>
+            </div>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/png, image/jpeg, image/webp, image/gif"
+              className="hidden"
+              onChange={(e) => {
+                void buildFromImage(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => imageInputRef.current?.click()}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 hover:border-[#e40a2d]/60 text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Choose a photo, logo or screenshot
+            </button>
+            <p className="text-[11px] text-[#878c8f]" aria-live="polite">
+              {imageNote ?? "Finds its five dominant colors. The image is read in your browser and never uploaded."}
+            </p>
+          </div>
+        </div>
+
         {/* 5-Column Palette Swatches */}
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 mb-12">
           {colors.map((c, index) => (
@@ -137,6 +270,8 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
                   onClick={() => toggleLock(c.id)}
                   className="p-2 rounded-xl bg-black/40 backdrop-blur-md text-white hover:bg-black/60 transition-colors cursor-pointer"
                   title={c.locked ? "Unlock Color" : "Lock Color"}
+                  aria-label={`${c.locked ? "Unlock" : "Lock"} ${c.hex}`}
+                  aria-pressed={c.locked}
                 >
                   {c.locked ? (
                     <Lock className="w-4 h-4 text-amber-400" />
@@ -155,6 +290,7 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
                   <button
                     type="button"
                     onClick={() => copyColor(c.hex, index)}
+                    aria-label={`Copy ${c.hex}`}
                     className="p-1.5 rounded-lg bg-[#222222] hover:bg-slate-700 text-[#b4b8bb] hover:text-white transition-colors cursor-pointer"
                   >
                     {copiedIndex === index ? (
@@ -167,6 +303,30 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
                 <div className="text-[11px] text-[#878c8f] truncate">
                   {c.name}
                 </div>
+                {/* WCAG 2 contrast of white and black text on this color */}
+                <dl className="pt-1 space-y-1 text-[11px] font-mono">
+                  {(["#FFFFFF", "#000000"] as const).map((text) => {
+                    const ratio = contrastRatio(c.hex, text);
+                    const level = wcagLevel(ratio);
+                    return (
+                      <div key={text} className="flex items-center justify-between gap-2">
+                        <dt className="text-[#878c8f]">{text === "#FFFFFF" ? "White text" : "Black text"}</dt>
+                        <dd className="flex items-center gap-1.5">
+                          <span className="text-[#b4b8bb]">{ratio.toFixed(2)}:1</span>
+                          <span
+                            className={`px-1.5 rounded border text-[10px] ${
+                              level === "Fail"
+                                ? "border-rose-800 text-rose-300 bg-rose-950/60"
+                                : "border-emerald-800 text-emerald-300 bg-emerald-950/60"
+                            }`}
+                          >
+                            {level}
+                          </span>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
               </div>
             </div>
           ))}

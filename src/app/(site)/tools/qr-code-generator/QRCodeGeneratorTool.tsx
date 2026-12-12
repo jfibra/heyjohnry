@@ -17,12 +17,47 @@ import {
   Phone,
   Sparkles,
   ArrowRight,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { CONTACT } from "@/config/social";
 
 const DEFAULT_PHONE = CONTACT.phoneHref.replace(/^tel:/, "");
 
 type QRType = "url" | "text" | "wifi" | "vcard" | "email" | "phone";
+
+/** Share of the QR code's width covered by the logo (with its backing square). */
+const LOGO_SHARE = 0.22;
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+interface Logo {
+  /** data: URL, so it can also be embedded in the downloaded SVG. */
+  src: string;
+  img: HTMLImageElement;
+}
+
+/** Fits a w×h image inside a box×box square: [x offset, y offset, width, height]. */
+function containIn(w: number, h: number, box: number): [number, number, number, number] {
+  const scale = Math.min(box / w, box / h);
+  const dw = w * scale;
+  const dh = h * scale;
+  return [(box - dw) / 2, (box - dh) / 2, dw, dh];
+}
+
+/** Adds the logo, on a square in the background color, to the centre of an SVG QR code. */
+function svgWithLogo(svg: string, logo: Logo, bgColor: string): string {
+  const viewBox = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
+  if (!viewBox) return svg;
+  const size = Number(viewBox[1]);
+  const box = size * LOGO_SHARE;
+  const pad = box * 0.1;
+  const at = (size - box) / 2;
+  const [dx, dy, dw, dh] = containIn(logo.img.naturalWidth, logo.img.naturalHeight, box - pad * 2);
+  const extra =
+    `<rect x="${at}" y="${at}" width="${box}" height="${box}" rx="${box * 0.12}" fill="${bgColor}"/>` +
+    `<image href="${logo.src}" x="${at + pad + dx}" y="${at + pad + dy}" width="${dw}" height="${dh}" preserveAspectRatio="xMidYMid meet"/>`;
+  return svg.replace(/<\/svg>\s*$/, `${extra}</svg>`);
+}
 
 export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
   const [qrType, setQrType] = useState<QRType>("url");
@@ -60,6 +95,47 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [svgDataUrl, setSvgDataUrl] = useState<string>("");
+  const [logo, setLogo] = useState<Logo | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  // A link passed in the address (?url=…), e.g. from the link shortener's
+  // "QR code" button, fills the URL field.
+  useEffect(() => {
+    const shared = new URLSearchParams(window.location.search).get("url");
+    if (!shared || !/^https?:\/\//i.test(shared)) return;
+    const frame = requestAnimationFrame(() => {
+      setQrType("url");
+      setUrlInput(shared);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const handleLogo = (file: File | undefined) => {
+    setLogoError(null);
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setLogoError("Choose an image file (PNG, JPG, SVG or WebP).");
+      return;
+    }
+    if (file.size > LOGO_MAX_BYTES) {
+      setLogoError("Choose a logo under 2 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = String(reader.result);
+      const img = new Image();
+      img.onload = () => {
+        setLogo({ src, img });
+        // The logo hides the centre modules; level H restores up to 30%.
+        setErrorCorrection("H");
+      };
+      img.onerror = () => setLogoError("This image could not be read.");
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  };
 
   const getPayload = useCallback((): string => {
     switch (qrType) {
@@ -103,7 +179,8 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
     if (!payload.trim()) return;
 
     if (canvasRef.current) {
-      QRCode.toCanvas(canvasRef.current, payload, {
+      const canvas = canvasRef.current;
+      QRCode.toCanvas(canvas, payload, {
         width: qrSize,
         margin: 2,
         color: {
@@ -111,7 +188,23 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
           light: bgColor,
         },
         errorCorrectionLevel: errorCorrection,
-      }).catch((err) => console.error("QR canvas render error:", err));
+      })
+        .then(() => {
+          if (!logo) return;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+          const size = canvas.width;
+          const box = size * LOGO_SHARE;
+          const pad = box * 0.1;
+          const at = (size - box) / 2;
+          ctx.fillStyle = bgColor;
+          ctx.beginPath();
+          ctx.roundRect(at, at, box, box, box * 0.12);
+          ctx.fill();
+          const [dx, dy, dw, dh] = containIn(logo.img.naturalWidth, logo.img.naturalHeight, box - pad * 2);
+          ctx.drawImage(logo.img, at + pad + dx, at + pad + dy, dw, dh);
+        })
+        .catch((err) => console.error("QR canvas render error:", err));
     }
 
     QRCode.toString(payload, {
@@ -124,11 +217,12 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
       errorCorrectionLevel: errorCorrection,
     })
       .then((svgString) => {
-        const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`;
+        const svg = logo ? svgWithLogo(svgString, logo, bgColor) : svgString;
+        const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
         setSvgDataUrl(encoded);
       })
       .catch((err) => console.error("QR SVG error:", err));
-  }, [getPayload, fgColor, bgColor, qrSize, errorCorrection]);
+  }, [getPayload, fgColor, bgColor, qrSize, errorCorrection, logo]);
 
   // Download PNG
   const handleDownloadPng = () => {
@@ -231,16 +325,22 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
             <div className="space-y-4 pt-2">
               {qrType === "url" && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
+                  <label htmlFor="qr-url" className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
                     Website URL
                   </label>
                   <input
+                    id="qr-url"
                     type="url"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder="https://example.com"
                     className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
                   />
+                  <p className="mt-2 text-[11px] text-[#878c8f] leading-relaxed">
+                    Google Form? In the form editor, click <strong className="text-[#b4b8bb]">Send</strong>, pick the
+                    link tab, tick <strong className="text-[#b4b8bb]">Shorten URL</strong>, then copy the
+                    forms.gle link and paste it here.
+                  </p>
                 </div>
               )}
 
@@ -460,8 +560,9 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                   </label>
                   <select
                     value={errorCorrection}
+                    disabled={!!logo}
                     onChange={(e) => setErrorCorrection(e.target.value as "L" | "M" | "Q" | "H")}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white disabled:opacity-70"
                   >
                     <option value="L">Low (7%)</option>
                     <option value="M">Medium (15%)</option>
@@ -469,6 +570,47 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     <option value="H">High (30% - Best for logos)</option>
                   </select>
                 </div>
+              </div>
+
+              {/* Centre logo */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/png, image/jpeg, image/webp, image/svg+xml"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleLogo(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#191919] border border-white/12 hover:border-[#e40a2d]/60 text-xs font-semibold text-white transition-colors cursor-pointer"
+                  >
+                    <ImagePlus className="w-4 h-4 text-[#e40a2d]" />
+                    <span>{logo ? "Change logo" : "Add a logo in the centre"}</span>
+                  </button>
+                  {logo && (
+                    <button
+                      type="button"
+                      onClick={() => setLogo(null)}
+                      className="inline-flex items-center gap-1 text-xs text-[#878c8f] hover:text-white cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Remove logo</span>
+                    </button>
+                  )}
+                </div>
+                {logoError && <p className="text-xs text-rose-300">{logoError}</p>}
+                {logo && (
+                  <p className="text-xs text-amber-300 leading-relaxed">
+                    The logo covers part of the code, so error correction is locked to High (H), which can
+                    rebuild up to 30% of it. Keep strong contrast and test-scan with two phones before printing.
+                  </p>
+                )}
               </div>
             </div>
           </div>

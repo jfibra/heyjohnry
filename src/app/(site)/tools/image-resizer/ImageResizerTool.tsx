@@ -9,6 +9,20 @@ import {
   Lock,
   Unlock,
 } from "lucide-react";
+import {
+  EXTENSION,
+  KB,
+  MB,
+  encodeImage,
+  formatBytes,
+  type OutputMime,
+} from "@/lib/tools/encode-image";
+
+const FORMATS: { label: string; mime: OutputMime }[] = [
+  { label: "PNG", mime: "image/png" },
+  { label: "JPG", mime: "image/jpeg" },
+  { label: "WebP", mime: "image/webp" },
+];
 
 export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProps) {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -18,7 +32,13 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
   const [targetHeight, setTargetHeight] = useState<number>(600);
   const [aspectRatioLocked, setAspectRatioLocked] = useState<boolean>(true);
   const [fileName, setFileName] = useState<string>("resized-image");
-  const outputFormat = "image/png";
+  const [outputFormat, setOutputFormat] = useState<OutputMime>("image/png");
+  // Optional maximum file size, e.g. "200" with unit "KB".
+  const [maxSize, setMaxSize] = useState<string>("");
+  const [maxUnit, setMaxUnit] = useState<"KB" | "MB">("KB");
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -33,6 +53,8 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
       const src = event.target?.result as string;
       const img = new Image();
       img.onload = () => {
+        imageRef.current = img;
+        setSaved(null);
         setImageSrc(src);
         setOriginalWidth(img.width);
         setOriginalHeight(img.height);
@@ -84,13 +106,44 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
     img.src = imageSrc;
   }, [imageSrc, targetWidth, targetHeight]);
 
-  const handleDownload = () => {
-    if (!canvasRef.current) return;
-    const ext = outputFormat === "image/png" ? "png" : "jpg";
-    const link = document.createElement("a");
-    link.href = canvasRef.current.toDataURL(outputFormat, 0.92);
-    link.download = `${fileName}-${targetWidth}x${targetHeight}.${ext}`;
-    link.click();
+  const maxBytes = (() => {
+    const n = Number(maxSize);
+    return Number.isFinite(n) && n > 0 ? Math.round(n * (maxUnit === "MB" ? MB : KB)) : undefined;
+  })();
+
+  const handleDownload = async () => {
+    const img = imageRef.current;
+    if (!img) return;
+    setSaving(true);
+    try {
+      const out = await encodeImage(img, {
+        width: targetWidth,
+        height: targetHeight,
+        mime: outputFormat,
+        quality: 0.92,
+        maxBytes,
+      });
+      const url = URL.createObjectURL(out.blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fileName}-${out.width}x${out.height}.${EXTENSION[outputFormat]}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const notes = [
+        `Saved ${out.width} × ${out.height} ${EXTENSION[outputFormat].toUpperCase()}, ${formatBytes(out.blob.size)}.`,
+      ];
+      if (maxBytes && out.downscaled && out.withinLimit) {
+        notes.push(`The dimensions were reduced to fit ${maxSize} ${maxUnit}.`);
+      }
+      if (maxBytes && !out.withinLimit) {
+        notes.push(`Couldn't reach ${maxSize} ${maxUnit}; this is the smallest version. Try JPG or WebP, or smaller dimensions.`);
+      }
+      setSaved(notes.join(" "));
+    } catch (err) {
+      setSaved(err instanceof Error ? err.message : "Could not save the image.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -241,15 +294,79 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                 </div>
               </div>
 
+              {/* Output format and optional size limit */}
+              <div className="space-y-4 pt-2 border-t border-white/10">
+                <div className="space-y-2 pt-4">
+                  <div className="text-[11px] font-bold text-[#878c8f] uppercase tracking-wider" id="resize-format">
+                    Save as
+                  </div>
+                  <div className="flex gap-2" role="group" aria-labelledby="resize-format">
+                    {FORMATS.map((f) => (
+                      <button
+                        key={f.mime}
+                        type="button"
+                        aria-pressed={outputFormat === f.mime}
+                        onClick={() => setOutputFormat(f.mime)}
+                        className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                          outputFormat === f.mime
+                            ? "bg-[#e40a2d] border-[#e40a2d] text-white"
+                            : "bg-[#191919] border-white/12 text-[#b4b8bb] hover:text-white"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="max-size" className="block text-[11px] font-bold text-[#878c8f] uppercase tracking-wider">
+                    Maximum file size (optional)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="max-size"
+                      type="number"
+                      inputMode="decimal"
+                      min="1"
+                      step="any"
+                      placeholder="e.g. 200"
+                      value={maxSize}
+                      onChange={(e) => setMaxSize(e.target.value)}
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
+                    />
+                    <select
+                      aria-label="Size unit"
+                      value={maxUnit}
+                      onChange={(e) => setMaxUnit(e.target.value as "KB" | "MB")}
+                      className="px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
+                    >
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                    </select>
+                  </div>
+                  <p className="text-[11px] text-[#878c8f]">
+                    {outputFormat === "image/png" && maxBytes
+                      ? "PNG has no quality setting, so the image is made smaller until it fits. Choose JPG or WebP to keep these dimensions."
+                      : "With a limit, JPG and WebP are saved at the best quality that fits; dimensions shrink only if needed."}
+                  </p>
+                </div>
+              </div>
+
               {/* Download */}
               <button
                 type="button"
+                disabled={saving}
                 onClick={handleDownload}
                 className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/30 transition-all cursor-pointer"
               >
                 <Download className="w-4 h-4" />
-                <span>Download Resized Image</span>
+                <span>{saving ? "Saving…" : "Download Resized Image"}</span>
               </button>
+              {saved && (
+                <p className="text-xs text-[#b4b8bb]" aria-live="polite">
+                  {saved}
+                </p>
+              )}
             </div>
 
             {/* Canvas Viewport */}

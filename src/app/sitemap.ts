@@ -9,6 +9,7 @@ import {
   getSettingsUpdatedAt,
 } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
+import { compressorSizes } from "@/data/toolGuides";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -122,6 +123,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ]);
   // Tools hosted elsewhere have no page on this site
   const toolsList = allTools.filter((t) => !t.url);
+  // Landing pages under a tool page (code, not Studio): /tools/image-compressor/100kb etc.
+  const toolSubPaths = toolsList.some((t) => t.slug === "image-compressor")
+    ? compressorSizes.map((s) => s.guide.route)
+    : [];
   const liveDetailPaths = new Set<string>([
     ...initialProjects.map((p) => `/projects/${p.slug}`),
     ...toolsList.map((t) => `/tools/${t.slug}`),
@@ -194,6 +199,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
       });
     }
+    for (const path of toolSubPaths) {
+      if (byPath.has(path)) continue;
+      byPath.set(path, { url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7 });
+    }
 
     return applySeoOverrides(
       [...byPath.values()],
@@ -219,6 +228,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9,
   }));
 
+  const toolSubRoutes = toolSubPaths.map((path) => ({
+    url: `${baseUrl}${path}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   const projectRoutes = initialProjects.map((p) => ({
     url: `${baseUrl}/projects/${p.slug}`,
     lastModified: contentLastMod.get(`/projects/${p.slug}`),
@@ -234,7 +249,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   return applySeoOverrides(
-    [...staticRoutes, ...toolRoutes, ...projectRoutes, ...newsRoutes],
+    [...staticRoutes, ...toolRoutes, ...toolSubRoutes, ...projectRoutes, ...newsRoutes],
     baseUrl,
     seoOverrides,
     liveDetailPaths

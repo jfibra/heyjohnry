@@ -118,6 +118,7 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
                   onClick={() => generateWithParams()}
                   className="p-2.5 rounded-lg bg-[#222222] hover:bg-slate-700 text-[#b4b8bb] hover:text-white transition-colors cursor-pointer"
                   title="Regenerate"
+                  aria-label="Generate a new password"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>

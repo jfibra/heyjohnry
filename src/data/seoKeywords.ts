@@ -184,6 +184,45 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Compress JPG, PNG and WebP images to a quality you choose or to a target file size. Everything runs in your browser, so your photos are never uploaded.",
   },
   {
+    route: "/tools/image-compressor/100kb",
+    label: "Compress to 100KB",
+    primary: "compress image to 100KB",
+    secondary: ["reduce image size to 100KB", "photo under 100KB"],
+    title: "Compress Image to 100KB – Free, No Upload | HeyJohnry",
+    description:
+      "Compress an image to 100KB for job, school and government upload forms. The best quality that fits, made in your browser: free, no upload, no sign-up.",
+    h1: "Compress Image to 100KB",
+    h1Accent: "100KB",
+    intro:
+      "Drop a JPG, PNG or WebP below and download a copy under 100 KB at the best quality that fits. Your photo is processed in your browser and never uploaded.",
+  },
+  {
+    route: "/tools/image-compressor/200kb",
+    label: "Compress to 200KB",
+    primary: "compress image to 200KB",
+    secondary: ["reduce image size to 200KB", "image under 200KB"],
+    title: "Compress Image to 200KB Online – Free, No Upload",
+    description:
+      "Compress an image to 200KB for profile photos, forms and fast web pages. Batch JPG or WebP output at the best quality that fits, all in your browser.",
+    h1: "Compress Image to 200KB",
+    h1Accent: "200KB",
+    intro:
+      "Drop one or more images below to get copies under 200 KB, saved as JPG or WebP at the best quality that fits. Nothing is uploaded.",
+  },
+  {
+    route: "/tools/image-compressor/1mb",
+    label: "Compress to 1MB",
+    primary: "compress image to 1MB",
+    secondary: ["reduce photo size to 1MB", "image under 1MB"],
+    title: "Compress Image to 1MB – Keep Quality, No Upload",
+    description:
+      "Compress an image to 1MB for email, upload fields and chat apps while keeping it sharp. Free, private and fast: photos never leave your browser.",
+    h1: "Compress Image to 1MB",
+    h1Accent: "1MB",
+    intro:
+      "Drop large phone or camera photos below and download copies under 1 MB, usually at full size. Everything runs in your browser; nothing is uploaded.",
+  },
+  {
     route: "/tools/image-resizer",
     label: "Image Resizer",
     primary: "free image resizer online",

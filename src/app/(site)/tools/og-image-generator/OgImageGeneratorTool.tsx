@@ -12,6 +12,8 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
   const [tagline, setTagline] = useState("A comprehensive architectural guide by Johnry Fibra");
   const [category, setCategory] = useState("Engineering");
   const [domain, setDomain] = useState("heyjohnry.com");
+  // Name in the bottom-left corner of the card; yours, not this site's.
+  const [brand, setBrand] = useState("HeyJohnry");
   const [theme, setTheme] = useState<"dark" | "neon" | "purple" | "cyan">("dark");
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -119,13 +121,14 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("HeyJohnry", 80, 575);
+    ctx.textAlign = "left";
+    ctx.fillText(brand, 80, 575);
 
     ctx.fillStyle = "#60a5fa";
     ctx.font = "18px monospace";
     ctx.textAlign = "right";
     ctx.fillText(domain, 1120, 575);
-  }, [title, tagline, category, domain, theme]);
+  }, [title, tagline, category, domain, brand, theme]);
 
   useEffect(() => {
     drawOgImage();
@@ -182,6 +185,20 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="og-brand" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                Brand Name (bottom left)
+              </label>
+              <input
+                id="og-brand"
+                type="text"
+                value={brand}
+                maxLength={40}
+                onChange={(e) => setBrand(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
               />
             </div>

@@ -16,7 +16,29 @@ import {
   Clock,
   Loader2,
   AlertCircle,
+  BarChart3,
+  RefreshCw,
 } from "lucide-react";
+
+/** Same rule as /api/shorten: a–z, 0–9, "-" and "_", up to 50 characters. */
+const SLUG_MAX = 50;
+const normalizeSlug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9-_]/g, "");
+
+interface ClickStats {
+  slug: string;
+  clicks: number;
+  created_at: string;
+}
+
+async function fetchClicks(slug: string): Promise<ClickStats> {
+  const res = await fetch(`/api/shorten?slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Could not look up this link.");
+  return data as ClickStats;
+}
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
 export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromeProps) {
   const [destinationUrl, setDestinationUrl] = useState("");
@@ -24,6 +46,42 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const slugPreview = normalizeSlug(customSlug).slice(0, SLUG_MAX);
+
+  // Click lookup ("How many clicks?")
+  const [lookupSlug, setLookupSlug] = useState("");
+  const [lookup, setLookup] = useState<ClickStats | null>(null);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
+
+  const runLookup = async (raw: string) => {
+    // Accept a full short URL as well as the bare name.
+    const slug = normalizeSlug(raw.trim().replace(/^.*\/s\//, "").replace(/[/?#].*$/, ""));
+    setLookupError(null);
+    setLookup(null);
+    if (slug.length < 2) {
+      setLookupError("Enter the name after /s/ in your short link.");
+      return;
+    }
+    setLookingUp(true);
+    try {
+      setLookup(await fetchClicks(slug));
+    } catch (err) {
+      setLookupError(err instanceof Error ? err.message : "Could not look up this link.");
+    } finally {
+      setLookingUp(false);
+    }
+  };
+
+  const refreshResultClicks = async () => {
+    if (!shortResult) return;
+    try {
+      const stats = await fetchClicks(shortResult.slug);
+      setShortResult({ ...shortResult, click_count: stats.clicks });
+    } catch {
+      // Keep the last known count.
+    }
+  };
 
   // Result state
   const [shortResult, setShortResult] = useState<{
@@ -99,11 +157,12 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
             <form onSubmit={handleShorten} className="space-y-5">
               {/* Destination URL */}
               <div>
-                <label className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2">
+                <label htmlFor="destination-url" className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2">
                   Destination URL <span className="text-rose-400">*</span>
                 </label>
                 <div className="relative">
                   <input
+                    id="destination-url"
                     type="text"
                     required
                     value={destinationUrl}
@@ -114,28 +173,38 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                 </div>
               </div>
 
-              {/* Optional Custom Slug */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-[#b4b8bb] uppercase tracking-wider">
-                    Custom Vanity Slug (Optional)
+              {/* Custom name: the main reason to use this shortener */}
+              <div className="p-4 rounded-xl bg-[#e40a2d]/[0.06] border border-[#e40a2d]/30">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label htmlFor="custom-name" className="text-xs font-bold text-white uppercase tracking-wider">
+                    Custom name <span className="text-[#878c8f] normal-case font-semibold">(optional)</span>
                   </label>
-                  <span className="text-[11px] text-[#878c8f] font-mono">
-                    e.g. launch2025
-                  </span>
+                  <span className="text-[11px] text-[#878c8f] font-mono">e.g. spring-sale</span>
                 </div>
-                <div className="flex items-center">
-                  <span className="px-3.5 py-3 rounded-l-xl bg-[#0d0d0d] border border-r-0 border-white/12 text-xs text-[#878c8f] font-mono select-none">
+                <div className="flex items-stretch min-w-0">
+                  <span className="px-3 py-3 rounded-l-xl bg-[#0d0d0d] border border-r-0 border-white/12 text-xs text-[#878c8f] font-mono select-none whitespace-nowrap">
                     heyjohnry.com/s/
                   </span>
                   <input
+                    id="custom-name"
                     type="text"
                     value={customSlug}
+                    maxLength={80}
                     onChange={(e) => setCustomSlug(e.target.value)}
-                    placeholder="my-custom-slug"
-                    className="flex-1 px-4 py-3 rounded-r-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
+                    placeholder="your-name"
+                    aria-describedby="custom-name-help"
+                    className="flex-1 min-w-0 px-3 py-3 rounded-r-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
                   />
                 </div>
+                <p id="custom-name-help" className="mt-2 text-[11px] text-[#878c8f] leading-relaxed">
+                  {slugPreview.length >= 2 ? (
+                    <>
+                      Your link: <span className="text-[#f52b47] font-mono break-all">heyjohnry.com/s/{slugPreview}</span>
+                    </>
+                  ) : (
+                    "Letters, numbers, - and _ (2–50 characters). Leave empty for a random 6-character name."
+                  )}
+                </p>
               </div>
 
               {/* Error Notification */}
@@ -174,11 +243,11 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
               </div>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-[#e40a2d] shrink-0" />
-                <span>Live Click Analytics</span>
+                <span>Click count you can check</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#e40a2d] shrink-0" />
-                <span>Permanent &amp; Edge Cached</span>
+                <span>No expiry date set</span>
               </div>
             </div>
           </div>
@@ -235,6 +304,21 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                   </div>
                 </div>
 
+                {/* Click counter */}
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="text-[#878c8f]">
+                    Clicks so far: <span className="font-mono font-bold text-white">{shortResult.click_count}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={refreshResultClicks}
+                    className="inline-flex items-center gap-1 text-[#b4b8bb] hover:text-white cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Refresh</span>
+                  </button>
+                </div>
+
                 {/* Test Action */}
                 <div className="pt-2 flex items-center gap-3">
                   <a
@@ -268,6 +352,43 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                 </p>
               </div>
             )}
+
+            {/* Click lookup for any short link */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runLookup(lookupSlug);
+              }}
+              className="workshop-panel p-6 rounded-2xl border border-white/10 space-y-3"
+            >
+              <label htmlFor="lookup-slug" className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
+                <BarChart3 className="w-4 h-4 text-[#e40a2d]" />
+                <span>How many clicks?</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="lookup-slug"
+                  type="text"
+                  value={lookupSlug}
+                  onChange={(e) => setLookupSlug(e.target.value)}
+                  placeholder="heyjohnry.com/s/your-name"
+                  className="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
+                />
+                <button
+                  type="submit"
+                  disabled={lookingUp}
+                  className="px-4 py-2.5 rounded-xl bg-[#222222] hover:bg-[#2a2a2a] border border-white/12 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {lookingUp ? "Checking…" : "Check"}
+                </button>
+              </div>
+              <p className={`text-xs ${lookupError ? "text-rose-300" : "text-[#b4b8bb]"}`} aria-live="polite">
+                {lookupError ??
+                  (lookup
+                    ? `/s/${lookup.slug} has ${lookup.clicks} click${lookup.clicks === 1 ? "" : "s"} since ${formatDate(lookup.created_at)}.`
+                    : "Paste a short link or its name to see its total clicks.")}
+              </p>
+            </form>
 
             {/* Custom SaaS callout */}
             <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-blue-950/80 border border-[#e40a2d]/40 text-left space-y-3">

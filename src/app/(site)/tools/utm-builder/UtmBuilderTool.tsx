@@ -180,7 +180,7 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
             <div className="p-4 rounded-xl bg-[#191919] border border-white/10 flex items-center justify-between">
               <div>
                 <div className="text-xs font-bold text-slate-200">Want a cleaner link?</div>
-                <div className="text-[11px] text-[#878c8f]">Shorten this tracking link with custom slug</div>
+                <div className="text-[11px] text-[#878c8f]">Shorten this tracking link with a custom name</div>
               </div>
               <Link
                 href={`/tools/link-shortener`}

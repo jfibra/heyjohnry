@@ -1,118 +1,234 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Minimize2,
   UploadCloud,
   Download,
   Trash2,
   FileCheck2,
+  AlertTriangle,
 } from "lucide-react";
+import {
+  EXTENSION,
+  KB,
+  MB,
+  encodeImage,
+  formatBytes,
+  loadImage,
+  type OutputMime,
+} from "@/lib/tools/encode-image";
 
-interface CompressedFile {
-  id: string;
-  originalName: string;
-  originalSize: number;
-  compressedSize: number;
-  dataUrl: string;
-  savingsPercent: number;
+/** Target-size presets in bytes; null means "pick a quality". */
+const TARGETS: { label: string; bytes: number | null }[] = [
+  { label: "Quality", bytes: null },
+  { label: "20 KB", bytes: 20 * KB },
+  { label: "100 KB", bytes: 100 * KB },
+  { label: "200 KB", bytes: 200 * KB },
+  { label: "500 KB", bytes: 500 * KB },
+  { label: "1 MB", bytes: MB },
+];
+
+const FORMATS: { label: string; mime: OutputMime }[] = [
+  { label: "JPG", mime: "image/jpeg" },
+  { label: "WebP", mime: "image/webp" },
+];
+
+const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+
+interface Result {
+  url: string;
+  size: number;
+  width: number;
+  height: number;
+  mime: OutputMime | string;
+  withinLimit: boolean;
+  downscaled: boolean;
+  keptOriginal: boolean;
+  /** Settings the result was made with (see keyOf). */
+  key: string;
 }
 
-export default function ImageCompressorTool({ breadcrumb, heading }: ToolChromeProps) {
-  const [files, setFiles] = useState<CompressedFile[]>([]);
+interface Item {
+  id: string;
+  file: File;
+  result?: Result;
+  error?: string;
+}
+
+interface Settings {
+  target: number | null;
+  quality: number;
+  mime: OutputMime;
+}
+
+let nextId = 0;
+
+const keyOf = (s: Settings) => `${s.target}|${s.quality}|${s.mime}`;
+
+/**
+ * Compresses images in the browser, either at a chosen quality or to fit a
+ * target file size (see encodeImage). /tools/image-compressor/[size] pages
+ * pass `defaultTarget` to start on their size.
+ */
+export default function ImageCompressorTool({
+  breadcrumb,
+  heading,
+  defaultTarget = null,
+}: ToolChromeProps & { defaultTarget?: number | null }) {
+  const [items, setItems] = useState<Item[]>([]);
+  const [target, setTarget] = useState<number | null>(defaultTarget);
   const [quality, setQuality] = useState<number>(80);
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [mime, setMime] = useState<OutputMime>("image/jpeg");
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const urls = useRef(new Set<string>());
+  const run = useRef(0);
+  // Latest items for the async compression loop (also set directly when
+  // files are added or cleared, before React re-renders).
+  const itemsRef = useRef<Item[]>([]);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
-  const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-  };
-
-  const compressSingleImage = (
-    file: File,
-    compressionQuality: number
-  ): Promise<CompressedFile> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return reject("Canvas not supported");
-
-          ctx.drawImage(img, 0, 0);
-
-          // WebP / JPEG client compression
-          const mimeType = file.type === "image/png" ? "image/webp" : file.type;
-          const dataUrl = canvas.toDataURL(mimeType, compressionQuality / 100);
-
-          // Estimate byte size from base64
-          const head = dataUrl.split(",")[0];
-          const base64Str = dataUrl.split(",")[1];
-          const compressedBytes = Math.round(
-            (base64Str.length * 3) / 4 -
-              (head.indexOf("=") > 0 ? head.split("=").length - 1 : 0)
-          );
-
-          const savings = Math.max(
-            0,
-            Math.round(((file.size - compressedBytes) / file.size) * 100)
-          );
-
-          resolve({
-            id: Math.random().toString(36).substring(2, 9),
-            originalName: file.name,
-            originalSize: file.size,
-            compressedSize: compressedBytes,
-            dataUrl,
-            savingsPercent: savings,
-          });
-        };
-        img.onerror = () => reject("Failed to load image");
-        img.src = e.target?.result as string;
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const uploaded = e.target.files;
-    if (!uploaded || uploaded.length === 0) return;
-
-    setIsProcessing(true);
-    const newResults: CompressedFile[] = [];
-
-    for (let i = 0; i < uploaded.length; i++) {
-      try {
-        const result = await compressSingleImage(uploaded[i], quality);
-        newResults.push(result);
-      } catch (err) {
-        console.error("Compression error:", err);
-      }
+  const revoke = (url?: string) => {
+    if (url && urls.current.has(url)) {
+      URL.revokeObjectURL(url);
+      urls.current.delete(url);
     }
-
-    setFiles((prev) => [...newResults, ...prev]);
-    setIsProcessing(false);
   };
 
-  const handleDownloadSingle = (file: CompressedFile) => {
+  useEffect(() => {
+    const all = urls.current;
+    return () => all.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const compress = useCallback(async (file: File, s: Settings): Promise<Result> => {
+    // Already small enough in the chosen format: keep the original bytes.
+    if (s.target && file.size <= s.target && file.type === s.mime) {
+      const url = URL.createObjectURL(file);
+      urls.current.add(url);
+      const img = await loadImage(file);
+      return {
+        url,
+        size: file.size,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        mime: file.type,
+        withinLimit: true,
+        downscaled: false,
+        keptOriginal: true,
+        key: keyOf(s),
+      };
+    }
+    const img = await loadImage(file);
+    const out = await encodeImage(img, {
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      mime: s.mime,
+      quality: s.quality / 100,
+      maxBytes: s.target ?? undefined,
+    });
+    const url = URL.createObjectURL(out.blob);
+    urls.current.add(url);
+    return {
+      url,
+      size: out.blob.size,
+      width: out.width,
+      height: out.height,
+      mime: s.mime,
+      withinLimit: out.withinLimit,
+      downscaled: out.downscaled,
+      keptOriginal: false,
+      key: keyOf(s),
+    };
+  }, []);
+
+  /** Compresses the given items one by one; a newer run makes older results stale. */
+  const process = useCallback(
+    async (ids: string[], s: Settings) => {
+      const runId = ++run.current;
+      setBusy(true);
+      for (const id of ids) {
+        const item = itemsRef.current.find((i) => i.id === id);
+        if (!item) continue;
+        let update: Partial<Item>;
+        try {
+          update = { result: await compress(item.file, s), error: undefined };
+        } catch (err) {
+          update = { result: undefined, error: err instanceof Error ? err.message : "Could not compress this image." };
+        }
+        if (runId !== run.current) {
+          revoke(update.result?.url);
+          return;
+        }
+        setItems((prev) =>
+          prev.map((i) => {
+            if (i.id !== id) return i;
+            revoke(i.result?.url);
+            return { ...i, ...update };
+          })
+        );
+      }
+      if (runId === run.current) setBusy(false);
+    },
+    [compress]
+  );
+
+  // Changing the target, quality or format recompresses every image (the
+  // quality slider is debounced).
+  const settingsKey = keyOf({ target, quality, mime });
+  const lastKey = useRef(settingsKey);
+  useEffect(() => {
+    if (lastKey.current === settingsKey) return;
+    lastKey.current = settingsKey;
+    const timer = setTimeout(() => {
+      const ids = itemsRef.current.map((i) => i.id);
+      if (ids.length) void process(ids, { target, quality, mime });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [settingsKey, process, target, quality, mime]);
+
+  const addFiles = (list: FileList | null) => {
+    const files = Array.from(list ?? []).filter((f) => ACCEPTED.includes(f.type));
+    if (!files.length) return;
+    const added: Item[] = files.map((file) => ({ id: `img-${++nextId}`, file }));
+    const merged = [...added, ...itemsRef.current];
+    itemsRef.current = merged;
+    setItems(merged);
+    // New images, plus any left unfinished or made with older settings by a
+    // run this one replaces.
+    void process(
+      merged.filter((i) => i.result?.key !== settingsKey).map((i) => i.id),
+      { target, quality, mime }
+    );
+  };
+
+  // A result made with other settings is being replaced: never show or offer it.
+  const current = (item: Item) => (item.result?.key === settingsKey ? item.result : undefined);
+
+  const download = (item: Item) => {
+    if (!current(item) || !item.result) return;
+    const ext = item.result.keptOriginal
+      ? item.file.name.split(".").pop() || "jpg"
+      : EXTENSION[item.result.mime as OutputMime];
     const link = document.createElement("a");
-    link.href = file.dataUrl;
-    link.download = `compressed-${file.originalName.replace(/\.[^/.]+$/, "")}.webp`;
+    link.href = item.result.url;
+    link.download = `${item.file.name.replace(/\.[^/.]+$/, "")}-compressed.${ext}`;
     link.click();
   };
 
-  const handleClearAll = () => {
-    setFiles([]);
+  const clearAll = () => {
+    run.current++;
+    itemsRef.current.forEach((i) => revoke(i.result?.url));
+    itemsRef.current = [];
+    setItems([]);
+    setBusy(false);
   };
+
+  const targetLabel = TARGETS.find((t) => t.bytes === target)?.label;
 
   return (
     <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
@@ -133,49 +249,125 @@ export default function ImageCompressorTool({ breadcrumb, heading }: ToolChromeP
           {heading}
         </div>
 
-        {/* Settings & Quality Slider */}
-        <div className="workshop-panel p-6 rounded-2xl border border-white/10 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
-                Compression Level ({quality}%)
-              </span>
-              <span className="text-xs text-emerald-400 font-mono font-bold">
-                {quality >= 80 ? "High Quality" : quality >= 60 ? "Balanced" : "Max Compression"}
-              </span>
+        {/* Settings */}
+        <div className="workshop-panel p-6 rounded-2xl border border-white/10 mb-8 space-y-6">
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-slate-200 uppercase tracking-wider" id="target-label">
+              Target file size
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-labelledby="target-label">
+              {TARGETS.map((t) => (
+                <button
+                  key={t.label}
+                  type="button"
+                  aria-pressed={target === t.bytes}
+                  onClick={() => setTarget(t.bytes)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                    target === t.bytes
+                      ? "bg-[#e40a2d] border-[#e40a2d] text-white"
+                      : "bg-[#191919] border-white/12 text-[#b4b8bb] hover:text-white hover:border-[#e40a2d]/60"
+                  }`}
+                >
+                  {t.bytes === null ? "Set quality" : `≤ ${t.label}`}
+                </button>
+              ))}
             </div>
             <p className="text-xs text-[#878c8f]">
-              Lower quality generates smaller file sizes.
+              {target
+                ? `Each image is saved at the best quality that fits in ${targetLabel}. If even the lowest quality is too big, the dimensions are reduced.`
+                : "Lower quality gives smaller files. Pick a size above to hit an upload limit instead."}
             </p>
           </div>
 
-          <div className="w-full md:w-72">
-            <input
-              type="range"
-              min="20"
-              max="95"
-              value={quality}
-              onChange={(e) => setQuality(Number(e.target.value))}
-              className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-blue-600"
-            />
-            <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-              <span>Smallest Size</span>
-              <span>Highest Quality</span>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            {target === null ? (
+              <div className="w-full md:w-80 space-y-1">
+                <label htmlFor="quality" className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                    Quality ({quality}%)
+                  </span>
+                  <span className="text-xs text-emerald-400 font-mono font-bold">
+                    {quality >= 80 ? "High Quality" : quality >= 60 ? "Balanced" : "Max Compression"}
+                  </span>
+                </label>
+                <input
+                  id="quality"
+                  type="range"
+                  min="20"
+                  max="95"
+                  value={quality}
+                  onChange={(e) => setQuality(Number(e.target.value))}
+                  className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-[#e40a2d]"
+                />
+                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                  <span>Smallest Size</span>
+                  <span>Highest Quality</span>
+                </div>
+              </div>
+            ) : (
+              <div />
+            )}
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-slate-200 uppercase tracking-wider" id="format-label">
+                Save as
+              </div>
+              <div className="flex gap-2" role="group" aria-labelledby="format-label">
+                {FORMATS.map((f) => (
+                  <button
+                    key={f.mime}
+                    type="button"
+                    aria-pressed={mime === f.mime}
+                    onClick={() => setMime(f.mime)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                      mime === f.mime
+                        ? "bg-[#e40a2d] border-[#e40a2d] text-white"
+                        : "bg-[#191919] border-white/12 text-[#b4b8bb] hover:text-white hover:border-[#e40a2d]/60"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Upload Dropzone */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Add images to compress"
           onClick={() => fileInputRef.current?.click()}
-          className="workshop-panel p-12 sm:p-16 rounded-2xl border-2 border-dashed border-white/12 hover:border-[#e40a2d] flex flex-col items-center justify-center text-center cursor-pointer group transition-all mb-10"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            addFiles(e.dataTransfer.files);
+          }}
+          className={`workshop-panel p-12 sm:p-16 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer group transition-all mb-10 ${
+            dragging ? "border-[#e40a2d]" : "border-white/12 hover:border-[#e40a2d]"
+          }`}
         >
           <input
             ref={fileInputRef}
             type="file"
             accept="image/png, image/jpeg, image/webp"
             multiple
-            onChange={handleFileUpload}
+            onChange={(e) => {
+              addFiles(e.target.files);
+              e.target.value = "";
+            }}
             className="hidden"
           />
           <div className="w-16 h-16 rounded-2xl bg-[#e40a2d]/15 border border-[#e40a2d]/40 flex items-center justify-center text-[#e40a2d] mb-4 group-hover:scale-110 transition-transform">
@@ -185,24 +377,24 @@ export default function ImageCompressorTool({ breadcrumb, heading }: ToolChromeP
             Drop images here or click to browse
           </h2>
           <p className="text-xs text-[#878c8f] max-w-sm mb-4">
-            Supports PNG, JPEG, and WebP up to 50MB. Processed entirely on your CPU.
+            JPG, PNG and WebP. Processed entirely in your browser; nothing is uploaded.
           </p>
           <span className="py-2 px-4 rounded-xl bg-[#e40a2d] group-hover:bg-[#ff1e42] text-white text-xs font-bold transition-colors">
-            {isProcessing ? "Optimizing..." : "Select Images"}
+            {busy ? "Optimizing..." : "Select Images"}
           </span>
         </div>
 
         {/* Results List */}
-        {files.length > 0 && (
-          <div className="space-y-4">
+        {items.length > 0 && (
+          <div className="space-y-4" aria-live="polite">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-emerald-400" />
-                <span>Compressed Assets ({files.length})</span>
-              </h3>
+                <span>Compressed Images ({items.length})</span>
+              </h2>
               <button
                 type="button"
-                onClick={handleClearAll}
+                onClick={clearAll}
                 className="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -211,39 +403,65 @@ export default function ImageCompressorTool({ breadcrumb, heading }: ToolChromeP
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {files.map((file) => (
-                <div
-                  key={file.id}
-                  className="workshop-card p-4 rounded-2xl border border-white/10 flex items-center justify-between gap-4"
-                >
-                  <div className="space-y-1 min-w-0">
-                    <div className="text-xs font-bold text-white truncate">
-                      {file.originalName}
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] font-mono">
-                      <span className="text-slate-500 line-through">
-                        {formatBytes(file.originalSize)}
-                      </span>
-                      <span className="text-[#878c8f]">&rarr;</span>
-                      <span className="text-emerald-400 font-bold">
-                        {formatBytes(file.compressedSize)}
-                      </span>
-                      <span className="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 text-[10px] border border-emerald-800">
-                        -{file.savingsPercent}%
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadSingle(file)}
-                    className="p-2.5 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white transition-colors cursor-pointer shrink-0"
-                    title="Download compressed image"
+              {items.map((item) => {
+                const r = current(item);
+                const savings = r ? Math.max(0, Math.round((1 - r.size / item.file.size) * 100)) : 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="workshop-card p-4 rounded-2xl border border-white/10 flex items-center justify-between gap-4"
                   >
-                    <Download className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-xs font-bold text-white truncate">{item.file.name}</div>
+                      {item.error ? (
+                        <div className="text-[11px] text-rose-300">{item.error}</div>
+                      ) : r ? (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                            <span className="text-slate-500 line-through">{formatBytes(item.file.size)}</span>
+                            <span className="text-[#878c8f]">&rarr;</span>
+                            <span className={r.withinLimit ? "text-emerald-400 font-bold" : "text-amber-300 font-bold"}>
+                              {formatBytes(r.size)}
+                            </span>
+                            {savings > 0 && (
+                              <span className="px-1.5 rounded bg-emerald-950 text-emerald-300 text-[10px] border border-emerald-800">
+                                -{savings}%
+                              </span>
+                            )}
+                            <span className="text-[#878c8f]">
+                              {r.width}&times;{r.height}
+                            </span>
+                          </div>
+                          {r.keptOriginal && (
+                            <div className="text-[11px] text-[#878c8f]">Already under {targetLabel}: original file kept.</div>
+                          )}
+                          {r.downscaled && r.withinLimit && (
+                            <div className="text-[11px] text-[#878c8f]">Dimensions reduced to fit {targetLabel}.</div>
+                          )}
+                          {!r.withinLimit && (
+                            <div className="text-[11px] text-amber-300 flex items-center gap-1">
+                              <AlertTriangle className="w-3 h-3" />
+                              <span>Couldn&apos;t reach {targetLabel}; this is the smallest version.</span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="text-[11px] text-[#878c8f] font-mono">Compressing…</div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => download(item)}
+                      disabled={!r}
+                      aria-label={`Download compressed ${item.file.name}`}
+                      className="p-2.5 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

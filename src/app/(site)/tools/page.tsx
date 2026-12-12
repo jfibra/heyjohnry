@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { getPublishedTools } from "@/lib/content/public";
+import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { ContentIcon } from "../content-icons";
 import ToolsDirectory, { type DirectoryTool } from "./ToolsDirectory";
 import { requireSeo } from "@/data/seoKeywords";
@@ -7,8 +10,11 @@ import { requireSeo } from "@/data/seoKeywords";
  * Free tools directory. Listing, order, badges and copy come from Studio →
  * Website → Developer tools (published rows only), falling back to the
  * bundled list in src/data/tools.ts when the database is unavailable.
- * Metadata and JSON-LD for /tools are set in ./layout.tsx.
  */
+export async function generateMetadata(): Promise<Metadata> {
+  return buildNextMetadata("/tools");
+}
+
 export default async function ToolsPage() {
   const tools = await getPublishedTools();
   const directory: DirectoryTool[] = tools.map((tool) => ({
@@ -24,5 +30,10 @@ export default async function ToolsPage() {
   }));
 
   const seo = requireSeo("/tools");
-  return <ToolsDirectory heading={seo.h1} intro={seo.intro} tools={directory} />;
+  return (
+    <>
+      <PageJsonLd path="/tools" />
+      <ToolsDirectory heading={seo.h1} intro={seo.intro} tools={directory} />
+    </>
+  );
 }
