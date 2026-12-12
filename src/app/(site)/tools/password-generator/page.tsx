@@ -100,7 +100,7 @@ export default function PasswordGeneratorPage() {
             <ShieldAlert className="w-3.5 h-3.5" />
             <span>Hardware Cryptographic Entropy</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+          <h1 className="font-heavy text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
             Free <span className="text-gradient-neon">Secure Password Generator</span>
           </h1>
           <p className="text-base text-[#b4b8bb] leading-relaxed">

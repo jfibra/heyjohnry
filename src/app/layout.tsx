@@ -14,9 +14,20 @@ const oswald = Oswald({
 const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
-  // 300 is unused on the site; dropping it saves a preloaded font file.
-  weight: ["400", "700", "900"],
+  // 300 is unused on the site; 900 is its own family below.
+  weight: ["400", "700"],
   display: "swap",
+});
+
+// Lato 900, used only by the tool page headings (font-heavy + font-extrabold).
+// A separate family so it is not preloaded on every page: it loads only where
+// a heading uses it, and renders with the same 900 face as before.
+const latoHeavy = Lato({
+  variable: "--font-lato-heavy",
+  subsets: ["latin"],
+  weight: ["900"],
+  display: "swap",
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -69,7 +80,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${oswald.variable} ${lato.variable} ${geistMono.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased dark scroll-smooth`}
+      className={`${oswald.variable} ${lato.variable} ${latoHeavy.variable} ${geistMono.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased dark scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-[#0d0d0d] text-[#878c8f] selection:bg-[#e40a2d] selection:text-white relative">
         {children}

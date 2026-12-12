@@ -38,6 +38,8 @@
   --color-muted: var(--mystory-gray);
   --font-sans: var(--font-lato), "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: var(--font-oswald), "Oswald", sans-serif;
+  /* Lato 900 for the tool page headings (not preloaded; see layout.tsx). */
+  --font-heavy: var(--font-lato-heavy), "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* HeyJohnry Studio (admin) theme: used only under /studio */
