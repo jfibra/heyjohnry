@@ -10,7 +10,30 @@ const supabaseHost = (() => {
   }
 })();
 
+// Cache-Control for files in /public. HTML and API routes are not matched.
+// Most images never change in place (a new version gets a new file name), so
+// browsers keep them for a year. Files that are regenerated or swapped under
+// the same name (blog covers and OG cards, email assets, the brand logo and
+// default share image) are kept 30 days and refreshed in the background.
+const YEAR_IMMUTABLE = "public, max-age=31536000, immutable";
+const MONTH_REVALIDATE = "public, max-age=2592000, stale-while-revalidate=86400";
+const IMAGE_EXT = "jpg|jpeg|png|webp|avif|gif|svg|ico";
+
 const nextConfig: NextConfig = {
+  async headers() {
+    const cache = (source: string, value: string) => ({
+      source,
+      headers: [{ key: "Cache-Control", value }],
+    });
+    // Later rules win when several match the same path.
+    return [
+      cache(`/:path*.:ext(${IMAGE_EXT})`, YEAR_IMMUTABLE),
+      cache("/:path*.:ext(woff|woff2|ttf|otf)", YEAR_IMMUTABLE),
+      cache("/blog/:path*", MONTH_REVALIDATE),
+      cache("/email/:path*", MONTH_REVALIDATE),
+      cache("/:file(heyjohnry-logo.svg|logo.png|og-image.jpg)", MONTH_REVALIDATE),
+    ];
+  },
   experimental: {
     // Keep visited dynamic pages (HeyJohnry Studio) in the client router cache
     // for 30s, so moving back and forth between screens is instant. Server
@@ -19,6 +42,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [50, 75, 90, 95],
+    // Optimized /_next/image responses are cacheable for 30 days (was 0).
+    minimumCacheTTL: 2592000,
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],
