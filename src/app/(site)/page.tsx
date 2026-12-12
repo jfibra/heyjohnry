@@ -25,6 +25,7 @@ import { TestimonialQuote, TestimonialsSection } from "@/components/conversion/T
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
 import { withProcessFaqs, type FaqItem } from "@/lib/content/process-faqs";
 import { siteConfig } from "@/data/siteConfig";
+import { requireSeo } from "@/data/seoKeywords";
 import type { HomepageSettings } from "@/lib/studio/types";
 import {
   HOME_SECTION_KEYS,
@@ -239,8 +240,12 @@ export default async function HomePage() {
   }));
 
 
+  // The H1 comes from the keyword map, not Studio's hero title / role fields.
+  const [name, role = ""] = requireSeo("/").h1.split(" — ");
+
   const props: HomeClientProps = {
     content,
+    heading: { name, role },
     serviceIcons: content.service_highlights.map((srv) => (
       <ContentIcon key={srv.title} name={srv.icon} fallback="LayoutDashboard" className="w-7 h-7" />
     )),

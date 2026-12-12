@@ -29,7 +29,16 @@ export interface DirectoryTool {
 }
 
 /** Interactive part of /tools (category filter + search). Data comes from page.tsx. */
-export default function ToolsDirectory({ tools }: { tools: DirectoryTool[] }) {
+export default function ToolsDirectory({
+  tools,
+  heading,
+  intro,
+}: {
+  tools: DirectoryTool[];
+  /** H1 and lead paragraph from src/data/seoKeywords.ts. */
+  heading: string;
+  intro: string;
+}) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -46,8 +55,8 @@ export default function ToolsDirectory({ tools }: { tools: DirectoryTool[] }) {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageBanner
-        title="FREE WEB TOOLS"
-        subtitle={`A curated suite of ${tools.length} fast, client-side developer & creator utilities. Zero paywalls, zero telemetry, no account required.`}
+        title={heading}
+        subtitle={intro}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Free Tools" }]}
         backgroundImage="/images/digital-workshop-hero.jpg"
       />

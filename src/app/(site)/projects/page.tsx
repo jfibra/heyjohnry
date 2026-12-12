@@ -4,6 +4,7 @@ import { TestimonialsSection } from "@/components/conversion/Testimonials";
 import { projectCategories } from "@/data/projects";
 import { visibleCaseStudy } from "@/lib/content/case-studies";
 import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
+import { requireSeo } from "@/data/seoKeywords";
 
 /**
  * Projects grid. Content comes from HeyJohnry Studio → Portfolio (published
@@ -37,7 +38,12 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <ProjectsClient projects={cards} categories={categories} />
+      <ProjectsClient
+        heading={requireSeo("/projects").h1}
+        intro={requireSeo("/projects").intro}
+        projects={cards}
+        categories={categories}
+      />
       <TestimonialsSection items={testimonials} className="border-t" />
     </>
   );

@@ -29,7 +29,12 @@ export type ProjectCardData = Pick<
 export default function ProjectsClient({
   projects,
   categories,
+  heading,
+  intro,
 }: {
+  /** H1 and lead paragraph from src/data/seoKeywords.ts. */
+  heading: string;
+  intro: string;
   projects: ProjectCardData[];
   /** Filter chips, starting with "All". */
   categories: string[];
@@ -50,8 +55,8 @@ export default function ProjectsClient({
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageBanner
-        title="WEB DEVELOPMENT PORTFOLIO"
-        subtitle="Real web applications, SaaS platforms, marketplaces, and digital experiences built from scratch for real clients."
+        title={heading}
+        subtitle={intro}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
         backgroundImage="/images/workspace-banner.jpg"
       />

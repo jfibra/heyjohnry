@@ -58,11 +58,11 @@ export default async function HomepageEditorPage() {
                 <Input id="hero_location_label" name="hero_location_label" defaultValue={s.hero_location_label} maxLength={80} required />
                 <FieldError name="hero_location_label" />
               </Field>
-              <Field label="Name / title" htmlFor="hero_title" required>
+              <Field label="Name / title" htmlFor="hero_title" required hint="Not shown: the homepage H1 is set in code (src/data/seoKeywords.ts) for SEO.">
                 <Input id="hero_title" name="hero_title" defaultValue={s.hero_title} maxLength={80} required />
                 <FieldError name="hero_title" />
               </Field>
-              <Field label="Role" htmlFor="hero_role" required>
+              <Field label="Role" htmlFor="hero_role" required hint="Not shown: the homepage H1 is set in code (src/data/seoKeywords.ts) for SEO.">
                 <Input id="hero_role" name="hero_role" defaultValue={s.hero_role} maxLength={80} required />
                 <FieldError name="hero_role" />
               </Field>

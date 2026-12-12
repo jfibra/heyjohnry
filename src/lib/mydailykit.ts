@@ -5,6 +5,7 @@ import { CONTACT, X_HANDLE } from "@/config/social";
 import { SAME_AS } from "@/lib/content/profiles";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
+import { requireSeo, seoFor, seoKeywords } from "@/data/seoKeywords";
 import type { SeoPage } from "@/lib/studio/types";
 
 /** Google Search Console verification token for heyjohnry.com (public by design). */
@@ -140,103 +141,28 @@ export function fitDescription(description: string): string {
   return d.slice(0, DESCRIPTION_MAX).replace(/\s+\S*$/, "").replace(/[\s,:;—–-]+$/, "") + "…";
 }
 
+const HOME_SEO = requireSeo("/");
+
 /** Homepage title and description; also the Person/Organization JSON-LD description. */
-export const HOME_TITLE = "Johnry Fibra | Full-Stack Web Developer in Cebu, Philippines";
-export const HOME_DESCRIPTION =
-  "Johnry Fibra is a full-stack web developer in Cebu, Philippines building fast Next.js websites, web apps, SaaS and AI integrations for businesses worldwide.";
+export const HOME_TITLE = HOME_SEO.title;
+export const HOME_DESCRIPTION = HOME_SEO.description;
 
 /**
- * Intent-specific, non-repetitive default metadata per route (under 60 / 160 chars)
+ * Default title and description per route, from the keyword map in
+ * src/data/seoKeywords.ts (under 60 / 140–160 characters each).
  */
 export const ROUTE_SEO_DEFAULTS: Record<
   string,
   { title: string; description: string; ogType?: "website" | "article" }
-> = {
-  "/": {
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-  },
-  "/about": {
-    title: "About Johnry Fibra | Full-Stack Web Developer in Cebu",
-    description:
-      "Meet Johnry Fibra, a full-stack web developer in Cebu, Philippines: background, working principles, career timeline and the stack behind every build.",
-  },
-  "/services": {
-    title: "Web Development Services | HeyJohnry",
-    description:
-      "Web development services by Johnry Fibra: Next.js websites, custom web apps, SaaS builds, AI integrations and technical SEO for businesses worldwide.",
-  },
-  "/projects": {
-    title: "Web Development Portfolio & Case Studies | HeyJohnry",
-    description:
-      "Web development portfolio and case studies by Johnry Fibra: live client websites and web apps in healthcare, biotech e-commerce, staffing and catering.",
-  },
-  "/tools": {
-    title: "Free Browser Utilities for Developers & Creators | HeyJohnry",
-    description:
-      "Use 10 free privacy-first tools across Developer, Design, Image, Marketing, Productivity, and Web categories—QR, JSON, links, and more.",
-  },
-  "/news": {
-    title: "Engineering Articles & Technical Notes | HeyJohnry",
-    description:
-      "Read practical guides on Next.js 16 performance, React 19 patterns, AI integrations, and technical SEO written from real production builds.",
-  },
-  "/contact": {
-    title: "Hire a Full-Stack Web Developer | HeyJohnry",
-    description:
-      "Hire Johnry Fibra, a full-stack web developer in Cebu, Philippines. Share your goals, timeline and budget by form, email, phone or WhatsApp to start.",
-  },
-  "/tools/qr-code-generator": {
-    title: "Free QR Code Generator (PNG & SVG) | HeyJohnry",
-    description:
-      "Create custom QR codes for URLs, Wi-Fi, vCards, email, or phone with custom colors and instant high-res PNG or SVG downloads.",
-  },
-  "/tools/link-shortener": {
-    title: "Free Link Shortener with Click Analytics | HeyJohnry",
-    description:
-      "Shorten long URLs with custom vanity slugs, automatic QR code previews, and real-time click tracking—free with no sign-up required.",
-  },
-  "/tools/json-formatter": {
-    title: "JSON Formatter, Validator & Minifier | HeyJohnry",
-    description:
-      "Format, validate, and minify JSON instantly in your browser with syntax error detection and one-click copy. Zero data leaves your device.",
-  },
-  "/tools/image-compressor": {
-    title: "Client-Side Image Compressor (JPG, PNG, WebP) | HeyJohnry",
-    description:
-      "Shrink JPEG, PNG, and WebP file sizes up to 85% directly in your browser with zero server uploads and instant quality comparison.",
-  },
-  "/tools/image-resizer": {
-    title: "Free Online Image Resizer & Social Presets | HeyJohnry",
-    description:
-      "Resize images to exact pixel dimensions or social presets with aspect-ratio lock right in your browser. Fast, private, and free.",
-  },
-  "/tools/color-palette-generator": {
-    title: "Color Palette Generator & WCAG Contrast Checker | HeyJohnry",
-    description:
-      "Generate cohesive color palettes, lock favorite shades, verify WCAG contrast ratios, and export ready-to-use CSS or Tailwind tokens.",
-  },
-  "/tools/password-generator": {
-    title: "Cryptographic Password Generator | HeyJohnry",
-    description:
-      "Generate strong random passwords and passphrases using Web Crypto API entropy with live strength analysis and custom character rules.",
-  },
-  "/tools/favicon-generator": {
-    title: "Free Favicon & Apple Touch Icon Generator | HeyJohnry",
-    description:
-      "Convert any logo, image, or emoji into 16x16, 32x32, 48x48, and 180x180 favicons with copy-ready HTML head tags in seconds.",
-  },
-  "/tools/og-image-generator": {
-    title: "Open Graph Social Card Generator (1200x630) | HeyJohnry",
-    description:
-      "Design crisp 1200x630 Open Graph and Twitter social preview images with live themes and instant PNG export—no design tool needed.",
-  },
-  "/tools/utm-builder": {
-    title: "UTM Campaign URL Builder for GA4 | HeyJohnry",
-    description:
-      "Build clean, standardized Google Analytics UTM tracking links for source, medium, campaign, and content parameters in seconds.",
-  },
-};
+> = Object.fromEntries(
+  seoKeywords.map((entry) => [entry.route, { title: entry.title, description: entry.description }])
+);
+
+/** Absolute URL of a route's own Open Graph image, if the keyword map sets one. */
+function routeOgImage(path: string): string | null {
+  const image = seoFor(path)?.ogImage;
+  return image ? `${siteConfig.url}${image}` : null;
+}
 
 function getAuthHeaders(): Record<string, string> | null {
   if (!MYDAILYKIT_API_KEY || !MYDAILYKIT_SITE_ID) return null;
@@ -265,6 +191,7 @@ function createFallbackSeo(
     `${siteConfig.name} — ${siteConfig.author} | Full-Stack Developer`;
   const description =
     fallback?.description || routeDefault?.description || siteConfig.description;
+  const image = routeOgImage(normalizedPath) || MYDAILYKIT_FALLBACK_ASSETS.ogImage;
 
   return {
     path: normalizedPath,
@@ -277,7 +204,7 @@ function createFallbackSeo(
       type: routeDefault?.ogType || "website",
       title,
       description,
-      image: MYDAILYKIT_FALLBACK_ASSETS.ogImage,
+      image,
       imageAlt: `${title} — ${siteConfig.name}`,
       siteName: siteConfig.name,
       url: canonical,
@@ -286,7 +213,7 @@ function createFallbackSeo(
       card: "summary_large_image",
       title,
       description,
-      image: MYDAILYKIT_FALLBACK_ASSETS.ogImage,
+      image,
       site: siteConfig.handle,
       creator: siteConfig.handle,
     },
@@ -305,9 +232,14 @@ function createFallbackSeo(
   };
 }
 
-/** SEO for a path, with "N+ years" copy updated to the current figure. */
+/**
+ * SEO for a path, with "N+ years" copy updated to the current figure. The
+ * keyword map (src/data/seoKeywords.ts) is the final word on a route's title,
+ * description and Open Graph image, ahead of MyDailyKit.
+ */
 export async function resolveSeo(...args: Parameters<typeof resolveSeoRaw>): Promise<MyDailyKitSeo> {
-  return normalizeYears(await resolveSeoRaw(...args));
+  const path = args[0].startsWith("/") ? args[0] : `/${args[0]}`;
+  return normalizeYears(withKeywordSeo(path, await resolveSeoRaw(...args)));
 }
 
 async function resolveSeoRaw(
@@ -380,6 +312,31 @@ async function loadSeoOverride(path: string): Promise<SeoPage | null> {
   }
 }
 
+/** Applies the keyword map's title, description and Open Graph image to resolved SEO. */
+function withKeywordSeo(path: string, seo: MyDailyKitSeo): MyDailyKitSeo {
+  const keyword = seoFor(path);
+  if (!keyword) return seo;
+  const { title, description } = keyword;
+  const image = routeOgImage(path);
+  return {
+    ...seo,
+    title,
+    description,
+    openGraph: {
+      ...seo.openGraph,
+      title,
+      description,
+      ...(image ? { image, imageAlt: title } : {}),
+    },
+    twitter: {
+      ...seo.twitter,
+      title,
+      description,
+      ...(image ? { image } : {}),
+    },
+  };
+}
+
 export async function buildNextMetadata(...args: Parameters<typeof buildNextMetadataRaw>): Promise<Metadata> {
   return normalizeYears(await buildNextMetadataRaw(...args));
 }
@@ -399,7 +356,7 @@ async function buildNextMetadataRaw(
   ]);
 
   // Studio overrides win field by field; empty override fields keep the
-  // MyDailyKit / built-in values.
+  // keyword map / MyDailyKit / built-in values.
   const title = fitTitle(override?.title || seo.title);
   const description = fitDescription(override?.description || seo.description);
   const canonical =

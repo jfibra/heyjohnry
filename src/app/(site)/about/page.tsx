@@ -27,15 +27,10 @@ import { ContentIcon } from "../content-icons";
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { withVerifiedClaims } from "@/lib/content/claims";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
+import { requireSeo } from "@/data/seoKeywords";
 
 export async function generateMetadata() {
-  return buildNextMetadata("/about", {
-    fallback: {
-      title: "About Johnry Fibra | Full-Stack Web Developer in Cebu",
-      description:
-        "Meet Johnry Fibra, a full-stack web developer in Cebu, Philippines: background, working principles, career timeline and the stack behind every build.",
-    },
-  });
+  return buildNextMetadata("/about");
 }
 
 /**
@@ -91,7 +86,7 @@ export default async function AboutPage() {
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/about" />
       <PageBanner
-        title="ABOUT JOHNRY FIBRA"
+        title={requireSeo("/about").h1}
         subtitle={text(settings.banner_subtitle, d.banner_subtitle)}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
         backgroundImage="/864869683_1105405352340465_1137373300181445207_n.jpg"

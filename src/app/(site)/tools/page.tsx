@@ -1,6 +1,7 @@
 import { getPublishedTools } from "@/lib/content/public";
 import { ContentIcon } from "../content-icons";
 import ToolsDirectory, { type DirectoryTool } from "./ToolsDirectory";
+import { requireSeo } from "@/data/seoKeywords";
 
 /**
  * Free tools directory. Listing, order, badges and copy come from Studio →
@@ -22,5 +23,6 @@ export default async function ToolsPage() {
     icon: <ContentIcon name={tool.iconName} className="w-5 h-5" />,
   }));
 
-  return <ToolsDirectory tools={directory} />;
+  const seo = requireSeo("/tools");
+  return <ToolsDirectory heading={seo.h1} intro={seo.intro} tools={directory} />;
 }

@@ -2,6 +2,7 @@ import ContactClient from "./ContactClient";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { TestimonialQuote } from "@/components/conversion/Testimonials";
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
+import { requireSeo } from "@/data/seoKeywords";
 
 /**
  * /contact: the inquiry form and contact details (ContactClient), with a
@@ -13,6 +14,8 @@ export default async function ContactPage() {
   const testimonials = await getShownTestimonials();
   return (
     <ContactClient
+      heading={requireSeo("/contact").h1}
+      intro={requireSeo("/contact").intro}
       aside={
         <>
           <TestimonialQuote item={testimonials[0]} />

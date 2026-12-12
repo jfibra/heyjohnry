@@ -91,6 +91,11 @@ export interface HomeExperience {
 export interface HomeClientProps {
   /** Homepage settings (Studio → Website → Homepage), already merged with the bundled defaults */
   content: HomepageSettings;
+  /**
+   * The H1 from src/data/seoKeywords.ts, split at " — ": the name in the
+   * outlined crimson style and the role in solid white below it.
+   */
+  heading: { name: string; role: string };
   /** Server-rendered icons for content.service_highlights (same order) */
   serviceIcons: React.ReactNode[];
   hiddenSections: HomeSectionKey[];
@@ -113,6 +118,7 @@ export interface HomeClientProps {
 
 export default function HomeClient({
   content,
+  heading,
   serviceIcons,
   hiddenSections,
   projects,
@@ -224,11 +230,11 @@ export default function HomeClient({
                 {/* One H1 for name + role (keyword), styled exactly like the old h1 + div pair. */}
                 <h1 className="font-bold">
                   <span className="block mystory-hero-name text-5xl sm:text-7xl xl:text-[84px]">
-                    {content.hero_title}
+                    {heading.name}
                   </span>
                   <span className="sr-only"> — </span>
                   <span className="block mt-2 font-display text-3xl sm:text-5xl xl:text-[54px] uppercase text-white leading-[1.05] tracking-tight">
-                    {content.hero_role}
+                    {heading.role}
                   </span>
                 </h1>
               </motion.div>

@@ -1,0 +1,325 @@
+/**
+ * Keyword map: one entry per public route. It is the final word on each
+ * page's <title>, meta description (also used for Open Graph and X cards) and
+ * H1. Studio → SEO Management overrides still win when one is set for a path.
+ *
+ * Rules (checked by tests/seo-keywords.test.ts):
+ * - one primary keyword per page, never the same primary on two pages;
+ * - title at most 60 characters, primary keyword near the start;
+ * - description 140–160 characters, unique, with the primary keyword and a
+ *   reason to click;
+ * - the H1 contains the primary keyword (the homepage keeps its
+ *   "Johnry Fibra — Full-Stack Web Developer" H1).
+ *
+ * Plain TypeScript with no "@/" imports, so Node scripts and tests can load it.
+ */
+export interface SeoKeywordEntry {
+  route: string;
+  /** Short page name for breadcrumbs and BreadcrumbList JSON-LD. */
+  label: string;
+  primary: string;
+  secondary: string[];
+  title: string;
+  description: string;
+  h1: string;
+  /**
+   * Part of the H1 drawn in the accent style (tool pages: the red gradient),
+   * matching how each heading looked before the keyword copy.
+   */
+  h1Accent?: string;
+  /** Lead paragraph under the H1 when the page doesn't take it from Studio. */
+  intro: string;
+  /** 1200×630 Open Graph image; the site default when not set. */
+  ogImage?: string;
+}
+
+export const seoKeywords: SeoKeywordEntry[] = [
+  {
+    route: "/",
+    label: "Home",
+    primary: "full-stack web developer Cebu, Philippines",
+    secondary: ["Johnry Fibra", "HeyJohnry"],
+    title: "Johnry Fibra | Full-Stack Web Developer in Cebu, Philippines",
+    description:
+      "Johnry Fibra is a full-stack web developer in Cebu, Philippines, building fast Next.js websites, web apps and SaaS products for businesses worldwide.",
+    h1: "Johnry Fibra — Full-Stack Web Developer",
+    intro:
+      "I'm Johnry Fibra (HeyJohnry), a full-stack web developer in Cebu, Philippines. I design and build fast websites, web apps and SaaS products for businesses worldwide.",
+  },
+  {
+    route: "/about",
+    label: "About",
+    primary: "freelance full-stack developer Philippines",
+    secondary: ["Johnry Fibra developer"],
+    title: "Freelance Full-Stack Developer, Philippines | Johnry Fibra",
+    description:
+      "Johnry Fibra is a freelance full-stack developer in the Philippines. Read his background, how he works with clients and the stack behind every build.",
+    h1: "Johnry Fibra, Freelance Full-Stack Developer in the Philippines",
+    intro:
+      "The developer behind HeyJohnry: a freelance full-stack developer in the Philippines who builds and looks after websites and web apps for clients abroad and at home.",
+  },
+  {
+    route: "/services",
+    label: "Services",
+    primary: "web development services",
+    secondary: ["custom web apps", "website development"],
+    title: "Web Development Services | HeyJohnry",
+    description:
+      "Web development services from Johnry Fibra: custom web apps, Next.js websites, SaaS MVPs and integrations, scoped up front and built to load fast.",
+    h1: "Web Development Services",
+    intro:
+      "Custom web apps and website development, from the first scoping call to launch: fast, maintainable builds on Next.js, React and PostgreSQL.",
+  },
+  {
+    route: "/services/nextjs-development",
+    label: "Next.js Development",
+    primary: "hire Next.js developer",
+    secondary: ["hire dedicated Next.js developer", "remote Next.js developer"],
+    title: "Hire a Next.js Developer | Johnry Fibra, Philippines",
+    description:
+      "Hire a Next.js developer for your website or web app: new App Router builds, speed fixes and migrations, by a remote developer in Cebu, Philippines.",
+    h1: "Hire a Next.js Developer",
+    intro:
+      "Need a dedicated Next.js developer? I build, speed up and migrate Next.js websites and web apps, working remotely from Cebu, Philippines with clients worldwide.",
+    ogImage: "/og/nextjs-development.png",
+  },
+  {
+    route: "/services/saas-mvp-development",
+    label: "SaaS MVP Development",
+    primary: "hire MVP developer",
+    secondary: ["SaaS developer Philippines", "MVP software developer"],
+    title: "Hire an MVP & SaaS Developer | HeyJohnry",
+    description:
+      "Hire an MVP developer to turn your SaaS idea into a working product: scoping, sign-in, billing, dashboard and admin, then a clear plan after launch.",
+    h1: "Hire an MVP Developer for Your SaaS",
+    intro:
+      "Your first version should prove the idea, not drain the budget. I scope the smallest useful product with you, build it properly, and set it up to grow.",
+    ogImage: "/og/saas-mvp-development.png",
+  },
+  {
+    route: "/web-developer-cebu",
+    label: "Web Developer in Cebu",
+    primary: "website developer Cebu",
+    secondary: ["web design Cebu", "web development company in Cebu"],
+    title: "Website Developer in Cebu | HeyJohnry",
+    description:
+      "Looking for a website developer in Cebu? Johnry Fibra designs and builds fast, search-ready websites and web apps for Cebu businesses, start to finish.",
+    h1: "Website Developer in Cebu",
+    intro:
+      "I'm a website developer based in Cebu, building fast, search-ready websites and web apps for local businesses and for clients overseas.",
+    ogImage: "/og/web-developer-cebu.png",
+  },
+  {
+    route: "/hire-filipino-web-developer",
+    label: "Hire a Filipino Web Developer",
+    primary: "hire Filipino web developer",
+    secondary: ["hire web developer Philippines", "hire software developer Philippines"],
+    title: "Hire a Filipino Web Developer | HeyJohnry",
+    description:
+      "Hire a Filipino web developer and work directly with Johnry Fibra: full-stack Next.js builds, clear written English and a simple, step-by-step process.",
+    h1: "Hire a Filipino Web Developer",
+    intro:
+      "Hire a web developer in the Philippines without an agency in the middle: you work directly with the person who designs, builds and launches your project.",
+    ogImage: "/og/hire-filipino-web-developer.png",
+  },
+  {
+    route: "/projects",
+    label: "Projects",
+    primary: "web development portfolio",
+    secondary: ["Next.js case studies"],
+    title: "Web Development Portfolio & Case Studies | HeyJohnry",
+    description:
+      "Web development portfolio of Johnry Fibra: Next.js case studies and live client sites in healthcare, e-commerce, local services, staffing and catering.",
+    h1: "Web Development Portfolio",
+    intro:
+      "Live websites and web apps built for real clients, with case studies on what each project needed and how it was built.",
+  },
+  {
+    route: "/contact",
+    label: "Contact",
+    primary: "hire a full-stack web developer",
+    secondary: ["start a web project"],
+    title: "Hire a Full-Stack Web Developer | HeyJohnry",
+    description:
+      "Hire a full-stack web developer and start your web project. Share your goals, timeline and budget by form, email, phone or WhatsApp to get a reply.",
+    h1: "Hire a Full-Stack Web Developer",
+    intro:
+      "Ready to start a web project? Tell me what you're building and I'll help plan the solution, roadmap the build and ship it.",
+  },
+  {
+    route: "/news",
+    label: "Blog",
+    primary: "web development blog",
+    secondary: ["Next.js performance", "SEO for developers"],
+    title: "Web Development Blog: Next.js, SEO & Performance | HeyJohnry",
+    description:
+      "A web development blog with practical guides on Next.js performance, SEO for developers and AI features, written from real client builds by Johnry Fibra.",
+    h1: "Web Development Blog",
+    intro:
+      "Practical notes on Next.js performance, SEO for developers, AI features and production web engineering, written from real client builds.",
+  },
+  {
+    route: "/tools",
+    label: "Free Tools",
+    primary: "free online developer tools",
+    secondary: ["privacy-first browser tools"],
+    title: "Free Online Developer Tools, Privacy-First | HeyJohnry",
+    description:
+      "Free online developer tools: image compressor, QR code generator, JSON formatter, password generator and more. Privacy-first, most run in your browser.",
+    h1: "Free Online Developer Tools",
+    intro:
+      "Privacy-first browser tools for developers, designers and marketers. No paywalls and no account; all but the link shortener run entirely on your device.",
+  },
+  {
+    route: "/tools/image-compressor",
+    label: "Image Compressor",
+    primary: "free image compressor online",
+    secondary: ["compress image to 100kb", "compress image to 200kb", "compress image to 1mb", "compress image without upload"],
+    title: "Free Image Compressor Online – Set a Size, No Upload",
+    description:
+      "Free image compressor online: shrink JPG, PNG and WebP to a target size such as 100 KB or 1 MB in your browser. No upload, no sign-up, no watermark.",
+    h1: "Free Image Compressor Online",
+    h1Accent: "Image Compressor",
+    intro:
+      "Compress JPG, PNG and WebP images to a quality you choose or to a target file size. Everything runs in your browser, so your photos are never uploaded.",
+  },
+  {
+    route: "/tools/image-resizer",
+    label: "Image Resizer",
+    primary: "free image resizer online",
+    secondary: ["resize image in kb", "resize image in mb"],
+    title: "Free Image Resizer Online – Resize in Pixels, KB or MB",
+    description:
+      "Free image resizer online: resize by pixels or social presets, or set a maximum file size in KB or MB. Runs in your browser, so nothing is uploaded.",
+    h1: "Free Image Resizer Online",
+    h1Accent: "Image Resizer",
+    intro:
+      "Resize an image to exact pixel dimensions or a social media preset, and optionally cap the file size in KB or MB. Your image never leaves your device.",
+  },
+  {
+    route: "/tools/qr-code-generator",
+    label: "QR Code Generator",
+    primary: "free QR code generator",
+    secondary: ["QR code generator no expiration", "QR code generator with logo", "QR code for Google Forms"],
+    title: "Free QR Code Generator – No Expiration, With Logo",
+    description:
+      "Free QR code generator for links, Wi-Fi, vCards and Google Forms. Add your logo, pick colors, download PNG or SVG. Static codes never expire. No sign-up.",
+    h1: "Free QR Code Generator",
+    h1Accent: "QR Code Generator",
+    intro:
+      "Create static QR codes for links, Wi-Fi, contact cards, email and phone, with your own colors and logo. No sign-up, no watermark, and the codes never expire.",
+  },
+  {
+    route: "/tools/link-shortener",
+    label: "Link Shortener",
+    primary: "free link shortener",
+    secondary: ["link shortener custom name", "link shortener with click tracking"],
+    title: "Free Link Shortener – Custom Names & Click Tracking",
+    description:
+      "Free link shortener with a custom name for each link and a click counter you can check at any time. No account; only the link and its click count are stored.",
+    h1: "Free Link Shortener",
+    h1Accent: "Link Shortener",
+    intro:
+      "Turn a long URL into a short heyjohnry.com/s/ link with a custom name you choose, then check how many times it has been clicked. No account needed.",
+  },
+  {
+    route: "/tools/json-formatter",
+    label: "JSON Formatter",
+    primary: "JSON formatter and validator",
+    secondary: ["JSON formatter online free", "JSON formatter no upload"],
+    title: "JSON Formatter & Validator – Free, No Upload",
+    description:
+      "JSON formatter and validator that runs in your browser: beautify, minify and catch syntax errors as you paste. Free, private, and nothing is uploaded.",
+    h1: "JSON Formatter and Validator",
+    h1Accent: "JSON Formatter",
+    intro:
+      "Paste JSON to validate it, beautify it with 2 or 4 spaces, or minify it for production. It runs entirely in your browser, so your data stays on your device.",
+  },
+  {
+    route: "/tools/color-palette-generator",
+    label: "Color Palette Generator",
+    primary: "color palette generator",
+    secondary: ["color palette from image", "color palette from hex", "WCAG contrast checker"],
+    title: "Color Palette Generator – From Image or Hex, WCAG Check",
+    description:
+      "Color palette generator: build a palette from an image or a hex code, lock the shades you like, check WCAG contrast and export CSS or Tailwind tokens.",
+    h1: "Color Palette Generator",
+    h1Accent: "Color Palette Generator",
+    intro:
+      "Generate a five-color palette at random, from a hex code or from the colors of an image, check text contrast against WCAG, and export the result.",
+  },
+  {
+    route: "/tools/password-generator",
+    label: "Password Generator",
+    primary: "strong password generator",
+    secondary: ["secure random password generator"],
+    title: "Strong Password Generator – Secure & Random | HeyJohnry",
+    description:
+      "Strong password generator using your browser's secure random numbers. Pick the length and character sets and check strength. Nothing is sent or stored.",
+    h1: "Strong Password Generator",
+    h1Accent: "Password Generator",
+    intro:
+      "Create strong, random passwords from 8 to 64 characters with your browser's cryptographic random number generator. Nothing is sent to a server or saved.",
+  },
+  {
+    route: "/tools/og-image-generator",
+    label: "OG Image Generator",
+    primary: "OG image generator",
+    secondary: ["free OG image generator", "1200×630 social card"],
+    title: "OG Image Generator – Free 1200×630 Social Cards",
+    description:
+      "OG image generator: design a 1200×630 social card for Facebook, LinkedIn and X with your title, tagline and theme, then download a PNG. Free, no sign-up.",
+    h1: "OG Image Generator",
+    h1Accent: "OG Image Generator",
+    intro:
+      "Design the 1200×630 image that shows when your page is shared on social media or in chat apps, then download it as a PNG. Runs in your browser.",
+  },
+  {
+    route: "/tools/favicon-generator",
+    label: "Favicon Generator",
+    primary: "favicon generator",
+    secondary: ["apple touch icon generator"],
+    title: "Favicon Generator & Apple Touch Icon Generator | HeyJohnry",
+    description:
+      "Favicon generator: turn an emoji or a letter into 16×16 and 32×32 favicons and a 180×180 apple touch icon, with copy-ready HTML tags. Free, in your browser.",
+    h1: "Favicon Generator",
+    h1Accent: "Favicon Generator",
+    intro:
+      "Make a favicon from an emoji or a letter on a colored background, download it in 16×16, 32×32 and 180×180 sizes, and copy the HTML tags.",
+  },
+  {
+    route: "/tools/utm-builder",
+    label: "UTM Builder",
+    primary: "UTM builder for GA4",
+    secondary: ["campaign URL builder"],
+    title: "UTM Builder for GA4 – Free Campaign URL Builder",
+    description:
+      "UTM builder for GA4: add source, medium, campaign, term and content to any link and copy a clean campaign URL that reports correctly in Google Analytics.",
+    h1: "UTM Builder for GA4",
+    h1Accent: "UTM Builder",
+    intro:
+      "Add UTM parameters to any link so Google Analytics 4 shows exactly which campaign, channel and ad sent each visitor. Free, and nothing leaves your browser.",
+  },
+];
+
+const BY_ROUTE = new Map(seoKeywords.map((entry) => [entry.route, entry]));
+
+/** The keyword entry for a route ("/", "/services", …), if it has one. */
+export function seoFor(route: string): SeoKeywordEntry | undefined {
+  return BY_ROUTE.get(route);
+}
+
+/** Like seoFor, for routes that must have an entry (throws during the build otherwise). */
+export function requireSeo(route: string): SeoKeywordEntry {
+  const entry = BY_ROUTE.get(route);
+  if (!entry) throw new Error(`src/data/seoKeywords.ts has no entry for ${route}`);
+  return entry;
+}
+
+/** Splits an H1 around its accent words: [before, accent, after]. */
+export function splitH1(entry: SeoKeywordEntry): [string, string, string] {
+  const accent = entry.h1Accent;
+  const at = accent ? entry.h1.indexOf(accent) : -1;
+  if (!accent || at < 0) return [entry.h1, "", ""];
+  return [entry.h1.slice(0, at), accent, entry.h1.slice(at + accent.length)];
+}

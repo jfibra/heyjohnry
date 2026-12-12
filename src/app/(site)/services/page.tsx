@@ -18,16 +18,13 @@ import { getPublishedServices, type PublicService } from "@/lib/content/public";
 import { ServiceIcon } from "@/components/studio/cms/services/icons";
 import { Engagements } from "@/components/conversion/Engagements";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
+import { requireSeo } from "@/data/seoKeywords";
 
 export async function generateMetadata() {
-  return buildNextMetadata("/services", {
-    fallback: {
-      title: "Web Development Services | HeyJohnry",
-      description:
-        "Web development services by Johnry Fibra: Next.js websites, custom web apps, SaaS builds, AI integrations and technical SEO for businesses worldwide.",
-    },
-  });
+  return buildNextMetadata("/services");
 }
+
+const SEO = requireSeo("/services");
 
 /**
  * Card call-to-action. Defaults to the contact form with the service named;
@@ -80,8 +77,8 @@ export default async function ServicesPage() {
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/services" />
       <PageBanner
-        title="WEB DEVELOPMENT SERVICES"
-        subtitle="Full-lifecycle web engineering — turning ambitious ideas into fast, scalable production platforms."
+        title={SEO.h1}
+        subtitle={SEO.intro}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
         backgroundImage="/43538253_2209919549292572_6957302018234908672_n.jpg"
       />

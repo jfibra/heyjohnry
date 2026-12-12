@@ -68,7 +68,16 @@ function projectTypeFromQuery(): string {
 const labelClass = "block font-display text-xs uppercase tracking-wider mb-2";
 
 /** The /contact page body; `aside` (server-rendered) goes under the contact details. */
-export default function ContactClient({ aside }: { aside?: React.ReactNode }) {
+export default function ContactClient({
+  aside,
+  heading,
+  intro,
+}: {
+  aside?: React.ReactNode;
+  /** H1 and lead paragraph from src/data/seoKeywords.ts. */
+  heading: string;
+  intro: string;
+}) {
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [sentName, setSentName] = useState("");
@@ -106,8 +115,8 @@ export default function ContactClient({ aside }: { aside?: React.ReactNode }) {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageBanner
-        title="HIRE A WEB DEVELOPER"
-        subtitle="Tell me what you're building. I'll help architect the solution, roadmap the build, and ship your product."
+        title={heading}
+        subtitle={intro}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         backgroundImage="/805027235_4741147142836454_7817189755673232914_n.jpg"
       />

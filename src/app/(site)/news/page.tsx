@@ -15,17 +15,14 @@ import { Calendar, Clock, ArrowUpRight, User } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
+import { requireSeo } from "@/data/seoKeywords";
 import { isOptimizableImage } from "../projects/image-src";
 
 export async function generateMetadata() {
-  return buildNextMetadata("/news", {
-    fallback: {
-      title: "Insights & Technical Articles | HeyJohnry",
-      description:
-        "In-depth articles, case studies, and tutorials on full-stack web engineering, Next.js performance, and software architecture by Johnry Fibra.",
-    },
-  });
+  return buildNextMetadata("/news");
 }
+
+const SEO = requireSeo("/news");
 
 /**
  * Blog index. Posts come from HeyJohnry Studio → Blog (published and due,
@@ -39,8 +36,8 @@ export default async function NewsPage() {
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/news" />
       <PageBanner
-        title="BLOG & INSIGHTS"
-        subtitle="Perspectives on modern web architecture, Next.js performance, AI workflows, and production software engineering."
+        title={SEO.h1}
+        subtitle={SEO.intro}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
         backgroundImage="/43538253_2209919549292572_6957302018234908672_n.jpg"
       />
