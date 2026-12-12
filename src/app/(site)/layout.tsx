@@ -8,7 +8,7 @@ import {
   QuickChatWidget,
 } from "@/components/mystory/FloatingExtras";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
-import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { SOCIAL_URLS } from "@/config/social";
 import { getPublicSettings } from "@/lib/content/public";
 import {
@@ -27,7 +27,7 @@ export async function generateViewport(): Promise<Viewport> {
   return buildNextViewport("/");
 }
 
-/** Public website chrome: navigation, footer, tag manager and first-party analytics. */
+/** Public website chrome: navigation, footer, Google Analytics and first-party analytics. */
 export default async function SiteLayout({
   children,
 }: {
@@ -44,7 +44,7 @@ export default async function SiteLayout({
 
   return (
     <>
-      <GoogleTagManager />
+      <GoogleAnalytics />
       {/* rel="me" lets LinkedIn, X and others verify heyjohnry.com (React hoists these into <head>). */}
       {SOCIAL_URLS.map((url) => (
         <link key={url} rel="me" href={url} />

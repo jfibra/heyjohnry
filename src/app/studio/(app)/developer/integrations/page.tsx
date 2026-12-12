@@ -12,7 +12,7 @@ import { Field, Input, Select } from "@/components/studio/ui/fields";
 import { StatusPill, type PillTone } from "@/components/studio/system/StatusPill";
 import { saveIntegrationSettings } from "./actions";
 import { STUDIO_MEDIA_BUCKET } from "@/lib/studio/storage";
-import { GTM_ID } from "@/lib/analytics/gtm";
+import { GA_ID } from "@/lib/analytics/ga";
 
 export const metadata: Metadata = { title: "API & Integrations" };
 
@@ -147,16 +147,18 @@ export default async function IntegrationsPage() {
 
         <IntegrationCard
           icon="Code2"
-          title="Google Tag Manager"
-          status={GTM_ID ? { tone: "ok", label: "Configured" } : { tone: "warn", label: "Not set" }}
+          title="Google Analytics 4"
+          status={GA_ID ? { tone: "ok", label: "Configured" } : { tone: "warn", label: "Off" }}
         >
-          <p>Container loaded on public pages (never inside the Studio):</p>
-          {GTM_ID ? (
-            <code className="inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-800">{GTM_ID}</code>
+          <p>Web stream loaded on public pages with gtag.js (never inside the Studio):</p>
+          {GA_ID ? (
+            <code className="inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-800">{GA_ID}</code>
           ) : (
-            <p className="text-zinc-500">None. Set NEXT_PUBLIC_GTM_ID and redeploy.</p>
+            <p className="text-zinc-500">None. NEXT_PUBLIC_GA_ID is empty or malformed.</p>
           )}
-          <p className="text-xs text-zinc-500">From NEXT_PUBLIC_GTM_ID (build time). Manage tags in tagmanager.google.com.</p>
+          <p className="text-xs text-zinc-500">
+            NEXT_PUBLIC_GA_ID (build time) overrides the default stream. Sends page views and enhanced measurement, plus contact_click on email and phone links.
+          </p>
         </IntegrationCard>
 
         <IntegrationCard
