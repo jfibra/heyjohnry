@@ -11,7 +11,6 @@ import { saveBusinessSettings, saveProfileSettings } from "./actions";
 export const metadata: Metadata = { title: "Settings" };
 
 const SOCIALS = [
-  { key: "github", label: "GitHub" },
   { key: "linkedin", label: "LinkedIn" },
   { key: "twitter", label: "X / Twitter" },
   { key: "facebook", label: "Facebook" },

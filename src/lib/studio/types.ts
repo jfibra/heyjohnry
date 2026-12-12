@@ -96,7 +96,7 @@ export interface ProfileSettings {
   phone_raw: string;
   location: string;
   avatar_url: string;
-  socials: { github?: string; linkedin?: string; twitter?: string; facebook?: string; instagram?: string; youtube?: string };
+  socials: { linkedin?: string; twitter?: string; facebook?: string; instagram?: string; youtube?: string };
 }
 
 export interface BusinessSettings {

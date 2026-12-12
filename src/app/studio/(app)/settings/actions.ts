@@ -48,7 +48,6 @@ const profileSchema = z.object({
   location: text(120),
   avatar_url: imagePath,
   socials: z.object({
-    github: httpsUrl,
     linkedin: httpsUrl,
     twitter: httpsUrl,
     facebook: httpsUrl,
@@ -71,7 +70,7 @@ export async function saveProfileSettings(_prev: FormState, formData: FormData):
         phone_raw: str(formData, "phone_raw").replace(/[\s().-]/g, ""),
         location: str(formData, "location"),
         avatar_url: str(formData, "avatar_url"),
-        socials: Object.fromEntries(["github", "linkedin", "twitter", "facebook", "instagram", "youtube"].map((k) => [k, str(formData, `socials_${k}`)])),
+        socials: Object.fromEntries(["linkedin", "twitter", "facebook", "instagram", "youtube"].map((k) => [k, str(formData, `socials_${k}`)])),
       });
       if (!parsed.ok) return parsed;
       const socials = Object.fromEntries(Object.entries(parsed.data.socials).filter(([, v]) => v));

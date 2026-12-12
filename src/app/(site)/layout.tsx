@@ -45,7 +45,7 @@ export default async function SiteLayout({
   return (
     <>
       <GoogleTagManager />
-      {/* rel="me" lets LinkedIn, GitHub, X and others verify heyjohnry.com (React hoists these into <head>). */}
+      {/* rel="me" lets LinkedIn, X and others verify heyjohnry.com (React hoists these into <head>). */}
       {SOCIAL_URLS.map((url) => (
         <link key={url} rel="me" href={url} />
       ))}
