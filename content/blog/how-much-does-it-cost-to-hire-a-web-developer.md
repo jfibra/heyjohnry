@@ -15,7 +15,7 @@ seoDescription: How much does it cost to hire a web developer? Freelancer, agenc
 
 That answer is only useful if you know what it depends on. This guide walks through the three ways to hire a web developer, what each one typically costs, what pushes a price up or down, and how to get a quote you can actually compare. I'm a freelance full-stack developer, so I have a stake in this question. I've tried to keep this guide useful whoever you end up hiring.
 
-<!-- TODO-JOHNRY: before publishing, fill in every TODO-JOHNRY line below with a figure and its source (or delete the line), then remove "draft: true" from the frontmatter and run `npm run blog:build`. The build refuses to publish a post that still contains TODO-JOHNRY. -->
+<!-- TODO-JOHNRY: before publishing, fill in every TODO-JOHNRY line below with a figure and its source (or delete the line), then remove "draft: true" from the frontmatter and run `npm run blog:build`. The build refuses to publish a post that still contains TODO-JOHNRY. It writes a new supabase/migrations/<stamp>_blog_sync.sql: commit and push it, then apply it with `node --env-file=.env.local scripts/studio/apply-migrations.mjs`. The post goes live once that migration has created its database row. -->
 
 ## The short answer
 
