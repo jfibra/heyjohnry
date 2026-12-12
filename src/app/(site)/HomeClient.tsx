@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { clientLogo } from "@/data/clientLogos";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
@@ -49,6 +49,8 @@ export interface HomeProject {
   badge?: string;
   /** "Live since 2024", "Ongoing", "Completed"… */
   status: string;
+  /** First measurable result from src/data/caseStudies.ts, once one is filled in. */
+  result?: { label: string; value: string };
   tags: string[];
 }
 
@@ -105,6 +107,8 @@ export interface HomeClientProps {
   testimonials: React.ReactNode;
   engagements: React.ReactNode;
   productionStack: React.ReactNode;
+  /** A client quote and the "Verified elsewhere" row, under the contact details. */
+  contactProof: React.ReactNode;
 }
 
 export default function HomeClient({
@@ -120,6 +124,7 @@ export default function HomeClient({
   testimonials,
   engagements,
   productionStack,
+  contactProof,
 }: HomeClientProps) {
   const show = (section: HomeSectionKey) => !hiddenSections.includes(section);
   const [stat1, stat2, stat3] = content.stats;
@@ -661,6 +666,17 @@ export default function HomeClient({
                             {project.status}
                           </span>
                         </div>
+                        {project.result && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="flex items-center gap-2 text-[#878c8f] min-w-0">
+                              <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full shrink-0" />
+                              <span className="truncate">{project.result.label}</span>
+                            </span>
+                            <span className="text-[#f52b47] font-semibold shrink-0">
+                              {project.result.value}
+                            </span>
+                          </div>
+                        )}
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-2 text-[#878c8f]">
                             <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full" />
@@ -917,6 +933,9 @@ export default function HomeClient({
                   >
                     <button
                       type="button"
+                      id={`home-faq-q${idx}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`home-faq-a${idx}`}
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
                       className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                     >
@@ -938,21 +957,24 @@ export default function HomeClient({
                       </span>
                     </button>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.28 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-6 pb-5 pt-1 text-sm text-[#878c8f] leading-relaxed border-t border-white/8">
-                            {item.a}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Every answer is in the HTML (search engines read them and the
+                        FAQPage JSON-LD matches the page); closed ones collapse to
+                        zero height and are inert. Same 0.28 s height + fade as before. */}
+                    <div
+                      id={`home-faq-a${idx}`}
+                      role="region"
+                      aria-labelledby={`home-faq-q${idx}`}
+                      inert={!isOpen}
+                      className={`grid transition-[grid-template-rows,opacity] duration-[280ms] ease-in-out ${
+                        isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="min-h-0 overflow-hidden">
+                        <div className="px-6 pb-5 pt-1 text-sm text-[#878c8f] leading-relaxed border-t border-white/8">
+                          {item.a}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </Reveal>
               );
@@ -1124,6 +1146,8 @@ export default function HomeClient({
                   </div>
                 </div>
               </div>
+
+              {contactProof}
             </Reveal>
 
             {/* Right: Crimson Left-Bracketed Contact Form */}

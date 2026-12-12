@@ -21,7 +21,10 @@ import { TrustStrip } from "@/components/conversion/TrustStrip";
 export type ProjectCardData = Pick<
   Project,
   "id" | "slug" | "title" | "description" | "category" | "tags" | "image" | "liveUrl" | "badge"
->;
+> & {
+  /** First measurable result from src/data/caseStudies.ts, once one is filled in. */
+  result?: { label: string; value: string };
+};
 
 export default function ProjectsClient({
   projects,
@@ -165,6 +168,17 @@ export default function ProjectsClient({
                               {project.badge || "Live Platform"}
                             </span>
                           </div>
+                          {project.result && (
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="flex items-center gap-2 text-[#878c8f] min-w-0">
+                                <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full shrink-0" />
+                                <span className="truncate">{project.result.label}</span>
+                              </span>
+                              <span className="text-[#f52b47] font-semibold shrink-0">
+                                {project.result.value}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex items-center justify-between">
                             <span className="flex items-center gap-2 text-[#878c8f]">
                               <span className="w-[3px] h-3 bg-[#e40a2d] rounded-full" />

@@ -20,3 +20,20 @@ export const homepageFaqs: { q: string; a: string }[] = [
     a: "100% free with no paywalls or account required. Most tools run directly in your browser for maximum speed and privacy, while the Link Shortener is backed by a fast PostgreSQL database.",
   },
 ];
+
+/**
+ * Process questions listed under the Studio FAQs on the homepage (built in
+ * src/lib/content/process-faqs.ts, in this order: cost, timeline, handoff,
+ * maintenance, communication). Cost and timeline answers come from the
+ * prices and timelines in src/data/engagements.ts. The answers below are
+ * Johnry's own terms, so each question stays hidden while its answer is a
+ * TODO-JOHNRY placeholder. Write them in the first person, like the other FAQs.
+ */
+export const processFaqAnswers = {
+  // TODO-JOHNRY: what a client gets at handover: who owns the code and accounts, documentation, where it is deployed, any training or walkthrough.
+  handoff: "TODO-JOHNRY: answer to 'What do I get when the project is handed over?'",
+  // TODO-JOHNRY: what happens after launch: any bug-fix period, maintenance or support options, and how they are billed.
+  maintenance: "TODO-JOHNRY: answer to 'What happens after launch?'",
+  // TODO-JOHNRY: one sentence on how often clients get progress updates during a project (e.g. a written update every Friday).
+  updateCadence: "TODO-JOHNRY: how often clients get progress updates during a project",
+};

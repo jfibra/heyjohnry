@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { normalizeYears } from "@/lib/content/years";
 import { siteConfig } from "@/data/siteConfig";
-import { CONTACT, SOCIAL_URLS, X_HANDLE } from "@/config/social";
+import { CONTACT, X_HANDLE } from "@/config/social";
+import { SAME_AS } from "@/lib/content/profiles";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
@@ -560,7 +561,7 @@ export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
       areaServed: "Worldwide",
       availableLanguage: ["English", "Filipino", "Cebuano"],
     },
-    sameAs: SOCIAL_URLS,
+    sameAs: SAME_AS,
   };
 }
 
@@ -598,7 +599,7 @@ export function getPageStructuredData(
     image: personImage,
     jobTitle: "Full-Stack Web Developer",
     worksFor: { "@id": ORGANIZATION_ID },
-    sameAs: SOCIAL_URLS,
+    sameAs: SAME_AS,
   };
 
   if (normalizedPath === "/") {
@@ -631,7 +632,7 @@ export function getPageStructuredData(
           addressCountry: "PH",
         },
         worksFor: { "@id": ORGANIZATION_ID },
-        sameAs: SOCIAL_URLS,
+        sameAs: SAME_AS,
       },
     ];
   }

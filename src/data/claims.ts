@@ -48,4 +48,13 @@ export const claims: Claim[] = [
     // TODO-JOHNRY: confirm the shipping calculators handled 50K+ shipments, then set verified: true.
     verified: false,
   },
+  {
+    id: "mvp-timeline",
+    appearsIn: "Homepage FAQ: How does your project workflow and timeline work? (Studio → FAQs)",
+    numeric: "Most MVPs launch within 4 to 8 weeks.",
+    // Same wording as the engagement cards while their timelines are unset.
+    qualitative: "The timeline is set in your quote.",
+    // TODO-JOHNRY: confirm the 4 to 8 week MVP timeline (or fill in the timelines in src/data/engagements.ts), then set verified: true.
+    verified: false,
+  },
 ];

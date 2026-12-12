@@ -2,6 +2,7 @@ import { getPublishedProjects } from "@/lib/content/public";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { TestimonialsSection } from "@/components/conversion/Testimonials";
 import { projectCategories } from "@/data/projects";
+import { visibleCaseStudy } from "@/lib/content/case-studies";
 import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
 
 /**
@@ -18,17 +19,21 @@ export default async function ProjectsPage() {
   const extra = [...used].filter((c) => !(known as readonly string[]).includes(c));
   const categories = ["All", ...known, ...extra];
 
-  const cards: ProjectCardData[] = projects.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    title: p.title,
-    description: p.description,
-    category: p.category,
-    tags: p.tags,
-    image: p.image,
-    liveUrl: p.liveUrl,
-    badge: p.badge,
-  }));
+  const cards: ProjectCardData[] = projects.map((p) => {
+    const result = visibleCaseStudy(p.slug, p.liveUrl).results[0];
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      description: p.description,
+      category: p.category,
+      tags: p.tags,
+      image: p.image,
+      liveUrl: p.liveUrl,
+      badge: p.badge,
+      ...(result ? { result: { label: result.label, value: result.value } } : {}),
+    };
+  });
 
   return (
     <>

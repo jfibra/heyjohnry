@@ -107,3 +107,25 @@ export function TestimonialsSection({
     </section>
   );
 }
+
+/**
+ * One testimonial as a compact card, for next to the contact forms. Renders
+ * nothing until there is a real quote (the first one shown, so Studio's
+ * order decides which).
+ */
+export function TestimonialQuote({ item, className = "" }: { item?: ShownTestimonial; className?: string }) {
+  if (!item) return null;
+  const credit = [item.role, item.company].filter(Boolean).join(" · ");
+  return (
+    <figure className={`p-5 rounded-2xl bg-[#141414] border border-white/10 space-y-3 ${className}`}>
+      <Quote className="w-6 h-6 text-[#e40a2d]" aria-hidden="true" />
+      <blockquote className="text-sm text-[#b4b8bb] leading-relaxed whitespace-pre-line line-clamp-6">
+        &ldquo;{item.quote}&rdquo;
+      </blockquote>
+      <figcaption className="text-xs">
+        <span className="font-display font-bold uppercase tracking-wider text-white">{item.name}</span>
+        {credit && <span className="text-[#878c8f]"> · {credit}</span>}
+      </figcaption>
+    </figure>
+  );
+}

@@ -21,7 +21,10 @@ import { hasFreshPost } from "@/lib/content/dates";
 import { ContentIcon } from "./content-icons";
 import { Engagements } from "@/components/conversion/Engagements";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
-import { TestimonialsSection } from "@/components/conversion/Testimonials";
+import { TestimonialQuote, TestimonialsSection } from "@/components/conversion/Testimonials";
+import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
+import { withProcessFaqs, type FaqItem } from "@/lib/content/process-faqs";
+import { siteConfig } from "@/data/siteConfig";
 import type { HomepageSettings } from "@/lib/studio/types";
 import {
   HOME_SECTION_KEYS,
@@ -117,13 +120,38 @@ function resolveContent(stored: HomepageSettings): HomepageSettings {
   };
 }
 
+/** Status and the first filled-in result for a portfolio card. */
+function cardCaseStudy(slug: string, liveUrl: string | undefined) {
+  const cs = visibleCaseStudy(slug, liveUrl);
+  const first = cs.results[0];
+  return {
+    status: cs.status,
+    ...(first ? { result: { label: first.label, value: first.value } } : {}),
+  };
+}
+
+/** FAQPage for exactly the questions the homepage shows (none when the section is hidden). */
+function faqPageJsonLd(faqs: FaqItem[]) {
+  if (faqs.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${siteConfig.url}/#faq`,
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
 export default async function HomePage() {
   const [
     stored,
     projects,
     posts,
     tools,
-    faqs,
+    studioFaqs,
     experiences,
     testimonials,
   ] = await Promise.all([
@@ -144,6 +172,10 @@ export default async function HomePage() {
       (HOME_SECTION_KEYS as string[]).includes(key as string)
   );
 
+  // Studio FAQs plus the process questions (cost, timeline, handoff,
+  // maintenance, communication) whose answers are real.
+  const faqs = withProcessFaqs(studioFaqs);
+
   // Carousel: the slugs picked in Studio (in that order), otherwise every
   // published project by case-study priority (src/data/caseStudies.ts).
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
@@ -160,7 +192,7 @@ export default async function HomePage() {
       liveUrl: p.liveUrl,
       category: p.category,
       badge: p.badge,
-      status: visibleCaseStudy(p.slug, p.liveUrl).status,
+      ...cardCaseStudy(p.slug, p.liveUrl),
       tags: p.tags,
     })
   );
@@ -222,7 +254,25 @@ export default async function HomePage() {
     testimonials: <TestimonialsSection items={testimonials} />,
     engagements: <Engagements />,
     productionStack: <ProductionStack />,
+    contactProof: (
+      <>
+        <TestimonialQuote item={testimonials[0]} />
+        <VerifiedElsewhere />
+      </>
+    ),
   };
 
-  return <HomeClient {...props} />;
+  const faqSchema = hiddenSections.includes("faq") ? null : faqPageJsonLd(faqs);
+
+  return (
+    <>
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }}
+        />
+      )}
+      <HomeClient {...props} />
+    </>
+  );
 }
