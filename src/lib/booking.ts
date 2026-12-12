@@ -2,7 +2,7 @@ import { siteConfig } from "@/data/siteConfig";
 import { filled } from "@/lib/todo";
 
 /** Label for every call-booking button on the site. */
-export const BOOK_CALL_LABEL = "Book a free 15-min call";
+export const BOOK_CALL_LABEL = "Book a free 30-min call";
 
 /** The call-booking link, or undefined while it is still a placeholder. */
 export function bookingUrl(): string | undefined {

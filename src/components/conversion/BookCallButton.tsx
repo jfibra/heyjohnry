@@ -2,7 +2,7 @@ import { SplitPillButton } from "@/components/ui/SplitPillButton";
 import { bookingUrl, BOOK_CALL_LABEL } from "@/lib/booking";
 
 /**
- * "Book a free 15-min call": opens the scheduling link from
+ * "Book a free 30-min call": opens the scheduling link from
  * siteConfig.bookingUrl in a new tab and records a book_call event (the
  * tracker adds the page path; `placement` says which button on the page).
  * Renders nothing while the link is unset.

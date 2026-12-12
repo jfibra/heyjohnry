@@ -46,7 +46,7 @@ export function BookCallCard() {
         </h3>
       </div>
       <p className="text-sm text-[#b4b8bb] leading-relaxed">
-        Prefer to talk it through? Pick a time for a free 15-minute call.
+        Prefer to talk it through? Pick a time for a free 30-minute call.
       </p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <BookCallButton placement="contact: book a call card" size="sm" variant="crimson" />

@@ -31,7 +31,7 @@ export interface SiteConfig {
     text: string;
   };
   /**
-   * Scheduling link (Calendly / Cal.com) for the "Book a free 15-min call"
+   * Scheduling link (Calendly / Cal.com) for the "Book a free 30-min call"
    * buttons (src/lib/booking.ts). They hide when this is empty or a
    * TODO-JOHNRY placeholder; a calendly.com link also gets the inline
    * scheduler on /contact.
@@ -64,7 +64,7 @@ export const siteConfig: SiteConfig = {
     availableForHire: true,
     text: "Available for new projects & client collaborations",
   },
-  // Free 15-minute call (Calendly). Turns on every "Book a free 15-min call" button.
+  // Free 30-minute call (Calendly). Turns on every "Book a free 30-min call" button.
   bookingUrl: "https://calendly.com/heyjohnry",
   stats: [
     // Years since Johnry started building for the web (2019).
