@@ -18,7 +18,8 @@ import {
   AnimatedSkillBar,
 } from "@/components/mystory/MotionPrimitives";
 import { SplitPillButton, SectionTitle } from "@/components/mystory/MyStoryUI";
-import { useInquiry } from "@/components/contact/useInquiry";
+import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
+import { BookCallButton } from "@/components/conversion/BookCallButton";
 import {
   Mail,
   Phone,
@@ -33,7 +34,6 @@ import {
   User,
   CheckCircle2,
   Loader2,
-  AlertCircle,
   Quote,
   Star,
 } from "lucide-react";
@@ -129,17 +129,10 @@ export default function HomeClient({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Home contact form state
-  const [sending, setSending] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const { submit, honeypotField } = useInquiry();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    projectType: "Web App",
-    message: "",
-  });
+  const emptyForm = { name: "", email: "", phone: "", projectType: "", message: "" };
+  const { submit, reset: resetInquiry, status: inquiryStatus, sending, error: inquiryError, honeypotField } = useInquiry("homepage");
+  const submitted = inquiryStatus === "success";
+  const [form, setForm] = useState(emptyForm);
 
   const portfolioList = projects;
   const visibleCount = 3;
@@ -153,25 +146,15 @@ export default function HomeClient({
 
   const featuredTools = tools;
 
-  const handleContactSubmit = async (e: React.FormEvent) => {
+  const sendContact = async () => {
+    const ok = await submit(form);
+    // Fields are only cleared once the message is delivered.
+    if (ok) setForm(emptyForm);
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSending(true);
-    setErrorMsg(null);
-    try {
-      await submit(form);
-      setSubmitted(true);
-      setForm({
-        name: "",
-        email: "",
-        phone: "",
-        projectType: "Web App",
-        message: "",
-      });
-    } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setSending(false);
-    }
+    void sendContact();
   };
 
   return (
@@ -275,7 +258,7 @@ export default function HomeClient({
                     Phone:
                   </span>
                   <a
-                    href={`tel:${siteConfig.phoneRaw}`}
+                    href={siteConfig.links.phone}
                     className="text-[#b4b8bb] hover:text-white transition-colors"
                   >
                     {siteConfig.phone}
@@ -312,6 +295,7 @@ export default function HomeClient({
                   href={content.cta_primary.href}
                   size="md"
                 />
+                <BookCallButton size="md" />
                 <SplitPillButton
                   label={content.cta_secondary.label}
                   href={content.cta_secondary.href}
@@ -1159,22 +1143,29 @@ export default function HomeClient({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: 3 Crimson Left-Bracketed Contact Info Cards */}
             <Reveal direction="right" className="lg:col-span-5 space-y-5">
-              <a
-                href={`tel:${siteConfig.phoneRaw}`}
-                className="mystory-bracket-left p-6 flex items-center gap-5 group block"
-              >
-                <span className="w-14 h-14 rounded-full bg-[#191919] border border-white/10 group-hover:bg-[#e40a2d] text-[#e40a2d] group-hover:text-white flex items-center justify-center shrink-0 transition-all">
+              <div className="mystory-bracket-left p-6 flex items-center gap-5">
+                <span className="w-14 h-14 rounded-full bg-[#191919] border border-white/10 text-[#e40a2d] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </span>
                 <div>
                   <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
-                    HAVE QUESTION ?
+                    CALL / WHATSAPP
                   </div>
-                  <div className="font-display text-xl font-bold text-white">
+                  <a href={siteConfig.links.phone} className="font-display text-xl font-bold text-white hover:text-[#e40a2d] transition-colors">
                     {siteConfig.phone}
+                  </a>
+                  <div className="pt-1">
+                    <a
+                      href={siteConfig.links.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-display text-xs uppercase tracking-wider text-white/75 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
+                    >
+                      Message on WhatsApp
+                    </a>
                   </div>
                 </div>
-              </a>
+              </div>
 
               <a
                 href={`mailto:${siteConfig.email}`}
@@ -1220,20 +1211,22 @@ export default function HomeClient({
                     <p className="text-sm text-[#878c8f] max-w-md mx-auto">
                       Thanks for reaching out. Your inquiry has been sent to{" "}
                       <span className="text-white">{siteConfig.author}</span>{" "}
-                      and I&apos;ll reply shortly.
+                      and I&apos;ll reply within 2–4 hours on business days.
                     </p>
                     <SplitPillButton
                       label="Send Another"
-                      onClick={() => setSubmitted(false)}
+                      onClick={resetInquiry}
                     />
                   </div>
                 ) : (
-                  <form onSubmit={handleContactSubmit} data-track-form="home_contact" className="relative space-y-4">
+                  <form onSubmit={handleContactSubmit} data-track-form="home_contact" className="relative space-y-4" aria-busy={sending}>
                     {honeypotField}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
                         type="text"
                         required
+                        aria-label="Your name"
+                        autoComplete="name"
                         placeholder="Your Name *"
                         value={form.name}
                         onChange={(e) =>
@@ -1244,6 +1237,8 @@ export default function HomeClient({
                       <input
                         type="email"
                         required
+                        aria-label="Email address"
+                        autoComplete="email"
                         placeholder="Email Address *"
                         value={form.email}
                         onChange={(e) =>
@@ -1256,7 +1251,9 @@ export default function HomeClient({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
                         type="tel"
-                        placeholder="Phone Number"
+                        aria-label="Phone or WhatsApp number"
+                        autoComplete="tel"
+                        placeholder="Phone / WhatsApp"
                         value={form.phone}
                         onChange={(e) =>
                           setForm({ ...form, phone: e.target.value })
@@ -1269,8 +1266,9 @@ export default function HomeClient({
                         onChange={(e) =>
                           setForm({ ...form, projectType: e.target.value })
                         }
-                        className="mystory-input px-4 py-3.5 text-sm"
+                        className={`mystory-input px-4 py-3.5 text-sm ${form.projectType ? "" : "text-[#878c8f]"}`}
                       >
+                        <option value="">Select project type…</option>
                         <option value="Web App">Web Application</option>
                         <option value="SaaS Platform">SaaS Platform</option>
                         <option value="Website">Corporate Website</option>
@@ -1282,6 +1280,7 @@ export default function HomeClient({
                     <textarea
                       required
                       rows={5}
+                      aria-label="Your message"
                       placeholder="Write your message or project requirements... *"
                       value={form.message}
                       onChange={(e) =>
@@ -1290,14 +1289,11 @@ export default function HomeClient({
                       className="mystory-input px-4 py-3.5 text-sm resize-none"
                     />
 
-                    {errorMsg && (
-                      <div className="p-3.5 rounded-xl bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-xs text-white flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-[#e40a2d] shrink-0" />
-                        <span>{errorMsg}</span>
-                      </div>
+                    {inquiryStatus === "error" && inquiryError && (
+                      <InquiryErrorNotice error={inquiryError} onRetry={() => void sendContact()} fields={form} />
                     )}
 
-                    <div className="pt-2">
+                    <div className="pt-2 flex flex-wrap items-center gap-3">
                       <SplitPillButton
                         type="submit"
                         disabled={sending}
@@ -1305,8 +1301,9 @@ export default function HomeClient({
                         size="lg"
                       />
                       {sending && (
-                        <Loader2 className="inline-block ml-3 w-4 h-4 text-[#e40a2d] animate-spin" />
+                        <Loader2 className="w-4 h-4 text-[#e40a2d] animate-spin" aria-label="Sending" />
                       )}
+                      <BookCallButton size="lg" />
                     </div>
                   </form>
                 )}

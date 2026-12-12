@@ -7,6 +7,7 @@ export interface SiteConfig {
   author: string;
   location: string;
   phone: string;
+  /** Dialable international number, used in every tel: link. */
   phoneRaw: string;
   email: string;
   url: string;
@@ -16,6 +17,7 @@ export interface SiteConfig {
     linkedin: string;
     email: string;
     phone: string;
+    whatsapp: string;
   };
   stats: {
     label: string;
@@ -41,7 +43,7 @@ export const siteConfig: SiteConfig = {
   author: "Johnry Fibra",
   location: "Cebu, Philippines",
   phone: "+63 919 310 3370",
-  phoneRaw: "09193103370",
+  phoneRaw: "+639193103370",
   email: "build@heyjohnry.com",
   description:
     "Portfolio, web projects, and technical insights of Johnry Fibra. Full-stack web developer based in Cebu, Philippines crafting high-performance web applications, digital products, and modern platforms.",
@@ -51,7 +53,8 @@ export const siteConfig: SiteConfig = {
     github: "https://github.com/heyjohnry",
     linkedin: "https://www.linkedin.com/in/johnry-fibra/",
     email: "mailto:build@heyjohnry.com",
-    phone: "tel:09193103370",
+    phone: "tel:+639193103370",
+    whatsapp: "https://wa.me/639193103370",
   },
   status: {
     availableForHire: true,

@@ -368,7 +368,7 @@ export function Navbar() {
                     <span className="truncate">{siteConfig.email}</span>
                   </a>
                   <a
-                    href={`tel:${siteConfig.phoneRaw}`}
+                    href={siteConfig.links.phone}
                     className="flex items-center gap-3 text-xs text-white/85 hover:text-[#e40a2d] transition-colors"
                   >
                     <span className="w-8 h-8 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0">
@@ -505,7 +505,7 @@ export function Navbar() {
                     <span>{siteConfig.email}</span>
                   </a>
                   <a
-                    href={`tel:${siteConfig.phoneRaw}`}
+                    href={siteConfig.links.phone}
                     className="flex items-center gap-3 text-sm text-white/85 hover:text-[#e40a2d] transition-colors"
                   >
                     <span className="w-9 h-9 rounded-full bg-[#191919] border border-white/10 text-[#e40a2d] flex items-center justify-center shrink-0">

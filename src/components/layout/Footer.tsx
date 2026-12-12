@@ -108,22 +108,29 @@ export function Footer() {
               </div>
             </a>
 
-            <a
-              href={`tel:${siteConfig.phoneRaw}`}
-              className="mystory-bracket-left p-4 flex items-center gap-4 group"
-            >
-              <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <div className="mystory-bracket-left p-4 flex items-center gap-4">
+              <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0">
                 <Phone className="w-4 h-4" />
               </span>
               <div>
                 <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
                   Call / WhatsApp
                 </div>
-                <div className="text-sm font-bold text-white group-hover:text-[#e40a2d] transition-colors">
-                  {siteConfig.phone}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a href={siteConfig.links.phone} className="text-sm font-bold text-white hover:text-[#e40a2d] transition-colors">
+                    {siteConfig.phone}
+                  </a>
+                  <a
+                    href={siteConfig.links.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-display text-[11px] uppercase tracking-wider text-white/70 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
+                  >
+                    WhatsApp
+                  </a>
                 </div>
               </div>
-            </a>
+            </div>
 
             <div className="mystory-bracket-left p-4 flex items-center gap-4">
               <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0">

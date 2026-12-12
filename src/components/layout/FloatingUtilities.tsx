@@ -166,7 +166,7 @@ export function FloatingUtilities() {
                 </a>
 
                 <a
-                  href={`tel:${siteConfig.phoneRaw}`}
+                  href={siteConfig.links.phone}
                   className="flex items-center gap-3 p-2.5 rounded-xl bg-[#191919] border border-white/[0.07] hover:border-[#e40a2d]/60 transition-colors group"
                 >
                   <span className="w-8 h-8 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0">

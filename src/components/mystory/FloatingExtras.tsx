@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
+import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 
 /**
  * Subtle dual-ring crimson cursor on desktop fine-pointer devices only
@@ -146,36 +147,26 @@ export function ScrollToTopBar() {
  */
 export function QuickChatWidget() {
   const [open, setOpen] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const { submit, reset, status, sending, error, honeypotField } = useInquiry("quick_chat");
+  const sent = status === "success";
 
-  const handleQuickSend = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const send = async () => {
     if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSending(true);
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          projectType: "Quick Chat Inquiry",
-          message,
-        }),
-      });
-      if (res.ok) {
-        setSent(true);
-        setName("");
-        setEmail("");
-        setMessage("");
-      }
-    } finally {
-      setSending(false);
+    const ok = await submit({ name, email, message });
+    // Only clear the fields once the message is delivered.
+    if (ok) {
+      setName("");
+      setEmail("");
+      setMessage("");
     }
+  };
+
+  const handleQuickSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    void send();
   };
 
   return (
@@ -216,21 +207,24 @@ export function QuickChatWidget() {
                     Message Sent!
                   </div>
                   <p className="text-xs text-[#878c8f]">
-                    Thanks for reaching out. I&apos;ll get back to you shortly.
+                    Thanks for reaching out. I&apos;ll reply within 2–4 hours on business days.
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSent(false)}
+                    onClick={reset}
                     className="mt-2 text-xs font-display uppercase tracking-wider text-[#e40a2d] hover:underline cursor-pointer"
                   >
                     Send Another
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleQuickSend} className="space-y-3">
+                <form onSubmit={handleQuickSend} className="relative space-y-3" data-track-form="quick_chat" aria-busy={sending}>
+                  {honeypotField}
                   <input
                     type="text"
                     required
+                    aria-label="Your name"
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your Name"
@@ -239,6 +233,8 @@ export function QuickChatWidget() {
                   <input
                     type="email"
                     required
+                    aria-label="Your email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your Email"
@@ -247,11 +243,15 @@ export function QuickChatWidget() {
                   <textarea
                     required
                     rows={3}
+                    aria-label="Your message"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell me about your project..."
                     className="mystory-input px-3.5 py-2.5 text-xs resize-none"
                   />
+                  {status === "error" && error && (
+                    <InquiryErrorNotice compact error={error} onRetry={() => void send()} fields={{ name, email, message }} />
+                  )}
                   <button
                     type="submit"
                     disabled={sending}

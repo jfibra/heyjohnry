@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { siteConfig } from "@/data/siteConfig";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 import {
@@ -9,37 +9,73 @@ import {
   SplitPillButton,
 } from "@/components/mystory/MyStoryUI";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
-import { useInquiry } from "@/components/contact/useInquiry";
+import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
+import { BookCallButton } from "@/components/conversion/BookCallButton";
 import {
   Mail,
   Phone,
   MapPin,
   Clock,
   CheckCircle2,
-  AlertCircle,
   Loader2,
   Copy,
   Check,
 } from "lucide-react";
 
+const PROJECT_TYPES = [
+  "Web App",
+  "Website",
+  "SaaS",
+  "E-commerce",
+  "Custom Tool",
+  "Business System",
+  "AI Integration",
+  "Other",
+];
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  company: "",
+  phone: "",
+  projectType: "",
+  budget: "",
+  timeline: "",
+  message: "",
+  referenceUrl: "",
+};
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+const TYPE_ALIASES: Record<string, string> = {
+  businesswebsite: "Website",
+  webappmvp: "Web App",
+  mvp: "Web App",
+  webapp: "Web App",
+  customtoolintegration: "Custom Tool",
+  integration: "Custom Tool",
+};
+
+/** ?type=… preselects a project type (used by the "Typical engagements" CTAs). */
+function projectTypeFromQuery(): string {
+  const raw = new URLSearchParams(window.location.search).get("type");
+  if (!raw) return "";
+  const key = normalize(raw);
+  return PROJECT_TYPES.find((t) => normalize(t) === key) ?? TYPE_ALIASES[key] ?? "";
+}
+
+const labelClass = "block font-display text-xs uppercase tracking-wider mb-2";
+
 export default function ContactPage() {
   const [copied, setCopied] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const { submit, honeypotField } = useInquiry();
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [sentName, setSentName] = useState("");
+  const { submit, reset, status, sending, error, honeypotField } = useInquiry("contact_page");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    projectType: "Web App",
-    budget: "$2,000 - $5,000",
-    timeline: "1 - 2 Months",
-    message: "",
-    referenceUrl: "",
-  });
+  useEffect(() => {
+    const type = projectTypeFromQuery();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL after hydration
+    if (type) setFormData((f) => (f.projectType ? f : { ...f, projectType: type }));
+  }, []);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(siteConfig.email);
@@ -47,21 +83,22 @@ export default function ContactPage() {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    try {
-      await submit(formData);
-      setFormSubmitted(true);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Something went wrong.";
-      setErrorMessage(msg);
-    } finally {
-      setIsLoading(false);
+  const send = async () => {
+    const ok = await submit(formData);
+    // Fields are only cleared once the message is safely delivered.
+    if (ok) {
+      setSentName(formData.name);
+      setFormData(EMPTY_FORM);
     }
   };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void send();
+  };
+
+  const update = (field: keyof typeof EMPTY_FORM) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setFormData((f) => ({ ...f, [field]: e.target.value }));
 
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
@@ -79,23 +116,30 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left: MyStory Crimson Left-Bracketed Contact Info Cards */}
-          <Reveal direction="right" className="lg:col-span-5 space-y-5">
-            <a
-              href={`tel:${siteConfig.phoneRaw}`}
-              className="mystory-bracket-left p-6 flex items-center gap-5 group block"
-            >
-              <span className="w-14 h-14 rounded-full bg-[#191919] border border-white/10 group-hover:bg-[#e40a2d] text-[#e40a2d] group-hover:text-white flex items-center justify-center shrink-0 transition-all">
+          <Reveal direction="right" className="lg:col-span-5 space-y-5 order-2 lg:order-1">
+            <div className="mystory-bracket-left p-6 flex items-center gap-5">
+              <span className="w-14 h-14 rounded-full bg-[#191919] border border-white/10 text-[#e40a2d] flex items-center justify-center shrink-0">
                 <Phone className="w-5 h-5" />
               </span>
               <div>
                 <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
-                  HAVE QUESTION ?
+                  CALL / WHATSAPP
                 </div>
-                <div className="font-display text-xl font-bold text-white">
+                <a href={siteConfig.links.phone} className="font-display text-xl font-bold text-white hover:text-[#e40a2d] transition-colors">
                   {siteConfig.phone}
+                </a>
+                <div className="pt-1">
+                  <a
+                    href={siteConfig.links.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-display text-xs uppercase tracking-wider text-white/75 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
+                  >
+                    Message on WhatsApp
+                  </a>
                 </div>
               </div>
-            </a>
+            </div>
 
             <a
               href={`mailto:${siteConfig.email}`}
@@ -185,61 +229,57 @@ export default function ContactPage() {
             </div>
           </Reveal>
 
-          {/* Right: Full Project Inquiry Form */}
-          <Reveal direction="left" className="lg:col-span-7">
+          {/* Right: Full Project Inquiry Form (first on mobile) */}
+          <Reveal direction="left" className="lg:col-span-7 order-1 lg:order-2">
             <div className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-8 shadow-2xl">
-              {formSubmitted ? (
-                <div className="py-12 flex flex-col items-center text-center space-y-4">
+              {status === "success" ? (
+                <div className="py-12 flex flex-col items-center text-center space-y-4" role="status">
                   <div className="w-16 h-16 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 flex items-center justify-center text-[#e40a2d]">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h3 className="font-display text-3xl font-bold uppercase text-white">
                     Project Inquiry Received!
                   </h3>
-                  <p className="text-sm text-[#878c8f] max-w-md leading-relaxed">
-                    Thank you,{" "}
-                    <strong className="text-white">{formData.name}</strong>.
-                    Your project details have been sent directly to Johnry.
-                    I&apos;ll review your requirements and respond shortly.
+                  <p className="text-sm text-[#b4b8bb] max-w-md leading-relaxed">
+                    Thank you, <strong className="text-white">{sentName}</strong>. Your project details are with me,
+                    and a copy is on its way to your inbox. I&apos;ll reply within 2–4 hours on business days.
                   </p>
-                  <div className="pt-2">
-                    <SplitPillButton
-                      label="Send Another Message"
-                      onClick={() => setFormSubmitted(false)}
-                    />
+                  <div className="pt-2 flex flex-wrap justify-center gap-3">
+                    <SplitPillButton label="Send Another Message" onClick={reset} />
+                    <BookCallButton />
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} data-track-form="contact_page" className="relative space-y-6">
+                <form onSubmit={handleSubmit} data-track-form="contact_page" className="relative space-y-6" aria-busy={sending}>
                   {honeypotField}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-white mb-2">
+                      <label htmlFor="contact-name" className={`${labelClass} text-white`}>
                         Your Name <span className="text-[#e40a2d]">*</span>
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
+                        autoComplete="name"
                         value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
+                        onChange={update("name")}
                         placeholder="e.g. Alex Morgan"
                         className="mystory-input px-4 py-3 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-white mb-2">
+                      <label htmlFor="contact-email" className={`${labelClass} text-white`}>
                         Email Address <span className="text-[#e40a2d]">*</span>
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
+                        autoComplete="email"
                         value={formData.email}
-                        onChange={(e) =>
-                          setFormData({ ...formData, email: e.target.value })
-                        }
+                        onChange={update("email")}
                         placeholder="alex@company.com"
                         className="mystory-input px-4 py-3 text-sm"
                       />
@@ -248,105 +288,92 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-[#b4b8bb] mb-2">
+                      <label htmlFor="contact-company" className={`${labelClass} text-[#b4b8bb]`}>
                         Company / Project Name
                       </label>
                       <input
+                        id="contact-company"
                         type="text"
+                        autoComplete="organization"
                         value={formData.company}
-                        onChange={(e) =>
-                          setFormData({ ...formData, company: e.target.value })
-                        }
+                        onChange={update("company")}
                         placeholder="e.g. Acme Studio"
                         className="mystory-input px-4 py-3 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-[#b4b8bb] mb-2">
+                      <label htmlFor="contact-phone" className={`${labelClass} text-[#b4b8bb]`}>
                         Phone / WhatsApp
                       </label>
                       <input
+                        id="contact-phone"
                         type="tel"
+                        autoComplete="tel"
                         value={formData.phone}
-                        onChange={(e) =>
-                          setFormData({ ...formData, phone: e.target.value })
-                        }
-                        placeholder="+1 (555) 000-0000"
+                        onChange={update("phone")}
+                        placeholder="+1 555 000 0000"
                         className="mystory-input px-4 py-3 text-sm"
                       />
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block font-display text-xs uppercase tracking-wider text-white mb-2.5">
-                      What are you looking to build?
-                    </label>
+                  <fieldset>
+                    <legend className={`${labelClass} text-white mb-2.5`}>What are you looking to build?</legend>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {[
-                        "Web App",
-                        "Website",
-                        "SaaS",
-                        "E-commerce",
-                        "Custom Tool",
-                        "Business System",
-                        "AI Integration",
-                        "Other",
-                      ].map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() =>
-                            setFormData({ ...formData, projectType: t })
-                          }
-                          className={`py-2 px-3 rounded-full font-display text-xs uppercase tracking-wider border transition-all cursor-pointer ${
-                            formData.projectType === t
-                              ? "bg-[#e40a2d] text-white border-[#e40a2d]"
-                              : "bg-[#191919] text-[#b4b8bb] border-white/10 hover:text-white hover:border-[#e40a2d]/50"
-                          }`}
-                        >
-                          {t}
-                        </button>
-                      ))}
+                      {PROJECT_TYPES.map((t) => {
+                        const active = formData.projectType === t;
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setFormData((f) => ({ ...f, projectType: f.projectType === t ? "" : t }))}
+                            className={`py-2 px-3 rounded-full font-display text-xs uppercase tracking-wider border transition-all cursor-pointer ${
+                              active
+                                ? "bg-[#e40a2d] text-white border-[#e40a2d]"
+                                : "bg-[#191919] text-[#b4b8bb] border-white/10 hover:text-white hover:border-[#e40a2d]/50"
+                            }`}
+                          >
+                            {t}
+                          </button>
+                        );
+                      })}
                     </div>
-                  </div>
+                  </fieldset>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-[#b4b8bb] mb-2">
+                      <label htmlFor="contact-budget" className={`${labelClass} text-[#b4b8bb]`}>
                         Estimated Budget (USD)
                       </label>
                       <select
+                        id="contact-budget"
                         value={formData.budget}
-                        onChange={(e) =>
-                          setFormData({ ...formData, budget: e.target.value })
-                        }
-                        className="mystory-input px-4 py-3 text-sm"
+                        onChange={update("budget")}
+                        className={`mystory-input px-4 py-3 text-sm ${formData.budget ? "" : "text-[#878c8f]"}`}
                       >
+                        <option value="">Select budget…</option>
                         <option value="Under $2,000">&lt; $2,000</option>
                         <option value="$2,000 - $5,000">$2,000 - $5,000</option>
                         <option value="$5,000 - $10,000">$5,000 - $10,000</option>
                         <option value="$10,000+">$10,000+ (Enterprise)</option>
-                        <option value="Flexible / Undecided">
-                          Flexible / Undecided
-                        </option>
+                        <option value="Flexible / Undecided">Flexible / Undecided</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block font-display text-xs uppercase tracking-wider text-[#b4b8bb] mb-2">
+                      <label htmlFor="contact-timeline" className={`${labelClass} text-[#b4b8bb]`}>
                         Target Timeline
                       </label>
                       <select
+                        id="contact-timeline"
                         value={formData.timeline}
-                        onChange={(e) =>
-                          setFormData({ ...formData, timeline: e.target.value })
-                        }
-                        className="mystory-input px-4 py-3 text-sm"
+                        onChange={update("timeline")}
+                        className={`mystory-input px-4 py-3 text-sm ${formData.timeline ? "" : "text-[#878c8f]"}`}
                       >
-                        <option value="Urgent (< 2 weeks)">
-                          Urgent (&lt; 2 weeks)
-                        </option>
+                        <option value="">Select timeline…</option>
+                        <option value="Urgent (< 2 weeks)">Urgent (&lt; 2 weeks)</option>
                         <option value="1 - 2 Months">1 - 2 Months</option>
                         <option value="2 - 3 Months">2 - 3 Months</option>
                         <option value="Flexible">Flexible / Ongoing</option>
@@ -355,57 +382,50 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs uppercase tracking-wider text-white mb-2">
-                      Tell me about your project{" "}
-                      <span className="text-[#e40a2d]">*</span>
+                    <label htmlFor="contact-message" className={`${labelClass} text-white`}>
+                      Tell me about your project <span className="text-[#e40a2d]">*</span>
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={5}
                       value={formData.message}
-                      onChange={(e) =>
-                        setFormData({ ...formData, message: e.target.value })
-                      }
+                      onChange={update("message")}
                       placeholder="What is your product goal? What features do you need?"
                       className="mystory-input px-4 py-3 text-sm leading-relaxed resize-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs uppercase tracking-wider text-[#b4b8bb] mb-2">
+                    <label htmlFor="contact-reference" className={`${labelClass} text-[#b4b8bb]`}>
                       Reference Website, Figma, or GitHub Link (Optional)
                     </label>
                     <input
-                      type="url"
+                      id="contact-reference"
+                      type="text"
+                      inputMode="url"
                       value={formData.referenceUrl}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          referenceUrl: e.target.value,
-                        })
-                      }
-                      placeholder="https://figma.com/... or https://example.com"
+                      onChange={update("referenceUrl")}
+                      placeholder="https://figma.com/... or example.com"
                       className="mystory-input px-4 py-3 text-sm"
                     />
                   </div>
 
-                  {errorMessage && (
-                    <div className="p-4 rounded-xl bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-xs text-white flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-[#e40a2d] shrink-0 mt-0.5" />
-                      <span>{errorMessage}</span>
-                    </div>
+                  {status === "error" && error && (
+                    <InquiryErrorNotice error={error} onRetry={() => void send()} fields={formData} />
                   )}
 
-                  <div className="pt-2 flex items-center gap-3">
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
                     <SplitPillButton
                       type="submit"
-                      disabled={isLoading}
-                      label={isLoading ? "Sending..." : "Send Message"}
+                      disabled={sending}
+                      label={sending ? "Sending..." : "Send Message"}
                       size="lg"
                     />
-                    {isLoading && (
-                      <Loader2 className="w-5 h-5 text-[#e40a2d] animate-spin" />
+                    {sending && (
+                      <Loader2 className="w-5 h-5 text-[#e40a2d] animate-spin" aria-label="Sending" />
                     )}
+                    <BookCallButton size="lg" />
                   </div>
                 </form>
               )}
