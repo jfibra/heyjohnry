@@ -143,7 +143,7 @@ export default function ProjectsClient({
                       </div>
 
                       <div className="pt-3 border-t border-white/8 space-y-2">
-                        <div className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e40a2d]">
+                        <div className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f52b47]">
                           PROJECT INFO
                         </div>
                         <div className="space-y-1.5 text-xs">
@@ -199,7 +199,7 @@ export default function ProjectsClient({
         <Reveal>
           <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="max-w-xl space-y-2">
-              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#f52b47]">
                 START A PROJECT
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">

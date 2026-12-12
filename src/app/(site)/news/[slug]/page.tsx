@@ -223,7 +223,7 @@ export default async function NewsDetailPage({
                   href={`/news/${rel.slug}`}
                   className="mystory-card p-6 space-y-2 group block"
                 >
-                  <div className="font-display text-[11px] uppercase tracking-widest text-[#e40a2d]">
+                  <div className="font-display text-[11px] uppercase tracking-widest text-[#f52b47]">
                     {rel.category}
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase text-white group-hover:text-[#e40a2d] transition-colors flex items-start justify-between gap-2">

@@ -138,7 +138,7 @@ export function Navbar() {
                           >
                             <div className="rounded-2xl bg-[#141414] border border-white/12 shadow-2xl overflow-hidden py-2">
                               <div className="px-4 py-2 border-b border-white/8 flex items-center justify-between">
-                                <span className="font-display text-[11px] uppercase tracking-[0.18em] text-[#e40a2d]">
+                                <span className="font-display text-[11px] uppercase tracking-[0.18em] text-[#f52b47]">
                                   10 Free Web Tools
                                 </span>
                                 <Wrench className="w-3.5 h-3.5 text-[#e40a2d]" />
@@ -157,7 +157,7 @@ export function Navbar() {
                               <div className="px-4 pt-2 pb-1 border-t border-white/8">
                                 <Link
                                   href="/tools"
-                                  className="font-display text-xs font-semibold uppercase tracking-wider text-[#e40a2d] hover:text-white transition-colors inline-flex items-center gap-1"
+                                  className="font-display text-xs font-semibold uppercase tracking-wider text-[#f52b47] hover:text-white transition-colors inline-flex items-center gap-1"
                                 >
                                   <span>View All 10 Tools</span>
                                   <ChevronRight className="w-3.5 h-3.5" />
@@ -475,7 +475,7 @@ export function Navbar() {
                     <div className="font-display text-lg font-bold uppercase text-white">
                       {siteConfig.author}
                     </div>
-                    <div className="text-xs text-[#e40a2d] font-semibold uppercase tracking-wider">
+                    <div className="text-xs text-[#f52b47] font-semibold uppercase tracking-wider">
                       Full-Stack Developer
                     </div>
                   </div>

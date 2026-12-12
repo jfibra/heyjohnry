@@ -100,13 +100,13 @@ export default function ToolsDirectory({ tools }: { tools: DirectoryTool[] }) {
                       {tool.icon}
                     </div>
                     {tool.badge && (
-                      <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#e40a2d] border border-[#e40a2d]/30">
+                      <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#f52b47] border border-[#e40a2d]/30">
                         {tool.badge}
                       </span>
                     )}
                   </div>
 
-                  <div className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                  <div className="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                     {tool.category}
                   </div>
 
@@ -143,7 +143,7 @@ export default function ToolsDirectory({ tools }: { tools: DirectoryTool[] }) {
         <Reveal>
           <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="max-w-xl space-y-2">
-              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#f52b47]">
                 CUSTOM UTILITIES
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">

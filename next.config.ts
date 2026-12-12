@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30 },
   },
   images: {
-    qualities: [75, 90, 95],
+    qualities: [50, 75, 90, 95],
     remotePatterns: supabaseHost
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],

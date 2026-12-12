@@ -208,7 +208,7 @@ export default function HomeClient({
                 transition={{ duration: 0.55 }}
                 className="mystory-skew-badge"
               >
-                <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#e40a2d]">
+                <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
                   <span className="w-2 h-2 rounded-full bg-[#e40a2d] animate-pulse" />
                   {content.hero_badge}
                 </span>
@@ -331,11 +331,11 @@ export default function HomeClient({
                       <div className="font-display text-sm font-bold uppercase tracking-wider text-white">
                         {siteConfig.author}
                       </div>
-                      <div className="text-xs text-[#e40a2d] font-semibold">
+                      <div className="text-xs text-[#f52b47] font-semibold">
                         {content.hero_location_label}
                       </div>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[11px] font-display uppercase tracking-wider text-[#e40a2d] shrink-0">
+                    <span className="px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[11px] font-display uppercase tracking-wider text-[#f52b47] shrink-0">
                       Available
                     </span>
                   </div>
@@ -403,7 +403,7 @@ export default function HomeClient({
                     <div className="font-display text-3xl sm:text-4xl font-bold text-white">
                       <CountUp target={stat1.value} suffix={stat1.suffix} />
                     </div>
-                    <div className="font-display text-xs uppercase tracking-[0.14em] text-[#e40a2d] mt-1">
+                    <div className="font-display text-xs uppercase tracking-[0.14em] text-[#f52b47] mt-1">
                       {stat1.label}
                     </div>
                   </div>
@@ -427,7 +427,7 @@ export default function HomeClient({
                   <div className="font-display text-3xl sm:text-4xl font-bold text-white">
                     <CountUp target={stat3.value} suffix={stat3.suffix} />
                   </div>
-                  <div className="font-display text-xs uppercase tracking-[0.14em] text-[#e40a2d] mt-1">
+                  <div className="font-display text-xs uppercase tracking-[0.14em] text-[#f52b47] mt-1">
                     {stat3.label}
                   </div>
                 </div>
@@ -722,7 +722,7 @@ export default function HomeClient({
                         {tool.icon}
                       </div>
                       {tool.badge && (
-                        <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#e40a2d] border border-[#e40a2d]/30">
+                        <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#f52b47] border border-[#e40a2d]/30">
                           {tool.badge}
                         </span>
                       )}
@@ -778,7 +778,7 @@ export default function HomeClient({
                       <h4 className="font-display text-xl font-bold uppercase text-white">
                         {exp.role}
                       </h4>
-                      <span className="font-display text-xs uppercase tracking-wider text-[#e40a2d] bg-[#e40a2d]/10 px-2.5 py-0.5 rounded-full">
+                      <span className="font-display text-xs uppercase tracking-wider text-[#f52b47] bg-[#e40a2d]/10 px-2.5 py-0.5 rounded-full">
                         {exp.period}
                       </span>
                     </div>
@@ -812,7 +812,7 @@ export default function HomeClient({
                     <h4 className="font-display text-xl font-bold uppercase text-white mb-1">
                       {item.title}
                     </h4>
-                    <div className="text-xs font-semibold text-[#e40a2d] mb-2">
+                    <div className="text-xs font-semibold text-[#f52b47] mb-2">
                       {item.subtitle}
                     </div>
                     <p className="text-sm text-[#878c8f] leading-relaxed">
@@ -1026,7 +1026,7 @@ export default function HomeClient({
                       href={`/news/${post.slug}`}
                       className="inline-flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white group-hover:text-[#e40a2d] transition-colors"
                     >
-                      <span>Read Article</span>
+                      <span>Read Article<span className="sr-only">: {post.title}</span></span>
                       <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
                     </Link>
                   </div>
@@ -1061,7 +1061,7 @@ export default function HomeClient({
                   <Phone className="w-5 h-5" />
                 </span>
                 <div>
-                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                     CALL / WHATSAPP
                   </div>
                   <a href={siteConfig.links.phone} className="font-display text-xl font-bold text-white hover:text-[#e40a2d] transition-colors">
@@ -1088,7 +1088,7 @@ export default function HomeClient({
                   <Mail className="w-5 h-5" />
                 </span>
                 <div>
-                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                     WRITE EMAIL
                   </div>
                   <div className="font-display text-xl font-bold text-white break-all">
@@ -1102,7 +1102,7 @@ export default function HomeClient({
                   <MapPin className="w-5 h-5" />
                 </span>
                 <div>
-                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                     BASED IN
                   </div>
                   <div className="font-display text-xl font-bold text-white">

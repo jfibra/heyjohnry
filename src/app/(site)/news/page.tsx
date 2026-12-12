@@ -126,8 +126,10 @@ export default async function NewsPage() {
                       href={`/news/${post.slug}`}
                       className="font-display uppercase tracking-wider text-white group-hover:text-[#e40a2d] flex items-center gap-1 transition-colors"
                     >
-                      <span>Read More</span>
-                      <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
+                      <span>
+                        Read More<span className="sr-only">: {post.title}</span>
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" aria-hidden="true" />
                     </Link>
                   </div>
                 </article>

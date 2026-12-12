@@ -122,7 +122,7 @@ export default async function AboutPage() {
                 <MapPin className="w-3.5 h-3.5 text-[#e40a2d]" />
                 <span>Cebu, Philippines</span>
               </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-xs text-[#e40a2d] font-display uppercase tracking-wider">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-xs text-[#f52b47] font-display uppercase tracking-wider">
                 <span className="w-2 h-2 rounded-full bg-[#e40a2d] animate-pulse" />
                 <span>{text(settings.availability_label, d.availability_label)}</span>
               </div>
@@ -158,7 +158,7 @@ export default async function AboutPage() {
                   src={safePublicImage(settings.profile_image, d.profile_image)}
                   alt="Johnry Fibra"
                   fill
-                  priority
+                  preload
                   className="object-cover object-top"
                   sizes="(max-width: 768px) 100vw, 450px"
                 />
@@ -167,7 +167,7 @@ export default async function AboutPage() {
                   <div className="font-display text-2xl font-bold uppercase text-white">
                     Johnry Fibra
                   </div>
-                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d]">
+                  <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47]">
                     {text(settings.profile_image_caption, d.profile_image_caption)}
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default async function AboutPage() {
                       <h3 className="font-display text-2xl font-bold uppercase text-white">
                         {item.role}
                       </h3>
-                      <div className="text-xs font-semibold text-[#e40a2d]">
+                      <div className="text-xs font-semibold text-[#f52b47]">
                         {[item.organization, item.location].filter(Boolean).join(" — ")}
                       </div>
                     </div>
@@ -320,7 +320,7 @@ export default async function AboutPage() {
         <Reveal>
           <div className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="max-w-xl space-y-2">
-              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d]">
+              <div className="font-display text-xs uppercase tracking-[0.2em] text-[#f52b47]">
                 READY TO COLLABORATE
               </div>
               <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-white">

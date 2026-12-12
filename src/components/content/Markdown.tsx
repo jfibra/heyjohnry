@@ -25,7 +25,7 @@ const STYLES: Record<Variant, Record<string, string>> = {
     quote: "border-l-4 border-[#e40a2d] bg-[#191919] rounded-r-xl px-5 py-3 italic text-white/85",
     pre: "overflow-x-auto rounded-xl bg-black/60 border border-white/10 p-4 text-[13px] leading-6 text-[#b4b8bb] font-mono",
     code: "rounded bg-white/10 px-1.5 py-0.5 text-[0.9em] text-white font-mono",
-    a: "text-[#e40a2d] underline underline-offset-2 hover:text-white",
+    a: "text-[#ff4d6a] underline underline-offset-2 hover:text-white",
     hr: "border-white/10",
     img: "rounded-xl border border-white/10 w-full h-auto",
     strong: "text-white font-semibold",

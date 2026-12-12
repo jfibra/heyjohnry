@@ -103,7 +103,7 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
           ? "May I count your visit? I use privacy-friendly, first-party analytics with no cookies or ad tracking."
           : "This site counts visits with privacy-friendly, first-party analytics. No cookies, no ad tracking, no IP addresses stored."}{" "}
         <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
-          Learn more
+          Privacy policy
         </Link>
       </p>
       <div className="mt-3 flex gap-2 font-display text-xs uppercase tracking-wider">

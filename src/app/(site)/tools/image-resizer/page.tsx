@@ -112,7 +112,7 @@ export default function ImageResizerPage() {
 
         {/* Header */}
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#e40a2d] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#f52b47] text-xs font-semibold mb-3">
             <Maximize2 className="w-3.5 h-3.5" />
             <span>High-Fidelity Canvas Scaling</span>
           </div>

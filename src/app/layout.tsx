@@ -13,7 +13,8 @@ const oswald = Oswald({
 const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
-  weight: ["300", "400", "700", "900"],
+  // 300 is unused on the site; dropping it saves a preloaded font file.
+  weight: ["400", "700", "900"],
   display: "swap",
 });
 
@@ -21,6 +22,8 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  // Only used below the fold (code blocks, tool inputs): no need to preload.
+  preload: false,
 });
 
 // Inter, Space Grotesk and JetBrains Mono are used by HeyJohnry Studio only;

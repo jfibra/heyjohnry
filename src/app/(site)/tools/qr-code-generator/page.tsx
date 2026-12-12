@@ -184,7 +184,7 @@ export default function QRCodeGeneratorPage() {
 
         {/* Page Header */}
         <div className="max-w-3xl mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#e40a2d] text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#f52b47] text-xs font-semibold mb-3">
             <QrCode className="w-3.5 h-3.5" />
             <span>High-Resolution &amp; Vector Engine</span>
           </div>
@@ -539,7 +539,7 @@ export default function QRCodeGeneratorPage() {
 
             {/* Need Custom Web Application? */}
             <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-blue-950/80 border border-[#e40a2d]/40 text-left space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#e40a2d] uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#f52b47] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> Need Something Custom?
               </div>
               <h3 className="text-base font-bold text-white">
@@ -550,7 +550,7 @@ export default function QRCodeGeneratorPage() {
               </p>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#e40a2d] hover:text-[#ff4d6a] pt-1"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f52b47] hover:text-[#ff4d6a] pt-1"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="w-3.5 h-3.5" />

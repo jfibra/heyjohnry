@@ -99,7 +99,7 @@ export function Footer() {
                 <Mail className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#f52b47]">
                   Write Email
                 </div>
                 <div className="text-sm font-bold text-white group-hover:text-[#e40a2d] transition-colors truncate">
@@ -113,7 +113,7 @@ export function Footer() {
                 <Phone className="w-4 h-4" />
               </span>
               <div>
-                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#f52b47]">
                   Call / WhatsApp
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -137,7 +137,7 @@ export function Footer() {
                 <MapPin className="w-4 h-4" />
               </span>
               <div>
-                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#e40a2d]">
+                <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#f52b47]">
                   Studio Base
                 </div>
                 <div className="text-sm font-bold text-white">
@@ -149,7 +149,7 @@ export function Footer() {
 
           {/* Popular Free Tools Row */}
           <div className="mb-8 flex flex-wrap items-center justify-center gap-2.5">
-            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mr-2">
+            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mr-2">
               Free Tools:
             </span>
             {popularTools.map((tool) => (

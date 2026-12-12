@@ -178,7 +178,7 @@ export function AnimatedSkillBar({
         <span className="font-display text-sm sm:text-base font-semibold uppercase tracking-wide text-white">
           {name}
         </span>
-        <span className="font-display text-sm font-bold text-[#e40a2d]">
+        <span className="font-display text-sm font-bold text-[#f52b47]">
           {inView ? <CountUp target={percent} suffix="%" duration={1200} /> : "0%"}
         </span>
       </div>

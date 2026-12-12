@@ -134,7 +134,7 @@ export default async function ProjectCaseStudyPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <Reveal direction="right" className="lg:col-span-4">
             <div className="mystory-bracket-left p-6 sm:p-7 space-y-5">
-              <div className="font-display text-sm font-bold uppercase tracking-[0.2em] text-[#e40a2d] pb-3 border-b border-white/10">
+              <div className="font-display text-sm font-bold uppercase tracking-[0.2em] text-[#f52b47] pb-3 border-b border-white/10">
                 PROJECT INFO
               </div>
 
@@ -199,7 +199,7 @@ export default async function ProjectCaseStudyPage({
 
             {/* Tech Stack Chips */}
             <div className="space-y-2 pt-2">
-              <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] flex items-center gap-2">
+              <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] flex items-center gap-2">
                 <Layers className="w-3.5 h-3.5" />
                 <span>Technologies Used</span>
               </div>
@@ -313,7 +313,7 @@ export default async function ProjectCaseStudyPage({
                         sizes="(max-width: 768px) 100vw, 560px"
                       />
                     </div>
-                    <figcaption className="px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#e40a2d] border-t border-white/8">
+                    <figcaption className="px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#f52b47] border-t border-white/8">
                       {shot.label}
                     </figcaption>
                   </figure>
@@ -329,7 +329,7 @@ export default async function ProjectCaseStudyPage({
         {project.caseStudy && project.caseStudy.trim() && (
           <Reveal>
             <div className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-10 space-y-5">
-              <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d]">
+              <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47]">
                 Case Study
               </div>
               <Markdown content={project.caseStudy} variant="site" />

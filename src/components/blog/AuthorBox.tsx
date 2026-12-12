@@ -21,7 +21,7 @@ export function AuthorBox() {
         className="h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover border-2 border-[#e40a2d] shrink-0"
       />
       <div className="space-y-2 min-w-0">
-        <div className="font-display text-[11px] uppercase tracking-[0.2em] text-[#e40a2d]">Written by</div>
+        <div className="font-display text-[11px] uppercase tracking-[0.2em] text-[#f52b47]">Written by</div>
         <div className="font-display text-xl font-bold uppercase text-white">{siteConfig.author}</div>
         <p className="text-sm text-[#b4b8bb] leading-relaxed">
           Full-stack web developer in {siteConfig.location}, building fast websites, web apps and integrations for

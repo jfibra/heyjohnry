@@ -24,7 +24,7 @@ export function SectionTitle({
             <span className="w-1 h-1 rounded-full bg-[#e40a2d]" />
             <span className="w-8 h-[2px] bg-[#e40a2d]" />
           </span>
-          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#e40a2d]">
+          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#f52b47]">
             {eyebrow}
           </span>
           <span className="flex items-center gap-1">
@@ -50,7 +50,7 @@ export function SectionTitle({
   return (
     <div className={className}>
       <div className="inline-flex items-center gap-2.5 mb-3">
-        <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#e40a2d]">
+        <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#f52b47]">
           {eyebrow}
         </span>
         <span className="flex items-center gap-1">

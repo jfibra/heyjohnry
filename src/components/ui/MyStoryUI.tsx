@@ -127,7 +127,7 @@ export function SectionHeading({
             <span className="w-1 h-1 rounded-full bg-[#e40a2d]" />
             <span className="w-10 h-[2px] bg-[#e40a2d]" />
           </span>
-          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#e40a2d]">
+          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
             {eyebrow}
           </span>
           <span className="flex items-center gap-1">
@@ -154,7 +154,7 @@ export function SectionHeading({
     >
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-3 mb-3">
-          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#e40a2d]">
+          <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
             {eyebrow}
           </span>
           <span className="flex items-center gap-1">

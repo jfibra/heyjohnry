@@ -10,7 +10,7 @@ export function PostCta() {
     >
       <div aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[#e40a2d]" />
       <div className="space-y-4">
-        <div className="font-display text-[11px] uppercase tracking-[0.2em] text-[#e40a2d]">Work with me</div>
+        <div className="font-display text-[11px] uppercase tracking-[0.2em] text-[#ff4d6a]">Work with me</div>
         <h2 id="post-cta-title" className="font-display text-2xl sm:text-3xl font-bold uppercase text-white leading-tight">
           Have a project like this? Let&apos;s talk
         </h2>

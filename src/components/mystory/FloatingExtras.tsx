@@ -212,7 +212,7 @@ export function QuickChatWidget() {
                   <button
                     type="button"
                     onClick={reset}
-                    className="mt-2 text-xs font-display uppercase tracking-wider text-[#e40a2d] hover:underline cursor-pointer"
+                    className="mt-2 text-xs font-display uppercase tracking-wider text-[#f52b47] hover:underline cursor-pointer"
                   >
                     Send Another
                   </button>

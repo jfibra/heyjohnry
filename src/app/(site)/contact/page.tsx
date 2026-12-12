@@ -123,7 +123,7 @@ export default function ContactPage() {
                 <Phone className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                   CALL / WHATSAPP
                 </div>
                 <a href={siteConfig.links.phone} className="font-display text-xl font-bold text-white hover:text-[#e40a2d] transition-colors">
@@ -150,7 +150,7 @@ export default function ContactPage() {
                 <Mail className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                   WRITE EMAIL
                 </div>
                 <div className="font-display text-xl font-bold text-white break-all">
@@ -164,7 +164,7 @@ export default function ContactPage() {
                 <MapPin className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                   BASED IN
                 </div>
                 <div className="font-display text-xl font-bold text-white">
@@ -178,7 +178,7 @@ export default function ContactPage() {
                 <Clock className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
+                <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
                   RESPONSE TIME
                 </div>
                 <div className="font-display text-xl font-bold text-white">
