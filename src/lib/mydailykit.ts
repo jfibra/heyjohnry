@@ -104,6 +104,39 @@ function assetUrl(value?: string | null): string | null {
   return value && /^(https?:\/\/|\/)/i.test(value) ? value : null;
 }
 
+/** Search engines show about 60 title / 160 description characters. */
+const TITLE_MAX = 60;
+const DESCRIPTION_MAX = 160;
+const BRAND_SUFFIX = / \| HeyJohnry$/;
+
+/** Drops the " | HeyJohnry" suffix, then trims at a word, when a title runs long. */
+export function fitTitle(title: string): string {
+  const t = title.trim();
+  if (t.length <= TITLE_MAX) return t;
+  const bare = t.replace(BRAND_SUFFIX, "");
+  if (bare.length <= TITLE_MAX) return bare;
+  return bare.slice(0, TITLE_MAX + 1).replace(/\s+\S*$/, "").replace(/[\s,:;—–&|-]+$/, "");
+}
+
+/** Keeps whole sentences up to 160 characters, else trims at a word with "…". */
+export function fitDescription(description: string): string {
+  const d = description.replace(/\s+/g, " ").trim();
+  if (d.length <= DESCRIPTION_MAX) return d;
+  const sentences = d.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  let out = "";
+  for (const sentence of sentences) {
+    if ((out + sentence).trim().length > DESCRIPTION_MAX) break;
+    out += sentence;
+  }
+  if (out.trim().length >= 80) return out.trim();
+  return d.slice(0, DESCRIPTION_MAX).replace(/\s+\S*$/, "").replace(/[\s,:;—–-]+$/, "") + "…";
+}
+
+/** Homepage title and description; also the Person/Organization JSON-LD description. */
+export const HOME_TITLE = "Johnry Fibra | Full-Stack Web Developer in Cebu, Philippines";
+export const HOME_DESCRIPTION =
+  "Johnry Fibra is a full-stack web developer in Cebu, Philippines building fast Next.js websites, web apps, SaaS and AI integrations for businesses worldwide.";
+
 /**
  * Intent-specific, non-repetitive default metadata per route (under 60 / 160 chars)
  */
@@ -112,27 +145,26 @@ export const ROUTE_SEO_DEFAULTS: Record<
   { title: string; description: string; ogType?: "website" | "article" }
 > = {
   "/": {
-    title: "HeyJohnry — Johnry Fibra | Full-Stack Developer",
-    description:
-      "Explore Johnry Fibra's portfolio, client platforms, and 10 free browser utilities. Hire a Cebu-based Next.js & TypeScript engineer today.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
   },
   "/about": {
-    title: "About Johnry Fibra | HeyJohnry",
+    title: "About Johnry Fibra | Full-Stack Web Developer in Cebu",
     description:
-      "Meet Johnry Fibra, a Cebu-based software architect with 5+ years shipping SaaS, marketplaces, and fast web products. Read his background.",
+      "Meet Johnry Fibra, a full-stack web developer in Cebu, Philippines: background, working principles, career timeline and the stack behind every build.",
   },
   "/services": {
-    title: "Web Engineering Services | HeyJohnry",
+    title: "Web Development Services | HeyJohnry",
     description:
-      "Hire Johnry Fibra for Next.js SaaS builds, custom business systems, AI workflows, and technical SEO architecture. Request a project quote.",
+      "Web development services by Johnry Fibra: Next.js websites, custom web apps, SaaS builds, AI integrations and technical SEO for businesses worldwide.",
   },
   "/projects": {
-    title: "Client Projects & Case Studies | HeyJohnry",
+    title: "Web Development Portfolio & Case Studies | HeyJohnry",
     description:
-      "Browse 10 live client case studies across healthcare, biotech e-commerce, BPO staffing, event catering, and heavy equipment rentals.",
+      "Web development portfolio and case studies by Johnry Fibra: live client websites and web apps in healthcare, biotech e-commerce, staffing and catering.",
   },
   "/tools": {
-    title: "10 Free Browser Utilities for Developers & Creators | HeyJohnry",
+    title: "Free Browser Utilities for Developers & Creators | HeyJohnry",
     description:
       "Use 10 free privacy-first tools across Developer, Design, Image, Marketing, Productivity, and Web categories—QR, JSON, links, and more.",
   },
@@ -142,9 +174,9 @@ export const ROUTE_SEO_DEFAULTS: Record<
       "Read practical guides on Next.js 16 performance, React 19 patterns, AI integrations, and technical SEO written from real production builds.",
   },
   "/contact": {
-    title: "Contact & Start a Project | HeyJohnry",
+    title: "Hire a Full-Stack Web Developer | HeyJohnry",
     description:
-      "Share your goals, timeline, and budget to start a project with Johnry Fibra. Direct email, phone, and inquiry form with fast 2–4h replies.",
+      "Hire Johnry Fibra, a full-stack web developer in Cebu, Philippines. Share your goals, timeline and budget by form, email, phone or WhatsApp to start.",
   },
   "/tools/qr-code-generator": {
     title: "Free QR Code Generator (PNG & SVG) | HeyJohnry",
@@ -360,18 +392,20 @@ async function buildNextMetadataRaw(
 
   // Studio overrides win field by field; empty override fields keep the
   // MyDailyKit / built-in values.
-  const title = override?.title || seo.title;
-  const description = override?.description || seo.description;
+  const title = fitTitle(override?.title || seo.title);
+  const description = fitDescription(override?.description || seo.description);
   const canonical =
     override?.canonical_url || seo.canonical || buildCanonicalUrl(normalizedPath);
 
-  const ogTitle =
-    override?.og_title || override?.title || seo.openGraph?.title || seo.title;
-  const ogDescription =
+  const ogTitle = fitTitle(
+    override?.og_title || override?.title || seo.openGraph?.title || seo.title
+  );
+  const ogDescription = fitDescription(
     override?.og_description ||
-    override?.description ||
-    seo.openGraph?.description ||
-    seo.description;
+      override?.description ||
+      seo.openGraph?.description ||
+      seo.description
+  );
   const ogImage =
     override?.og_image_url ||
     seo.openGraph?.image ||
@@ -380,13 +414,15 @@ async function buildNextMetadataRaw(
     ? ogTitle
     : seo.openGraph?.imageAlt || ogTitle;
 
-  const twitterTitle =
-    override?.og_title || override?.title || seo.twitter?.title || ogTitle;
-  const twitterDescription =
+  const twitterTitle = fitTitle(
+    override?.og_title || override?.title || seo.twitter?.title || ogTitle
+  );
+  const twitterDescription = fitDescription(
     override?.og_description ||
-    override?.description ||
-    seo.twitter?.description ||
-    ogDescription;
+      override?.description ||
+      seo.twitter?.description ||
+      ogDescription
+  );
   const twitterImage =
     override?.og_image_url || seo.twitter?.image || ogImage;
 
@@ -512,6 +548,7 @@ export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
     "@id": ORGANIZATION_ID,
     name: siteConfig.name,
     url: siteConfig.url,
+    description: HOME_DESCRIPTION,
     logo: organizationLogo(seo),
     email: CONTACT.email,
     founder: { "@id": PERSON_ID },
@@ -585,6 +622,7 @@ export function getPageStructuredData(
         url: `${siteConfig.url}/`,
         image: personImage,
         jobTitle: "Full-Stack Web Developer & Software Architect",
+        description: HOME_DESCRIPTION,
         email: `mailto:${CONTACT.email}`,
         telephone: "+63-919-310-3370",
         address: {

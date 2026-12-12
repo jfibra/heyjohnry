@@ -13,7 +13,7 @@ import { TrustStrip } from "./TrustStrip";
  */
 export function Engagements({
   eyebrow = "TYPICAL ENGAGEMENTS",
-  title = "WAYS WE CAN WORK TOGETHER",
+  title = "WEB DEVELOPMENT SERVICES & ENGAGEMENTS",
   description = "Every project gets a written scope and a quote before any work starts.",
   className = "",
 }: {

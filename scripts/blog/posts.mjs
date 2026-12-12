@@ -32,6 +32,7 @@ export function readPosts() {
         publishedAt: meta.publishedAt,
         updatedAt: meta.updatedAt,
         excerpt: meta.excerpt,
+        seoTitle: meta.seoTitle || undefined,
         seoDescription: meta.seoDescription,
         motif: meta.motif || MOTIF_BY_CATEGORY[meta.category] || "code",
         content: match[2].trim() + "\n",

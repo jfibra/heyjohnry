@@ -231,6 +231,8 @@ function endOfDayManila(date: string): number {
 
 function withRepoCopy(post: PublicPost): PublicPost {
   const repo = repoPosts.get(post.slug);
+  // A search title from the Markdown applies until Studio sets its own.
+  if (repo?.seoTitle && !post.seoTitle) post = { ...post, seoTitle: repo.seoTitle };
   if (!repo?.updatedAt) return post;
   const dbUpdated = post.updatedAt ? Date.parse(post.updatedAt) : 0;
   if (dbUpdated > endOfDayManila(repo.updatedAt)) return post;
@@ -240,6 +242,7 @@ function withRepoCopy(post: PublicPost): PublicPost {
     excerpt: repo.excerpt,
     content: repo.content,
     tags: repo.tags.length ? repo.tags : post.tags,
+    seoTitle: repo.seoTitle ?? post.seoTitle,
     seoDescription: repo.seoDescription ?? post.seoDescription,
     updatedAt: repo.updatedAt,
   };

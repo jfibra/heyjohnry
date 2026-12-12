@@ -13,7 +13,7 @@ export const homepageContent: HomepageSettings = {
   hero_title: "JOHNRY FIBRA",
   hero_role: "FULL STACK DEVELOPER",
   hero_description:
-    "I build things for the web — turning ambitious ideas and business challenges into high-speed web applications, scalable SaaS platforms, and free browser tools for builders.",
+    "I build things for the web — turning ambitious ideas and business challenges into high-speed web applications, scalable SaaS platforms, and handy browser utilities for builders.",
   hero_image: "/johnry-fibra-profile.jpg",
   hero_image_alt: "Johnry Fibra — Full-Stack Developer",
   hero_location_label: "Cebu, Philippines • Global Remote",
@@ -23,18 +23,18 @@ export const homepageContent: HomepageSettings = {
     "NEXT.JS 16",
     "FULL-STACK APPS",
     "SAAS PLATFORMS",
-    "FREE WEB TOOLS",
+    "BROWSER UTILITIES",
     "UI/UX ENGINEERING",
     "CLOUD ARCHITECTURE",
     "POSTGRESQL & SUPABASE",
     "CORE WEB VITALS",
   ],
   about_eyebrow: "ABOUT ME",
-  about_title: "WHO AM I ?",
+  about_title: "FULL-STACK WEB DEVELOPER BASED IN CEBU",
   about_description:
     "Based in Cebu, Philippines, I partner with founders, startups, and enterprises to craft fast, resilient, and SEO-driven web applications from concept to production.",
   about_body:
-    `Over the past ${CAREER_YEARS}+ years, I've engineered multi-carrier shipping platforms, nationwide Philippine real estate portals, international summit experiences in Bangkok, financial SaaS apps, and a suite of 10 free developer tools.`,
+    `Over the past ${CAREER_YEARS}+ years, I've engineered multi-carrier shipping platforms, nationwide Philippine real estate portals, international summit experiences in Bangkok, financial SaaS apps, and a set of 10 browser utilities.`,
   personal_info: [
     { label: "Name", value: "Johnry Fibra" },
     { label: "Location", value: "Cebu, Philippines" },
@@ -43,12 +43,12 @@ export const homepageContent: HomepageSettings = {
     { label: "Experience", value: `${CAREER_YEARS}+ Years Full-Stack` },
     { label: "Freelance", value: "Available for Hire" },
     { label: "Languages", value: "English, Filipino, Cebuano" },
-    { label: "Core Stack", value: "Next.js, React, PostgreSQL" },
+    { label: "Core Tech", value: "Next.js, React, PostgreSQL" },
   ],
   stats: [
     { value: 30, suffix: "+", label: "Projects Completed" },
     { value: CAREER_YEARS, suffix: "+", label: "Years Experience" },
-    { value: 10, suffix: "", label: "Free Web Tools" },
+    { value: 10, suffix: "", label: "Browser Utilities" },
   ],
   service_highlights: [
     {
@@ -81,7 +81,7 @@ export const homepageContent: HomepageSettings = {
         "Architected nationwide marketplaces, multi-carrier logistics rate engines, and international summit platforms serving tens of thousands of users.",
     },
     {
-      title: "Free Developer Tools Suite",
+      title: "Browser Utilities Suite",
       subtitle: "HeyJohnry Studio — 10 Live Utilities",
       description:
         "Engineered 10 privacy-first, zero-paywall web utilities including a database-backed Link Shortener, QR Generator, Image Compressor, and JSON Formatter.",

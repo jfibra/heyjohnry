@@ -27,7 +27,7 @@ export function ProductionStack() {
         <SectionTitle
           eyebrow="MY STACK"
           title="SHIPPED IN PRODUCTION"
-          description="Tools I have used on live client projects and on this site, and what I used them for."
+          description="What I have used on live client projects and on heyjohnry.com, and how."
           align="center"
         />
       </Reveal>

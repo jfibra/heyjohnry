@@ -47,7 +47,7 @@ export default function ProjectsClient({
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageBanner
-        title="PROJECTS"
+        title="WEB DEVELOPMENT PORTFOLIO"
         subtitle="Real web applications, SaaS platforms, marketplaces, and digital experiences built from scratch for real clients."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
         backgroundImage="/images/workspace-banner.jpg"

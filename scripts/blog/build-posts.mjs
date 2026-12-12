@@ -31,6 +31,7 @@ const posts = readPosts().map((p) => {
     slug: p.slug,
     title: p.title,
     excerpt: p.excerpt,
+    seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
     content: p.content,
     category: p.category,
@@ -59,6 +60,8 @@ export interface NewsPost {
   readingTime: string;
   publishedAt: string;
   updatedAt?: string;
+  /** Search title when the post title is over 60 characters. */
+  seoTitle?: string;
   seoDescription?: string;
   coverImage?: string;
   ogImage?: string;
@@ -85,6 +88,7 @@ const sql = [
   title = ${q(p.title)},
   excerpt = ${q(p.excerpt)},
   content = ${q(p.content)},
+  seo_title = ${p.seoTitle ? q(p.seoTitle) : "null"},
   seo_description = ${q(p.seoDescription)},
   cover_image_url = '${p.coverImage}',
   reading_time_minutes = null,

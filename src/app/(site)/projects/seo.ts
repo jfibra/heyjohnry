@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fitDescription, fitTitle } from "@/lib/mydailykit";
 
 /**
  * Layers per-item SEO fields from HeyJohnry Studio (seo_title,
@@ -16,8 +17,8 @@ export function withContentSeo(
     imageHeight?: number;
   }
 ): Metadata {
-  const title = overrides.title?.trim() || undefined;
-  const description = overrides.description?.trim() || undefined;
+  const title = overrides.title?.trim() ? fitTitle(overrides.title) : undefined;
+  const description = overrides.description?.trim() ? fitDescription(overrides.description) : undefined;
   const image = overrides.image?.trim() || undefined;
   if (!title && !description && !image) return base;
 

@@ -105,7 +105,7 @@ export default function ContactPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageBanner
-        title="CONTACT"
+        title="HIRE A WEB DEVELOPER"
         subtitle="Tell me what you're building. I'll help architect the solution, roadmap the build, and ship your product."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
         backgroundImage="/805027235_4741147142836454_7817189755673232914_n.jpg"

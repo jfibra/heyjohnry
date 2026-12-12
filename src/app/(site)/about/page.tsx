@@ -31,9 +31,9 @@ import { PageJsonLd } from "@/components/seo/PageJsonLd";
 export async function generateMetadata() {
   return buildNextMetadata("/about", {
     fallback: {
-      title: "About Johnry Fibra | HeyJohnry",
+      title: "About Johnry Fibra | Full-Stack Web Developer in Cebu",
       description:
-        "I'm Johnry. I like turning ideas into things people can actually use. Full-stack developer, software architect, and web tools creator based in Cebu, Philippines.",
+        "Meet Johnry Fibra, a full-stack web developer in Cebu, Philippines: background, working principles, career timeline and the stack behind every build.",
     },
   });
 }
@@ -91,7 +91,7 @@ export default async function AboutPage() {
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/about" />
       <PageBanner
-        title="ABOUT ME"
+        title="ABOUT JOHNRY FIBRA"
         subtitle={text(settings.banner_subtitle, d.banner_subtitle)}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "About" }]}
         backgroundImage="/864869683_1105405352340465_1137373300181445207_n.jpg"

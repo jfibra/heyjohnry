@@ -22,9 +22,9 @@ import { TrustStrip } from "@/components/conversion/TrustStrip";
 export async function generateMetadata() {
   return buildNextMetadata("/services", {
     fallback: {
-      title: "Engineering Services | HeyJohnry",
+      title: "Web Development Services | HeyJohnry",
       description:
-        "End-to-end full-stack web engineering, custom tools, SaaS development, and high-performance digital platforms by Johnry Fibra.",
+        "Web development services by Johnry Fibra: Next.js websites, custom web apps, SaaS builds, AI integrations and technical SEO for businesses worldwide.",
     },
   });
 }
@@ -80,7 +80,7 @@ export default async function ServicesPage() {
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/services" />
       <PageBanner
-        title="SERVICES"
+        title="WEB DEVELOPMENT SERVICES"
         subtitle="Full-lifecycle web engineering — turning ambitious ideas into fast, scalable production platforms."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
         backgroundImage="/43538253_2209919549292572_6957302018234908672_n.jpg"
@@ -114,7 +114,7 @@ export default async function ServicesPage() {
                       </div>
 
                       {srv.badge && (
-                        <span className="inline-block mb-3 font-display text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#e40a2d]/15 text-[#f52b47] border border-[#e40a2d]/30">
+                        <span className="inline-block mb-3 font-display text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#e40a2d]/15 text-[#ff4d6a] border border-[#e40a2d]/30">
                           {srv.badge}
                         </span>
                       )}

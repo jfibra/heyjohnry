@@ -212,14 +212,17 @@ export default function HomeClient({
                 initial={{ opacity: 0, y: 26 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.08 }}
-                className="space-y-2"
               >
-                <h1 className="mystory-hero-name text-5xl sm:text-7xl xl:text-[84px] font-bold">
-                  {content.hero_title}
+                {/* One H1 for name + role (keyword), styled exactly like the old h1 + div pair. */}
+                <h1 className="font-bold">
+                  <span className="block mystory-hero-name text-5xl sm:text-7xl xl:text-[84px]">
+                    {content.hero_title}
+                  </span>
+                  <span className="sr-only"> — </span>
+                  <span className="block mt-2 font-display text-3xl sm:text-5xl xl:text-[54px] uppercase text-white leading-[1.05] tracking-tight">
+                    {content.hero_role}
+                  </span>
                 </h1>
-                <div className="font-display text-3xl sm:text-5xl xl:text-[54px] font-bold uppercase text-white leading-[1.05] tracking-tight">
-                  {content.hero_role}
-                </div>
               </motion.div>
 
               {/* Bio Copy */}
@@ -536,7 +539,7 @@ export default function HomeClient({
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <SectionTitle eyebrow="PORTFOLIO" title="FEATURED PORTFOLIO" />
+            <SectionTitle eyebrow="PORTFOLIO" title="FEATURED WEB DEVELOPMENT PROJECTS" />
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -706,10 +709,10 @@ export default function HomeClient({
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <SectionTitle
               eyebrow="FREE UTILITIES"
-              title="DEVELOPER TOOLS DIRECTORY"
-              description="Fast, privacy-first web utilities built for creators and engineers — zero paywalls, zero sign-up."
+              title="BROWSER UTILITIES"
+              description="Fast, privacy-first helpers for creators and engineers. No paywalls, no sign-up."
             />
-            <SplitPillButton label={`Explore All ${toolCount} Tools`} href="/tools" />
+            <SplitPillButton label={`Browse all ${toolCount}`} href="/tools" />
           </Reveal>
 
           <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -738,7 +741,7 @@ export default function HomeClient({
                     </p>
                   </div>
                   <div className="pt-4 mt-5 border-t border-white/8 flex items-center justify-between font-display text-xs uppercase tracking-wider text-white group-hover:text-[#e40a2d] transition-colors">
-                    <span>Launch Tool</span>
+                    <span>Open<span className="sr-only"> {tool.name}</span></span>
                     <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
                   </div>
                 </Link>
