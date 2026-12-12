@@ -134,7 +134,7 @@ export default async function OpportunityPage({ params }: StudioPageProps<{ id: 
                 {proposals.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                     <div className="min-w-0">
-                      <Link href={`/studio/business/proposals/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/proposals/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-studio">
                         {p.title}
                       </Link>
                       <p className="text-xs text-zinc-500">{p.sent_at ? `Sent ${formatDate(p.sent_at)}` : `Created ${formatDate(p.created_at)}`}</p>
@@ -160,7 +160,7 @@ export default async function OpportunityPage({ params }: StudioPageProps<{ id: 
                   {
                     label: "Client",
                     value: opportunity.client ? (
-                      <Link href={`/studio/business/clients/${opportunity.client.id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/clients/${opportunity.client.id}`} className="hover:text-studio">
                         {opportunity.client.company || opportunity.client.name}
                       </Link>
                     ) : null,
@@ -168,7 +168,7 @@ export default async function OpportunityPage({ params }: StudioPageProps<{ id: 
                   {
                     label: "Lead",
                     value: opportunity.lead ? (
-                      <Link href={`/studio/business/leads/${opportunity.lead.id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/leads/${opportunity.lead.id}`} className="hover:text-studio">
                         {opportunity.lead.full_name}
                       </Link>
                     ) : null,

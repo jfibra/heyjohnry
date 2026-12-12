@@ -11,6 +11,12 @@ const supabaseHost = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Keep visited dynamic pages (HeyJohnry Studio) in the client router cache
+    // for 30s, so moving back and forth between screens is instant. Server
+    // actions refresh the router, so edits are never hidden by this cache.
+    staleTimes: { dynamic: 30 },
+  },
   images: {
     qualities: [75, 90, 95],
     remotePatterns: supabaseHost

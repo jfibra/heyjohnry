@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LinkPending } from "@/components/studio/ui/link-pending";
 import { cn } from "@/lib/studio/cn";
 import { StudioIcon, type StudioIconName } from "@/components/studio/icons";
 import { Notice } from "@/components/studio/ui";
@@ -30,7 +31,7 @@ export function Widget<T>({ result, children, className }: { result: Loaded<T>; 
 /** Server-rendered segmented links (filters that must not share state with LinkTabs). */
 export function SegmentLinks({ items, label }: { items: { label: string; href: string; active: boolean; count?: number }[]; label: string }) {
   return (
-    <nav aria-label={label} className="inline-flex flex-wrap rounded-lg border border-zinc-200 bg-white p-0.5 shadow-sm">
+    <nav aria-label={label} className="inline-flex flex-wrap gap-0.5 rounded-xl border border-zinc-200/70 bg-zinc-100/70 p-1">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -38,12 +39,13 @@ export function SegmentLinks({ items, label }: { items: { label: string; href: s
           aria-current={item.active ? "page" : undefined}
           scroll={false}
           className={cn(
-            "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-            item.active ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
+            "relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow]",
+            item.active ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]" : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
           )}
         >
           {item.label}
-          {typeof item.count === "number" && <span className="tabular-nums opacity-80">{item.count.toLocaleString("en-US")}</span>}
+          {typeof item.count === "number" && <span className="font-studio-mono tabular-nums opacity-80">{item.count.toLocaleString("en-US")}</span>}
+          <LinkPending className="absolute right-1 top-1" />
         </Link>
       ))}
     </nav>

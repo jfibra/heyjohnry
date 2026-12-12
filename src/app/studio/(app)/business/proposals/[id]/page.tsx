@@ -68,7 +68,7 @@ export default async function ProposalPage({ params }: StudioPageProps<{ id: str
                   {
                     label: "Client",
                     value: proposal.client ? (
-                      <Link href={`/studio/business/clients/${proposal.client.id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/clients/${proposal.client.id}`} className="hover:text-studio">
                         {proposal.client.company || proposal.client.name}
                       </Link>
                     ) : null,
@@ -76,7 +76,7 @@ export default async function ProposalPage({ params }: StudioPageProps<{ id: str
                   {
                     label: "Opportunity",
                     value: proposal.opportunity ? (
-                      <Link href={`/studio/business/opportunities/${proposal.opportunity.id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/opportunities/${proposal.opportunity.id}`} className="hover:text-studio">
                         {proposal.opportunity.title}
                       </Link>
                     ) : null,
@@ -84,7 +84,7 @@ export default async function ProposalPage({ params }: StudioPageProps<{ id: str
                   {
                     label: "Lead",
                     value: proposal.lead_id ? (
-                      <Link href={`/studio/business/leads/${proposal.lead_id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/leads/${proposal.lead_id}`} className="hover:text-studio">
                         View lead
                       </Link>
                     ) : null,
@@ -94,7 +94,7 @@ export default async function ProposalPage({ params }: StudioPageProps<{ id: str
                   {
                     label: "Document",
                     value: doc ? (
-                      <a href={doc} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-[#e40a2d]">
+                      <a href={doc} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-studio">
                         Open document <StudioIcon name="ExternalLink" className="h-3.5 w-3.5" />
                       </a>
                     ) : null,

@@ -301,11 +301,11 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
 
       {/* Website KPIs */}
       <section aria-labelledby="kpi-website" className="mb-6">
-        <h2 id="kpi-website" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+        <h2 id="kpi-website" className="mb-2 studio-eyebrow">
           Website
         </h2>
         {summary.ok ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3">
             <StatCard label="Visitors" icon="Users" value={formatNumber(summary.data.visitors)} current={summary.data.visitors} previous={prev?.visitors} href={hrefWithRange("/studio/analytics", range)} />
             <StatCard label="Sessions" icon="Activity" value={formatNumber(summary.data.sessions)} current={summary.data.sessions} previous={prev?.sessions} />
             <StatCard label="Pageviews" icon="Eye" value={formatNumber(summary.data.pageviews)} current={summary.data.pageviews} previous={prev?.pageviews} />
@@ -346,7 +346,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
 
       {/* Business KPIs */}
       <section aria-labelledby="kpi-business" className="mb-6">
-        <h2 id="kpi-business" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+        <h2 id="kpi-business" className="mb-2 studio-eyebrow">
           Business
         </h2>
         <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">

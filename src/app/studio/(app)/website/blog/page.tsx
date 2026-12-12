@@ -117,7 +117,7 @@ export default async function BlogListPage({ searchParams }: StudioPageProps) {
                   <TR key={post.id}>
                     <TD>
                       <div className="min-w-[180px] max-w-md">
-                        <Link href={`${BASE}/${post.id}`} className="line-clamp-2 font-medium text-zinc-900 hover:text-[#e40a2d]">
+                        <Link href={`${BASE}/${post.id}`} className="line-clamp-2 font-medium text-zinc-900 hover:text-studio">
                           {post.title}
                         </Link>
                         <p className="truncate font-mono text-[11px] text-zinc-500">/news/{post.slug}</p>

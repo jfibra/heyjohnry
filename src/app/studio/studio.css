@@ -1,16 +1,76 @@
-/* HeyJohnry Studio — scoped base styles (the public site keeps globals.css). */
+/*
+ * HeyJohnry Studio theme (scoped to .studio-root; the public site keeps globals.css).
+ *
+ * Calm, light work surface: blue-grey neutrals, a teal-green accent, soft
+ * glassy cards with diffuse shadows, Space Grotesk headings, Inter text and
+ * JetBrains Mono for figures. Accent colours live in globals.css (@theme
+ * --color-studio*), so utilities like bg-studio / text-studio-ink work.
+ *
+ * Tailwind's zinc utilities read --color-zinc-*; remapping that ramp here
+ * gives every Studio screen the blue-grey neutrals without touching markup.
+ * Text steps are chosen for WCAG AA: zinc-500 is 5.1:1 on white and 4.8:1 on
+ * the canvas, zinc-600 is 6.5:1.
+ */
 .studio-root {
+  --color-zinc-50: #f6f8fc;
+  --color-zinc-100: #eef2f8;
+  --color-zinc-200: #e2e8f1;
+  --color-zinc-300: #cdd5e3;
+  --color-zinc-400: #94a0b8;
+  --color-zinc-500: #626e86;
+  --color-zinc-600: #535e74;
+  --color-zinc-700: #3a4456;
+  --color-zinc-800: #232b3a;
+  --color-zinc-900: #151b27;
+  --color-zinc-950: #0a0e16;
+
+  --studio-canvas: #f6f8fc;
+  --studio-surface: rgba(255, 255, 255, 0.78);
+  --studio-surface-solid: #ffffff;
+  --studio-stroke: rgba(16, 22, 40, 0.08);
+  --studio-stroke-strong: rgba(16, 22, 40, 0.14);
+  --studio-shadow-card: 0 18px 44px -22px rgba(16, 22, 40, 0.2), 0 2px 10px rgba(16, 22, 40, 0.06);
+  --studio-shadow-sm: 0 6px 18px -8px rgba(16, 22, 40, 0.18), 0 2px 6px -2px rgba(16, 22, 40, 0.1);
+  --studio-shadow-accent: 0 10px 24px -10px rgba(30, 133, 108, 0.65);
+  --studio-radius-card: 20px;
+
   color-scheme: light;
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  background-color: #f6f6f7;
-  color: #18181b;
+  background-color: var(--studio-canvas);
+  color: var(--color-zinc-700);
   font-feature-settings: "cv11", "ss01";
 }
 
+/* Soft colour fields behind the work area (decorative, fixed). */
+.studio-root .studio-canvas {
+  background:
+    radial-gradient(900px 480px at 100% -10%, rgba(30, 133, 108, 0.09), transparent 60%),
+    radial-gradient(760px 520px at -10% 110%, rgba(124, 92, 252, 0.07), transparent 60%),
+    var(--studio-canvas);
+}
+
+/* Glass card used by Card / StatCard / skeletons. */
+.studio-root .studio-card {
+  border: 1px solid var(--studio-stroke);
+  border-radius: var(--studio-radius-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), var(--studio-surface));
+  box-shadow: var(--studio-shadow-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.studio-root .studio-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-zinc-500);
+}
+
 .studio-root ::selection {
-  background-color: rgba(228, 10, 45, 0.16);
+  background-color: rgba(30, 133, 108, 0.18);
   color: inherit;
 }
 
@@ -24,12 +84,50 @@
 }
 
 .studio-root ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: var(--color-zinc-300);
   border-radius: 999px;
 }
 
-.studio-root .studio-sidebar ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+.studio-root :focus-visible {
+  outline-color: var(--color-studio);
+}
+
+/* Route skeletons: a slow shimmer instead of a blink. */
+.studio-root .studio-skeleton > * {
+  animation: studio-fade-in 0.2s ease-out both;
+}
+
+.studio-root .studio-skeleton .bg-zinc-200\/70,
+.studio-root .studio-skeleton .bg-studio\/15 {
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  background-size: 200% 100%;
+  animation: studio-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Pending marker on links (useLinkStatus): a fixed-size dot that fades in. */
+.studio-root .studio-link-pending {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.studio-root .studio-link-pending[data-pending="true"] {
+  opacity: 1;
+  animation: studio-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes studio-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes studio-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes studio-pulse {
+  0%, 100% { transform: scale(0.85); }
+  50% { transform: scale(1.15); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -37,6 +135,34 @@
   .studio-root *::before,
   .studio-root *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* KPI tiles: pastel icon tiles that rotate through a fixed order per row. */
+.studio-root .studio-stat {
+  --stat-tint: #e8f4f0;
+  --stat-ink: #155c49;
+}
+.studio-root .studio-stat:nth-child(5n + 2) {
+  --stat-tint: #e9f0fe;
+  --stat-ink: #2456b8;
+}
+.studio-root .studio-stat:nth-child(5n + 3) {
+  --stat-tint: #f1ecff;
+  --stat-ink: #5b3fc4;
+}
+.studio-root .studio-stat:nth-child(5n + 4) {
+  --stat-tint: #fff2e0;
+  --stat-ink: #9a4d08;
+}
+.studio-root .studio-stat:nth-child(5n + 5) {
+  --stat-tint: #fdebf1;
+  --stat-ink: #b0244f;
+}
+.studio-root .studio-stat-icon {
+  background: var(--stat-tint);
+  color: var(--stat-ink);
+  box-shadow: inset 0 0 0 1px rgba(16, 22, 40, 0.04);
 }

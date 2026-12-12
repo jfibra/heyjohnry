@@ -98,7 +98,7 @@ export function ServiceForm({
           <CardBody className="space-y-4">
             <Field label="Icon" htmlFor="service-icon">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#e40a2d] bg-zinc-900 text-[#e40a2d]" aria-hidden>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-studio bg-zinc-900 text-studio" aria-hidden>
                   <ServiceIcon name={icon} className="h-5 w-5" />
                 </span>
                 <Select id="service-icon" name="icon" value={icon} onChange={(e) => setIcon(e.target.value)}>

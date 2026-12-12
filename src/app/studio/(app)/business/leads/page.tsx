@@ -251,7 +251,7 @@ function LeadTable({ rows, bounds }: { rows: LeadListRow[]; bounds: DayBoundarie
                 </ActionButton>
               </TD>
               <TD className="min-w-[180px]">
-                <Link href={`${BASE}/${row.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                <Link href={`${BASE}/${row.id}`} className="font-medium text-zinc-900 hover:text-studio">
                   {row.full_name}
                 </Link>
                 {row.company && <p className="text-xs text-zinc-500">{row.company}</p>}
@@ -268,7 +268,7 @@ function LeadTable({ rows, bounds }: { rows: LeadListRow[]; bounds: DayBoundarie
                 )}
               </TD>
               <TD className="hidden max-w-[220px] truncate lg:table-cell">
-                <a href={`mailto:${row.email}`} className="text-zinc-700 hover:text-[#e40a2d]">
+                <a href={`mailto:${row.email}`} className="text-zinc-700 hover:text-studio">
                   {row.email}
                 </a>
               </TD>

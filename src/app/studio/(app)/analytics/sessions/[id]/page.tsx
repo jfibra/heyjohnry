@@ -255,7 +255,7 @@ function TimelineRow({ item, start, tz, last }: { item: JourneyItem; start: stri
       <span
         className={cn(
           "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white",
-          isPage ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600"
+          isPage ? "bg-studio-wash text-studio-ink" : "bg-zinc-100 text-zinc-600"
         )}
       >
         <StudioIcon name={isPage ? "FileText" : eventIcon(item.name)} className="h-3.5 w-3.5" />

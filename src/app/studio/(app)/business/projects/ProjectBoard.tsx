@@ -34,7 +34,7 @@ export function ProjectBoard({ columns, items }: { columns: KanbanColumn[]; item
       renderCard={(item) => (
         <div className="space-y-2">
           <div>
-            <Link href={`/studio/business/projects/${item.id}`} className="block text-sm font-medium leading-snug text-zinc-900 hover:text-[#e40a2d]">
+            <Link href={`/studio/business/projects/${item.id}`} className="block text-sm font-medium leading-snug text-zinc-900 hover:text-studio">
               {item.name}
             </Link>
             <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-zinc-500">

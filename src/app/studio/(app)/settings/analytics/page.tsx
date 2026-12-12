@@ -56,7 +56,7 @@ export default async function AnalyticsSettingsPage() {
                 <legend className="sr-only">Consent mode</legend>
                 {CONSENT_MODES.map((mode) => (
                   <label key={mode.value} className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-200 px-3 py-2.5 has-[:checked]:border-zinc-900 has-[:checked]:bg-zinc-50">
-                    <input type="radio" name="consent_mode" value={mode.value} defaultChecked={settings.consent_mode === mode.value} className="mt-0.5 h-4 w-4 accent-[#e40a2d]" />
+                    <input type="radio" name="consent_mode" value={mode.value} defaultChecked={settings.consent_mode === mode.value} className="mt-0.5 h-4 w-4 accent-studio" />
                     <span>
                       <span className="block text-sm font-medium text-zinc-900">{mode.label}</span>
                       <span className="block text-xs text-zinc-500">{mode.description}</span>

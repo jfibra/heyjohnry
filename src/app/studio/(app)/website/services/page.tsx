@@ -127,12 +127,12 @@ export default async function ServicesListPage({ searchParams }: StudioPageProps
                     </TD>
                     <TD>
                       <div className="flex min-w-[200px] items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[#c50826]" aria-hidden>
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-studio-wash text-studio-ink" aria-hidden>
                           <ServiceIcon name={service.icon} className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <Link href={`/studio/website/services/${service.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                            <Link href={`/studio/website/services/${service.id}`} className="font-medium text-zinc-900 hover:text-studio">
                               {service.title}
                             </Link>
                             {service.badge && <Badge>{service.badge}</Badge>}

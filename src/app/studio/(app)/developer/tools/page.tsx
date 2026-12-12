@@ -106,7 +106,7 @@ async function ToolsOverview({ session, range }: { session: AdminSession; range:
                   {rows.map((r) => (
                     <TR key={r.slug}>
                       <TD className="max-w-[260px]">
-                        <Link href={`/studio/developer/tools?tool=${r.slug}&${rq}`} className="block truncate font-medium text-zinc-900 hover:text-[#e40a2d]">
+                        <Link href={`/studio/developer/tools?tool=${r.slug}&${rq}`} className="block truncate font-medium text-zinc-900 hover:text-studio">
                           {r.name}
                         </Link>
                         <span className="flex items-center gap-1.5 text-[11px] text-zinc-500">

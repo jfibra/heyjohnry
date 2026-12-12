@@ -97,7 +97,7 @@ export function ProjectTimeline({ projects, today }: { projects: ProjectWithClie
                   return (
                     <li key={p.id} className="relative flex items-center border-b border-zinc-100 last:border-0">
                       <div className="w-52 shrink-0 py-2 pr-3">
-                        <Link href={`/studio/business/projects/${p.id}`} className="block truncate text-[13px] font-medium text-zinc-900 hover:text-[#e40a2d]">
+                        <Link href={`/studio/business/projects/${p.id}`} className="block truncate text-[13px] font-medium text-zinc-900 hover:text-studio">
                           {p.name}
                         </Link>
                         <div className="mt-0.5 flex items-center gap-1.5">
@@ -160,7 +160,7 @@ export function ProjectTimeline({ projects, today }: { projects: ProjectWithClie
             {undated.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                 <div className="min-w-0">
-                  <Link href={`/studio/business/projects/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-[#e40a2d]">
+                  <Link href={`/studio/business/projects/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-studio">
                     {p.name}
                   </Link>
                   <p className="text-xs text-zinc-500">

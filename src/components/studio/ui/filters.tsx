@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/studio/cn";
 import { RANGE_PRESETS } from "@/lib/studio/date-range";
 import { StudioIcon } from "../icons";
+import { LinkPending } from "./link-pending";
 import { buttonClass } from "./primitives";
 
 function useUpdateParams() {
@@ -41,7 +42,7 @@ export function LinkTabs({ tabs, className }: { tabs: { label: string; href: str
   });
   const tabKeys = new Set(parsed.flatMap((p) => Array.from(p.query.keys())));
   return (
-    <div className={cn("flex gap-1 overflow-x-auto border-b border-zinc-200", className)}>
+    <div className={cn("inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-200/70 bg-zinc-100/70 p-1", className)}>
       {parsed.map(({ tab, path, query }) => {
         const pathMatches = tab.exact === false ? pathname === path || pathname.startsWith(`${path}/`) : pathname === path;
         const active = pathMatches && Array.from(tabKeys).every((key) => (query.get(key) ?? null) === (params.get(key) ?? null));
@@ -51,16 +52,19 @@ export function LinkTabs({ tabs, className }: { tabs: { label: string; href: str
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors",
-              active ? "border-[#e40a2d] font-medium text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"
+              "relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,box-shadow]",
+              active
+                ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]"
+                : "text-zinc-500 hover:bg-white/60 hover:text-zinc-800"
             )}
           >
             {tab.label}
             {typeof tab.count === "number" && (
-              <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", active ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600")}>
+              <span className={cn("rounded-full px-1.5 font-studio-mono text-[11px] tabular-nums", active ? "bg-studio-wash text-studio-ink" : "bg-zinc-200/70 text-zinc-600")}>
                 {tab.count}
               </span>
             )}
+            <LinkPending className="absolute right-1 top-1" />
           </Link>
         );
       })}
@@ -80,7 +84,7 @@ export function SearchInput({ param = "q", placeholder = "Search…", className 
 
   return (
     <div className={cn("relative w-full sm:w-64", className)}>
-      <StudioIcon name={pending ? "Loader2" : "Search"} className={cn("pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400", pending && "animate-spin")} />
+      <StudioIcon name={pending ? "Loader2" : "Search"} className={cn("pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400", pending && "animate-spin")} />
       <input
         type="search"
         value={value}
@@ -92,7 +96,7 @@ export function SearchInput({ param = "q", placeholder = "Search…", className 
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => update({ [param]: next.trim() || null }), 350);
         }}
-        className="h-9 w-full rounded-lg border border-zinc-300 bg-white pl-8 pr-3 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-[#e40a2d] focus:outline-none focus:ring-2 focus:ring-[#e40a2d]/20"
+        className="h-[38px] w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 text-sm text-zinc-900 shadow-[0_1px_2px_rgba(16,22,40,0.04)] placeholder:text-zinc-400 transition-[border-color,box-shadow] hover:border-zinc-300 focus:border-studio focus:outline-none focus:ring-4 focus:ring-studio/15"
       />
     </div>
   );
@@ -119,7 +123,7 @@ export function FilterSelect({
       value={params.get(param) ?? ""}
       onChange={(e) => update({ [param]: e.target.value || null })}
       className={cn(
-        "h-9 rounded-lg border border-zinc-300 bg-white pl-3 pr-8 text-sm text-zinc-800 shadow-sm focus:border-[#e40a2d] focus:outline-none focus:ring-2 focus:ring-[#e40a2d]/20",
+        "h-[38px] rounded-xl border border-zinc-200 bg-white pl-3.5 pr-8 text-sm text-zinc-800 shadow-[0_1px_2px_rgba(16,22,40,0.04)] transition-[border-color,box-shadow] hover:border-zinc-300 focus:border-studio focus:outline-none focus:ring-4 focus:ring-studio/15",
         className
       )}
     >
@@ -143,7 +147,7 @@ export function DateRangeFilter({ defaultKey = "30d", className }: { defaultKey?
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
-      <div role="group" aria-label="Date range" className="inline-flex flex-wrap rounded-lg border border-zinc-200 bg-white p-0.5 shadow-sm">
+      <div role="group" aria-label="Date range" className="inline-flex flex-wrap gap-0.5 rounded-xl border border-zinc-200/70 bg-zinc-100/70 p-1">
         {RANGE_PRESETS.map((preset) => (
           <button
             key={preset.key}
@@ -154,8 +158,10 @@ export function DateRangeFilter({ defaultKey = "30d", className }: { defaultKey?
               update({ range: preset.key === defaultKey ? null : preset.key, from: null, to: null });
             }}
             className={cn(
-              "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              active === preset.key ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
+              "cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow]",
+              active === preset.key
+                ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]"
+                : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
             )}
           >
             {preset.label.replace("Last ", "")}
@@ -166,8 +172,10 @@ export function DateRangeFilter({ defaultKey = "30d", className }: { defaultKey?
           aria-pressed={active === "custom"}
           onClick={() => setCustomOpen((v) => !v)}
           className={cn(
-            "flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-            active === "custom" ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
+            "flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow]",
+            active === "custom"
+              ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]"
+              : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
           )}
         >
           <StudioIcon name="Calendar" className="h-3.5 w-3.5" />
@@ -182,9 +190,9 @@ export function DateRangeFilter({ defaultKey = "30d", className }: { defaultKey?
             if (from && to) update({ range: "custom", from, to });
           }}
         >
-          <input type="date" aria-label="From" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs text-zinc-800" />
+          <input type="date" aria-label="From" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-8 rounded-lg border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus:border-studio focus:outline-none focus:ring-4 focus:ring-studio/15" />
           <span className="text-xs text-zinc-400">to</span>
-          <input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-xs text-zinc-800" />
+          <input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-8 rounded-lg border border-zinc-200 bg-white px-2 text-xs text-zinc-800 focus:border-studio focus:outline-none focus:ring-4 focus:ring-studio/15" />
           <button type="submit" disabled={!from || !to} className={buttonClass("secondary", "sm")}>
             Apply
           </button>
@@ -214,7 +222,7 @@ export function AutoRefresh({ seconds = 15 }: { seconds?: number }) {
       aria-pressed={enabled}
       title={enabled ? `Refreshing every ${seconds}s` : "Auto-refresh paused"}
     >
-      <span className={cn("h-2 w-2 rounded-full", enabled ? "animate-pulse bg-[#0aac23]" : "bg-zinc-300")} />
+      <span className={cn("h-2 w-2 rounded-full", enabled ? "animate-pulse bg-studio" : "bg-zinc-300")} />
       {enabled ? "Live" : "Paused"}
     </button>
   );

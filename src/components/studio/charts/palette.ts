@@ -2,8 +2,8 @@
  * Chart colours for the Studio (light surface). Categorical slots are the
  * validated reference order and are assigned by entity, never cycled; the
  * sequential ramp is single-hue blue. Status colours are reserved for
- * state and always paired with an icon + label. Brand crimson is UI chrome
- * only, never a data colour.
+ * state and always paired with an icon + label. The Studio accent (teal
+ * green) is UI chrome only, never a data colour.
  */
 export const SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"] as const;
 
@@ -31,10 +31,10 @@ export const STATUS = {
 } as const;
 
 export const CHART_INK = {
-  text: "#18181b",
-  muted: "#71717a",
-  grid: "#ececec",
-  axis: "#d4d4d8",
+  text: "#151b27",
+  muted: "#626e86",
+  grid: "#e9edf4",
+  axis: "#cdd5e3",
   surface: "#ffffff",
 } as const;
 

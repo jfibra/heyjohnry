@@ -46,13 +46,13 @@ export function Toaster() {
           key={item.id}
           role={item.kind === "error" ? "alert" : "status"}
           className={cn(
-            "pointer-events-auto flex items-start gap-2.5 rounded-lg border bg-white px-3.5 py-3 text-sm text-zinc-800 shadow-lg",
-            item.kind === "error" ? "border-red-200" : item.kind === "success" ? "border-emerald-200" : "border-zinc-200"
+            "pointer-events-auto flex items-start gap-2.5 rounded-2xl border bg-white/95 px-4 py-3 text-sm text-zinc-800 shadow-[0_18px_44px_-18px_rgba(16,22,40,0.35),0_2px_8px_rgba(16,22,40,0.08)] backdrop-blur",
+            item.kind === "error" ? "border-red-100" : item.kind === "success" ? "border-studio-soft" : "border-zinc-200"
           )}
         >
           <StudioIcon
             name={item.kind === "error" ? "XCircle" : item.kind === "success" ? "CheckCircle2" : "Info"}
-            className={cn("mt-0.5 h-4 w-4 shrink-0", item.kind === "error" ? "text-red-600" : item.kind === "success" ? "text-[#0aac23]" : "text-zinc-500")}
+            className={cn("mt-0.5 h-4 w-4 shrink-0", item.kind === "error" ? "text-red-600" : item.kind === "success" ? "text-studio" : "text-zinc-500")}
           />
           <span className="min-w-0 flex-1">{item.message}</span>
           <button

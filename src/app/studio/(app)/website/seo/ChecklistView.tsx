@@ -68,7 +68,7 @@ export async function ChecklistView({ supabase }: { supabase: SupabaseClient }) 
                       </p>
                       <p className="mt-0.5 pl-5 text-xs text-zinc-500">{issue.detail}</p>
                     </div>
-                    <Link href={issue.fixHref} className="shrink-0 pl-5 text-xs font-medium text-[#e40a2d] hover:underline sm:pl-0">
+                    <Link href={issue.fixHref} className="shrink-0 pl-5 text-xs font-medium text-studio hover:underline sm:pl-0">
                       {issue.fixLabel} →
                     </Link>
                   </li>

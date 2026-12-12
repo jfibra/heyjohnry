@@ -89,7 +89,7 @@ export default async function ClientsPage({ searchParams }: StudioPageProps) {
                 return (
                   <TR key={client.id}>
                     <TD className="min-w-48">
-                      <Link href={`${BASE}/${client.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`${BASE}/${client.id}`} className="font-medium text-zinc-900 hover:text-studio">
                         {client.name}
                       </Link>
                       {client.company && (
@@ -101,7 +101,7 @@ export default async function ClientsPage({ searchParams }: StudioPageProps) {
                     </TD>
                     <TD className="min-w-44 text-xs">
                       {client.email ? (
-                        <a href={`mailto:${client.email}`} className="block truncate text-zinc-700 hover:text-[#e40a2d]">
+                        <a href={`mailto:${client.email}`} className="block truncate text-zinc-700 hover:text-studio">
                           {client.email}
                         </a>
                       ) : null}

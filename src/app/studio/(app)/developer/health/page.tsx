@@ -138,7 +138,7 @@ export default async function HealthPage({ searchParams }: StudioPageProps) {
                   </div>
                   <CheckStatusPill status={check?.status} />
                 </div>
-                <p className="mt-3 font-[family-name:var(--font-outfit)] text-2xl font-semibold tabular-nums text-zinc-900">
+                <p className="mt-3 font-studio-display text-2xl font-semibold tabular-nums text-zinc-900">
                   {check ? (c.type === "links" ? `${Number(check.details?.broken ?? 0)} broken` : formatValue(check.response_ms, "ms")) : "—"}
                 </p>
                 <p className="mt-1 truncate text-[11px] text-zinc-500" title={check ? formatDateTime(check.checked_at) : undefined}>
@@ -183,7 +183,7 @@ export default async function HealthPage({ searchParams }: StudioPageProps) {
                       {w.total ? `${w.total} checks · ${w.degraded} degraded · ${w.down} down` : "No checks yet"}
                     </p>
                   </div>
-                  <p className="font-[family-name:var(--font-outfit)] text-xl font-semibold tabular-nums text-zinc-900">{formatPercent(w.ratio, 2)}</p>
+                  <p className="font-studio-display text-xl font-semibold tabular-nums text-zinc-900">{formatPercent(w.ratio, 2)}</p>
                 </li>
               ))}
             </ul>

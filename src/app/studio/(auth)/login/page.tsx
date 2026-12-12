@@ -20,10 +20,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const notice = typeof sp.m === "string" ? MESSAGES[sp.m] : undefined;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="font-[family-name:var(--font-outfit)] text-2xl font-semibold text-zinc-900">Sign in to Studio</h1>
-        <p className="text-sm text-zinc-500">Use your administrator email and password.</p>
+    <div className="space-y-7">
+      <div className="space-y-2">
+        <h1 className="font-studio-display text-[32px] font-semibold leading-tight tracking-[-0.02em] text-zinc-900">Sign in</h1>
+        <p className="text-[15px] text-zinc-500">Welcome back. Sign in to your Studio workspace.</p>
       </div>
       {!isSupabaseConfigured() && (
         <Notice tone="critical" title="Supabase is not configured">

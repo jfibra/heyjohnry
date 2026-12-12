@@ -76,11 +76,11 @@ export default async function EventsPage({ searchParams }: StudioPageProps) {
 
       {/* Conversions */}
       <section aria-labelledby="conversions-heading" className="mb-6">
-        <h2 id="conversions-heading" className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+        <h2 id="conversions-heading" className="mb-2 studio-eyebrow">
           Conversions
         </h2>
         {events.ok ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 2xl:grid-cols-5">
             <StatCard
               label="Converting sessions"
               icon="Target"

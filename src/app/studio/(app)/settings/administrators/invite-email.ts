@@ -37,7 +37,7 @@ export async function sendStudioInviteEmail(input: { to: string; link: string; i
     <div style="padding:24px;font-size:14px;line-height:1.6">
       <p style="margin:0 0 12px">${escapeHtml(greeting)}</p>
       <p style="margin:0 0 20px">${escapeHtml(inviter)} invited you to HeyJohnry Studio, the private admin dashboard for ${escapeHtml(siteConfig.name)}.</p>
-      <p style="margin:0 0 24px"><a href="${escapeHtml(input.link)}" style="display:inline-block;background:#e40a2d;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Set your password</a></p>
+      <p style="margin:0 0 24px"><a href="${escapeHtml(input.link)}" style="display:inline-block;background:#1e856c;color:#fff;text-decoration:none;padding:10px 18px;border-radius:12px;font-weight:600">Set your password</a></p>
       <p style="margin:0;color:#71717a;font-size:12px">The link works once and expires soon. If it has expired, use “Forgot password” on the Studio sign-in page. If you weren't expecting this, ignore this email.</p>
     </div>
   </div>

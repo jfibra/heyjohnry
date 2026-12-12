@@ -177,14 +177,14 @@ export default async function ProjectsPage({ searchParams }: StudioPageProps) {
                   return (
                     <TR key={p.id}>
                       <TD className="min-w-48">
-                        <Link href={`${BASE}/${p.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                        <Link href={`${BASE}/${p.id}`} className="font-medium text-zinc-900 hover:text-studio">
                           {p.name}
                         </Link>
                         {p.technologies.length > 0 && <p className="truncate text-xs text-zinc-500">{p.technologies.slice(0, 4).join(" · ")}</p>}
                       </TD>
                       <TD className="min-w-36 text-xs">
                         {p.client ? (
-                          <Link href={`/studio/business/clients/${p.client.id}`} className="hover:text-[#e40a2d]">
+                          <Link href={`/studio/business/clients/${p.client.id}`} className="hover:text-studio">
                             {p.client.company || p.client.name}
                           </Link>
                         ) : (

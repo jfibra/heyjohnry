@@ -229,7 +229,7 @@ function EntityLinks({ links }: { links: EntityLink[] }) {
   return (
     <>
       {links.map((link) => (
-        <Link key={link.type + link.href} href={link.href} className="inline-flex min-w-0 items-center gap-1 text-zinc-600 hover:text-[#e40a2d]">
+        <Link key={link.type + link.href} href={link.href} className="inline-flex min-w-0 items-center gap-1 text-zinc-600 hover:text-studio">
           <StudioIcon name={link.icon} className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           <span className="sr-only">{link.type}:</span>
           <span className="truncate">{link.label}</span>
@@ -289,7 +289,7 @@ function LeadRow({ lead, bounds }: { lead: LeadFollowUpRow; bounds: DayBoundarie
     <li className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-start">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/studio/business/leads/${lead.id}`} className="break-words text-sm font-medium text-zinc-900 hover:text-[#e40a2d]">
+          <Link href={`/studio/business/leads/${lead.id}`} className="break-words text-sm font-medium text-zinc-900 hover:text-studio">
             Follow up with {lead.full_name}
           </Link>
           <PriorityBadge priority={lead.is_priority ? "high" : "normal"} />

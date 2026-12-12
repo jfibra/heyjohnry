@@ -100,7 +100,7 @@ export function ActionForm({
 export function FormMessage({ state, showSuccess = false }: { state: FormState; showSuccess?: boolean }) {
   if (state.ok === false) {
     return (
-      <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800">
+      <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50/80 px-3 py-2 text-[13px] text-red-800">
         <StudioIcon name="XCircle" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{state.error}</span>
       </p>
@@ -108,7 +108,7 @@ export function FormMessage({ state, showSuccess = false }: { state: FormState; 
   }
   if (state.ok && showSuccess && state.message) {
     return (
-      <p role="status" className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">
+      <p role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-3 py-2 text-[13px] text-emerald-800">
         <StudioIcon name="CheckCircle2" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{state.message}</span>
       </p>
@@ -235,9 +235,9 @@ export function TagInput({
   };
 
   return (
-    <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 shadow-sm focus-within:border-[#e40a2d] focus-within:ring-2 focus-within:ring-[#e40a2d]/20">
+    <div className="flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2 py-1.5 shadow-[0_1px_2px_rgba(16,22,40,0.04)] focus-within:border-studio focus-within:ring-4 focus-within:ring-studio/15">
       {tags.map((tag) => (
-        <span key={tag} className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700">
+        <span key={tag} className="inline-flex items-center gap-1 rounded-lg bg-studio-wash px-2 py-0.5 text-xs font-medium text-studio-ink">
           {tag}
           <button type="button" aria-label={`Remove ${tag}`} className="cursor-pointer text-zinc-400 hover:text-zinc-700" onClick={() => setTags((t) => t.filter((x) => x !== tag))}>
             <StudioIcon name="X" className="h-3 w-3" />
@@ -285,7 +285,7 @@ export function ListInput({
   const [items, setItems] = useState<{ id: number; value: string }[]>(() => defaultValue.map((value, id) => ({ id, value })));
   const nextId = useRef(defaultValue.length);
   const control =
-    "block w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 shadow-sm focus:border-[#e40a2d] focus:outline-none focus:ring-2 focus:ring-[#e40a2d]/20";
+    "block w-full rounded-xl border border-zinc-200 bg-white px-3.5 text-sm text-zinc-900 shadow-[0_1px_2px_rgba(16,22,40,0.04)] focus:border-studio focus:outline-none focus:ring-4 focus:ring-studio/15";
   return (
     <div className="space-y-2">
       {items.map((item, index) => (
@@ -293,7 +293,7 @@ export function ListInput({
           {multiline ? (
             <textarea name={name} defaultValue={item.value} rows={2} placeholder={placeholder} className={cn(control, "py-2")} />
           ) : (
-            <input name={name} defaultValue={item.value} placeholder={placeholder} className={cn(control, "h-9")} />
+            <input name={name} defaultValue={item.value} placeholder={placeholder} className={cn(control, "h-[38px]")} />
           )}
           <div className="flex shrink-0 gap-1">
             <button
@@ -324,7 +324,7 @@ export function ListInput({
       ))}
       <button
         type="button"
-        className={buttonClass("ghost", "sm", "text-[#e40a2d] hover:text-[#c50826]")}
+        className={buttonClass("ghost", "sm", "text-studio hover:text-studio-ink")}
         onClick={() => setItems((list) => [...list, { id: nextId.current++, value: "" }])}
       >
         <StudioIcon name="Plus" className="h-4 w-4" />
@@ -370,22 +370,22 @@ export function Modal({
           if (e.target === e.currentTarget) close();
         }}
         className={cn(
-          "m-auto w-[calc(100%-2rem)] rounded-xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/40 backdrop:backdrop-blur-[2px]",
+          "m-auto w-[calc(100%-2rem)] rounded-3xl border border-zinc-200/70 bg-white p-0 text-zinc-900 shadow-[0_40px_90px_-30px_rgba(16,22,40,0.45),0_4px_16px_rgba(16,22,40,0.08)] backdrop:bg-zinc-900/30 backdrop:backdrop-blur-sm",
           { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size]
         )}
       >
         {open && (
           <div className="flex max-h-[85vh] flex-col">
-            <div className="flex items-start justify-between gap-4 border-b border-zinc-100 px-5 py-4">
+            <div className="flex items-start justify-between gap-4 border-b border-zinc-100 px-6 pb-4 pt-5">
               <div>
-                <h2 className="text-base font-semibold text-zinc-900">{title}</h2>
+                <h2 className="font-studio-display text-lg font-semibold tracking-[-0.01em] text-zinc-900">{title}</h2>
                 {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
               </div>
               <button type="button" onClick={close} aria-label="Close" className={buttonClass("ghost", "icon", "h-8 w-8")}>
                 <StudioIcon name="X" className="h-4 w-4" />
               </button>
             </div>
-            <div className="overflow-y-auto px-5 py-4">{children(close)}</div>
+            <div className="overflow-y-auto px-6 py-5">{children(close)}</div>
           </div>
         )}
       </dialog>

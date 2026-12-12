@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPending } from "@/components/studio/ui/link-pending";
 import { cn } from "@/lib/studio/cn";
 import { StudioIcon, type StudioIconName } from "@/components/studio/icons";
 import { DateRangeFilter, FilterSelect, SearchInput } from "@/components/studio/ui/filters";
@@ -11,7 +12,7 @@ import { LEAD_SOURCE_LABELS } from "./labels";
  */
 export function QueryTabs({ tabs, label }: { label: string; tabs: { label: string; href: string; count?: number; active: boolean }[] }) {
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-zinc-200">
+    <nav aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-200/70 bg-zinc-100/70 p-1">
       {tabs.map((tab) => (
         <Link
           key={tab.href + tab.label}
@@ -19,16 +20,17 @@ export function QueryTabs({ tabs, label }: { label: string; tabs: { label: strin
           scroll={false}
           aria-current={tab.active ? "page" : undefined}
           className={cn(
-            "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors",
-            tab.active ? "border-[#e40a2d] font-medium text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800"
+            "relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-[background-color,color,box-shadow]",
+            tab.active ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]" : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
           )}
         >
           {tab.label}
           {typeof tab.count === "number" && (
-            <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", tab.active ? "bg-zinc-900 text-white" : "bg-zinc-100 text-zinc-600")}>
+            <span className={cn("rounded-full px-1.5 font-studio-mono text-[11px] tabular-nums", tab.active ? "bg-studio-wash text-studio-ink" : "bg-zinc-200/70 text-zinc-600")}>
               {tab.count.toLocaleString()}
             </span>
           )}
+          <LinkPending className="absolute right-1 top-1" />
         </Link>
       ))}
     </nav>
@@ -38,7 +40,7 @@ export function QueryTabs({ tabs, label }: { label: string; tabs: { label: strin
 /** Two-option segmented control rendered as links. */
 export function Segmented({ label, options }: { label: string; options: { label: string; href: string; icon: StudioIconName; active: boolean }[] }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5 shadow-sm">
+    <div role="group" aria-label={label} className="inline-flex gap-0.5 rounded-xl border border-zinc-200/70 bg-zinc-100/70 p-1">
       {options.map((o) => (
         <Link
           key={o.href}
@@ -46,12 +48,13 @@ export function Segmented({ label, options }: { label: string; options: { label:
           scroll={false}
           aria-current={o.active ? "page" : undefined}
           className={cn(
-            "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-            o.active ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
+            "relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-[background-color,color,box-shadow]",
+            o.active ? "bg-white text-studio-ink shadow-[0_1px_2px_rgba(16,22,40,0.08),0_4px_10px_-6px_rgba(16,22,40,0.2)]" : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900"
           )}
         >
           <StudioIcon name={o.icon} className="h-3.5 w-3.5" />
           {o.label}
+          <LinkPending className="absolute right-1 top-1" />
         </Link>
       ))}
     </div>
@@ -65,8 +68,8 @@ export function ToggleLink({ href, pressed, icon, children }: { href: string; pr
       href={href}
       scroll={false}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm shadow-sm transition-colors",
-        pressed ? "border-amber-300 bg-amber-50 font-medium text-amber-800" : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+        "inline-flex h-[38px] items-center gap-1.5 rounded-xl border px-3.5 text-sm shadow-[0_1px_2px_rgba(16,22,40,0.04)] transition-colors",
+        pressed ? "border-amber-300 bg-amber-50 font-medium text-amber-800" : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
       )}
     >
       <StudioIcon name={icon} className={cn("h-4 w-4", pressed && "fill-amber-400 text-amber-500")} />
@@ -122,7 +125,7 @@ export function LeadFilterBar({
           aria-current={allTime ? "true" : undefined}
           className={cn(
             "rounded-md border px-2.5 py-1 text-xs font-medium shadow-sm transition-colors",
-            allTime ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100"
+            allTime ? "border-studio-soft bg-studio-wash text-studio-ink" : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100"
           )}
         >
           All time

@@ -63,7 +63,7 @@ export async function SearchConsoleView({ supabase }: { supabase: SupabaseClient
               items={[
                 { label: "Status", value: <span className="text-amber-700">Not connected</span> },
                 { label: "Property", value: property ? <code className="break-all text-[13px]">{property}</code> : <span className="text-zinc-400">Not set</span> },
-                { label: "Sitemap", value: <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-[#e40a2d] hover:underline">/sitemap.xml</a> },
+                { label: "Sitemap", value: <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="text-studio hover:underline">/sitemap.xml</a> },
               ]}
             />
             <div className="mt-4 flex flex-wrap gap-2">

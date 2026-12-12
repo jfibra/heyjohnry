@@ -143,7 +143,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                     return (
                       <TR key={p.id}>
                         <TD className="min-w-44">
-                          <Link href={`/studio/business/projects/${p.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                          <Link href={`/studio/business/projects/${p.id}`} className="font-medium text-zinc-900 hover:text-studio">
                             {p.name}
                           </Link>
                         </TD>
@@ -203,7 +203,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                 {opportunities.map((o) => (
                   <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                     <div className="min-w-0">
-                      <Link href={`/studio/business/opportunities/${o.id}`} className="text-sm font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/opportunities/${o.id}`} className="text-sm font-medium text-zinc-900 hover:text-studio">
                         {o.title}
                       </Link>
                       <p className="text-xs text-zinc-500">
@@ -243,7 +243,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                 {proposals.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
                     <div className="min-w-0">
-                      <Link href={`/studio/business/proposals/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/proposals/${p.id}`} className="text-sm font-medium text-zinc-900 hover:text-studio">
                         {p.title}
                       </Link>
                       <p className="text-xs text-zinc-500">{p.sent_at ? `Sent ${formatDate(p.sent_at)}` : `Created ${formatDate(p.created_at)}`}</p>
@@ -276,7 +276,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                   {
                     label: "Email",
                     value: client.email ? (
-                      <a href={`mailto:${client.email}`} className="inline-flex items-center gap-1.5 hover:text-[#e40a2d]">
+                      <a href={`mailto:${client.email}`} className="inline-flex items-center gap-1.5 hover:text-studio">
                         <StudioIcon name="Mail" className="h-3.5 w-3.5 text-zinc-400" /> {client.email}
                       </a>
                     ) : null,
@@ -285,7 +285,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                     label: "Phone",
                     value: client.phone ? (
                       tel ? (
-                        <a href={tel} className="inline-flex items-center gap-1.5 hover:text-[#e40a2d]">
+                        <a href={tel} className="inline-flex items-center gap-1.5 hover:text-studio">
                           <StudioIcon name="Phone" className="h-3.5 w-3.5 text-zinc-400" /> {client.phone}
                         </a>
                       ) : (
@@ -296,7 +296,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                   {
                     label: "Website",
                     value: website ? (
-                      <a href={website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all hover:text-[#e40a2d]">
+                      <a href={website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all hover:text-studio">
                         <StudioIcon name="Globe" className="h-3.5 w-3.5 shrink-0 text-zinc-400" /> {client.website}
                       </a>
                     ) : (
@@ -307,7 +307,7 @@ export default async function ClientPage({ params }: StudioPageProps<{ id: strin
                   {
                     label: "Source lead",
                     value: client.source_lead_id ? (
-                      <Link href={`/studio/business/leads/${client.source_lead_id}`} className="inline-flex items-center gap-1.5 hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/leads/${client.source_lead_id}`} className="inline-flex items-center gap-1.5 hover:text-studio">
                         <StudioIcon name="Inbox" className="h-3.5 w-3.5 text-zinc-400" /> {sourceLead?.full_name ?? "View lead"}
                       </Link>
                     ) : null,

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Oswald, Lato, Geist_Mono, Inter, Outfit } from "next/font/google";
+import { Oswald, Lato, Geist_Mono, Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { siteConfig } from "@/data/siteConfig";
 import "./globals.css";
 
@@ -23,7 +23,8 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-// Inter + Outfit are used by HeyJohnry Studio only; `preload: false` keeps them off public pages.
+// Inter, Space Grotesk and JetBrains Mono are used by HeyJohnry Studio only;
+// `preload: false` keeps them off public pages.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
@@ -31,9 +32,18 @@ const inter = Inter({
   preload: false,
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
   preload: false,
 });
@@ -55,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${oswald.variable} ${lato.variable} ${geistMono.variable} ${inter.variable} ${outfit.variable} h-full antialiased dark scroll-smooth`}
+      className={`${oswald.variable} ${lato.variable} ${geistMono.variable} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased dark scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-[#0d0d0d] text-[#878c8f] selection:bg-[#e40a2d] selection:text-white relative">
         {children}

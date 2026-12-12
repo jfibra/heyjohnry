@@ -137,7 +137,7 @@ export default async function PortfolioListPage({ searchParams }: StudioPageProp
                           )}
                         </span>
                         <div className="min-w-0">
-                          <Link href={`/studio/website/portfolio/${project.id}`} className="block truncate font-medium text-zinc-900 hover:text-[#e40a2d]">
+                          <Link href={`/studio/website/portfolio/${project.id}`} className="block truncate font-medium text-zinc-900 hover:text-studio">
                             {project.title}
                           </Link>
                           <p className="truncate font-mono text-[11px] text-zinc-500">/projects/{project.slug}</p>

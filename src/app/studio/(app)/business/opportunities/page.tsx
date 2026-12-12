@@ -145,14 +145,14 @@ export default async function OpportunitiesPage({ searchParams }: StudioPageProp
                   return (
                     <TR key={o.id}>
                       <TD className="min-w-52">
-                        <Link href={`${BASE}/${o.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                        <Link href={`${BASE}/${o.id}`} className="font-medium text-zinc-900 hover:text-studio">
                           {o.title}
                         </Link>
                         {o.lead && <p className="text-xs text-zinc-500">Lead: {o.lead.full_name}</p>}
                       </TD>
                       <TD className="min-w-36 text-xs">
                         {o.client ? (
-                          <Link href={`/studio/business/clients/${o.client.id}`} className="hover:text-[#e40a2d]">
+                          <Link href={`/studio/business/clients/${o.client.id}`} className="hover:text-studio">
                             {o.client.company || o.client.name}
                           </Link>
                         ) : (

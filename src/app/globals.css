@@ -39,6 +39,15 @@
   --font-sans: var(--font-lato), "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: var(--font-oswald), "Oswald", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* HeyJohnry Studio (admin) theme: used only under /studio */
+  --font-studio-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-studio-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-studio: #1e856c;
+  --color-studio-hover: #197059;
+  --color-studio-ink: #155c49;
+  --color-studio-soft: #c9e6dd;
+  --color-studio-wash: #e8f4f0;
 }
 
 /* Base Resets & Typography */

@@ -192,7 +192,7 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
                   {
                     label: "Reference",
                     value: reference ? (
-                      <a href={reference} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 break-all text-[#e40a2d] hover:underline">
+                      <a href={reference} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 break-all text-studio hover:underline">
                         {reference}
                         <StudioIcon name="ExternalLink" className="h-3.5 w-3.5 shrink-0" />
                       </a>
@@ -336,14 +336,14 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
             <CardHeader title="Contact" />
             <CardBody className="space-y-3 text-sm">
               <ContactRow icon="Mail" label="Email">
-                <a href={`mailto:${lead.email}`} className="break-all text-zinc-900 hover:text-[#e40a2d]">
+                <a href={`mailto:${lead.email}`} className="break-all text-zinc-900 hover:text-studio">
                   {lead.email}
                 </a>
               </ContactRow>
               <ContactRow icon="Phone" label="Phone">
                 {lead.phone ? (
                   phoneHref ? (
-                    <a href={phoneHref} className="text-zinc-900 hover:text-[#e40a2d]">
+                    <a href={phoneHref} className="text-zinc-900 hover:text-studio">
                       {lead.phone}
                     </a>
                   ) : (
@@ -381,7 +381,7 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
               {client ? (
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <Link href={`/studio/business/clients/${client.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                    <Link href={`/studio/business/clients/${client.id}`} className="font-medium text-zinc-900 hover:text-studio">
                       {client.name}
                     </Link>
                     {client.company && <p className="text-xs text-zinc-500">{client.company}</p>}
@@ -400,7 +400,7 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
                       </p>
                       {matchingClients.map((c) => (
                         <div key={c.id} className="flex items-center justify-between gap-2">
-                          <Link href={`/studio/business/clients/${c.id}`} className="min-w-0 truncate text-sm text-zinc-900 hover:text-[#e40a2d]">
+                          <Link href={`/studio/business/clients/${c.id}`} className="min-w-0 truncate text-sm text-zinc-900 hover:text-studio">
                             {c.name}
                             {c.company ? ` · ${c.company}` : ""}
                           </Link>
@@ -426,7 +426,7 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
                   <ul className="space-y-2">
                     {opportunities.map((o) => (
                       <li key={o.id} className="flex items-center justify-between gap-2 text-sm">
-                        <Link href="/studio/business/opportunities" className="min-w-0 truncate text-zinc-800 hover:text-[#e40a2d]">
+                        <Link href="/studio/business/opportunities" className="min-w-0 truncate text-zinc-800 hover:text-studio">
                           {o.title}
                         </Link>
                         <span className="flex shrink-0 items-center gap-2">
@@ -458,7 +458,7 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
             {followUps.length === 0 ? (
               <p className="px-5 py-5 text-xs text-zinc-500">
                 No open tasks. All follow-ups are listed on the{" "}
-                <Link href="/studio/business/follow-ups" className="text-[#e40a2d] hover:underline">
+                <Link href="/studio/business/follow-ups" className="text-studio hover:underline">
                   Follow-ups
                 </Link>{" "}
                 screen.

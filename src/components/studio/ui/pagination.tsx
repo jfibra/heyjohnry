@@ -43,7 +43,7 @@ export function Pagination({
   if (total === 0) return null;
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(total, page * pageSize);
-  const link = "inline-flex h-8 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50";
+  const link = "inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:text-studio-ink";
   const disabled = "pointer-events-none opacity-40";
   return (
     <div className={cn("flex items-center justify-between gap-3 border-t border-zinc-100 px-4 py-3 text-xs text-zinc-500", className)}>

@@ -29,7 +29,7 @@ export function OpportunityBoard({ columns, items }: { columns: KanbanColumn[]; 
       emptyLabel="No deals in this stage"
       renderCard={(item) => (
         <div className="space-y-1.5">
-          <Link href={`/studio/business/opportunities/${item.id}`} className="block text-sm font-medium leading-snug text-zinc-900 hover:text-[#e40a2d]">
+          <Link href={`/studio/business/opportunities/${item.id}`} className="block text-sm font-medium leading-snug text-zinc-900 hover:text-studio">
             {item.title}
           </Link>
           {(item.clientName || item.leadName) && (

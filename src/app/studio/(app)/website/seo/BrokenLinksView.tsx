@@ -59,7 +59,7 @@ export async function BrokenLinksView({ supabase, sp }: { supabase: SupabaseClie
           )
         }
       />
-      <nav aria-label="Broken link status" className="flex gap-1 overflow-x-auto border-b border-zinc-100 px-5 py-2">
+      <nav aria-label="Broken link status" className="flex gap-1 overflow-x-auto border-b border-zinc-100 px-5 py-2.5">
         {(
           [
             ["open", "Open", open.count],
@@ -72,12 +72,12 @@ export async function BrokenLinksView({ supabase, sp }: { supabase: SupabaseClie
             href={`/studio/website/seo?view=links${key === "open" ? "" : `&state=${key}`}`}
             aria-current={state === key ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium",
-              state === key ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"
+              "flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+              state === key ? "bg-studio-wash text-studio-ink" : "text-zinc-600 hover:bg-zinc-100"
             )}
           >
             {label}
-            <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", state === key ? "bg-white/20" : "bg-zinc-100")}>{n ?? 0}</span>
+            <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", state === key ? "bg-white/70" : "bg-zinc-100")}>{n ?? 0}</span>
           </Link>
         ))}
       </nav>
@@ -109,14 +109,14 @@ export async function BrokenLinksView({ supabase, sp }: { supabase: SupabaseClie
             {links.map((link) => (
               <TR key={link.id}>
                 <TD className="max-w-[320px]">
-                  <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 truncate font-mono text-[12px] text-zinc-900 hover:text-[#e40a2d]" title={link.url}>
+                  <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="flex items-center gap-1 truncate font-mono text-[12px] text-zinc-900 hover:text-studio" title={link.url}>
                     <span className="truncate">{link.url}</span>
                     <StudioIcon name="ExternalLink" className="h-3 w-3 shrink-0 text-zinc-400" />
                   </a>
                   <Badge tone={link.is_internal ? "blue" : "neutral"}>{link.is_internal ? "Internal" : "External"}</Badge>
                 </TD>
                 <TD>
-                  <a href={link.source_path} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] text-zinc-700 hover:text-[#e40a2d]">
+                  <a href={link.source_path} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] text-zinc-700 hover:text-studio">
                     {link.source_path}
                   </a>
                 </TD>

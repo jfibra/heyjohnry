@@ -112,7 +112,7 @@ export default async function ErrorLogsPage({ searchParams }: StudioPageProps) {
                   <TD className="max-w-[420px]">
                     <div className="flex items-center gap-2">
                       <StatusPill tone={e.resolved_at ? "ok" : "error"} label={e.resolved_at ? "Resolved" : "Open"} />
-                      <Link href={`/studio/developer/errors/${e.id}`} className="truncate font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`/studio/developer/errors/${e.id}`} className="truncate font-medium text-zinc-900 hover:text-studio">
                         {e.error_type}
                       </Link>
                     </div>

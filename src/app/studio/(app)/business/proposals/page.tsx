@@ -143,7 +143,7 @@ export default async function ProposalsPage({ searchParams }: StudioPageProps) {
                 return (
                   <TR key={p.id}>
                     <TD className="min-w-52">
-                      <Link href={`${BASE}/${p.id}`} className="font-medium text-zinc-900 hover:text-[#e40a2d]">
+                      <Link href={`${BASE}/${p.id}`} className="font-medium text-zinc-900 hover:text-studio">
                         {p.title}
                       </Link>
                       {doc && (
@@ -154,7 +154,7 @@ export default async function ProposalsPage({ searchParams }: StudioPageProps) {
                     </TD>
                     <TD className="min-w-40 text-xs">
                       {p.client ? (
-                        <Link href={`/studio/business/clients/${p.client.id}`} className="block text-zinc-700 hover:text-[#e40a2d]">
+                        <Link href={`/studio/business/clients/${p.client.id}`} className="block text-zinc-700 hover:text-studio">
                           {p.client.company || p.client.name}
                         </Link>
                       ) : (

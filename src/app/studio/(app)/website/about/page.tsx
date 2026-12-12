@@ -116,7 +116,7 @@ export default async function AboutEditorPage() {
           <Section title="Skills & experience" description="Skill groups and the experience timeline are managed separately.">
             <p className="text-sm text-zinc-600">
               Edit skill groups (placement “About page” or “Both”) and the career timeline in{" "}
-              <Link href="/studio/website/skills" className="font-medium text-[#e40a2d] hover:underline">
+              <Link href="/studio/website/skills" className="font-medium text-studio hover:underline">
                 Skills & Experience
               </Link>
               .

@@ -73,8 +73,8 @@ export function KanbanBoard<T extends KanbanItem>({
               if (id) move(id, col.id);
             }}
             className={cn(
-              "flex w-72 shrink-0 flex-col rounded-xl border bg-zinc-100/70 transition-colors",
-              dragOver === col.id ? "border-[#e40a2d]/50 bg-rose-50/60" : "border-zinc-200"
+              "flex w-72 shrink-0 flex-col rounded-2xl border bg-zinc-100/60 transition-colors",
+              dragOver === col.id ? "border-studio/50 bg-studio-wash/70" : "border-zinc-200/70"
             )}
           >
             <header className="flex items-center justify-between px-3 py-2.5">
@@ -94,7 +94,7 @@ export function KanbanBoard<T extends KanbanItem>({
                     e.dataTransfer.setData("text/plain", item.id);
                     e.dataTransfer.effectAllowed = "move";
                   }}
-                  className="group relative cursor-grab rounded-lg border border-zinc-200 bg-white p-3 shadow-sm active:cursor-grabbing"
+                  className="group relative cursor-grab rounded-xl border border-zinc-200/80 bg-white p-3 shadow-[0_1px_2px_rgba(16,22,40,0.05),0_6px_16px_-10px_rgba(16,22,40,0.18)] transition-shadow hover:shadow-[0_1px_2px_rgba(16,22,40,0.05),0_12px_24px_-12px_rgba(16,22,40,0.28)] active:cursor-grabbing"
                 >
                   {renderCard(item)}
                   <label className="mt-2 flex items-center gap-1 text-[11px] text-zinc-500">

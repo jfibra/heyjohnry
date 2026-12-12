@@ -9,7 +9,7 @@ import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/s
 
 const control =
   "block w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 " +
-  "focus:border-[#e40a2d] focus:outline-none focus:ring-2 focus:ring-[#e40a2d]/20";
+  "focus:border-studio focus:outline-none focus:ring-2 focus:ring-studio/20";
 
 /* -------------------------------------------------------------------------- */
 /* RepeaterInput: editable list of small objects, submitted as one JSON field */
@@ -133,7 +133,7 @@ export function RepeaterInput({
       {rows.length < max && (
         <button
           type="button"
-          className={buttonClass("ghost", "sm", "text-[#e40a2d] hover:text-[#c50826]")}
+          className={buttonClass("ghost", "sm", "text-studio hover:text-studio-ink")}
           onClick={() =>
             setRows((list) => [
               ...list,

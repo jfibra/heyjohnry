@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: StudioPageProps<{ id: stri
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             {project.client ? (
-              <Link href={`/studio/business/clients/${project.client.id}`} className="inline-flex items-center gap-1 hover:text-[#e40a2d]">
+              <Link href={`/studio/business/clients/${project.client.id}`} className="inline-flex items-center gap-1 hover:text-studio">
                 <StudioIcon name="Building2" className="h-3.5 w-3.5" /> {project.client.company || project.client.name}
               </Link>
             ) : (
@@ -157,7 +157,7 @@ export default async function ProjectPage({ params }: StudioPageProps<{ id: stri
         </Notice>
       )}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard label="Budget" icon="Briefcase" value={budget > 0 ? formatCurrency(budget, cur) : "—"} hint={budget > 0 ? undefined : "No budget set"} />
         <StatCard label="Paid" icon="Wallet" value={formatCurrency(paid, cur)} hint={budget > 0 ? `${formatPercent(safeRatio(paid, budget), 0)} of budget` : undefined} />
         <StatCard label="Scheduled" icon="CalendarClock" value={formatCurrency(fin.scheduled_total, cur)} hint="Pending + overdue" />
@@ -351,7 +351,7 @@ export default async function ProjectPage({ params }: StudioPageProps<{ id: stri
                   {
                     label: "Client",
                     value: project.client ? (
-                      <Link href={`/studio/business/clients/${project.client.id}`} className="hover:text-[#e40a2d]">
+                      <Link href={`/studio/business/clients/${project.client.id}`} className="hover:text-studio">
                         {project.client.name}
                         {project.client.company ? ` · ${project.client.company}` : ""}
                       </Link>
@@ -391,12 +391,12 @@ export default async function ProjectPage({ params }: StudioPageProps<{ id: stri
                       repo || prod ? (
                         <span className="flex flex-col gap-1">
                           {prod && (
-                            <a href={prod} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all hover:text-[#e40a2d]">
+                            <a href={prod} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all hover:text-studio">
                               <StudioIcon name="Globe" className="h-3.5 w-3.5 shrink-0" /> Production
                             </a>
                           )}
                           {repo && (
-                            <a href={repo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all hover:text-[#e40a2d]">
+                            <a href={repo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 break-all hover:text-studio">
                               <StudioIcon name="Code2" className="h-3.5 w-3.5 shrink-0" /> Repository
                             </a>
                           )}

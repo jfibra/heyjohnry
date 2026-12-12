@@ -11,21 +11,23 @@ export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors cursor-pointer select-none",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e40a2d]/40 focus-visible:ring-offset-1",
+    "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] cursor-pointer select-none",
+    "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-studio/20",
     "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none",
     {
-      primary: "bg-[#e40a2d] text-white hover:bg-[#c50826] shadow-sm",
-      secondary: "bg-white text-zinc-800 border border-zinc-200 hover:bg-zinc-50 hover:border-zinc-300 shadow-sm",
-      outline: "border border-zinc-300 text-zinc-700 hover:bg-zinc-100",
+      primary:
+        "bg-gradient-to-b from-[#239a7d] to-studio text-white hover:from-studio hover:to-studio-hover shadow-[0_10px_22px_-12px_rgba(30,133,108,0.8),inset_0_1px_0_rgba(255,255,255,0.18)]",
+      secondary:
+        "bg-white text-zinc-800 border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 shadow-[0_1px_2px_rgba(16,22,40,0.05)]",
+      outline: "border border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:bg-white",
       ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
-      danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+      danger: "bg-red-600 text-white hover:bg-red-700 shadow-[0_10px_22px_-12px_rgba(220,38,38,0.8)]",
     }[variant],
     {
       sm: "h-8 px-3 text-xs",
-      md: "h-9 px-3.5 text-sm",
+      md: "h-[38px] px-4 text-sm",
       lg: "h-11 px-5 text-sm",
-      icon: "h-9 w-9 p-0",
+      icon: "h-[38px] w-[38px] p-0",
     }[size],
     className
   );
@@ -67,27 +69,30 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-6 space-y-4">
+    <div className="mb-7 space-y-4">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-zinc-500">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+          <Link href="/studio" aria-label="Dashboard" className="flex h-6 w-6 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white hover:text-studio-ink">
+            <StudioIcon name="Home" className="h-3.5 w-3.5" />
+          </Link>
           {breadcrumbs.map((crumb, i) => (
-            <span key={`${crumb.label}-${i}`} className="flex items-center gap-1">
-              {i > 0 && <StudioIcon name="ChevronRight" className="h-3 w-3 text-zinc-400" />}
+            <span key={`${crumb.label}-${i}`} className="flex items-center gap-1.5">
+              <StudioIcon name="ChevronRight" className="h-3 w-3 text-zinc-300" />
               {crumb.href ? (
-                <Link href={crumb.href} className="hover:text-zinc-900">
+                <Link href={crumb.href} className="font-medium transition-colors hover:text-studio-ink">
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="text-zinc-700">{crumb.label}</span>
+                <span className="font-medium text-zinc-800">{crumb.label}</span>
               )}
             </span>
           ))}
         </nav>
       )}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="truncate font-[family-name:var(--font-outfit)] text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-          {description && <p className="mt-1 max-w-3xl text-sm text-zinc-500">{description}</p>}
+          <h1 className="truncate font-studio-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-zinc-900 sm:text-[28px]">{title}</h1>
+          {description && <p className="mt-1.5 max-w-3xl text-sm text-zinc-500">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
@@ -98,7 +103,7 @@ export function PageHeader({
 
 export function Card({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div className={cn("rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)} {...props}>
+    <div className={cn("studio-card", className)} {...props}>
       {children}
     </div>
   );
@@ -116,9 +121,9 @@ export function CardHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 px-5 py-4", className)}>
+    <div className={cn("flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100/80 px-5 pb-3.5 pt-[18px]", className)}>
       <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
+        <h2 className="font-studio-display text-[15px] font-semibold tracking-[-0.01em] text-zinc-900">{title}</h2>
         {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -139,21 +144,23 @@ export function Grid({ className, ...props }: ComponentProps<"div">) {
 /* -------------------------------------------------------------------------- */
 export type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "violet" | "crimson" | "aqua" | "orange";
 
+// Soft tinted pills. "crimson" is kept as a key for existing callers and now
+// means the Studio accent.
 const TONES: Record<Tone, string> = {
-  neutral: "bg-zinc-100 text-zinc-700 ring-zinc-200",
-  blue: "bg-blue-50 text-blue-700 ring-blue-200",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
-  red: "bg-red-50 text-red-700 ring-red-200",
-  violet: "bg-violet-50 text-violet-700 ring-violet-200",
-  crimson: "bg-rose-50 text-[#c50826] ring-rose-200",
-  aqua: "bg-teal-50 text-teal-700 ring-teal-200",
-  orange: "bg-orange-50 text-orange-700 ring-orange-200",
+  neutral: "bg-zinc-100 text-zinc-700 ring-zinc-200/70",
+  blue: "bg-blue-50 text-blue-700 ring-blue-100",
+  green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  amber: "bg-amber-50 text-amber-800 ring-amber-100",
+  red: "bg-red-50 text-red-700 ring-red-100",
+  violet: "bg-violet-50 text-violet-700 ring-violet-100",
+  crimson: "bg-studio-wash text-studio-ink ring-studio-soft/70",
+  aqua: "bg-teal-50 text-teal-700 ring-teal-100",
+  orange: "bg-orange-50 text-orange-700 ring-orange-100",
 };
 
 export function Badge({ tone = "neutral", className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset", TONES[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset", TONES[tone], className)}>
       {children}
     </span>
   );
@@ -215,7 +222,7 @@ export function StatusBadge({ status, label, className }: { status: string | nul
   const value = status ?? "unknown";
   return (
     <Badge tone={STATUS_TONES[value] ?? "neutral"} className={className}>
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
       {label ?? value.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())}
     </Badge>
   );
@@ -239,7 +246,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}>
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-zinc-500">
+      <div className="mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-studio-wash text-studio-ink ring-1 ring-inset ring-studio-soft/60">
         <StudioIcon name={icon} className="h-5 w-5" />
       </div>
       <p className="text-sm font-medium text-zinc-900">{title}</p>
@@ -261,13 +268,13 @@ export function Notice({
   className?: string;
 }) {
   const styles = {
-    info: { box: "border-blue-200 bg-blue-50 text-blue-900", icon: "Info" as const },
-    success: { box: "border-emerald-200 bg-emerald-50 text-emerald-900", icon: "CheckCircle2" as const },
-    warning: { box: "border-amber-200 bg-amber-50 text-amber-900", icon: "AlertTriangle" as const },
-    critical: { box: "border-red-200 bg-red-50 text-red-900", icon: "XCircle" as const },
+    info: { box: "border-blue-100 bg-blue-50/80 text-blue-900", icon: "Info" as const },
+    success: { box: "border-emerald-100 bg-emerald-50/80 text-emerald-900", icon: "CheckCircle2" as const },
+    warning: { box: "border-amber-100 bg-amber-50/80 text-amber-900", icon: "AlertTriangle" as const },
+    critical: { box: "border-red-100 bg-red-50/80 text-red-900", icon: "XCircle" as const },
   }[tone];
   return (
-    <div role={tone === "critical" ? "alert" : "status"} className={cn("flex gap-3 rounded-lg border px-4 py-3 text-sm", styles.box, className)}>
+    <div role={tone === "critical" ? "alert" : "status"} className={cn("flex gap-3 rounded-2xl border px-4 py-3 text-sm", styles.box, className)}>
       <StudioIcon name={styles.icon} className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 space-y-1">
         {title && <p className="font-medium">{title}</p>}
@@ -291,14 +298,14 @@ export function Table({ className, children, ...props }: ComponentProps<"table">
 }
 
 export function THead({ className, ...props }: ComponentProps<"thead">) {
-  return <thead className={cn("border-b border-zinc-200 bg-zinc-50/80 text-[11px] uppercase tracking-wide text-zinc-500", className)} {...props} />;
+  return <thead className={cn("border-b border-zinc-100 bg-zinc-50/90 text-[11px] uppercase tracking-[0.08em] text-zinc-500", className)} {...props} />;
 }
 
 export function TH({ className, align, ...props }: ComponentProps<"th"> & { align?: "left" | "right" | "center" }) {
   return (
     <th
       scope="col"
-      className={cn("whitespace-nowrap px-4 py-2.5 font-medium", align === "right" && "text-right", align === "center" && "text-center", className)}
+      className={cn("whitespace-nowrap px-4 py-3 font-semibold", align === "right" && "text-right", align === "center" && "text-center", className)}
       {...props}
     />
   );
@@ -309,13 +316,13 @@ export function TBody({ className, ...props }: ComponentProps<"tbody">) {
 }
 
 export function TR({ className, ...props }: ComponentProps<"tr">) {
-  return <tr className={cn("hover:bg-zinc-50/70", className)} {...props} />;
+  return <tr className={cn("transition-colors hover:bg-studio-wash/40", className)} {...props} />;
 }
 
 export function TD({ className, align, ...props }: ComponentProps<"td"> & { align?: "left" | "right" | "center" }) {
   return (
     <td
-      className={cn("px-4 py-3 align-middle text-zinc-700", align === "right" && "text-right tabular-nums", align === "center" && "text-center", className)}
+      className={cn("px-4 py-3.5 align-middle text-zinc-700", align === "right" && "text-right font-studio-mono text-[13px] tabular-nums", align === "center" && "text-center", className)}
       {...props}
     />
   );
@@ -351,7 +358,7 @@ export function Avatar({ name, src, size = 32, className }: { name: string; src?
   return (
     <span
       aria-hidden
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-zinc-200 font-semibold text-zinc-700", className)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-studio-wash to-studio-soft font-semibold text-studio-ink ring-1 ring-inset ring-studio-soft", className)}
       style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38) }}
     >
       {letters || "?"}
@@ -375,9 +382,9 @@ export function Meter({
   label?: string;
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  const color = { blue: "bg-[#257de0]", green: "bg-[#0aac23]", crimson: "bg-[#e40a2d]", amber: "bg-[#fbb315]" }[tone];
+  const color = { blue: "bg-[#257de0]", green: "bg-[#0aac23]", crimson: "bg-studio", amber: "bg-[#fbb315]" }[tone];
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-zinc-100", className)} role="meter" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-zinc-100", className)} role="meter" aria-label={label} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
       <div className={cn("h-full rounded-full", color)} style={{ width: `${pct}%` }} />
     </div>
   );

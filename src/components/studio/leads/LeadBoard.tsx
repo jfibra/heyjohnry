@@ -40,7 +40,7 @@ export function LeadBoard({
             <Link
               href={`/studio/business/leads/${lead.id}`}
               draggable={false}
-              className="min-w-0 break-words text-sm font-medium text-zinc-900 hover:text-[#e40a2d]"
+              className="min-w-0 break-words text-sm font-medium text-zinc-900 hover:text-studio"
             >
               {lead.full_name}
             </Link>

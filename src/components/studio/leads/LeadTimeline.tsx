@@ -52,7 +52,7 @@ export function LeadTimeline({
               <p className="text-sm font-medium text-zinc-900">{meta.label}</p>
               {description && <p className="break-words text-[13px] text-zinc-600">{description}</p>}
               {clientId && (
-                <Link href={`/studio/business/clients/${clientId}`} className="text-[13px] text-[#e40a2d] hover:underline">
+                <Link href={`/studio/business/clients/${clientId}`} className="text-[13px] text-studio hover:underline">
                   Open client
                 </Link>
               )}

@@ -148,7 +148,7 @@ export function MarkdownEditor({
   const [tab, setTab] = useState<"write" | "preview">("write");
   const words = value.split(/\s+/).filter(Boolean).length;
   return (
-    <div className="overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-sm focus-within:border-[#e40a2d] focus-within:ring-2 focus-within:ring-[#e40a2d]/20">
+    <div className="overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-sm focus-within:border-studio focus-within:ring-2 focus-within:ring-studio/20">
       <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-2">
         <div className="flex">
           {(["write", "preview"] as const).map((t) => (

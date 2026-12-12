@@ -93,7 +93,7 @@ export default async function NotificationsPage({ searchParams }: StudioPageProp
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                         <p className={cn("text-sm text-zinc-900", !n.read_at && "font-semibold")}>
                           {n.link ? (
-                            <Link href={n.link} className="hover:text-[#e40a2d]">
+                            <Link href={n.link} className="hover:text-studio">
                               {n.title}
                             </Link>
                           ) : (
