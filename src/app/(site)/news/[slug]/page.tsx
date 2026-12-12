@@ -123,8 +123,9 @@ export default async function NewsDetailPage({
         />
       ))}
       <PageBanner
-        title="BLOG DETAILS"
+        title={post.category?.trim() || "Insights"}
         titleAs="div"
+        backgroundImage={null}
         subtitle={post.title}
         breadcrumbs={[
           { label: "Home", href: "/" },

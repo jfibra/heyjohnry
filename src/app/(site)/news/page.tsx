@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_POST_COVER, getPublishedPosts } from "@/lib/content/public";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
+import { isGeneratedCover } from "@/lib/content/covers";
 import { PageBanner, SectionTitle } from "@/components/mystory/MyStoryUI";
 import {
   Reveal,
@@ -73,13 +74,17 @@ export default async function NewsPage() {
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
-                      <span className="absolute top-3 left-3 font-display text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e40a2d] text-white">
-                        {post.category}
-                      </span>
+                      {/* Generated covers already show the category. */}
+                      {!isGeneratedCover(cover) && (
+                        <span className="absolute top-3 left-3 font-display text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e40a2d] text-white">
+                          {post.category}
+                        </span>
+                      )}
                     </Link>
 
                     <div className="p-6 sm:p-7">
                       <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
+                        <span className="font-display uppercase tracking-wider text-[#f52b47]">{post.category}</span>
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
                           <time dateTime={isoDate(post.publishedAtIso ?? post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>

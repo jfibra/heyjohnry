@@ -14,7 +14,8 @@ interface PageBannerProps {
   title: string;
   subtitle?: string;
   breadcrumbs: BreadcrumbItem[];
-  backgroundImage?: string;
+  /** Backdrop photo; pass null for the plain brand background (noise + red glow). */
+  backgroundImage?: string | null;
   /** Use "div" when the page renders its own <h1> (e.g. a blog article title). */
   titleAs?: "h1" | "div";
 }

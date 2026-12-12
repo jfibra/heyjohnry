@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { clientLogo } from "@/data/clientLogos";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
+import { isGeneratedCover } from "@/lib/content/covers";
 import type { HomepageSettings } from "@/lib/studio/types";
 import type { HomeSectionKey } from "@/components/studio/cms/site/options";
 import { LinkedinIcon } from "@/components/ui/Icons";
@@ -988,13 +989,17 @@ export default function HomeClient({
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/80 via-transparent to-transparent" />
-                      <span className="absolute top-3 left-3 font-display text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e40a2d] text-white">
+                      {/* Generated covers already show the category. */}
+                      {!isGeneratedCover(thumb) && (
+                        <span className="absolute top-3 left-3 font-display text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#e40a2d] text-white">
                         {post.category}
                       </span>
+                      )}
                     </Link>
 
                     <div className="p-6 sm:p-7">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
+                      <span className="font-display uppercase tracking-wider text-[#f52b47]">{post.category}</span>
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
                         <time dateTime={isoDate(post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>
