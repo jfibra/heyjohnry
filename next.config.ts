@@ -27,7 +27,7 @@ const IMAGE_EXT = "jpg|jpeg|png|webp|avif|gif|svg|ico";
 // ---------------------------------------------------------------------------
 
 // true: browsers only report violations in the console (Report-Only header).
-const CSP_REPORT_ONLY = true;
+const CSP_REPORT_ONLY = false;
 
 const isDev = process.env.NODE_ENV === "development";
 
