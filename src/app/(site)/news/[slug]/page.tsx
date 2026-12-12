@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { getPublishedPosts } from "@/lib/content/public";
 import { Markdown } from "@/components/content/Markdown";
 import { PageBanner } from "@/components/ui/PageBanner";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { ArrowLeft, Calendar, Clock, User, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AuthorBox } from "@/components/blog/AuthorBox";
 import { ShareButtons } from "@/components/blog/ShareButtons";
@@ -122,6 +124,17 @@ export default async function NewsDetailPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
+      {/* The banner shows the category as its last crumb; the structured
+          trail ends with the post itself, which is this page. */}
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { label: "Home", href: "/" },
+            { label: "Blog", href: "/news" },
+            { label: post.title, href: `/news/${post.slug}` },
+          ]),
+        ]}
+      />
       <PageBanner
         title={post.category?.trim() || "Insights"}
         titleAs="div"

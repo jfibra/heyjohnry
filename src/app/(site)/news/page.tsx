@@ -15,6 +15,8 @@ import { Calendar, Clock, ArrowUpRight, User } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { requireSeo } from "@/data/seoKeywords";
 import { isOptimizableImage } from "../projects/image-src";
 
@@ -35,6 +37,7 @@ export default async function NewsPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/news" />
+      <JsonLd data={[breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Blog", href: "/news" }])]} />
       <PageBanner
         title={SEO.h1}
         subtitle={SEO.intro}

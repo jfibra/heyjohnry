@@ -97,6 +97,8 @@ export async function qualifyLead(message: string) {
 
 If the model refuses or the result doesn't fit the schema, the function returns `null` and the caller puts that lead in front of a person. Nothing is dropped silently.
 
+While you build a feature like this, paste a few real responses into a [JSON formatter](/tools/json-formatter): a long response is much easier to check against the schema when it's indented and validated.
+
 ### Streaming for chat-style interfaces
 
 For support assistants, I stream the response so text appears as it's generated. Users see the answer start right away instead of watching a spinner. Background jobs like lead triage don't need it.
@@ -176,4 +178,4 @@ Pick one narrow workflow that is slow, repetitive, or text-heavy. Build it with 
 
 <!-- TODO-JOHNRY: add a one-line example of a first workflow you'd recommend, based on a real project -->
 
-If you have a workflow in mind, [tell me about it](/contact). You can also see what I [build for clients](/services) and my [past projects](/projects).
+If you have a workflow in mind, [tell me about it](/contact). You can also see what I [build for clients](/services), how I approach [SaaS MVP development](/services/saas-mvp-development), and my [past projects](/projects).

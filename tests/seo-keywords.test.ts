@@ -75,3 +75,12 @@ test("no placeholder text", () => {
     assert.ok(!JSON.stringify(e).includes("TODO"), `${e.route} contains TODO`);
   }
 });
+
+test("tool hub lines use the primary keyword and fit on two lines", () => {
+  for (const e of seoKeywords.filter((e) => /^\/tools\/[^/]+$/.test(e.route))) {
+    assert.ok(e.hubLine, `${e.route} has no hubLine`);
+    const line = norm(e.hubLine);
+    assert.ok(line.includes(norm(e.primary)), `${e.route}: hubLine lacks "${e.primary}"`);
+    assert.ok(e.hubLine.length <= 115, `${e.route}: hubLine is ${e.hubLine.length} characters`);
+  }
+});

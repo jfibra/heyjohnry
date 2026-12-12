@@ -114,6 +114,8 @@ When users must see their own edit immediately, call `updateTag` in a Server Act
 - **`sizes`**: without it, the browser assumes full viewport width and may download a far larger file.
 - **Eager loading for the hero**: `priority` is deprecated in Next.js 16 in favor of `preload`, but the docs recommend `loading="eager"` or `fetchPriority="high"` in most cases.
 
+It also pays to shrink source files before they reach the repo: a photo straight off a phone is often several megabytes. An [image resizer](/tools/image-resizer) and a [free image compressor](/tools/image-compressor) get them to a sensible size first, so the optimizer has less to do.
+
 `next/font` self-hosts fonts at build time, so browsers never request them from Google, and generates a size-adjusted fallback so text doesn't jump. `display` defaults to `'swap'`.
 
 ```tsx
@@ -191,4 +193,4 @@ To collect your own, call `useReportWebVitals` from `next/web-vitals` in a tiny 
 - [ ] Lighthouse run on mobile for each key template
 - [ ] `useReportWebVitals` wired to analytics and Search Console verified
 
-If your Next.js app feels slow, see my [services](/services), browse my [projects](/projects), or [get in touch](/contact).
+If your Next.js app feels slow, see my [Next.js development services](/services/nextjs-development), browse my [projects](/projects), or [get in touch](/contact).

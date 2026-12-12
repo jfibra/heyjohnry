@@ -1,10 +1,21 @@
+import type { Metadata } from "next";
 import { getPublishedProjects } from "@/lib/content/public";
+import { buildNextMetadata } from "@/lib/mydailykit";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { TestimonialsSection } from "@/components/conversion/Testimonials";
 import { projectCategories } from "@/data/projects";
 import { visibleCaseStudy } from "@/lib/content/case-studies";
 import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
 import { requireSeo } from "@/data/seoKeywords";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+
+// Metadata and the CollectionPage JSON-LD live here, not in a layout, so the
+// case-study pages under /projects don't inherit them.
+export async function generateMetadata(): Promise<Metadata> {
+  return buildNextMetadata("/projects");
+}
 
 /**
  * Projects grid. Content comes from HeyJohnry Studio → Portfolio (published
@@ -38,6 +49,9 @@ export default async function ProjectsPage() {
 
   return (
     <>
+      <PageJsonLd path="/projects" />
+      {/* Same trail as the banner breadcrumb in ProjectsClient */}
+      <JsonLd data={[breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Projects", href: "/projects" }])]} />
       <ProjectsClient
         heading={requireSeo("/projects").h1}
         intro={requireSeo("/projects").intro}

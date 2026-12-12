@@ -143,6 +143,7 @@ Then measure it:
 - **Google Search Console** for impressions, clicks and the queries people use to find you.
 - **Analytics events** on form submits and click-to-call taps, so you count leads, not just visits.
 - **Inquiries by page**, so you know which pages generate work and deserve more attention.
+- **Campaign links tagged with UTM parameters**, made with a [UTM builder](/tools/utm-builder), so visits from newsletters, ads and social posts are counted separately.
 
 ## Example: structuring a site for a local service business
 
@@ -164,4 +165,4 @@ The same thinking applies to e-commerce builds like OC Hospital Beds and Peptide
 
 Clean code and SEO-driven architecture are not extras. They decide whether people find you, stay on the page and get in touch.
 
-If you want a site built this way, see [what I offer](/services) or [tell me about your project](/contact).
+If you want a site built this way, see [what I offer](/services) or [tell me about your project](/contact). Based in Cebu? Here's how I work as a [website developer in Cebu](/web-developer-cebu).

@@ -14,6 +14,8 @@ import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { getPublishedServices, type PublicService } from "@/lib/content/public";
 import { ServiceIcon } from "@/components/studio/cms/services/icons";
 import { Engagements } from "@/components/conversion/Engagements";
@@ -77,6 +79,7 @@ export default async function ServicesPage() {
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
       <PageJsonLd path="/services" />
+      <JsonLd data={[breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Services", href: "/services" }])]} />
       <PageBanner
         title={SEO.h1}
         subtitle={SEO.intro}

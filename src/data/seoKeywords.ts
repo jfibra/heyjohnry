@@ -31,6 +31,8 @@ export interface SeoKeywordEntry {
   intro: string;
   /** 1200×630 Open Graph image; the site default when not set. */
   ogImage?: string;
+  /** Tool pages: the one-line description on the /tools hub card, using the primary keyword. */
+  hubLine?: string;
 }
 
 export const seoKeywords: SeoKeywordEntry[] = [
@@ -182,6 +184,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Image Compressor",
     intro:
       "Compress JPG, PNG and WebP images to a quality you choose or to a target file size. Everything runs in your browser, so your photos are never uploaded.",
+    hubLine: "A free image compressor online: shrink JPG, PNG and WebP files to a size you choose, without uploading them.",
   },
   {
     route: "/tools/image-compressor/100kb",
@@ -234,6 +237,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Image Resizer",
     intro:
       "Resize an image to exact pixel dimensions or a social media preset, and optionally cap the file size in KB or MB. Your image never leaves your device.",
+    hubLine: "A free image resizer online for exact pixel sizes, social media presets or a maximum file size in KB or MB.",
   },
   {
     route: "/tools/qr-code-generator",
@@ -247,6 +251,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "QR Code Generator",
     intro:
       "Create static QR codes for links, Wi-Fi, contact cards, email and phone, with your own colors and logo. No sign-up, no watermark, and the codes never expire.",
+    hubLine: "A free QR code generator for links, Wi-Fi and contact cards, with your logo and codes that never expire.",
   },
   {
     route: "/tools/link-shortener",
@@ -260,6 +265,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Link Shortener",
     intro:
       "Turn a long URL into a short heyjohnry.com/s/ link with a custom name you choose, then check how many times it has been clicked. No account needed.",
+    hubLine: "A free link shortener with a custom name you choose and a click count you can check. No account needed.",
   },
   {
     route: "/tools/json-formatter",
@@ -273,6 +279,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "JSON Formatter",
     intro:
       "Paste JSON to validate it, beautify it with 2 or 4 spaces, or minify it for production. It runs entirely in your browser, so your data stays on your device.",
+    hubLine: "A JSON formatter and validator that beautifies or minifies JSON and shows why invalid JSON fails, in your browser.",
   },
   {
     route: "/tools/color-palette-generator",
@@ -286,6 +293,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Color Palette Generator",
     intro:
       "Generate a five-color palette at random, from a hex code or from the colors of an image, check text contrast against WCAG, and export the result.",
+    hubLine: "A color palette generator that starts from a hex code or an image and checks WCAG text contrast.",
   },
   {
     route: "/tools/password-generator",
@@ -299,6 +307,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Password Generator",
     intro:
       "Create strong, random passwords from 8 to 64 characters with your browser's cryptographic random number generator. Nothing is sent to a server or saved.",
+    hubLine: "A strong password generator built on your browser's secure randomness. Nothing is sent or saved.",
   },
   {
     route: "/tools/og-image-generator",
@@ -312,6 +321,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "OG Image Generator",
     intro:
       "Design the 1200×630 image that shows when your page is shared on social media or in chat apps, then download it as a PNG. Runs in your browser.",
+    hubLine: "An OG image generator for the 1200×630 picture shown when your page is shared, downloaded as a PNG.",
   },
   {
     route: "/tools/favicon-generator",
@@ -325,6 +335,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "Favicon Generator",
     intro:
       "Make a favicon from an emoji or a letter on a colored background, download it in 16×16, 32×32 and 180×180 sizes, and copy the HTML tags.",
+    hubLine: "A favicon generator that turns an emoji or a letter into 16, 32 and 180 px icons, with the HTML tags.",
   },
   {
     route: "/tools/utm-builder",
@@ -338,6 +349,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1Accent: "UTM Builder",
     intro:
       "Add UTM parameters to any link so Google Analytics 4 shows exactly which campaign, channel and ad sent each visitor. Free, and nothing leaves your browser.",
+    hubLine: "A UTM builder for GA4 that tags campaign links, so you see which channel sent each visitor.",
   },
 ];
 

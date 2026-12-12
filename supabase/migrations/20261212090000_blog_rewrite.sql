@@ -111,6 +111,8 @@ When users must see their own edit immediately, call `updateTag` in a Server Act
 - **`sizes`**: without it, the browser assumes full viewport width and may download a far larger file.
 - **Eager loading for the hero**: `priority` is deprecated in Next.js 16 in favor of `preload`, but the docs recommend `loading="eager"` or `fetchPriority="high"` in most cases.
 
+It also pays to shrink source files before they reach the repo: a photo straight off a phone is often several megabytes. An [image resizer](/tools/image-resizer) and a [free image compressor](/tools/image-compressor) get them to a sensible size first, so the optimizer has less to do.
+
 `next/font` self-hosts fonts at build time, so browsers never request them from Google, and generates a size-adjusted fallback so text doesn't jump. `display` defaults to `'swap'`.
 
 ```tsx
@@ -188,8 +190,9 @@ To collect your own, call `useReportWebVitals` from `next/web-vitals` in a tiny 
 - [ ] Lighthouse run on mobile for each key template
 - [ ] `useReportWebVitals` wired to analytics and Search Console verified
 
-If your Next.js app feels slow, see my [services](/services), browse my [projects](/projects), or [get in touch](/contact).
+If your Next.js app feels slow, see my [Next.js development services](/services/nextjs-development), browse my [projects](/projects), or [get in touch](/contact).
 $hjpost$,
+  seo_title = null,
   seo_description = $hjpost$Build faster Next.js 16 apps: ship less JavaScript, cache with tags, and fix LCP, CLS and INP before launch. Includes a pre-launch checklist.$hjpost$,
   cover_image_url = '/blog/architecting-high-performance-nextjs-web-apps-2026.png',
   reading_time_minutes = null,
@@ -287,6 +290,8 @@ export async function qualifyLead(message: string) {
 
 If the model refuses or the result doesn't fit the schema, the function returns `null` and the caller puts that lead in front of a person. Nothing is dropped silently.
 
+While you build a feature like this, paste a few real responses into a [JSON formatter](/tools/json-formatter): a long response is much easier to check against the schema when it's indented and validated.
+
 ### Streaming for chat-style interfaces
 
 For support assistants, I stream the response so text appears as it's generated. Users see the answer start right away instead of watching a spinner. Background jobs like lead triage don't need it.
@@ -366,8 +371,9 @@ Pick one narrow workflow that is slow, repetitive, or text-heavy. Build it with 
 
 <!-- TODO-JOHNRY: add a one-line example of a first workflow you'd recommend, based on a real project -->
 
-If you have a workflow in mind, [tell me about it](/contact). You can also see what I [build for clients](/services) and my [past projects](/projects).
+If you have a workflow in mind, [tell me about it](/contact). You can also see what I [build for clients](/services), how I approach [SaaS MVP development](/services/saas-mvp-development), and my [past projects](/projects).
 $hjpost$,
+  seo_title = null,
   seo_description = $hjpost$Practical AI features for business web apps: lead triage, support assistants, document parsing and automation, built safely with a human in the loop.$hjpost$,
   cover_image_url = '/blog/future-of-fullstack-ai-integrations.png',
   reading_time_minutes = null,
@@ -510,6 +516,7 @@ Then measure it:
 - **Google Search Console** for impressions, clicks and the queries people use to find you.
 - **Analytics events** on form submits and click-to-call taps, so you count leads, not just visits.
 - **Inquiries by page**, so you know which pages generate work and deserve more attention.
+- **Campaign links tagged with UTM parameters**, made with a [UTM builder](/tools/utm-builder), so visits from newsletters, ads and social posts are counted separately.
 
 ## Example: structuring a site for a local service business
 
@@ -531,8 +538,9 @@ The same thinking applies to e-commerce builds like OC Hospital Beds and Peptide
 
 Clean code and SEO-driven architecture are not extras. They decide whether people find you, stay on the page and get in touch.
 
-If you want a site built this way, see [what I offer](/services) or [tell me about your project](/contact).
+If you want a site built this way, see [what I offer](/services) or [tell me about your project](/contact). Based in Cebu? Here's how I work as a [website developer in Cebu](/web-developer-cebu).
 $hjpost$,
+  seo_title = $hjpost$Clean Code & SEO-Driven Architecture for Business ROI$hjpost$,
   seo_description = $hjpost$How semantic HTML, Core Web Vitals, JSON-LD and internal linking help your business site get found in search and turn more visitors into leads.$hjpost$,
   cover_image_url = '/blog/why-clean-code-and-seo-driven-architecture-matters.png',
   reading_time_minutes = null,

@@ -8,6 +8,8 @@ import { visibleCaseStudy } from "@/lib/content/case-studies";
 import { Markdown } from "@/components/content/Markdown";
 import { SplitPillButton } from "@/components/mystory/MyStoryUI";
 import { PageBanner } from "@/components/ui/PageBanner";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import {
   ArrowLeft,
@@ -120,6 +122,15 @@ export default async function ProjectCaseStudyPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       ))}
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { label: "Home", href: "/" },
+            { label: "Projects", href: "/projects" },
+            { label: project.title, href: `/projects/${project.slug}` },
+          ]),
+        ]}
+      />
       <PageBanner
         title="PROJECT DETAILS"
         subtitle={project.tagline}
