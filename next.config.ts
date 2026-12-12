@@ -34,8 +34,11 @@ const isDev = process.env.NODE_ENV === "development";
 // Every origin the browser talks to. Server-side calls (MyDailyKit, SMTP,
 // S3, Supabase admin) never pass through CSP.
 const CSP_SOURCES = {
-  // gtag.js (src/components/analytics/GoogleAnalytics.tsx).
-  scripts: ["https://www.googletagmanager.com"],
+  // gtag.js (src/components/analytics/GoogleAnalytics.tsx). Vercel Web
+  // Analytics (VercelAnalytics.tsx) loads /_vercel/insights/script.js and posts
+  // to /_vercel/insights/* on this origin ('self'); only `next dev` loads its
+  // debug script from va.vercel-scripts.com.
+  scripts: ["https://www.googletagmanager.com", ...(isDev ? ["https://va.vercel-scripts.com"] : [])],
   // The Calendly scheduler on /contact, an iframe added only after "Show
   // available times" is clicked (src/components/conversion/BookCallCard.tsx).
   frames: ["https://calendly.com"],
