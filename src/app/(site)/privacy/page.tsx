@@ -61,21 +61,6 @@ export default async function PrivacyPage() {
           shared for marketing.
         </p>
 
-        <h2 className={H2}>Vercel Web Analytics</h2>
-        <p>
-          The site is hosted on Vercel and also counts page views with Vercel Web Analytics.{" "}
-          {analytics.enabled ? "It is currently enabled." : "It is currently disabled."} It does not use cookies: Vercel
-          identifies a visitor by a hash of the incoming request that resets every day, so visits can&apos;t be linked
-          across days or to other websites. Each page view records the time, the page address, the referring website,
-          approximate location (country, region and city), browser, operating system and device type. Query strings other
-          than campaign (UTM) tags are removed before the address is sent.
-        </p>
-        <p>
-          It follows the same choice as the first-party analytics: while analytics is off for your browser
-          {analytics.respect_gpc ? " (including through Global Privacy Control or Do Not Track)" : ""}, nothing is sent
-          to Vercel Web Analytics.
-        </p>
-
         <h2 className={H2}>Google Tag Manager</h2>
         <p>
           This site also loads Google Tag Manager, which may set Google cookies according to Google&apos;s own policies.
