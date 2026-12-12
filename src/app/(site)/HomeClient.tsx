@@ -22,6 +22,7 @@ import { SplitPillButton, SectionTitle } from "@/components/mystory/MyStoryUI";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
+import { RecommendedByLine } from "@/components/conversion/Recommendations";
 import { SocialIcons } from "@/components/social/SocialIcons";
 import {
   Mail,
@@ -316,6 +317,14 @@ export default function HomeClient({
                   size="md"
                   variant="outline"
                 />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+              >
+                <RecommendedByLine className="lg:text-right" />
               </motion.div>
             </div>
 

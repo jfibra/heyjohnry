@@ -22,6 +22,7 @@ import { ContentIcon } from "./content-icons";
 import { Engagements } from "@/components/conversion/Engagements";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
 import { TestimonialQuote, TestimonialsSection } from "@/components/conversion/Testimonials";
+import { RecommendationsSection } from "@/components/conversion/Recommendations";
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
 import { withProcessFaqs, type FaqItem } from "@/lib/content/process-faqs";
 import { siteConfig } from "@/data/siteConfig";
@@ -256,7 +257,12 @@ export default async function HomePage() {
     toolCount: tools.length,
     experiences: timeline,
     faqs,
-    testimonials: <TestimonialsSection items={testimonials} />,
+    testimonials: (
+      <>
+        <RecommendationsSection />
+        <TestimonialsSection items={testimonials} />
+      </>
+    ),
     engagements: <Engagements />,
     productionStack: <ProductionStack />,
     contactProof: (

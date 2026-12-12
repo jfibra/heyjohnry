@@ -19,6 +19,7 @@ import {
   StaggerItem,
 } from "@/components/mystory/MotionPrimitives";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
+import { FeaturedRecommendation, RecommendedByLine } from "@/components/conversion/Recommendations";
 import { SocialIcon } from "@/components/social/SocialIcons";
 import { SOCIAL_LINKS } from "@/config/social";
 import { MapPin } from "lucide-react";
@@ -253,6 +254,9 @@ export default async function AboutPage() {
           </Reveal>
         </div>
 
+        {/* LinkedIn recommendation (featured) */}
+        <FeaturedRecommendation />
+
         {/* Life & Builder Moments Gallery */}
         <div>
           <Reveal className="mb-12">
@@ -357,6 +361,7 @@ export default async function AboutPage() {
                 Whether you need full-stack technical leadership, a custom SaaS
                 build, or system architecture consulting.
               </p>
+              <RecommendedByLine className="pt-2" />
             </div>
             <SplitPillButton label="Start a Project" href="/contact" size="lg" />
           </div>

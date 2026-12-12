@@ -7,6 +7,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { SplitPillButton } from "@/components/ui/SplitPillButton";
 import { Engagements } from "@/components/conversion/Engagements";
 import { TestimonialsSection } from "@/components/conversion/Testimonials";
+import { RecommendationsSection } from "@/components/conversion/Recommendations";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
@@ -210,11 +211,9 @@ export async function ServiceLanding({ route }: { route: string }) {
         )}
       </div>
 
-      <TestimonialsSection items={testimonials} className="border-t" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-20 sm:space-y-24">
-        {/* FAQ: the same questions and answers as the FAQPage JSON-LD */}
-        {faqs.length > 0 && (
+      {/* FAQ: the same questions and answers as the FAQPage JSON-LD */}
+      {faqs.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <section className="max-w-3xl">
             <SectionTitle eyebrow="FAQ" title="Frequently asked questions" className="mb-8" />
             <div className="divide-y divide-white/10 border-y border-white/10">
@@ -226,8 +225,14 @@ export async function ServiceLanding({ route }: { route: string }) {
               ))}
             </div>
           </section>
-        )}
+        </div>
+      )}
 
+      {/* LinkedIn recommendations, then any client testimonials, just before the call to action */}
+      <RecommendationsSection className="border-t" />
+      <TestimonialsSection items={testimonials} />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-20 sm:space-y-24">
         {/* Call to action */}
         <section className="mystory-bracket-left p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl space-y-2">

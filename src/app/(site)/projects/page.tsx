@@ -4,6 +4,7 @@ import { buildNextMetadata } from "@/lib/mydailykit";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { TestimonialsSection } from "@/components/conversion/Testimonials";
+import { RecommendationsSection } from "@/components/conversion/Recommendations";
 import { projectCategories } from "@/data/projects";
 import { visibleCaseStudy } from "@/lib/content/case-studies";
 import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
@@ -58,7 +59,8 @@ export default async function ProjectsPage() {
         projects={cards}
         categories={categories}
       />
-      <TestimonialsSection items={testimonials} className="border-t" />
+      <RecommendationsSection className="border-t" />
+      <TestimonialsSection items={testimonials} />
     </>
   );
 }
