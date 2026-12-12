@@ -15,6 +15,8 @@ interface PageBannerProps {
   subtitle?: string;
   breadcrumbs: BreadcrumbItem[];
   backgroundImage?: string;
+  /** Use "div" when the page renders its own <h1> (e.g. a blog article title). */
+  titleAs?: "h1" | "div";
 }
 
 export function PageBanner({
@@ -22,7 +24,9 @@ export function PageBanner({
   subtitle,
   breadcrumbs,
   backgroundImage = "/864869683_1105405352340465_1137373300181445207_n.jpg",
+  titleAs = "h1",
 }: PageBannerProps) {
+  const Title = titleAs === "div" ? motion.div : motion.h1;
   return (
     <section className="relative overflow-hidden bg-[#0d0d0d] border-b border-white/10 pt-16 pb-16 sm:pt-24 sm:pb-24">
       {/* Subtle Editorial Photo Backdrop */}
@@ -31,6 +35,7 @@ export function PageBanner({
           <Image
             src={backgroundImage}
             alt=""
+            aria-hidden="true"
             fill
             priority
             className="object-cover object-center opacity-22 grayscale-[30%]"
@@ -52,14 +57,14 @@ export function PageBanner({
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <motion.h1
+        <Title
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-white leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
         >
           {title}
-        </motion.h1>
+        </Title>
 
         {subtitle && (
           <motion.p

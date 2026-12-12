@@ -41,7 +41,7 @@ export const siteConfig: SiteConfig = {
   description:
     "Portfolio, web projects, and technical insights of Johnry Fibra. Full-stack web developer based in Cebu, Philippines crafting high-performance web applications, digital products, and modern platforms.",
   url: "https://heyjohnry.com",
-  ogImage: "/og-image.png",
+  ogImage: "/og-image.jpg",
   links: {
     github: "https://github.com/heyjohnry",
     linkedin: "https://www.linkedin.com/in/johnry-fibra/",

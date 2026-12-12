@@ -83,15 +83,24 @@ const MYDAILYKIT_URL =
 const MYDAILYKIT_SITE_ID = process.env.MYDAILYKIT_SITE_ID || "";
 const MYDAILYKIT_API_KEY = process.env.MYDAILYKIT_API_KEY || "";
 
-// MyDailyKit-hosted fallback brand asset URLs
+// Same-domain brand assets used when MyDailyKit has none. Favicon and Apple
+// touch icon stay null so Next serves the static src/app/icon.* files.
 export const MYDAILYKIT_FALLBACK_ASSETS = {
   favicon: null as string | null,
   appleTouchIcon: null as string | null,
-  ogImage:
-    "https://aatnogirkheaivvtheva.supabase.co/storage/v1/object/public/mydaily/mydailykit/og-images/5a4d1f19-85c7-41de-af28-1c5954e3ed4a/cf2bf630ecf334a47906c7a90d705b7f.png",
-  logo: null as string | null,
+  ogImage: `${siteConfig.url}${siteConfig.ogImage}`,
+  logo: `${siteConfig.url}/logo.png`,
   themeColor: "#0D0D0D",
 };
+
+/**
+ * Accepts only real URLs (absolute or root-relative). A data: URI favicon is
+ * ignored by Google Search and, once set in metadata, hides the static
+ * src/app/icon.* files, so it is dropped.
+ */
+function assetUrl(value?: string | null): string | null {
+  return value && /^(https?:\/\/|\/)/i.test(value) ? value : null;
+}
 
 /**
  * Intent-specific, non-repetitive default metadata per route (under 60 / 160 chars)
@@ -376,9 +385,13 @@ export async function buildNextMetadata(
   const robotsFollow =
     (seo.robots?.follow ?? true) && (override?.robots_follow ?? true);
 
-  const favicon = seo.branding?.favicon || MYDAILYKIT_FALLBACK_ASSETS.favicon;
+  // With no MyDailyKit icon URL, `icons` stays unset and Next serves the
+  // static src/app/favicon.ico, icon.svg, icon.png and apple-icon.png.
+  const favicon =
+    assetUrl(seo.branding?.favicon) || MYDAILYKIT_FALLBACK_ASSETS.favicon;
   const appleTouchIcon =
-    seo.branding?.appleTouchIcon || MYDAILYKIT_FALLBACK_ASSETS.appleTouchIcon;
+    assetUrl(seo.branding?.appleTouchIcon) ||
+    MYDAILYKIT_FALLBACK_ASSETS.appleTouchIcon;
 
   const icons: Metadata["icons"] =
     favicon || appleTouchIcon
@@ -464,14 +477,25 @@ export async function buildNextViewport(path = "/"): Promise<Viewport> {
   };
 }
 
+/** Organization logo: MyDailyKit's when set, else the 512×512 public/logo.png. */
+function organizationLogo(seo: MyDailyKitSeo) {
+  return (
+    assetUrl(seo.branding?.logo) || {
+      "@type": "ImageObject",
+      url: MYDAILYKIT_FALLBACK_ASSETS.logo,
+      width: 512,
+      height: 512,
+    }
+  );
+}
+
 export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
-  const logo = seo.branding?.logo || MYDAILYKIT_FALLBACK_ASSETS.logo;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.name,
     url: siteConfig.url,
-    ...(logo ? { logo } : {}),
+    logo: organizationLogo(seo),
     sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
   };
 }
@@ -694,6 +718,7 @@ export function getPageStructuredData(
           "@type": "Organization",
           name: siteConfig.name,
           url: siteConfig.url,
+          logo: organizationLogo(seo),
         },
       },
     ];

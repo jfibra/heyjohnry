@@ -37,6 +37,7 @@ export function Footer() {
           <Image
             src="/864869683_1105405352340465_1137373300181445207_n.jpg"
             alt=""
+            aria-hidden="true"
             fill
             className="object-cover object-center opacity-[0.07] grayscale"
             sizes="100vw"

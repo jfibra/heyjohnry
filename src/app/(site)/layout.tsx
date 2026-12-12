@@ -9,6 +9,7 @@ import {
   QuickChatWidget,
 } from "@/components/mystory/FloatingExtras";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
+import { GTM_ID } from "@/lib/analytics/gtm";
 import { getPublicSettings } from "@/lib/content/public";
 import {
   buildNextMetadata,
@@ -43,39 +44,30 @@ export default async function SiteLayout({
 
   return (
     <>
-      {/* Google Tag Manager & Google Analytics (gtag / dataLayer) */}
-      <Script id="gtm-datalayer-init" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){window.dataLayer.push(arguments);}
-          gtag('js', new Date());
-          window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-        `}
-      </Script>
-      <Script
-        id="gtm-5rmg9kqc"
-        src="https://www.googletagmanager.com/gtm.js?id=GTM-5RMG9KQC"
-        strategy="afterInteractive"
-      />
-      <Script
-        id="gtm-p3d6lcrq"
-        src="https://www.googletagmanager.com/gtm.js?id=GTM-P3D6LCRQ"
-        strategy="afterInteractive"
-      />
-      <noscript>
-        <iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-5RMG9KQC"
-          height="0"
-          width="0"
-          style={{ display: "none", visibility: "hidden" }}
-        />
-        <iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-P3D6LCRQ"
-          height="0"
-          width="0"
-          style={{ display: "none", visibility: "hidden" }}
-        />
-      </noscript>
+      {/* Google Tag Manager: one container (NEXT_PUBLIC_GTM_ID). GA4 runs inside it. */}
+      {GTM_ID && (
+        <>
+          <Script id="gtm-datalayer-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            `}
+          </Script>
+          <Script
+            id="gtm"
+            src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+            strategy="afterInteractive"
+          />
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        </>
+      )}
       {jsonLdItems.map((schema, idx) => (
         <script
           key={idx}

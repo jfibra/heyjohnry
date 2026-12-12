@@ -97,6 +97,7 @@ export default async function NewsDetailPage({
       ))}
       <PageBanner
         title="BLOG DETAILS"
+        titleAs="div"
         subtitle={post.title}
         breadcrumbs={[
           { label: "Home", href: "/" },

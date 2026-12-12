@@ -12,10 +12,9 @@ import { Field, Input, Select } from "@/components/studio/ui/fields";
 import { StatusPill, type PillTone } from "@/components/studio/system/StatusPill";
 import { saveIntegrationSettings } from "./actions";
 import { STUDIO_MEDIA_BUCKET } from "@/lib/studio/storage";
+import { GTM_ID } from "@/lib/analytics/gtm";
 
 export const metadata: Metadata = { title: "API & Integrations" };
-
-const GTM_CONTAINERS = ["GTM-5RMG9KQC", "GTM-P3D6LCRQ"];
 
 function IntegrationCard({
   icon,
@@ -146,16 +145,18 @@ export default async function IntegrationsPage() {
           <p className="text-xs text-zinc-500">Self-hosted in Supabase: no third-party cookies, no IP addresses stored.</p>
         </IntegrationCard>
 
-        <IntegrationCard icon="Code2" title="Google Tag Manager" status={{ tone: "info", label: "Informational" }}>
-          <p>Containers loaded on public pages (never inside the Studio):</p>
-          <ul className="flex flex-wrap gap-2">
-            {GTM_CONTAINERS.map((id) => (
-              <li key={id}>
-                <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-800">{id}</code>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-zinc-500">Defined in the public site layout. Manage tags in tagmanager.google.com.</p>
+        <IntegrationCard
+          icon="Code2"
+          title="Google Tag Manager"
+          status={GTM_ID ? { tone: "ok", label: "Configured" } : { tone: "warn", label: "Not set" }}
+        >
+          <p>Container loaded on public pages (never inside the Studio):</p>
+          {GTM_ID ? (
+            <code className="inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-800">{GTM_ID}</code>
+          ) : (
+            <p className="text-zinc-500">None. Set NEXT_PUBLIC_GTM_ID and redeploy.</p>
+          )}
+          <p className="text-xs text-zinc-500">From NEXT_PUBLIC_GTM_ID (build time). Manage tags in tagmanager.google.com.</p>
         </IntegrationCard>
 
         <IntegrationCard

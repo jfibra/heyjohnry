@@ -188,7 +188,10 @@ export function Markdown({
           case "h": {
             if (idx === skipIndex) return null;
             const level = Math.min(4, block.level ?? 2);
-            const Tag = (`h${level}` as "h1" | "h2" | "h3" | "h4");
+            // Site pages render their own <h1>, so a "#" heading in the
+            // content becomes an <h2> (same styling) to keep a single H1.
+            const tagLevel = variant === "site" ? Math.max(2, level) : level;
+            const Tag = (`h${tagLevel}` as "h1" | "h2" | "h3" | "h4");
             return <Tag key={key} className={s[`h${level}`]}>{renderInline(block.lines[0] ?? "", s, key)}</Tag>;
           }
           case "ul":
