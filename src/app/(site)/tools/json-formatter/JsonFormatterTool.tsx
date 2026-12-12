@@ -222,7 +222,7 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
                 <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
                   <FileCode className="w-3.5 h-3.5 text-[#e40a2d]" /> Input JSON
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">Raw Paste</span>
+                <span className="font-mono text-[11px] text-[#878c8f]">Raw Paste</span>
               </div>
               <textarea
                 value={inputJson}
@@ -243,7 +243,7 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
                 <span className="font-bold uppercase tracking-wider flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Formatted Output
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">Beautified Result</span>
+                <span className="font-mono text-[11px] text-[#878c8f]">Beautified Result</span>
               </div>
               <textarea
                 value={outputJson || inputJson}

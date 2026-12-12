@@ -341,13 +341,13 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
               </div>
             ) : (
               <div className="workshop-panel p-8 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center text-[#878c8f] space-y-3 min-h-[260px]">
-                <div className="w-12 h-12 rounded-2xl bg-[#191919] border border-white/10 flex items-center justify-center text-slate-500">
+                <div className="w-12 h-12 rounded-2xl bg-[#191919] border border-white/10 flex items-center justify-center text-[#878c8f]">
                   <Link2 className="w-6 h-6" />
                 </div>
                 <div className="font-bold text-sm text-[#b4b8bb]">
                   Ready to Shorten
                 </div>
-                <p className="text-xs text-slate-500 max-w-xs">
+                <p className="text-xs text-[#878c8f] max-w-xs">
                   Paste any long website or campaign URL on the left to generate your custom short link.
                 </p>
               </div>
@@ -395,9 +395,9 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
               <div className="flex items-center gap-2 text-xs font-bold text-[#f52b47] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> Custom URL Infrastructure
               </div>
-              <h3 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-white">
                 Need enterprise link tracking or custom domain routing?
-              </h3>
+              </h2>
               <p className="text-xs text-[#878c8f] leading-relaxed">
                 I engineer custom URL shortener SaaS, QR inventory systems, and marketing attribution dashboards with Postgres &amp; edge functions.
               </p>

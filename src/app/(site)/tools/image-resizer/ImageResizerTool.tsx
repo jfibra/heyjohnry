@@ -236,7 +236,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                 onClick={() => setAspectRatioLocked(!aspectRatioLocked)}
                 className={`w-full py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   aspectRatioLocked
-                    ? "bg-[#e40a2d]/20 text-[#e40a2d] border-[#e40a2d]/60"
+                    ? "bg-[#e40a2d]/20 text-[#ff4d6a] border-[#e40a2d]/60"
                     : "bg-[#191919] text-[#878c8f] border-white/10"
                 }`}
               >
@@ -265,7 +265,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                     className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">OpenGraph / Web</div>
-                    <div className="text-[10px] text-slate-500 font-mono">1200 &times; 630</div>
+                    <div className="text-[10px] text-[#878c8f] font-mono">1200 &times; 630</div>
                   </button>
                   <button
                     type="button"
@@ -273,7 +273,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                     className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">Square Post</div>
-                    <div className="text-[10px] text-slate-500 font-mono">1080 &times; 1080</div>
+                    <div className="text-[10px] text-[#878c8f] font-mono">1080 &times; 1080</div>
                   </button>
                   <button
                     type="button"
@@ -281,7 +281,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                     className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">Twitter Banner</div>
-                    <div className="text-[10px] text-slate-500 font-mono">1500 &times; 500</div>
+                    <div className="text-[10px] text-[#878c8f] font-mono">1500 &times; 500</div>
                   </button>
                   <button
                     type="button"
@@ -289,7 +289,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                     className="p-2 rounded-lg bg-[#191919] hover:bg-[#222222] border border-white/10 text-left text-xs transition-colors cursor-pointer"
                   >
                     <div className="font-bold text-slate-200">HD 720p</div>
-                    <div className="text-[10px] text-slate-500 font-mono">1280 &times; 720</div>
+                    <div className="text-[10px] text-[#878c8f] font-mono">1280 &times; 720</div>
                   </button>
                 </div>
               </div>

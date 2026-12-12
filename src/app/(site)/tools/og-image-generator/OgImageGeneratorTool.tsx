@@ -166,10 +166,10 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
           {/* Controls */}
           <div className="lg:col-span-5 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+              <label htmlFor="og-title" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Headline Title
               </label>
-              <textarea
+              <textarea id="og-title"
                 rows={2}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -178,10 +178,10 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+              <label htmlFor="og-subtitle" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Subtitle / Author Text
               </label>
-              <input
+              <input id="og-subtitle"
                 type="text"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
@@ -205,10 +205,10 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                <label htmlFor="og-category" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Category Badge
                 </label>
-                <input
+                <input id="og-category"
                   type="text"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -216,10 +216,10 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                <label htmlFor="og-domain" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Website Domain
                 </label>
-                <input
+                <input id="og-domain"
                   type="text"
                   value={domain}
                   onChange={(e) => setDomain(e.target.value)}
@@ -230,10 +230,10 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
 
             {/* Themes */}
             <div className="pt-2">
-              <label className="block text-xs font-semibold text-[#b4b8bb] mb-2">
+              <div id="og-theme-label" className="block text-xs font-semibold text-[#b4b8bb] mb-2">
                 Color Palette Theme
-              </label>
-              <div className="grid grid-cols-4 gap-2">
+              </div>
+              <div role="group" aria-labelledby="og-theme-label" className="grid grid-cols-4 gap-2">
                 {(["dark", "neon", "purple", "cyan"] as const).map((t) => (
                   <button
                     key={t}

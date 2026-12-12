@@ -75,7 +75,7 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
       return { label: "Very Strong", color: "text-emerald-400 bg-emerald-950 border-emerald-800" };
     }
     if (length >= 12 && (includeUpper || includeSymbols)) {
-      return { label: "Strong", color: "text-[#e40a2d] bg-[#e40a2d]/15 border-[#e40a2d]/40" };
+      return { label: "Strong", color: "text-[#ff4d6a] bg-[#e40a2d]/15 border-[#e40a2d]/40" };
     }
     if (length >= 8) {
       return { label: "Moderate", color: "text-amber-400 bg-[#e40a2d]/15 border-amber-800" };
@@ -150,7 +150,7 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
                   {strength.label}
                 </span>
               </div>
-              <span className="text-slate-500 font-mono">100% Client-Side Entropy</span>
+              <span className="text-[#878c8f] font-mono">100% Client-Side Entropy</span>
             </div>
           </div>
 
@@ -159,12 +159,13 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
             {/* Length */}
             <div>
               <div className="flex justify-between items-center text-xs mb-2">
-                <span className="font-bold text-[#b4b8bb] uppercase tracking-wider">
+                <label htmlFor="password-length" className="font-bold text-[#b4b8bb] uppercase tracking-wider">
                   Password Length ({length} characters)
-                </span>
-                <span className="font-mono font-bold text-[#e40a2d]">{length}</span>
+                </label>
+                <span className="font-mono font-bold text-[#f52b47]" aria-hidden="true">{length}</span>
               </div>
               <input
+                id="password-length"
                 type="range"
                 min="8"
                 max="64"

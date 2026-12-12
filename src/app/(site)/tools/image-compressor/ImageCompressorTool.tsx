@@ -299,7 +299,7 @@ export default function ImageCompressorTool({
                   onChange={(e) => setQuality(Number(e.target.value))}
                   className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-[#e40a2d]"
                 />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                <div className="flex justify-between text-[10px] text-[#878c8f] font-mono">
                   <span>Smallest Size</span>
                   <span>Highest Quality</span>
                 </div>
@@ -418,7 +418,7 @@ export default function ImageCompressorTool({
                       ) : r ? (
                         <>
                           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                            <span className="text-slate-500 line-through">{formatBytes(item.file.size)}</span>
+                            <span className="text-[#878c8f] line-through">{formatBytes(item.file.size)}</span>
                             <span className="text-[#878c8f]">&rarr;</span>
                             <span className={r.withinLimit ? "text-emerald-400 font-bold" : "text-amber-300 font-bold"}>
                               {formatBytes(r.size)}

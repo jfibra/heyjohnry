@@ -107,10 +107,10 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
           <div className="lg:col-span-6 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
             {/* Choose Emoji */}
             <div>
-              <label className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2">
+              <div id="favicon-emoji-label" className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2">
                 Choose Emoji Icon
-              </label>
-              <div className="flex flex-wrap gap-2">
+              </div>
+              <div role="group" aria-labelledby="favicon-emoji-label" className="flex flex-wrap gap-2">
                 {emojiList.map((em) => (
                   <button
                     key={em}
@@ -130,10 +130,10 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
 
             {/* Custom Emoji Input */}
             <div>
-              <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+              <label htmlFor="favicon-char" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                 Or Type Any Single Character / Emoji
               </label>
-              <input
+              <input id="favicon-char"
                 type="text"
                 maxLength={2}
                 value={emoji}
@@ -145,11 +145,11 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
             {/* Background Color & Shape */}
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                <label htmlFor="favicon-bg" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Background Color
                 </label>
                 <div className="flex items-center gap-2">
-                  <input
+                  <input id="favicon-bg"
                     type="color"
                     value={bgColor}
                     onChange={(e) => setBgColor(e.target.value)}
@@ -160,10 +160,10 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                <div id="favicon-radius-label" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                   Corner Radius
-                </label>
-                <div className="flex items-center gap-1.5">
+                </div>
+                <div role="group" aria-labelledby="favicon-radius-label" className="flex items-center gap-1.5">
                   {(["rounded", "circle", "square"] as const).map((s) => (
                     <button
                       key={s}
@@ -235,7 +235,7 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="text-[#e40a2d] hover:text-[#ff4d6a] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="text-[#f52b47] hover:text-[#ff4d6a] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? "Copied" : "Copy Code"}</span>

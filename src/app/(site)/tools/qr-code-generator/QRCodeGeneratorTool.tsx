@@ -288,10 +288,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
           <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
             {/* Type Selector Tabs */}
             <div>
-              <label className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2.5">
+              <div id="qr-type-label" className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2.5">
                 Select QR Code Type
-              </label>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              </div>
+              <div role="group" aria-labelledby="qr-type-label" className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {[
                   { type: "url" as QRType, label: "URL", icon: Globe },
                   { type: "text" as QRType, label: "Text", icon: FileText },
@@ -346,10 +346,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
 
               {qrType === "text" && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
+                  <label htmlFor="qr-text" className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
                     Plain Text Message
                   </label>
-                  <textarea
+                  <textarea id="qr-text"
                     rows={4}
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
@@ -362,10 +362,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
               {qrType === "wifi" && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-ssid" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Network Name (SSID)
                     </label>
-                    <input
+                    <input id="qr-ssid"
                       type="text"
                       value={wifiSsid}
                       onChange={(e) => setWifiSsid(e.target.value)}
@@ -374,10 +374,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-wifi-password" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Wi-Fi Password
                     </label>
-                    <input
+                    <input id="qr-wifi-password"
                       type="text"
                       value={wifiPassword}
                       onChange={(e) => setWifiPassword(e.target.value)}
@@ -402,10 +402,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
               {qrType === "vcard" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-vcard-name" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Full Name
                     </label>
-                    <input
+                    <input id="qr-vcard-name"
                       type="text"
                       value={vcardName}
                       onChange={(e) => setVcardName(e.target.value)}
@@ -413,10 +413,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-vcard-company" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Company / Organization
                     </label>
-                    <input
+                    <input id="qr-vcard-company"
                       type="text"
                       value={vcardOrg}
                       onChange={(e) => setVcardOrg(e.target.value)}
@@ -424,10 +424,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-vcard-phone" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Phone Number
                     </label>
-                    <input
+                    <input id="qr-vcard-phone"
                       type="tel"
                       value={vcardPhone}
                       onChange={(e) => setVcardPhone(e.target.value)}
@@ -435,10 +435,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-vcard-email" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Email Address
                     </label>
-                    <input
+                    <input id="qr-vcard-email"
                       type="email"
                       value={vcardEmail}
                       onChange={(e) => setVcardEmail(e.target.value)}
@@ -451,10 +451,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
               {qrType === "email" && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-email-to" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Recipient Email
                     </label>
-                    <input
+                    <input id="qr-email-to"
                       type="email"
                       value={emailTo}
                       onChange={(e) => setEmailTo(e.target.value)}
@@ -462,10 +462,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-email-subject" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Subject
                     </label>
-                    <input
+                    <input id="qr-email-subject"
                       type="text"
                       value={emailSubject}
                       onChange={(e) => setEmailSubject(e.target.value)}
@@ -473,10 +473,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                    <label htmlFor="qr-email-body" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                       Body Message
                     </label>
-                    <textarea
+                    <textarea id="qr-email-body"
                       rows={3}
                       value={emailBody}
                       onChange={(e) => setEmailBody(e.target.value)}
@@ -488,10 +488,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
 
               {qrType === "phone" && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#b4b8bb] mb-1">
+                  <label htmlFor="qr-phone" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
                     Phone Number
                   </label>
-                  <input
+                  <input id="qr-phone"
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
@@ -509,11 +509,11 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-[11px] text-[#878c8f] mb-1">
+                  <label htmlFor="qr-fg" className="block text-[11px] text-[#878c8f] mb-1">
                     Foreground Color
                   </label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <input id="qr-fg"
                       type="color"
                       value={fgColor}
                       onChange={(e) => setFgColor(e.target.value)}
@@ -524,11 +524,11 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#878c8f] mb-1">
+                  <label htmlFor="qr-bg" className="block text-[11px] text-[#878c8f] mb-1">
                     Background Color
                   </label>
                   <div className="flex items-center gap-2">
-                    <input
+                    <input id="qr-bg"
                       type="color"
                       value={bgColor}
                       onChange={(e) => setBgColor(e.target.value)}
@@ -539,10 +539,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#878c8f] mb-1">
+                  <label htmlFor="qr-size" className="block text-[11px] text-[#878c8f] mb-1">
                     Resolution Size ({qrSize}px)
                   </label>
-                  <select
+                  <select id="qr-size"
                     value={qrSize}
                     onChange={(e) => setQrSize(Number(e.target.value))}
                     className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white"
@@ -555,10 +555,10 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#878c8f] mb-1">
+                  <label htmlFor="qr-ecc" className="block text-[11px] text-[#878c8f] mb-1">
                     Error Correction
                   </label>
-                  <select
+                  <select id="qr-ecc"
                     value={errorCorrection}
                     disabled={!!logo}
                     onChange={(e) => setErrorCorrection(e.target.value as "L" | "M" | "Q" | "H")}
@@ -676,9 +676,9 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
               <div className="flex items-center gap-2 text-xs font-bold text-[#f52b47] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> Need Something Custom?
               </div>
-              <h3 className="text-base font-bold text-white">
+              <h2 className="text-base font-bold text-white">
                 I build custom web apps, calculators &amp; business tools too.
-              </h3>
+              </h2>
               <p className="text-xs text-[#878c8f] leading-relaxed">
                 Need automated dynamic QR generation for your SaaS, ticketing platform, or retail catalog? Let&apos;s build a custom solution.
               </p>
