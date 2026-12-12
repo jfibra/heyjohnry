@@ -326,7 +326,8 @@ export default function HomeClient({
                       src={content.hero_image}
                       alt={content.hero_image_alt}
                       fill
-                      loading="eager"
+                      // LCP element: preloaded from <head> (ahead of the scripts) at high priority.
+                      preload
                       fetchPriority="high"
                       className="object-cover object-top"
                       sizes="(max-width: 767px) 100vw, 460px"

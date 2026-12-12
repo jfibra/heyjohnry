@@ -377,6 +377,29 @@ body {
   -webkit-text-fill-color: #e40a2d;
 }
 
+/*
+ * Fade-and-rise entrance for content above the fold (page banners). Plain CSS
+ * so it starts with the first paint: with framer-motion the text was sent as
+ * opacity 0 and stayed invisible until the JavaScript had loaded, which made
+ * it the slowest part of the page. Same curve and timing as before. Set the
+ * offset with --rise-from and stagger with animation-delay. The global
+ * prefers-reduced-motion rule below shortens it to an instant change.
+ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-from, 24px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Keyframes (MyStory Custom Animations) */
 @keyframes mystory-marquee {
   0% {

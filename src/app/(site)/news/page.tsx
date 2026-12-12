@@ -4,7 +4,8 @@ import Image from "next/image";
 import { DEFAULT_POST_COVER, getPublishedPosts } from "@/lib/content/public";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import { isGeneratedCover } from "@/lib/content/covers";
-import { PageBanner, SectionTitle } from "@/components/mystory/MyStoryUI";
+import { SectionTitle } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import {
   Reveal,
   StaggerGroup,

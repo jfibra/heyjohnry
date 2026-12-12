@@ -1,9 +1,6 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 
 interface BreadcrumbItem {
   label: string;
@@ -20,6 +17,11 @@ interface PageBannerProps {
   titleAs?: "h1" | "div";
 }
 
+/**
+ * Banner at the top of inner pages. A server component: the entrance
+ * animation is the CSS .rise-in class (globals.css), so the title is painted
+ * with the HTML instead of after hydration, and the banner adds no client JS.
+ */
 export function PageBanner({
   title,
   subtitle,
@@ -27,7 +29,7 @@ export function PageBanner({
   backgroundImage = "/864869683_1105405352340465_1137373300181445207_n.jpg",
   titleAs = "h1",
 }: PageBannerProps) {
-  const Title = titleAs === "div" ? motion.div : motion.h1;
+  const Title = titleAs;
   return (
     <section className="relative overflow-hidden bg-[#0d0d0d] border-b border-white/10 pt-16 pb-16 sm:pt-24 sm:pb-24">
       {/* Subtle Editorial Photo Backdrop */}
@@ -63,31 +65,24 @@ export function PageBanner({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <Title
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-white leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
+          className="rise-in font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight text-white leading-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]"
         >
           {title}
         </Title>
 
         {subtitle && (
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-4 text-sm sm:text-base text-[#b4b8bb] max-w-2xl mx-auto"
+          <p
+            className="rise-in mt-4 text-sm sm:text-base text-[#b4b8bb] max-w-2xl mx-auto"
+            style={{ "--rise-from": "16px", animationDelay: "80ms" } as React.CSSProperties}
           >
             {subtitle}
-          </motion.p>
+          </p>
         )}
 
-        <motion.nav
+        <nav
           aria-label="Breadcrumb"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 px-5 py-2 rounded-full bg-[#0d0d0d]/75 border border-white/10 backdrop-blur-md text-sm font-medium"
+          className="rise-in mt-6 inline-flex flex-wrap items-center justify-center gap-3 px-5 py-2 rounded-full bg-[#0d0d0d]/75 border border-white/10 backdrop-blur-md text-sm font-medium"
+          style={{ "--rise-from": "14px", animationDelay: "140ms" } as React.CSSProperties}
         >
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
@@ -111,7 +106,7 @@ export function PageBanner({
               </React.Fragment>
             );
           })}
-        </motion.nav>
+        </nav>
       </div>
     </section>
   );

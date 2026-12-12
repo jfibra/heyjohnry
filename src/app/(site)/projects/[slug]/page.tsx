@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { getPublishedProjects, safePublicImage } from "@/lib/content/public";
 import { visibleCaseStudy } from "@/lib/content/case-studies";
 import { Markdown } from "@/components/content/Markdown";
-import { PageBanner, SplitPillButton } from "@/components/mystory/MyStoryUI";
+import { SplitPillButton } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import {
   ArrowLeft,

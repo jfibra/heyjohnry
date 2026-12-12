@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageBanner } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { getPublicSettings } from "@/lib/content/public";
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { siteConfig } from "@/data/siteConfig";

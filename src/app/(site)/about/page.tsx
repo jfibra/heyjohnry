@@ -9,10 +9,10 @@ import {
 } from "@/lib/content/public";
 import { LinkedinIcon } from "@/components/ui/Icons";
 import {
-  PageBanner,
   SectionTitle,
   SplitPillButton,
 } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import {
   Reveal,
   StaggerGroup,

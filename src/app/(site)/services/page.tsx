@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import {
-  PageBanner,
   SectionTitle,
   SplitPillButton,
 } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import {
   Reveal,
   StaggerGroup,

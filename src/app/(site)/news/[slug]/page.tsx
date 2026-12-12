@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedPosts } from "@/lib/content/public";
 import { Markdown } from "@/components/content/Markdown";
-import { PageBanner } from "@/components/mystory/MyStoryUI";
+import { PageBanner } from "@/components/ui/PageBanner";
 import { ArrowLeft, Calendar, Clock, User, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AuthorBox } from "@/components/blog/AuthorBox";
 import { ShareButtons } from "@/components/blog/ShareButtons";
