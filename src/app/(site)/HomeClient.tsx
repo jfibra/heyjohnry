@@ -317,18 +317,11 @@ export default function HomeClient({
                   size="md"
                   variant="outline"
                 />
-              </motion.div>
-
-              {/* Desktop only: on phones this line pushed the portrait (the LCP
-                  image) below the fold, so the late-fading intro paragraph
-                  became the LCP element. Phones see it by the other CTAs. */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="hidden lg:block"
-              >
-                <RecommendedByLine align="right" />
+                {/* Desktop only, as its own row. On phones any extra height here
+                    pushes the portrait (the LCP image) below the fold and the
+                    late-fading intro paragraph becomes the LCP element; phones
+                    see this line next to the other calls to action. */}
+                <RecommendedByLine align="right" className="hidden lg:block basis-full" />
               </motion.div>
             </div>
 
