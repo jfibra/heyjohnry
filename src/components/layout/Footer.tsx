@@ -4,6 +4,7 @@ import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
 import { SocialIcons } from "@/components/social/SocialIcons";
 import { CONTACT } from "@/config/social";
+import { specializedServices } from "@/data/specializedServices";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
@@ -157,6 +158,23 @@ export function Footer() {
               </a>
             </p>
           </div>
+
+          {/* Specialized Services Row */}
+          <nav aria-label="Specialized services" className="mb-4 flex flex-wrap items-center justify-center gap-2.5">
+            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mr-2">
+              Services:
+            </span>
+            {specializedServices.map((s) => (
+              <Link
+                key={s.route}
+                href={s.route}
+                className="px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/10 hover:border-[#e40a2d] text-xs text-white/85 hover:text-white transition-colors inline-flex items-center gap-1"
+              >
+                <span>{s.label}</span>
+                <ArrowUpRight className="w-3 h-3 text-[#e40a2d]" />
+              </Link>
+            ))}
+          </nav>
 
           {/* Popular Free Tools Row */}
           <div className="mb-8 flex flex-wrap items-center justify-center gap-2.5">

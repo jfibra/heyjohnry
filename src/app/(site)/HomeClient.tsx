@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
+import { specializedServices } from "@/data/specializedServices";
 import { clientLogo } from "@/data/clientLogos";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import { isGeneratedCover } from "@/lib/content/covers";
@@ -543,6 +544,23 @@ export default function HomeClient({
               );
             })}
           </StaggerGroup>
+
+          {/* Specialized services: Next.js development, SaaS MVPs, Cebu, hiring from the Philippines */}
+          <nav aria-label="Specialized services" className="mt-12 flex flex-wrap items-center gap-2.5">
+            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mr-2">
+              Specialized services:
+            </span>
+            {specializedServices.map((s) => (
+              <Link
+                key={s.route}
+                href={s.route}
+                className="px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/10 hover:border-[#e40a2d] text-xs text-white/85 hover:text-white transition-colors inline-flex items-center gap-1"
+              >
+                <span>{s.label}</span>
+                <ArrowUpRight className="w-3 h-3 text-[#e40a2d]" />
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
       )}

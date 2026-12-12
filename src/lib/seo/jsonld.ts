@@ -73,3 +73,60 @@ export function webApplicationJsonLd(opts: {
     author: { "@id": opts.personId },
   };
 }
+
+/** A service Johnry offers (one of the landing pages under /services). */
+export function serviceJsonLd(opts: {
+  name: string;
+  serviceType: string;
+  url: string;
+  description: string;
+  personId: string;
+  image?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${absoluteUrl(opts.url)}#service`,
+    name: opts.name,
+    serviceType: opts.serviceType,
+    description: opts.description,
+    url: absoluteUrl(opts.url),
+    ...(opts.image ? { image: absoluteUrl(opts.image) } : {}),
+    provider: { "@id": opts.personId },
+    areaServed: "Worldwide",
+  };
+}
+
+/**
+ * The business as a local ProfessionalService serving Cebu. No street
+ * address: only the city, region and country are public.
+ */
+export function professionalServiceJsonLd(opts: {
+  name: string;
+  url: string;
+  description: string;
+  personId: string;
+  telephone: string;
+  email: string;
+  image?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": `${absoluteUrl(opts.url)}#business`,
+    name: opts.name,
+    description: opts.description,
+    url: absoluteUrl(opts.url),
+    ...(opts.image ? { image: absoluteUrl(opts.image) } : {}),
+    telephone: opts.telephone,
+    email: opts.email,
+    founder: { "@id": opts.personId },
+    areaServed: "Cebu",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Cebu City",
+      addressRegion: "Central Visayas",
+      addressCountry: "PH",
+    },
+  };
+}

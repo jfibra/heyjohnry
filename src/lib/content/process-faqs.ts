@@ -12,6 +12,27 @@ function joinList(parts: string[]): string {
   return parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
+/** Handover question, while its answer is filled in (src/data/faqs.ts). */
+export function handoffFaq(): FaqItem | null {
+  const handoff = filled(processFaqAnswers.handoff);
+  return handoff ? { q: "What do I get when the project is handed over?", a: handoff } : null;
+}
+
+/** After-launch question, while its answer is filled in (src/data/faqs.ts). */
+export function maintenanceFaq(): FaqItem | null {
+  const maintenance = filled(processFaqAnswers.maintenance);
+  return maintenance ? { q: "What happens after launch?", a: maintenance } : null;
+}
+
+/** Channels and reply time are the ones already stated on /contact and in the lead emails. */
+export function communicationFaq(): FaqItem {
+  const cadence = filled(processFaqAnswers.updateCadence);
+  return {
+    q: cadence ? "How will we communicate, and how often?" : "How will we communicate?",
+    a: `By email, phone or WhatsApp, whichever suits you. I reply within 2–4 hours on business days (Philippine time).${cadence ? ` ${cadence}` : ""}`,
+  };
+}
+
 /**
  * The process questions shown under the Studio FAQs on the homepage: cost,
  * timeline, handoff, maintenance and communication. A question is left out
@@ -44,18 +65,13 @@ export function processFaqs(): FaqItem[] {
     });
   }
 
-  const handoff = filled(processFaqAnswers.handoff);
-  if (handoff) out.push({ q: "What do I get when the project is handed over?", a: handoff });
+  const handoff = handoffFaq();
+  if (handoff) out.push(handoff);
 
-  const maintenance = filled(processFaqAnswers.maintenance);
-  if (maintenance) out.push({ q: "What happens after launch?", a: maintenance });
+  const maintenance = maintenanceFaq();
+  if (maintenance) out.push(maintenance);
 
-  // Channels and reply time are the ones already stated on /contact and in the lead emails.
-  const cadence = filled(processFaqAnswers.updateCadence);
-  out.push({
-    q: cadence ? "How will we communicate, and how often?" : "How will we communicate?",
-    a: `By email, phone or WhatsApp, whichever suits you. I reply within 2–4 hours on business days (Philippine time).${cadence ? ` ${cadence}` : ""}`,
-  });
+  out.push(communicationFaq());
 
   return out;
 }

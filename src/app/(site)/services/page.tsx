@@ -19,6 +19,7 @@ import { ServiceIcon } from "@/components/studio/cms/services/icons";
 import { Engagements } from "@/components/conversion/Engagements";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
 import { requireSeo } from "@/data/seoKeywords";
+import { specializedServices } from "@/data/specializedServices";
 
 export async function generateMetadata() {
   return buildNextMetadata("/services");
@@ -160,6 +161,35 @@ export default async function ServicesPage() {
                 </StaggerItem>
               );
             })}
+          </StaggerGroup>
+        </div>
+
+        {/* Specialized services: a landing page for each specific need */}
+        <div>
+          <Reveal className="mb-12">
+            <SectionTitle eyebrow="SPECIALIZED SERVICES" title="HIRE ME FOR A SPECIFIC NEED" />
+          </Reveal>
+
+          <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {specializedServices.map((s) => (
+              <StaggerItem key={s.route}>
+                <Link
+                  href={s.route}
+                  className="mystory-card group p-6 h-full flex flex-col justify-between gap-5"
+                >
+                  <div className="space-y-3">
+                    <h3 className="font-display text-xl font-bold uppercase text-white group-hover:text-[#e40a2d] transition-colors">
+                      {s.label}
+                    </h3>
+                    <p className="text-sm text-[#878c8f] leading-relaxed">{s.blurb}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 pt-4 border-t border-white/8 font-display text-xs font-semibold uppercase tracking-[0.14em] text-white group-hover:text-[#e40a2d] transition-colors">
+                    <span>View service</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" aria-hidden="true" />
+                  </span>
+                </Link>
+              </StaggerItem>
+            ))}
           </StaggerGroup>
         </div>
 
