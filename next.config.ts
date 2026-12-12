@@ -19,6 +19,90 @@ const YEAR_IMMUTABLE = "public, max-age=31536000, immutable";
 const MONTH_REVALIDATE = "public, max-age=2592000, stale-while-revalidate=86400";
 const IMAGE_EXT = "jpg|jpeg|png|webp|avif|gif|svg|ico";
 
+// ---------------------------------------------------------------------------
+// Security headers, on every response (pages, static files, API routes).
+// Studio keeps its stricter X-Frame-Options: DENY and Referrer-Policy:
+// same-origin from src/proxy.ts, so those two are not set here for /studio.
+// Vercel already sends Strict-Transport-Security.
+// ---------------------------------------------------------------------------
+
+// true: browsers only report violations in the console (Report-Only header).
+const CSP_REPORT_ONLY = true;
+
+const isDev = process.env.NODE_ENV === "development";
+
+// Every origin the browser talks to. Server-side calls (MyDailyKit, SMTP,
+// S3, Supabase admin) never pass through CSP.
+const CSP_SOURCES = {
+  // gtag.js (src/components/analytics/GoogleAnalytics.tsx).
+  scripts: ["https://www.googletagmanager.com"],
+  connect: [
+    // Studio image uploads go straight to Supabase Storage (media.tsx).
+    // Realtime is not used, so no wss:// origin is needed.
+    ...(supabaseHost ? [`https://${supabaseHost}`] : []),
+    // GA4 hits. Google sends them to www.google-analytics.com or a regional
+    // host (region1.google-analytics.com, *.analytics.google.com) and mirrors
+    // them to www.google.com/g/collect; see Google's CSP guide for the tag.
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://www.google.com",
+    "https://www.googletagmanager.com",
+  ],
+};
+
+function contentSecurityPolicy(frameAncestors: "'self'" | "'none'") {
+  const directives: [string, ...string[]][] = [
+    ["default-src", "'self'"],
+    // 'unsafe-inline': Next.js streams the page data as inline <script> tags
+    // and the GA bootstrap is inline. A nonce would force every page to render
+    // per request (no static pages, ISR or CDN cache). Dev needs eval for
+    // React's debugging tools.
+    ["script-src", "'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : []), ...CSP_SOURCES.scripts],
+    // style="…" attributes from React, next/image, framer-motion and recharts.
+    ["style-src", "'self'", "'unsafe-inline'"],
+    // Tool previews use data:/blob: URLs; Studio content may use any https image.
+    ["img-src", "'self'", "data:", "blob:", "https:"],
+    // next/font serves Lato and Oswald from this site.
+    ["font-src", "'self'", "data:"],
+    ["connect-src", "'self'", ...CSP_SOURCES.connect],
+    ["frame-src", "'none'"],
+    ["frame-ancestors", frameAncestors],
+    ["form-action", "'self'"],
+    ["base-uri", "'self'"],
+    ["object-src", "'none'"],
+  ];
+  // Ignored (with a console warning) in a Report-Only policy, and it would
+  // send `next dev` on http://localhost to https.
+  if (!CSP_REPORT_ONLY && !isDev) directives.push(["upgrade-insecure-requests"]);
+  return directives.map((d) => d.join(" ")).join("; ");
+}
+
+const CSP_HEADER = CSP_REPORT_ONLY ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+
+const securityHeaders = [
+  {
+    source: "/(.*)",
+    headers: [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+    ],
+  },
+  {
+    // Everything outside /studio.
+    source: "/((?!studio(?:/|$)).*)",
+    headers: [
+      { key: CSP_HEADER, value: contentSecurityPolicy("'self'") },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ],
+  },
+  {
+    // Studio is never framed, matching its X-Frame-Options: DENY.
+    source: "/studio/:path*",
+    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'none'") }],
+  },
+];
+
 const nextConfig: NextConfig = {
   async headers() {
     const cache = (source: string, value: string) => ({
@@ -27,6 +111,7 @@ const nextConfig: NextConfig = {
     });
     // Later rules win when several match the same path.
     return [
+      ...securityHeaders,
       cache(`/:path*.:ext(${IMAGE_EXT})`, YEAR_IMMUTABLE),
       cache("/:path*.:ext(woff|woff2|ttf|otf)", YEAR_IMMUTABLE),
       cache("/blog/:path*", MONTH_REVALIDATE),
