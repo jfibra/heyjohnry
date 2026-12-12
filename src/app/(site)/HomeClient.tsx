@@ -9,7 +9,7 @@ import { clientLogo } from "@/data/clientLogos";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import type { HomepageSettings } from "@/lib/studio/types";
 import type { HomeSectionKey } from "@/components/studio/cms/site/options";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { LinkedinIcon } from "@/components/ui/Icons";
 import {
   Reveal,
   StaggerGroup,
@@ -164,15 +164,6 @@ export default function HomeClient({
         <div className="hidden xl:flex flex-col items-center gap-4 fixed-none absolute left-6 top-1/2 -translate-y-1/2 z-20">
           <div className="w-px h-14 bg-white/15" />
           <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer me"
-            aria-label="HeyJohnry on GitHub"
-            className="w-10 h-10 rounded-full border border-white/15 bg-[#141414]/90 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-all"
-          >
-            <GithubIcon className="w-4 h-4" />
-          </a>
-          <a
             href={siteConfig.links.linkedin}
             target="_blank"
             rel="noopener noreferrer me"
@@ -284,7 +275,7 @@ export default function HomeClient({
                 transition={{ duration: 0.6, delay: 0.25 }}
                 className="flex lg:justify-end"
               >
-                <SocialIcons variant="compact" only={["linkedin", "github", "instagram", "youtube"]} ariaLabel="HeyJohnry on LinkedIn, GitHub, Instagram and YouTube" />
+                <SocialIcons variant="compact" only={["linkedin", "instagram", "youtube"]} ariaLabel="HeyJohnry on LinkedIn, Instagram and YouTube" />
               </motion.div>
 
               {/* CTAs */}

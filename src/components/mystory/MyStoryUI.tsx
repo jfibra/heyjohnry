@@ -12,8 +12,8 @@ export { PageBanner } from "@/components/ui/PageBanner";
 
 /**
  * "Follow & Reach Out" grid on /contact: every social profile from
- * src/config/social.ts plus WhatsApp, email, phone, projects and free tools.
- * 2 columns on mobile, 4 on desktop; a short last row is centred.
+ * src/config/social.ts plus WhatsApp, email, phone, projects and free tools
+ * (12 equal cards: 2 columns on mobile, 4 on desktop).
  */
 export function FollowUsStrip() {
   type Channel = { name: string; detail: string; href: string; kind: "external" | "direct" | "internal"; icon: React.ReactNode; ariaLabel?: string };
@@ -42,7 +42,6 @@ export function FollowUsStrip() {
 
   const cardClass =
     "group h-full flex flex-col items-center justify-center gap-2.5 p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 hover:border-[#e40a2d] hover:bg-[#191919] transition-all duration-300 hover:-translate-y-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e40a2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d]";
-  const itemClass = "basis-[calc(50%-0.375rem)] sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(25%-1.125rem)]";
 
   return (
     <section aria-labelledby="follow-heading" className="relative bg-[#0d0d0d] border-t border-white/10 py-14 sm:py-16 overflow-hidden">
@@ -60,7 +59,7 @@ export function FollowUsStrip() {
           </h2>
         </div>
 
-        <ul className="flex flex-wrap justify-center gap-3 sm:gap-6">
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {channels.map((ch) => {
             const inner = (
               <>
@@ -75,7 +74,7 @@ export function FollowUsStrip() {
               </>
             );
             return (
-              <li key={ch.name} className={itemClass}>
+              <li key={ch.name} className="min-w-0">
                 {ch.kind === "internal" ? (
                   <Link href={ch.href} className={cardClass}>
                     {inner}

@@ -21,7 +21,6 @@ export const SETTINGS_DEFAULTS: SettingsMap = {
     location: siteConfig.location,
     avatar_url: "/johnry-fibra-profile.jpg",
     socials: {
-      github: socialLink("github").url,
       linkedin: socialLink("linkedin").url,
       twitter: socialLink("x").url,
       facebook: socialLink("facebook").url,

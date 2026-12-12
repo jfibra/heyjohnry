@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { siteConfig } from "@/data/siteConfig";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { LinkedinIcon } from "@/components/ui/Icons";
 import {
   Mail,
   Copy,
@@ -141,14 +141,6 @@ export function ContactSection() {
                     className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:text-blue-600 flex items-center gap-2 transition-all"
                   >
                     <LinkedinIcon className="w-4 h-4" /> LinkedIn
-                  </a>
-                  <a
-                    href={siteConfig.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 hover:text-slate-900 flex items-center gap-2 transition-all"
-                  >
-                    <GithubIcon className="w-4 h-4" /> GitHub
                   </a>
                 </div>
               </div>

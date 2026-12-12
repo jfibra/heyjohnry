@@ -10,7 +10,9 @@ import { SocialIcon } from "@/components/social/SocialIcons";
 
 /**
  * Bio-link page for Instagram / TikTok profiles: big tappable buttons for the
- * main actions, then every social profile. Not indexed (it duplicates the
+ * main actions, then every social profile. Every button sends an analytics
+ * event (data-track): conversions keep their usual names (hire_me_click,
+ * whatsapp_click, email_click, social_click); the rest are links_click. Not indexed (it duplicates the
  * site's navigation), but links are followed.
  */
 export const metadata: Metadata = {
@@ -57,28 +59,28 @@ export default async function LinksPage() {
         </p>
 
         <nav aria-label="Main links" className="mt-8 w-full space-y-3 text-left">
-          <Link href="/contact" className={primary} data-track="hire_me_click">
+          <Link href="/contact" className={primary} data-track="hire_me_click" data-track-category="conversion" data-track-label="links: start a project">
             <Send className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span className="flex-1">Start a Project</span>
             <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </Link>
 
           {booking && (
-            <a href={booking} target="_blank" rel="noopener noreferrer" className={secondary}>
+            <a href={booking} target="_blank" rel="noopener noreferrer" className={secondary} data-track="links_click" data-track-category="links" data-track-label="book a call">
               <CalendarClock className="w-5 h-5 shrink-0 text-[#e40a2d]" aria-hidden="true" />
               <span className="flex-1">Book a Call</span>
               <ArrowUpRight className="w-4 h-4 shrink-0 text-[#e40a2d]" aria-hidden="true" />
             </a>
           )}
 
-          <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={secondary}>
+          <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={secondary} data-track="whatsapp_click" data-track-category="conversion" data-track-label="links: whatsapp">
             <SocialIcon id="whatsapp" className="w-5 h-5 shrink-0 text-[#e40a2d]" />
             <span className="flex-1">WhatsApp Me</span>
             <ArrowUpRight className="w-4 h-4 shrink-0 text-[#e40a2d]" aria-hidden="true" />
           </a>
 
           {latest && (
-            <Link href={`/news/${latest.slug}`} className={secondary}>
+            <Link href={`/news/${latest.slug}`} className={secondary} data-track="links_click" data-track-category="links" data-track-label={`latest article: ${latest.slug}`}>
               <FileText className="w-5 h-5 shrink-0 text-[#e40a2d]" aria-hidden="true" />
               <span className="flex-1 min-w-0">
                 <span className="block text-[11px] tracking-[0.18em] text-[#f52b47]">Latest article</span>
@@ -88,7 +90,7 @@ export default async function LinksPage() {
             </Link>
           )}
 
-          <Link href="/tools" className={secondary}>
+          <Link href="/tools" className={secondary} data-track="links_click" data-track-category="links" data-track-label="free tools">
             <Wrench className="w-5 h-5 shrink-0 text-[#e40a2d]" aria-hidden="true" />
             <span className="flex-1">Free Web Tools</span>
             <ArrowUpRight className="w-4 h-4 shrink-0 text-[#e40a2d]" aria-hidden="true" />
@@ -106,6 +108,9 @@ export default async function LinksPage() {
                 target="_blank"
                 rel="noopener noreferrer me"
                 aria-label={`HeyJohnry on ${profile.label} (${profile.handle})`}
+                data-track="social_click"
+                data-track-category="navigation"
+                data-track-label={`links: ${profile.id}`}
                 className="group min-h-14 h-full px-4 py-3 rounded-2xl bg-[#141414] border border-white/10 hover:border-[#e40a2d] flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e40a2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d]"
               >
                 <SocialIcon id={profile.id} className="w-5 h-5 shrink-0 text-[#b4b8bb] group-hover:text-[#e40a2d] transition-colors" />
@@ -119,7 +124,7 @@ export default async function LinksPage() {
         </ul>
 
         <p className="mt-10 text-xs text-[#878c8f]">
-          <a href={`mailto:${CONTACT.email}`} className="hover:text-[#e40a2d] transition-colors">
+          <a href={`mailto:${CONTACT.email}`} className="hover:text-[#e40a2d] transition-colors" data-track="email_click" data-track-category="conversion" data-track-label="links: email">
             {CONTACT.email}
           </a>
           <span aria-hidden="true" className="mx-2 text-white/20">·</span>

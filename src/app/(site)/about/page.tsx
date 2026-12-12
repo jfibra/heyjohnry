@@ -7,7 +7,7 @@ import {
   getPublicSettings,
   safePublicImage,
 } from "@/lib/content/public";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { LinkedinIcon } from "@/components/ui/Icons";
 import {
   PageBanner,
   SectionTitle,
@@ -20,7 +20,7 @@ import {
 } from "@/components/mystory/MotionPrimitives";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
 import { SocialIcon } from "@/components/social/SocialIcons";
-import { SOCIAL_BLURBS, SOCIAL_LINKS } from "@/config/social";
+import { SOCIAL_LINKS } from "@/config/social";
 import { MapPin } from "lucide-react";
 import { ContentIcon } from "../content-icons";
 
@@ -132,15 +132,6 @@ export default async function AboutPage() {
 
             <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
               <SplitPillButton label="Hire Me" href="/contact" />
-              <a
-                href={siteConfig.links.github}
-                target="_blank"
-                rel="noopener noreferrer me"
-                className="px-5 py-3 rounded-full bg-[#141414] border border-white/12 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center gap-2 transition-colors"
-              >
-                <GithubIcon className="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
               <a
                 href={siteConfig.links.linkedin}
                 target="_blank"
@@ -348,7 +339,7 @@ export default async function AboutPage() {
                       </span>
                       <span className="text-xs text-[#878c8f]">{profile.handle}</span>
                     </span>
-                    <span className="block text-sm text-[#b4b8bb] leading-relaxed mt-0.5">{SOCIAL_BLURBS[profile.id]}</span>
+                    <span className="block text-sm text-[#b4b8bb] leading-relaxed mt-0.5">{profile.description}</span>
                   </span>
                 </a>
               </li>

@@ -16,7 +16,6 @@ export interface SiteConfig {
   url: string;
   ogImage: string;
   links: {
-    github: string;
     linkedin: string;
     email: string;
     phone: string;
@@ -54,7 +53,6 @@ export const siteConfig: SiteConfig = {
   ogImage: "/og-image.jpg",
   // From src/config/social.ts (the single source for profiles and contact details).
   links: {
-    github: socialLink("github").url,
     linkedin: socialLink("linkedin").url,
     email: `mailto:${CONTACT.email}`,
     phone: CONTACT.phoneHref,
