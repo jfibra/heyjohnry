@@ -141,7 +141,7 @@ supports DDL. Supabase pooler hostnames can change; copy the current one from
 
 | Route | Schedule | Work |
 | --- | --- | --- |
-| `GET /api/cron/health` | `vercel.json`: daily 00:00 UTC (Hobby limit). Every 5–15 min on Vercel Pro (`*/10 * * * *`) or from an external pinger | Uptime, API and database checks, "site down" / "recovered" alerts |
+| `GET /api/cron/health` | every 10 minutes (`*/10 * * * *`, needs Vercel Pro) | Uptime, API and database checks, "site down" / "recovered" alerts |
 | `GET /api/cron/daily` | daily, 02:00 Manila | Analytics rollup and retention, deadline, follow-up and overdue-payment reminders, monitoring retention, broken-link scan |
 
 Both require `Authorization: Bearer $CRON_SECRET` (Vercel sends it
@@ -152,8 +152,9 @@ both routes answer 503. To trigger one by hand:
 curl -H "Authorization: Bearer $CRON_SECRET" https://heyjohnry.com/api/cron/health
 ```
 
-On the Hobby plan a schedule that runs more than once a day makes the
-deployment fail, so `vercel.json` keeps both jobs daily.
+The project is on Vercel Pro. On the Hobby plan a schedule that runs more
+than once a day makes the deployment fail: change the health job to a daily
+schedule there, and use an external pinger for uptime.
 
 ## 6. Public website integration
 

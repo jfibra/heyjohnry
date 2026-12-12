@@ -172,8 +172,9 @@ harness recreates them and checks they're unchanged after all migrations.
 - Rate limits are kept in memory for each server instance. On serverless they
   slow abuse down but are not a hard limit. Use a shared store (for example
   Upstash) if abuse appears.
-- On the Vercel Hobby plan, the uptime check runs once a day. For real uptime
-  monitoring, point an external pinger at `/api/cron/health` with the bearer token.
+- The uptime check runs every 10 minutes from Vercel Cron (Pro plan). It runs
+  inside Vercel, so it can't detect a Vercel-wide outage. For that, add an
+  external pinger on `/api/cron/health` with the bearer token.
 - Password-reset and invite links rely on the project's default email templates
   (shared with the other app). Reset links must be opened in the same browser.
   Invites sent over SMTP use a `token_hash` link, which works in any browser.
