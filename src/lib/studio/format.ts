@@ -145,7 +145,7 @@ export const EVENT_LABELS: Record<string, string> = {
 };
 
 /** Events counted as conversions (keep in sync with analytics_ingest). */
-export const CONVERSION_EVENTS = ["contact_submit", "email_click", "phone_click", "hire_me_click"] as const;
+export const CONVERSION_EVENTS = ["contact_submit", "email_click", "phone_click", "hire_me_click", "book_call"] as const;
 
 export function eventLabel(name: string): string {
   return EVENT_LABELS[name] ?? humanize(name);

@@ -35,6 +35,7 @@ const CONVERSION_HINTS: Record<(typeof CONVERSION_EVENTS)[number], string> = {
   email_click: "mailto: link clicked",
   phone_click: "tel: link clicked",
   hire_me_click: "Hire / contact CTA clicked",
+  book_call: "Book a free 30-min call clicked",
 };
 
 export default async function EventsPage({ searchParams }: StudioPageProps) {
