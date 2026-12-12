@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getPublishedPosts } from "@/lib/content/public";
+import { DEFAULT_POST_COVER, getPublishedPosts } from "@/lib/content/public";
+import { formatPostDate, isoDate } from "@/lib/content/dates";
 import { PageBanner, SectionTitle } from "@/components/mystory/MyStoryUI";
 import {
   Reveal,
@@ -23,12 +24,6 @@ export async function generateMetadata() {
     },
   });
 }
-
-const articleCovers = [
-  "/43538253_2209919549292572_6957302018234908672_n.jpg",
-  "/864869683_1105405352340465_1137373300181445207_n.jpg",
-  "/805027235_4741147142836454_7817189755673232914_n.jpg",
-];
 
 /**
  * Blog index. Posts come from HeyJohnry Studio → Blog (published and due,
@@ -58,23 +53,23 @@ export default async function NewsPage() {
         </Reveal>
 
         <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {posts.map((post, idx) => {
-            const cover =
-              post.coverImage || articleCovers[idx % articleCovers.length];
+          {posts.map((post) => {
+            const cover = post.coverImage || DEFAULT_POST_COVER;
             return (
               <StaggerItem key={post.id}>
                 <article className="mystory-card overflow-hidden h-full flex flex-col justify-between group">
                   <div>
                     <Link
                       href={`/news/${post.slug}`}
-                      className="block relative aspect-[16/10] w-full overflow-hidden bg-[#191919] border-b border-white/8"
+                      className="block relative aspect-[16/9] w-full overflow-hidden bg-[#191919] border-b border-white/8"
+                      aria-label={`Read “${post.title}”`}
                     >
                       <Image
                         src={cover}
                         unoptimized={!isOptimizableImage(cover)}
-                        alt={post.title}
+                        alt={post.coverAlt ?? `Cover image for “${post.title}”`}
                         fill
-                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
@@ -86,8 +81,8 @@ export default async function NewsPage() {
                     <div className="p-6 sm:p-7">
                       <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" />
-                          {post.publishedAt}
+                          <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
+                          <time dateTime={isoDate(post.publishedAtIso ?? post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#e40a2d]" />

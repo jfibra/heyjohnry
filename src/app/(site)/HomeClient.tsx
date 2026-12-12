@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { clientLogo } from "@/data/clientLogos";
+import { formatPostDate } from "@/lib/content/dates";
 import type { HomepageSettings } from "@/lib/studio/types";
 import type { HomeSectionKey } from "@/components/studio/cms/site/options";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
@@ -59,6 +60,8 @@ export interface HomePost {
   author: string;
   readingTime: string;
   coverImage?: string;
+  coverAlt?: string;
+  updatedAt?: string;
 }
 
 export interface HomeTool {
@@ -1072,26 +1075,22 @@ export default function HomeClient({
           </Reveal>
 
           <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {posts.map((post, postIdx) => {
-              const coverPhotos = [
-                "/43538253_2209919549292572_6957302018234908672_n.jpg",
-                "/864869683_1105405352340465_1137373300181445207_n.jpg",
-                "/805027235_4741147142836454_7817189755673232914_n.jpg",
-              ];
-              const thumb = post.coverImage || coverPhotos[postIdx % coverPhotos.length];
+            {posts.map((post) => {
+              const thumb = post.coverImage || "/blog/default.png";
               return (
               <StaggerItem key={post.id}>
                 <article className="mystory-card overflow-hidden h-full flex flex-col justify-between group">
                   <div>
                     <Link
                       href={`/news/${post.slug}`}
-                      className="block relative aspect-[16/10] w-full overflow-hidden bg-[#191919] border-b border-white/8"
+                      className="block relative aspect-[16/9] w-full overflow-hidden bg-[#191919] border-b border-white/8"
+                      aria-label={`Read “${post.title}”`}
                     >
                       <Image
                         src={thumb}
-                        alt={post.title}
+                        alt={post.coverAlt ?? `Cover image for “${post.title}”`}
                         fill
-                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/80 via-transparent to-transparent" />
@@ -1103,8 +1102,8 @@ export default function HomeClient({
                     <div className="p-6 sm:p-7">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" />
-                        {post.publishedAt}
+                        <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
+                        {formatPostDate(post.publishedAt)}
                       </span>
                       <span className="flex items-center gap-1">
                         <User className="w-3.5 h-3.5 text-[#e40a2d]" />

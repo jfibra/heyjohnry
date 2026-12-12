@@ -189,6 +189,8 @@ export default async function HomePage() {
     author: p.author,
     readingTime: p.readingTime,
     coverImage: safeImage(p.coverImage, null) ?? undefined,
+    coverAlt: p.coverAlt,
+    updatedAt: p.updatedAt,
   }));
 
   const timeline: HomeExperience[] = experiences.map((e) => ({
