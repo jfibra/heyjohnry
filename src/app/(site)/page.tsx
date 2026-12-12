@@ -19,6 +19,9 @@ import { byPriority, visibleCaseStudy } from "@/lib/content/case-studies";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { hasFreshPost } from "@/lib/content/dates";
 import { ContentIcon } from "./content-icons";
+import { Engagements } from "@/components/conversion/Engagements";
+import { ProductionStack } from "@/components/conversion/ProductionStack";
+import { TestimonialsSection } from "@/components/conversion/Testimonials";
 import type { HomepageSettings } from "@/lib/studio/types";
 import {
   HOME_SECTION_KEYS,
@@ -216,7 +219,9 @@ export default async function HomePage() {
     toolCount: tools.length,
     experiences: timeline,
     faqs,
-    testimonials,
+    testimonials: <TestimonialsSection items={testimonials} />,
+    engagements: <Engagements />,
+    productionStack: <ProductionStack />,
   };
 
   return <HomeClient {...props} />;

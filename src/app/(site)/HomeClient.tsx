@@ -20,9 +20,6 @@ import {
 import { SplitPillButton, SectionTitle } from "@/components/mystory/MyStoryUI";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
-import { Engagements } from "@/components/conversion/Engagements";
-import { ProductionStack } from "@/components/conversion/ProductionStack";
-import { TestimonialsSection, type ShownTestimonial } from "@/components/conversion/Testimonials";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
 import { SocialIcons } from "@/components/social/SocialIcons";
 import {
@@ -89,8 +86,6 @@ export interface HomeExperience {
   description: string;
 }
 
-export type HomeTestimonial = ShownTestimonial;
-
 export interface HomeClientProps {
   /** Homepage settings (Studio → Website → Homepage), already merged with the bundled defaults */
   content: HomepageSettings;
@@ -103,7 +98,13 @@ export interface HomeClientProps {
   toolCount: number;
   experiences: HomeExperience[];
   faqs: { q: string; a: string }[];
-  testimonials: HomeTestimonial[];
+  /**
+   * Static sections rendered on the server and passed in, so their markup
+   * (and ProductionStack's icon paths) ships as HTML instead of client JS.
+   */
+  testimonials: React.ReactNode;
+  engagements: React.ReactNode;
+  productionStack: React.ReactNode;
 }
 
 export default function HomeClient({
@@ -117,6 +118,8 @@ export default function HomeClient({
   experiences,
   faqs,
   testimonials,
+  engagements,
+  productionStack,
 }: HomeClientProps) {
   const show = (section: HomeSectionKey) => !hiddenSections.includes(section);
   const [stat1, stat2, stat3] = content.stats;
@@ -689,14 +692,14 @@ export default function HomeClient({
       {/* =================================================================== */}
       {/* TESTIMONIALS (hidden until there is at least one real quote)        */}
       {/* =================================================================== */}
-      {show("testimonials") && <TestimonialsSection items={testimonials} />}
+      {show("testimonials") && testimonials}
 
       {/* =================================================================== */}
       {/* TYPICAL ENGAGEMENTS                                                 */}
       {/* =================================================================== */}
       <section className="relative py-20 sm:py-28 bg-[#111111] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Engagements />
+          {engagements}
         </div>
       </section>
 
@@ -839,7 +842,7 @@ export default function HomeClient({
       {show("skills") && (
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ProductionStack />
+          {productionStack}
         </div>
       </section>
       )}
