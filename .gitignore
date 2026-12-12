@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local email previews (scripts/email/preview-emails.mjs)
 /.email-preview
+
+# IndexNow post-deploy fingerprints (kept in the GitHub Actions cache)
+/.indexnow-state/

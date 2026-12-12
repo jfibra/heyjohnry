@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { notifyIndexNow } from "@/lib/indexnow-content";
 import { CHANGE_FREQUENCIES } from "@/components/studio/cms/site/options";
 import {
   normalizeSitePath,
@@ -65,6 +66,8 @@ export async function saveSeoPage(_prev: FormState, formData: FormData): Promise
       const { data, error } = await supabase.from("seo_pages").upsert(row, { onConflict: "path" }).select("id").single();
       assertNoDbError(error, "save SEO override");
       updateTag(CONTENT_TAGS.seo);
+      // Title, description or robots changed: ask engines to recrawl the page.
+      notifyIndexNow([row.path]);
       return { ok: true, message: `SEO saved for ${row.path}`, entityId: data?.id, summary: `Updated SEO for ${row.path}` };
     },
     { activity: { action: "website.seo_page_saved", entityType: "seo_page" } }
@@ -79,6 +82,7 @@ export async function deleteSeoPage(seoPageId: string): Promise<ActionResult> {
       const { data, error } = await supabase.from("seo_pages").delete().eq("id", parsed.data).select("path").maybeSingle();
       assertNoDbError(error, "remove SEO override");
       updateTag(CONTENT_TAGS.seo);
+      if (data?.path) notifyIndexNow([data.path as string]);
       return { ok: true, message: "Override removed — the page uses its default SEO again", entityId: parsed.data, summary: `Removed SEO override for ${data?.path ?? "a page"}` };
     },
     { activity: { action: "website.seo_page_deleted", entityType: "seo_page" } }
@@ -124,10 +128,13 @@ export async function saveRedirect(_prev: FormState, formData: FormData): Promis
       if (id) {
         const { error } = await supabase.from("redirects").update(row).eq("id", id);
         assertNoDbError(error, "update redirect");
+        // The old and new source paths now redirect (or stopped redirecting).
+        notifyIndexNow([source, rules.find((r) => r.id === id)?.source_path]);
         return { ok: true, message: "Redirect updated — live within a minute", entityId: id, summary: `Updated redirect ${source} → ${fields.destination}` };
       }
       const { data, error } = await supabase.from("redirects").insert(row).select("id").single();
       assertNoDbError(error, "create redirect");
+      if (fields.is_active) notifyIndexNow([source]);
       return { ok: true, message: "Redirect added — live within a minute", entityId: data?.id, summary: `Added redirect ${source} → ${fields.destination}` };
     },
     { activity: { action: "website.redirect_saved", entityType: "redirect" } }
@@ -148,8 +155,9 @@ export async function setRedirectActive(redirectId: string, active: boolean): Pr
           return { ok: false, error: "Turning this on would create a redirect loop." };
         }
       }
-      const { error } = await supabase.from("redirects").update({ is_active: parsed.data.active }).eq("id", parsed.data.id);
+      const { data: toggled, error } = await supabase.from("redirects").update({ is_active: parsed.data.active }).eq("id", parsed.data.id).select("source_path").maybeSingle();
       assertNoDbError(error, "update redirect");
+      if (toggled) notifyIndexNow([toggled.source_path as string]);
       return { ok: true, message: parsed.data.active ? "Redirect enabled" : "Redirect disabled", entityId: parsed.data.id, summary: `${parsed.data.active ? "Enabled" : "Disabled"} a redirect` };
     },
     { activity: { action: "website.redirect_toggled", entityType: "redirect" } }
@@ -161,8 +169,9 @@ export async function deleteRedirect(redirectId: string): Promise<ActionResult> 
     async ({ supabase }) => {
       const parsed = parse(zId, redirectId);
       if (!parsed.ok) return parsed;
-      const { data, error } = await supabase.from("redirects").delete().eq("id", parsed.data).select("source_path").maybeSingle();
+      const { data, error } = await supabase.from("redirects").delete().eq("id", parsed.data).select("source_path, is_active").maybeSingle();
       assertNoDbError(error, "delete redirect");
+      if (data?.is_active) notifyIndexNow([data.source_path as string]);
       return { ok: true, message: "Redirect deleted", entityId: parsed.data, summary: `Deleted redirect ${data?.source_path ?? ""}`.trim() };
     },
     { activity: { action: "website.redirect_deleted", entityType: "redirect" } }

@@ -119,6 +119,12 @@ const nextConfig: NextConfig = {
       cache("/:file(heyjohnry-logo.svg|logo.png|og-image.jpg)", MONTH_REVALIDATE),
     ];
   },
+  async rewrites() {
+    return [
+      // IndexNow key file: /<INDEXNOW_KEY>.txt (src/app/indexnow-key/[key]/route.ts).
+      { source: "/:key([a-f0-9]{32}).txt", destination: "/indexnow-key/:key" },
+    ];
+  },
   experimental: {
     // Keep visited dynamic pages (HeyJohnry Studio) in the client router cache
     // for 30s, so moving back and forth between screens is instant. Server

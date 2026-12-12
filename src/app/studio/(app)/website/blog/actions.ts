@@ -9,6 +9,7 @@ import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { fromLocalDateTime } from "@/lib/studio/date-range";
 import { formatDateTime } from "@/lib/studio/format";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { readingMinutes } from "@/components/content/Markdown";
 import { slugify } from "@/components/studio/cms/portfolio/slug";
 import {
@@ -76,12 +77,12 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
         if (!category) return { ok: false, error: "That category no longer exists.", fieldErrors: { category_id: ["Choose another category"] } };
       }
 
-      let existing: { status: string; published_at: string | null } | null = null;
+      let existing: { status: string; published_at: string | null; slug: string } | null = null;
       if (id) {
-        const { data, error } = await supabase.from("blog_posts").select("status, published_at").eq("id", id).maybeSingle();
+        const { data, error } = await supabase.from("blog_posts").select("status, published_at, slug").eq("id", id).maybeSingle();
         assertNoDbError(error, "load post");
         if (!data) return { ok: false, error: "This post no longer exists." };
-        existing = data as { status: string; published_at: string | null };
+        existing = data as { status: string; published_at: string | null; slug: string };
       }
       const wasLive = existing?.status === "published" && !!existing.published_at && new Date(existing.published_at) <= now;
 
@@ -131,6 +132,11 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
 
       await syncPostTags(supabase, postId, tags);
       updateTag(CONTENT_TAGS.posts);
+      // Live now, or was live and is now a draft / rescheduled: tell search
+      // engines. Drafts and future-scheduled posts are not public yet (the
+      // health cron submits scheduled posts when they go live).
+      const liveNow = status === "published" && !!published_at && new Date(published_at) <= now;
+      if (liveNow || wasLive) notifyIndexNow(indexNowPaths.post(fields.slug, wasLive ? existing?.slug : null));
       return {
         ok: true,
         message,
@@ -205,16 +211,22 @@ async function syncPostTags(supabase: SupabaseClient, postId: string, names: str
   }
 }
 
+/** Published with a publish time that has passed (scheduled posts are not public yet). */
+function isLivePost(row: { status: string; published_at: string | null }): boolean {
+  return row.status === "published" && !!row.published_at && new Date(row.published_at) <= new Date();
+}
+
 export async function togglePostFeatured(postId: string): Promise<ActionResult> {
   return withAdmin(async ({ supabase }) => {
     const parsed = parse(zId, postId);
     if (!parsed.ok) return parsed;
-    const { data: current, error } = await supabase.from("blog_posts").select("is_featured").eq("id", parsed.data).maybeSingle();
+    const { data: current, error } = await supabase.from("blog_posts").select("is_featured, status, published_at").eq("id", parsed.data).maybeSingle();
     assertNoDbError(error, "load post");
     if (!current) return { ok: false, error: "This post no longer exists." };
     const { error: updateError } = await supabase.from("blog_posts").update({ is_featured: !current.is_featured }).eq("id", parsed.data);
     assertNoDbError(updateError, "update post");
     updateTag(CONTENT_TAGS.posts);
+    if (isLivePost(current)) notifyIndexNow(["/news", "/"]);
     return { ok: true, message: current.is_featured ? "Removed from featured" : "Marked as featured" };
   });
 }
@@ -225,10 +237,14 @@ export async function unpublishPost(postId: string): Promise<ActionResult> {
     async ({ supabase }) => {
       const parsed = parse(zId, postId);
       if (!parsed.ok) return parsed;
+      const { data: before, error: readError } = await supabase.from("blog_posts").select("status, published_at, slug").eq("id", parsed.data).maybeSingle();
+      assertNoDbError(readError, "load post");
       const { data, error } = await supabase.from("blog_posts").update({ status: "draft" }).eq("id", parsed.data).select("title").maybeSingle();
       assertNoDbError(error, "unpublish post");
       if (!data) return { ok: false, error: "This post no longer exists." };
       updateTag(CONTENT_TAGS.posts);
+      // The page is gone now; IndexNow accepts removed URLs so engines drop them.
+      if (before && isLivePost(before)) notifyIndexNow(indexNowPaths.post(before.slug));
       return { ok: true, message: "Moved to drafts", entityId: parsed.data, summary: `Unpublished blog post “${data.title}”` };
     },
     { activity: { action: "blog.unpublished", entityType: "blog_post" } }
@@ -240,10 +256,11 @@ export async function deletePost(postId: string): Promise<ActionResult> {
     async ({ supabase }) => {
       const parsed = parse(zId, postId);
       if (!parsed.ok) return parsed;
-      const { data, error } = await supabase.from("blog_posts").delete().eq("id", parsed.data).select("title").maybeSingle();
+      const { data, error } = await supabase.from("blog_posts").delete().eq("id", parsed.data).select("title, slug, status, published_at").maybeSingle();
       assertNoDbError(error, "delete post");
       if (!data) return { ok: false, error: "This post no longer exists." };
       updateTag(CONTENT_TAGS.posts);
+      if (isLivePost(data)) notifyIndexNow(indexNowPaths.post(data.slug));
       return { ok: true, message: "Post deleted", entityId: parsed.data, summary: `Deleted blog post “${data.title}”` };
     },
     { activity: { action: "blog.deleted", entityType: "blog_post" }, refresh: false }

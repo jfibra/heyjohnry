@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { notifyIndexNow } from "@/lib/indexnow-content";
 
 const MAX_TIMESTAMP_SKEW_SECONDS = 300; // 5 minutes
 
@@ -67,12 +68,18 @@ export async function POST(request: Request) {
 
   const paths = Array.isArray(event.paths) ? event.paths : [];
   if (paths.length > 0) {
+    const changed: string[] = [];
     for (const rawPath of paths) {
       if (typeof rawPath === "string" && rawPath.length > 0) {
         const normalized = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
-        revalidateTag(`mydailykit-seo:${normalized}`, "max");
+        // Expire now (not stale-while-revalidate) so the search engines
+        // notified below crawl the new title/description, not the old one.
+        revalidateTag(`mydailykit-seo:${normalized}`, { expire: 0 });
+        changed.push(normalized);
       }
     }
+    // Revalidated first, then IndexNow (after the response is sent).
+    notifyIndexNow(changed);
   } else {
     revalidateTag("mydailykit-seo", "max");
   }

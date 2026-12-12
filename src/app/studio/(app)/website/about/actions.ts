@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { zIcon, zImage, zJsonList, zLines, zRequired } from "@/lib/studio/queries/cms-site";
 
 const schema = z.object({
@@ -35,6 +36,7 @@ export async function saveAbout(_prev: FormState, formData: FormData): Promise<F
         .upsert({ key: "about", value: { ...previous, ...parsed.data }, is_public: true, updated_by: userId }, { onConflict: "key" });
       assertNoDbError(error, "save about settings");
       updateTag(CONTENT_TAGS.settings);
+      notifyIndexNow(indexNowPaths.about());
       return { ok: true, message: "About page saved — the website is updated." };
     },
     { activity: { action: "website.about_updated", entityType: "site_settings", summary: "Updated About page content" } }

@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { notifyIndexNow } from "@/lib/indexnow-content";
 import { slugify } from "@/components/studio/cms/portfolio/slug";
 import { slugTaken, zId, zNullableText, zNullableUuid, zOptionalId, zOptionalSlug, zRequired } from "@/lib/studio/queries/cms-content";
 
@@ -57,6 +58,7 @@ export async function saveCategory(_prev: FormState, formData: FormData): Promis
         savedId = data!.id as string;
       }
       updateTag(CONTENT_TAGS.posts);
+      notifyIndexNow(["/news"]);
       return { ok: true, message: id ? "Category saved" : "Category created", entityId: savedId, summary: `${id ? "Updated" : "Created"} blog category “${name}”` };
     },
     { activity: { action: raw.id ? "blog.category_updated" : "blog.category_created", entityType: "blog_category" } }
@@ -102,6 +104,7 @@ export async function deleteCategory(_prev: FormState, formData: FormData): Prom
       const { error: deleteError } = await supabase.from("blog_categories").delete().eq("id", id);
       assertNoDbError(deleteError, "delete category");
       updateTag(CONTENT_TAGS.posts);
+      notifyIndexNow(["/news"]);
       const summary = target
         ? `Deleted blog category “${category.name}” and moved ${postCount} post${postCount === 1 ? "" : "s"} to “${target}”`
         : `Deleted blog category “${category.name}”`;
@@ -139,6 +142,7 @@ export async function saveTag(_prev: FormState, formData: FormData): Promise<For
       assertNoDbError(error, "create tag");
     }
     updateTag(CONTENT_TAGS.posts);
+    notifyIndexNow(["/news"]);
     return { ok: true, message: id ? "Tag saved" : "Tag created" };
   });
 }
@@ -153,6 +157,7 @@ export async function deleteTag(tagId: string): Promise<ActionResult> {
       assertNoDbError(error, "delete tag");
       if (!data) return { ok: false, error: "This tag no longer exists." };
       updateTag(CONTENT_TAGS.posts);
+      notifyIndexNow(["/news"]);
       return { ok: true, message: "Tag deleted", entityId: parsed.data, summary: `Deleted blog tag “${data.name}”` };
     },
     { activity: { action: "blog.tag_deleted", entityType: "blog_tag" } }

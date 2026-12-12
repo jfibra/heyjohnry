@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { SKILL_LEVELS } from "@/lib/studio/types";
 import { EMPLOYMENT_TYPES } from "@/components/studio/cms/site/options";
 import {
@@ -30,6 +31,7 @@ async function setVisible(table: OrderedTable, rawId: string, visible: boolean, 
       const { error } = await supabase.from(table).update({ is_visible: parsed.data.visible }).eq("id", parsed.data.id);
       assertNoDbError(error, `update ${label}`);
       updateTag(tag);
+      if (tag === CONTENT_TAGS.experiences) notifyIndexNow(indexNowPaths.experiences());
       return { ok: true, message: parsed.data.visible ? `${label} shown on the site` : `${label} hidden from the site`, entityId: parsed.data.id };
     },
     { activity: { action: `website.${table}_visibility`, entityType: table, summary: `${visible ? "Showed" : "Hid"} ${label.toLowerCase()}` } }
@@ -42,6 +44,7 @@ async function move(table: OrderedTable, rawId: string, dir: "up" | "down", tag:
     if (!parsed.ok) return parsed;
     await moveRow(supabase, table, parsed.data.id, parsed.data.dir, scopeColumn);
     updateTag(tag);
+    if (tag === CONTENT_TAGS.experiences) notifyIndexNow(indexNowPaths.experiences());
     return { ok: true };
   });
 }
@@ -203,12 +206,14 @@ export async function saveExperience(_prev: FormState, formData: FormData): Prom
           .eq("id", id);
         assertNoDbError(error, "update experience");
         updateTag(CONTENT_TAGS.experiences);
+        notifyIndexNow(indexNowPaths.experiences());
         return { ok: true, message: "Experience updated", entityId: id, summary: `Updated experience ${fields.role} at ${fields.organization}` };
       }
       const order = display_order ?? (await nextDisplayOrder(supabase, "experiences"));
       const { data, error } = await supabase.from("experiences").insert({ ...fields, display_order: order }).select("id").single();
       assertNoDbError(error, "create experience");
       updateTag(CONTENT_TAGS.experiences);
+      notifyIndexNow(indexNowPaths.experiences());
       return { ok: true, message: "Experience added", entityId: data?.id, summary: `Added experience ${fields.role} at ${fields.organization}` };
     },
     { activity: { action: "website.experience_saved", entityType: "experience" } }
@@ -223,6 +228,7 @@ export async function deleteExperience(experienceId: string): Promise<ActionResu
       const { data, error } = await supabase.from("experiences").delete().eq("id", parsed.data).select("role").maybeSingle();
       assertNoDbError(error, "delete experience");
       updateTag(CONTENT_TAGS.experiences);
+      notifyIndexNow(indexNowPaths.experiences());
       return { ok: true, message: "Experience deleted", entityId: parsed.data, summary: `Deleted experience ${data?.role ?? ""}`.trim() };
     },
     { activity: { action: "website.experience_deleted", entityType: "experience" } }

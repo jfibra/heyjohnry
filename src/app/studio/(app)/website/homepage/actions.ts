@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { HOME_SECTION_KEYS } from "@/components/studio/cms/site/options";
 import { zHref, zIcon, zImage, zJsonList, zLines, zRequired, zRequiredHref, zText } from "@/lib/studio/queries/cms-site";
 
@@ -96,6 +97,7 @@ export async function saveHomepage(_prev: FormState, formData: FormData): Promis
         .upsert({ key: "homepage", value, is_public: true, updated_by: userId }, { onConflict: "key" });
       assertNoDbError(error, "save homepage settings");
       updateTag(CONTENT_TAGS.settings);
+      notifyIndexNow(indexNowPaths.homepage());
       return { ok: true, message: "Homepage saved — the website is updated." };
     },
     { activity: { action: "website.homepage_updated", entityType: "site_settings", summary: "Updated homepage content" } }

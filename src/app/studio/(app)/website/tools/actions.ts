@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { TOOL_CATEGORIES } from "@/lib/studio/types";
 import {
   moveRow,
@@ -53,6 +54,7 @@ export async function saveTool(_prev: FormState, formData: FormData): Promise<Fo
           .eq("id", id);
         assertNoDbError(error, "update tool");
         updateTag(CONTENT_TAGS.tools);
+        notifyIndexNow(indexNowPaths.tools());
         return { ok: true, message: "Tool updated", entityId: id, summary: `Updated tool ${fields.name}` };
       }
 
@@ -64,6 +66,7 @@ export async function saveTool(_prev: FormState, formData: FormData): Promise<Fo
         .single();
       assertNoDbError(error, "create tool");
       updateTag(CONTENT_TAGS.tools);
+      notifyIndexNow(indexNowPaths.tools());
       return { ok: true, message: "Tool added", entityId: data?.id, summary: `Added tool ${fields.name}` };
     },
     { activity: { action: "website.tool_saved", entityType: "developer_tool" } }
@@ -78,6 +81,7 @@ export async function setToolStatus(toolId: string, status: "draft" | "published
       const { error } = await supabase.from("developer_tools").update({ status: parsed.data.status }).eq("id", parsed.data.id);
       assertNoDbError(error, "update tool status");
       updateTag(CONTENT_TAGS.tools);
+      notifyIndexNow(indexNowPaths.tools());
       return {
         ok: true,
         message: parsed.data.status === "published" ? "Tool published" : "Tool hidden from the directory",
@@ -95,6 +99,7 @@ export async function moveTool(toolId: string, direction: "up" | "down"): Promis
     if (!parsed.ok) return parsed;
     await moveRow(supabase, "developer_tools", parsed.data.id, parsed.data.direction);
     updateTag(CONTENT_TAGS.tools);
+    notifyIndexNow(indexNowPaths.tools());
     return { ok: true };
   });
 }
@@ -107,6 +112,7 @@ export async function deleteTool(toolId: string): Promise<ActionResult> {
       const { data, error } = await supabase.from("developer_tools").delete().eq("id", parsed.data).select("name").maybeSingle();
       assertNoDbError(error, "delete tool");
       updateTag(CONTENT_TAGS.tools);
+      notifyIndexNow(indexNowPaths.tools());
       return { ok: true, message: "Tool removed from the directory", entityId: parsed.data, summary: `Deleted tool ${data?.name ?? parsed.data}` };
     },
     { activity: { action: "website.tool_deleted", entityType: "developer_tool" } }

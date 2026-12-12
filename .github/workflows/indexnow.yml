@@ -1,0 +1,51 @@
+# After each successful Production deploy on Vercel, submit the pages whose
+# content changed to IndexNow (Bing, Yandex, Seznam, Naver, Yep). Nothing is
+# sent when nothing changed. Needs the repository secret INDEXNOW_KEY (the
+# same value as the Vercel env var); without it the job only logs.
+name: IndexNow after production deploy
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit-changed-pages:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Restore fingerprints from the last deploy
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-state
+          key: indexnow-fingerprints-${{ github.run_id }}
+          restore-keys: indexnow-fingerprints-
+
+      # Vercel reports success as the deployment is promoted; give the
+      # heyjohnry.com alias a moment to serve it before fingerprinting.
+      - name: Wait for heyjohnry.com to serve the new deployment
+        run: sleep 30
+
+      - name: Submit changed pages
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow/submit-changed.ts --state .indexnow-state/fingerprints.json
+
+      - name: Save fingerprints for the next deploy
+        if: hashFiles('.indexnow-state/fingerprints.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-state
+          key: indexnow-fingerprints-${{ github.run_id }}

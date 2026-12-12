@@ -6,6 +6,7 @@ import { withAdmin, parse } from "@/lib/studio/action";
 import { readSetting } from "@/lib/settings/server";
 import { saveSettingPatch } from "@/lib/studio/queries/system";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 
 // ---------------------------------------------------------------------------
@@ -76,6 +77,7 @@ export async function saveProfileSettings(_prev: FormState, formData: FormData):
       const socials = Object.fromEntries(Object.entries(parsed.data.socials).filter(([, v]) => v));
       await saveSettingPatch(supabase, userId, "profile", { ...parsed.data, socials });
       updateTag(CONTENT_TAGS.settings);
+      notifyIndexNow(indexNowPaths.profile());
       return { ok: true, message: "Public profile saved", summary: "Updated public profile settings" };
     },
     { activity: { action: "settings.profile_updated", entityType: "site_settings" } }
@@ -115,6 +117,7 @@ export async function saveBusinessSettings(_prev: FormState, formData: FormData)
       if (!parsed.ok) return parsed;
       await saveSettingPatch(supabase, userId, "business", parsed.data);
       updateTag(CONTENT_TAGS.settings);
+      notifyIndexNow(indexNowPaths.profile());
       return { ok: true, message: "Business settings saved", summary: "Updated business settings" };
     },
     { activity: { action: "settings.business_updated", entityType: "site_settings" } }

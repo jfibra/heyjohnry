@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { moveRow, nextDisplayOrder, zBool, zId, zNullable, zNullableImage, zOptionalId, zOptionalInt, zRequired, zStatus } from "@/lib/studio/queries/cms-site";
 
 const schema = z.object({
@@ -41,12 +42,14 @@ export async function saveTestimonial(_prev: FormState, formData: FormData): Pro
           .eq("id", id);
         assertNoDbError(error, "update testimonial");
         updateTag(CONTENT_TAGS.testimonials);
+        notifyIndexNow(indexNowPaths.testimonials());
         return { ok: true, message: "Testimonial updated", entityId: id, summary: `Updated testimonial from ${fields.client_name}` };
       }
       const order = display_order ?? (await nextDisplayOrder(supabase, "testimonials"));
       const { data, error } = await supabase.from("testimonials").insert({ ...fields, display_order: order }).select("id").single();
       assertNoDbError(error, "create testimonial");
       updateTag(CONTENT_TAGS.testimonials);
+      notifyIndexNow(indexNowPaths.testimonials());
       return { ok: true, message: "Testimonial added", entityId: data?.id, summary: `Added testimonial from ${fields.client_name}` };
     },
     { activity: { action: "website.testimonial_saved", entityType: "testimonial" } }
@@ -61,6 +64,7 @@ export async function setTestimonialStatus(testimonialId: string, status: "draft
       const { error } = await supabase.from("testimonials").update({ status: parsed.data.status }).eq("id", parsed.data.id);
       assertNoDbError(error, "update testimonial status");
       updateTag(CONTENT_TAGS.testimonials);
+      notifyIndexNow(indexNowPaths.testimonials());
       return {
         ok: true,
         message: parsed.data.status === "published" ? "Testimonial published" : "Testimonial unpublished",
@@ -79,6 +83,7 @@ export async function setTestimonialFeatured(testimonialId: string, featured: bo
     const { error } = await supabase.from("testimonials").update({ is_featured: parsed.data.featured }).eq("id", parsed.data.id);
     assertNoDbError(error, "update testimonial");
     updateTag(CONTENT_TAGS.testimonials);
+    notifyIndexNow(indexNowPaths.testimonials());
     return { ok: true, message: parsed.data.featured ? "Marked as featured" : "No longer featured" };
   });
 }
@@ -89,6 +94,7 @@ export async function moveTestimonial(testimonialId: string, direction: "up" | "
     if (!parsed.ok) return parsed;
     await moveRow(supabase, "testimonials", parsed.data.id, parsed.data.direction);
     updateTag(CONTENT_TAGS.testimonials);
+    notifyIndexNow(indexNowPaths.testimonials());
     return { ok: true };
   });
 }
@@ -101,6 +107,7 @@ export async function deleteTestimonial(testimonialId: string): Promise<ActionRe
       const { data, error } = await supabase.from("testimonials").delete().eq("id", parsed.data).select("client_name").maybeSingle();
       assertNoDbError(error, "delete testimonial");
       updateTag(CONTENT_TAGS.testimonials);
+      notifyIndexNow(indexNowPaths.testimonials());
       return { ok: true, message: "Testimonial deleted", entityId: parsed.data, summary: `Deleted testimonial from ${data?.client_name ?? "a client"}` };
     },
     { activity: { action: "website.testimonial_deleted", entityType: "testimonial" } }

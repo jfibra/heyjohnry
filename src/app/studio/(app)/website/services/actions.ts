@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { CONTENT_TAGS } from "@/lib/content/tags";
+import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { SERVICE_ICON_NAMES } from "@/components/studio/cms/services/icons";
 import {
   moveInOrder,
@@ -72,6 +73,7 @@ export async function saveService(_prev: FormState, formData: FormData): Promise
       }
 
       updateTag(CONTENT_TAGS.services);
+      notifyIndexNow(indexNowPaths.services());
       return {
         ok: true,
         message: id ? "Service saved" : "Service created",
@@ -98,6 +100,7 @@ export async function toggleServiceStatus(serviceId: string): Promise<ActionResu
       const { error: updateError } = await supabase.from("services").update({ status }).eq("id", parsed.data);
       assertNoDbError(updateError, "update service status");
       updateTag(CONTENT_TAGS.services);
+      notifyIndexNow(indexNowPaths.services());
       return {
         ok: true,
         message: status === "published" ? "Service published" : "Service hidden (draft)",
@@ -119,6 +122,7 @@ export async function toggleServiceFeatured(serviceId: string): Promise<ActionRe
     const { error: updateError } = await supabase.from("services").update({ is_featured: !current.is_featured }).eq("id", parsed.data);
     assertNoDbError(updateError, "update service");
     updateTag(CONTENT_TAGS.services);
+    notifyIndexNow(indexNowPaths.services());
     return { ok: true, message: current.is_featured ? "Removed from featured" : "Marked as featured" };
   });
 }
@@ -129,7 +133,10 @@ export async function moveService(serviceId: string, direction: "up" | "down"): 
     if (!parsed.ok) return parsed;
     const outcome = await moveInOrder(supabase, "services", parsed.data.id, parsed.data.direction);
     if (outcome === "missing") return { ok: false, error: "This service no longer exists." };
-    if (outcome === "moved") updateTag(CONTENT_TAGS.services);
+    if (outcome === "moved") {
+      updateTag(CONTENT_TAGS.services);
+      notifyIndexNow(indexNowPaths.services());
+    }
     return { ok: true };
   });
 }
@@ -143,6 +150,7 @@ export async function deleteService(serviceId: string): Promise<ActionResult> {
       assertNoDbError(error, "delete service");
       if (!data) return { ok: false, error: "This service no longer exists." };
       updateTag(CONTENT_TAGS.services);
+      notifyIndexNow(indexNowPaths.services());
       return { ok: true, message: "Service deleted", entityId: parsed.data, summary: `Deleted service “${data.title}”` };
     },
     { activity: { action: "service.deleted", entityType: "service" }, refresh: false }
