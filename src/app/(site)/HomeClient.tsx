@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
+import { clientLogo } from "@/data/clientLogos";
 import type { HomepageSettings } from "@/lib/studio/types";
 import type { HomeSectionKey } from "@/components/studio/cms/site/options";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
@@ -867,14 +868,37 @@ export default function HomeClient({
       <section className="bg-[#e40a2d] py-10 sm:py-12 border-y border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {content.client_platforms.map((brand) => (
-              <div
-                key={brand}
-                className="py-4 px-3 rounded-xl border border-white/25 bg-black/10 text-center font-display text-sm sm:text-base font-bold uppercase tracking-[0.12em] text-white hover:bg-white hover:text-[#0d0d0d] transition-colors"
-              >
-                {brand}
-              </div>
-            ))}
+            {content.client_platforms.map((brand) => {
+              const logo = clientLogo(brand);
+              return (
+                <div
+                  key={brand}
+                  className="h-28 sm:h-32 px-4 py-3 rounded-xl bg-white flex flex-col items-center justify-center gap-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] hover:-translate-y-1 transition-transform"
+                >
+                  {logo ? (
+                    <>
+                      <Image
+                        src={logo.src}
+                        alt={logo.alt}
+                        width={logo.width}
+                        height={logo.height}
+                        sizes="160px"
+                        className={`${logo.markOnly ? "h-14" : "h-full"} w-auto max-w-full object-contain ${logo.rounded ? "rounded-lg" : ""}`}
+                      />
+                      {logo.markOnly && (
+                        <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#0d0d0d]">
+                          {brand}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-center font-display text-sm sm:text-base font-bold uppercase tracking-[0.12em] text-[#0d0d0d]">
+                      {brand}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
