@@ -85,20 +85,15 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <div className="relative w-10 h-10 rounded-full bg-[#e40a2d] flex items-center justify-center shadow-[0_0_20px_rgba(228,10,45,0.4)] group-hover:scale-105 transition-transform">
-                <span className="font-display font-bold text-white text-base tracking-tight">
-                  HJ
-                </span>
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-display text-2xl font-bold uppercase tracking-wider text-white">
-                  HEY<span className="text-[#e40a2d]">JOHNRY</span>
-                </span>
-                <span className="text-[10px] uppercase tracking-[0.24em] text-[#878c8f] mt-0.5">
-                  Developer Studio
-                </span>
-              </div>
+            <Link href="/" className="flex items-center shrink-0 hover:opacity-90 transition-opacity">
+              <Image
+                src="/heyjohnry-logo.svg"
+                alt="HeyJohnry"
+                width={184}
+                height={40}
+                loading="eager"
+                className="h-9 sm:h-10 w-auto"
+              />
             </Link>
 
             {/* Desktop Center Nav (xl+) */}
@@ -260,14 +255,15 @@ export function Navbar() {
                 <Link
                   href="/"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="flex items-center gap-2.5"
+                  className="flex items-center"
                 >
-                  <span className="w-9 h-9 rounded-full bg-[#e40a2d] flex items-center justify-center font-display font-bold text-white text-sm">
-                    HJ
-                  </span>
-                  <span className="font-display text-xl font-bold uppercase tracking-wider text-white">
-                    HEY<span className="text-[#e40a2d]">JOHNRY</span>
-                  </span>
+                  <Image
+                    src="/heyjohnry-logo.svg"
+                    alt="HeyJohnry"
+                    width={184}
+                    height={40}
+                    className="h-8 w-auto"
+                  />
                 </Link>
 
                 <button

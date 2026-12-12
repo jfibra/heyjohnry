@@ -59,9 +59,15 @@ export function Footer() {
             <div className="flex-1 h-px bg-white/12" />
             <Link
               href="/"
-              className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wider text-white hover:opacity-90 transition-opacity"
+              className="shrink-0 hover:opacity-90 transition-opacity"
             >
-              Hey<span className="text-[#e40a2d]">Johnry</span>
+              <Image
+                src="/heyjohnry-logo.svg"
+                alt="HeyJohnry"
+                width={184}
+                height={40}
+                className="h-10 sm:h-12 w-auto"
+              />
             </Link>
             <div className="flex-1 h-px bg-white/12" />
           </div>
