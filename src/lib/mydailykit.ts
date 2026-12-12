@@ -8,8 +8,24 @@ import { getSeoOverride } from "@/lib/content/public";
 import { requireSeo, seoFor, seoKeywords } from "@/data/seoKeywords";
 import type { SeoPage } from "@/lib/studio/types";
 
-/** Google Search Console verification token for heyjohnry.com (public by design). */
+/**
+ * Google Search Console verification token for heyjohnry.com (public by
+ * design): do not remove, it keeps the existing Search Console property
+ * verified. A token in NEXT_PUBLIC_GSC_VERIFICATION is added next to it.
+ */
 const GOOGLE_SITE_VERIFICATION = "Y5MaqaVit6eeoBqKAg1xl7OlDGbh5Alio6rGLc5g3sM";
+
+/**
+ * Extra Search Console token from the environment (a new property or owner).
+ * Accepts the bare token or the whole <meta> tag Google shows; empty, unset
+ * or TODO values add nothing.
+ */
+function envGoogleVerification(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim();
+  if (!raw || raw.includes("TODO-JOHNRY")) return undefined;
+  const token = (/content=["']([^"']+)["']/i.exec(raw)?.[1] ?? raw).trim();
+  return /^[\w-]+$/.test(token) ? token : undefined;
+}
 
 /**
  * Bing Webmaster Tools verification: do not remove. Rendered on every page as
@@ -413,8 +429,13 @@ async function buildNextMetadataRaw(
         }
       : undefined;
 
-  // Google Search Console ownership token, used when MyDailyKit has none.
-  const googleVerification = seo.verification?.google || GOOGLE_SITE_VERIFICATION;
+  // Google Search Console tokens: the site's own, plus any from MyDailyKit or
+  // NEXT_PUBLIC_GSC_VERIFICATION, each rendered once.
+  const googleTokens = [
+    ...new Set([GOOGLE_SITE_VERIFICATION, seo.verification?.google, envGoogleVerification()].filter(
+      (t): t is string => Boolean(t),
+    )),
+  ];
   // The Bing token is always rendered; a different one from MyDailyKit is
   // added next to it rather than replacing it.
   const bingTokens = [
@@ -423,7 +444,7 @@ async function buildNextMetadataRaw(
     )),
   ];
   const verification: Metadata["verification"] = {
-    ...(googleVerification ? { google: googleVerification } : {}),
+    google: googleTokens.length === 1 ? googleTokens[0] : googleTokens,
     other: {
       "msvalidate.01": bingTokens.length === 1 ? bingTokens[0] : bingTokens,
     },
