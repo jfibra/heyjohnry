@@ -4,6 +4,9 @@ import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
 
+/** Google Search Console verification token for heyjohnry.com (public by design). */
+const GOOGLE_SITE_VERIFICATION = "Y5MaqaVit6eeoBqKAg1xl7OlDGbh5Alio6rGLc5g3sM";
+
 export interface MyDailyKitSeo {
   path: string;
   locale: string;
@@ -385,13 +388,15 @@ export async function buildNextMetadata(
         }
       : undefined;
 
+  // Google Search Console ownership token, used when MyDailyKit has none.
+  const googleVerification = seo.verification?.google || GOOGLE_SITE_VERIFICATION;
   const verification: Metadata["verification"] =
-    seo.verification?.google || seo.verification?.bing
+    googleVerification || seo.verification?.bing
       ? {
-          ...(seo.verification.google
-            ? { google: seo.verification.google }
+          ...(googleVerification
+            ? { google: googleVerification }
             : {}),
-          ...(seo.verification.bing
+          ...(seo.verification?.bing
             ? { other: { "msvalidate.01": seo.verification.bing } }
             : {}),
         }
