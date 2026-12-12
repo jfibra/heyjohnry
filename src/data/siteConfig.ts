@@ -62,7 +62,8 @@ export const siteConfig: SiteConfig = {
   },
   bookingUrl: "TODO-JOHNRY: paste your Calendly or Cal.com 15-minute call link",
   stats: [
-    { value: "5+", label: "Years Experience", sublabel: "Modern Web & Architecture" },
+    // Years since Johnry started building for the web (2019).
+    { value: `${Math.max(1, new Date().getFullYear() - 2019)}+`, label: "Years Experience", sublabel: "Modern Web & Architecture" },
     { value: "30+", label: "Projects Delivered", sublabel: "Startups & Enterprises" },
     { value: "99.9%", label: "Uptime & Speed", sublabel: "Performance Focused" },
     { value: "100%", label: "Dedicated Quality", sublabel: "Cebu, Philippines & Global" },

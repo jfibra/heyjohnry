@@ -4,6 +4,9 @@
  */
 import type { AboutSettings } from "../lib/studio/types";
 
+/** Years since Johnry started building for the web (2019). */
+const CAREER_YEARS = Math.max(1, new Date().getFullYear() - 2019);
+
 export const aboutContent: AboutSettings = {
   banner_subtitle:
     "Full-stack web architect, product builder, and creator of free web tools based in Cebu, Philippines.",
@@ -11,7 +14,7 @@ export const aboutContent: AboutSettings = {
   headline: "TURNING IDEAS INTO REAL DIGITAL PRODUCTS",
   biography: [
     "Based in Cebu, Philippines, I build high-performance web applications, specialized SaaS platforms, enterprise systems, and free browser utilities for creators.",
-    "Over the past 5+ years, I've engineered everything from multi-carrier discount shipping calculators handling 50K+ shipments to nationwide Philippine property portals and international summit platforms in Bangkok.",
+    `Over the past ${CAREER_YEARS}+ years, I've engineered everything from multi-carrier discount shipping calculators handling 50K+ shipments to nationwide Philippine property portals and international summit platforms in Bangkok.`,
   ],
   availability_label: "Open for Client Projects",
   profile_image: "/917464222_4828860537398447_3708970638015089192_n.avif.jpeg",

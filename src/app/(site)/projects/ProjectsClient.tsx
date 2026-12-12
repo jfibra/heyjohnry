@@ -15,6 +15,7 @@ import {
 } from "@/components/mystory/MotionPrimitives";
 import { Globe, Search, ArrowUpRight } from "lucide-react";
 import { isOptimizableImage } from "./image-src";
+import { TrustStrip } from "@/components/conversion/TrustStrip";
 
 /** Fields the projects grid needs (keeps the client payload small). */
 export type ProjectCardData = Pick<
@@ -211,6 +212,7 @@ export default function ProjectsClient({
             </div>
             <SplitPillButton label="Start a Project" href="/contact" size="lg" />
           </div>
+          <TrustStrip className="mt-6" />
         </Reveal>
       </div>
     </div>

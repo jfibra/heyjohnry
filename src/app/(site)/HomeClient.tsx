@@ -6,7 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { clientLogo } from "@/data/clientLogos";
-import { formatPostDate } from "@/lib/content/dates";
+import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import type { HomepageSettings } from "@/lib/studio/types";
 import type { HomeSectionKey } from "@/components/studio/cms/site/options";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
@@ -15,11 +15,14 @@ import {
   StaggerGroup,
   StaggerItem,
   CountUp,
-  AnimatedSkillBar,
 } from "@/components/mystory/MotionPrimitives";
 import { SplitPillButton, SectionTitle } from "@/components/mystory/MyStoryUI";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
+import { Engagements } from "@/components/conversion/Engagements";
+import { ProductionStack } from "@/components/conversion/ProductionStack";
+import { TestimonialsSection, type ShownTestimonial } from "@/components/conversion/Testimonials";
+import { TrustStrip } from "@/components/conversion/TrustStrip";
 import {
   Mail,
   Phone,
@@ -34,8 +37,6 @@ import {
   User,
   CheckCircle2,
   Loader2,
-  Quote,
-  Star,
 } from "lucide-react";
 
 export interface HomeProject {
@@ -47,6 +48,8 @@ export interface HomeProject {
   liveUrl: string;
   category: string;
   badge?: string;
+  /** "Live since 2024", "Ongoing", "Completed"… */
+  status: string;
   tags: string[];
 }
 
@@ -84,15 +87,7 @@ export interface HomeExperience {
   description: string;
 }
 
-export interface HomeTestimonial {
-  id: string;
-  clientName: string;
-  clientTitle: string | null;
-  company: string | null;
-  content: string;
-  avatarUrl: string | null;
-  rating: number | null;
-}
+export type HomeTestimonial = ShownTestimonial;
 
 export interface HomeClientProps {
   /** Homepage settings (Studio → Website → Homepage), already merged with the bundled defaults */
@@ -105,7 +100,6 @@ export interface HomeClientProps {
   tools: HomeTool[];
   toolCount: number;
   experiences: HomeExperience[];
-  skillBars: { name: string; percent: number }[];
   faqs: { q: string; a: string }[];
   testimonials: HomeTestimonial[];
 }
@@ -119,7 +113,6 @@ export default function HomeClient({
   tools,
   toolCount,
   experiences,
-  skillBars,
   faqs,
   testimonials,
 }: HomeClientProps) {
@@ -485,15 +478,15 @@ export default function HomeClient({
       )}
 
       {/* =================================================================== */}
-      {/* 4. SERVICES SECTION ("THE EASE-SERVICE PROCESS")                    */}
+      {/* 4. SERVICES SECTION ("HOW I WORK")                                  */}
       {/* =================================================================== */}
       {show("services") && (
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <SectionTitle
-              eyebrow="OUR SERVICES"
-              title="THE EASE-SERVICE PROCESS"
+              eyebrow="MY SERVICES"
+              title="HOW I WORK"
             />
             <SplitPillButton label="View All Services" href="/services" />
           </Reveal>
@@ -564,7 +557,7 @@ export default function HomeClient({
               </button>
               <div className="hidden sm:block ml-2">
                 <SplitPillButton
-                  label="View All Project"
+                  label="View All Projects"
                   href="/projects"
                   size="sm"
                 />
@@ -655,7 +648,7 @@ export default function HomeClient({
                             Status
                           </span>
                           <span className="text-white font-medium">
-                            {project.badge || "Live Production"}
+                            {project.status}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
@@ -686,6 +679,20 @@ export default function HomeClient({
         </div>
       </section>
       )}
+
+      {/* =================================================================== */}
+      {/* TESTIMONIALS (hidden until there is at least one real quote)        */}
+      {/* =================================================================== */}
+      {show("testimonials") && <TestimonialsSection items={testimonials} />}
+
+      {/* =================================================================== */}
+      {/* TYPICAL ENGAGEMENTS                                                 */}
+      {/* =================================================================== */}
+      <section className="relative py-20 sm:py-28 bg-[#111111] border-b border-white/8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Engagements />
+        </div>
+      </section>
 
       {/* =================================================================== */}
       {/* 6. FREE WEB TOOLS SPOTLIGHT                                         */}
@@ -740,13 +747,13 @@ export default function HomeClient({
       )}
 
       {/* =================================================================== */}
-      {/* 7. RESUME SECTION ("OUR RESUME")                                    */}
+      {/* 7. RESUME SECTION ("MY RESUME")                                     */}
       {/* =================================================================== */}
       {show("resume") && (
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Reveal className="mb-14">
-            <SectionTitle eyebrow="RESUME" title="OUR RESUME" align="center" />
+            <SectionTitle eyebrow="RESUME" title="MY RESUME" align="center" />
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
@@ -776,7 +783,7 @@ export default function HomeClient({
                       </span>
                     </div>
                     <div className="text-xs font-semibold text-[#b4b8bb] mb-2">
-                      {exp.organization} — {exp.location}
+                      {[exp.organization, exp.location].filter(Boolean).join(" — ")}
                     </div>
                     <p className="text-sm text-[#878c8f] leading-relaxed">
                       {exp.description}
@@ -821,29 +828,12 @@ export default function HomeClient({
       )}
 
       {/* =================================================================== */}
-      {/* 8. SKILLS SECTION ("OUR SKILLS")                                    */}
+      {/* 8. SHIPPED IN PRODUCTION (tools used on live projects)              */}
       {/* =================================================================== */}
-      {show("skills") && skillBars.length > 0 && (
+      {show("skills") && (
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal className="mb-14">
-            <SectionTitle eyebrow="SKILLS" title="OUR SKILLS" align="center" />
-          </Reveal>
-
-          <Reveal>
-            <div className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-10 lg:p-12">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
-                {skillBars.map((skill, idx) => (
-                  <AnimatedSkillBar
-                    key={skill.name}
-                    name={skill.name}
-                    percent={skill.percent}
-                    delay={idx * 0.05}
-                  />
-                ))}
-              </div>
-            </div>
-          </Reveal>
+          <ProductionStack />
         </div>
       </section>
       )}
@@ -889,88 +879,6 @@ export default function HomeClient({
           </div>
         </div>
       </section>
-      )}
-
-      {/* =================================================================== */}
-      {/* TESTIMONIALS (only when at least one is published in Studio)        */}
-      {/* =================================================================== */}
-      {show("testimonials") && testimonials.length > 0 && (
-        <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Reveal className="mb-14">
-              <SectionTitle
-                eyebrow="TESTIMONIALS"
-                title="WHAT CLIENTS SAY"
-                align="center"
-              />
-            </Reveal>
-
-            <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {testimonials.map((item) => (
-                <StaggerItem key={item.id}>
-                  <figure className="mystory-card p-7 h-full flex flex-col justify-between gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <Quote className="w-8 h-8 text-[#e40a2d]" aria-hidden="true" />
-                        {item.rating ? (
-                          <div
-                            className="flex items-center gap-0.5"
-                            role="img"
-                            aria-label={`Rated ${item.rating} out of 5`}
-                          >
-                            {[1, 2, 3, 4, 5].map((n) => (
-                              <Star
-                                key={n}
-                                aria-hidden="true"
-                                className={`w-4 h-4 ${
-                                  n <= (item.rating ?? 0)
-                                    ? "text-[#e40a2d] fill-[#e40a2d]"
-                                    : "text-white/20"
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                      <blockquote className="text-sm sm:text-base text-[#b4b8bb] leading-relaxed whitespace-pre-line">
-                        &ldquo;{item.content}&rdquo;
-                      </blockquote>
-                    </div>
-                    <figcaption className="flex items-center gap-3 pt-4 border-t border-white/8">
-                      {item.avatarUrl ? (
-                        <Image
-                          src={item.avatarUrl}
-                          alt=""
-                          aria-hidden="true"
-                          width={44}
-                          height={44}
-                          className="w-11 h-11 rounded-full object-cover border border-white/10"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="w-11 h-11 rounded-full bg-[#191919] border border-white/10 text-[#e40a2d] font-display font-bold flex items-center justify-center shrink-0"
-                        >
-                          {item.clientName.trim().charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <div className="min-w-0">
-                        <div className="font-display text-sm font-bold uppercase tracking-wider text-white truncate">
-                          {item.clientName}
-                        </div>
-                        {(item.clientTitle || item.company) && (
-                          <div className="text-xs text-[#878c8f] truncate">
-                            {[item.clientTitle, item.company].filter(Boolean).join(" · ")}
-                          </div>
-                        )}
-                      </div>
-                    </figcaption>
-                  </figure>
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          </div>
-        </section>
       )}
 
       {/* =================================================================== */}
@@ -1045,7 +953,7 @@ export default function HomeClient({
       )}
 
       {/* =================================================================== */}
-      {/* 11. BLOG / INSIGHTS ("CHECK OUT MY ARTICLES")                       */}
+      {/* 11. LATEST FROM THE BLOG (hidden when the newest post is stale)    */}
       {/* =================================================================== */}
       {show("blog") && posts.length > 0 && (
       <section className="relative py-20 sm:py-28 bg-[#0d0d0d] border-b border-white/8">
@@ -1053,7 +961,7 @@ export default function HomeClient({
           <Reveal className="mb-14">
             <SectionTitle
               eyebrow="BLOG & INSIGHTS"
-              title="CHECK OUT MY ARTICLES"
+              title="LATEST FROM THE BLOG"
               align="center"
             />
           </Reveal>
@@ -1087,8 +995,13 @@ export default function HomeClient({
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#878c8f] mb-3 pb-3 border-b border-white/8">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
-                        {formatPostDate(post.publishedAt)}
+                        <time dateTime={isoDate(post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>
                       </span>
+                      {wasUpdated(post.publishedAt, post.updatedAt) && (
+                        <span>
+                          Updated <time dateTime={isoDate(post.updatedAt)}>{formatPostDate(post.updatedAt)}</time>
+                        </span>
+                      )}
                       <span className="flex items-center gap-1">
                         <User className="w-3.5 h-3.5 text-[#e40a2d]" />
                         {post.author}
@@ -1190,7 +1103,7 @@ export default function HomeClient({
                 </span>
                 <div>
                   <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
-                    OUR LOCATION
+                    BASED IN
                   </div>
                   <div className="font-display text-xl font-bold text-white">
                     {siteConfig.location}
@@ -1305,6 +1218,7 @@ export default function HomeClient({
                       )}
                       <BookCallButton size="lg" />
                     </div>
+                    <TrustStrip align="left" className="pt-1" />
                   </form>
                 )}
               </div>

@@ -16,6 +16,8 @@ import { buildNextMetadata } from "@/lib/mydailykit";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { getPublishedServices, type PublicService } from "@/lib/content/public";
 import { ServiceIcon } from "@/components/studio/cms/services/icons";
+import { Engagements } from "@/components/conversion/Engagements";
+import { TrustStrip } from "@/components/conversion/TrustStrip";
 
 export async function generateMetadata() {
   return buildNextMetadata("/services", {
@@ -89,8 +91,8 @@ export default async function ServicesPage() {
         <div>
           <Reveal className="mb-16">
             <SectionTitle
-              eyebrow="CAPABILITIES"
-              title="THE EASE-SERVICE PROCESS"
+              eyebrow="MY SERVICES"
+              title="HOW I WORK"
             />
           </Reveal>
 
@@ -164,6 +166,9 @@ export default async function ServicesPage() {
           </StaggerGroup>
         </div>
 
+        {/* Typical engagements: packages that open /contact with the type preselected */}
+        <Engagements />
+
         {/* Working Process */}
         <div>
           <Reveal className="mb-12">
@@ -214,6 +219,7 @@ export default async function ServicesPage() {
               size="lg"
             />
           </div>
+          <TrustStrip className="mt-6" />
         </Reveal>
       </div>
     </div>

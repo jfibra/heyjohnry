@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_POST_COVER, getPublishedPosts } from "@/lib/content/public";
-import { formatPostDate, isoDate } from "@/lib/content/dates";
+import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import { PageBanner, SectionTitle } from "@/components/mystory/MyStoryUI";
 import {
   Reveal,
@@ -84,6 +84,11 @@ export default async function NewsPage() {
                           <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
                           <time dateTime={isoDate(post.publishedAtIso ?? post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>
                         </span>
+                        {wasUpdated(post.publishedAt, post.updatedAt) && (
+                          <span>
+                            Updated <time dateTime={isoDate(post.updatedAt)}>{formatPostDate(post.updatedAt)}</time>
+                          </span>
+                        )}
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#e40a2d]" />
                           {post.readingTime}

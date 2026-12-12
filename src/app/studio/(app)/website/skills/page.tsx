@@ -211,7 +211,7 @@ export default async function SkillsPage({ searchParams }: StudioPageProps) {
     <>
       <PageHeader
         title="Skills & experience"
-        description="Skill groups for the About page, the homepage skill bars and the career timeline."
+        description="The career timeline shown on the About page and homepage. Skill groups are kept here for reference; the public site now shows the “Shipped in production” grid from src/data/productionStack.ts."
         breadcrumbs={[{ label: "Website" }, { label: "Skills & experience" }]}
         actions={
           <>

@@ -30,7 +30,7 @@ export const experiences: ExperienceItem[] = [
   {
     id: "fullstack-dev",
     role: "Full-Stack Web Developer",
-    organization: "Digital Product Studio",
+    organization: "TODO-JOHNRY: employer name, or a plain description such as \"Digital agency (client work)\"",
     period: "2021 — 2023",
     location: "Hybrid",
     description:
@@ -46,7 +46,7 @@ export const experiences: ExperienceItem[] = [
   {
     id: "frontend-dev",
     role: "Frontend Engineer",
-    organization: "Web Innovation Lab",
+    organization: "TODO-JOHNRY: employer name, or a plain description of the company type",
     period: "2019 — 2021",
     location: "On-site",
     description:

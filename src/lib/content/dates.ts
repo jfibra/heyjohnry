@@ -25,3 +25,13 @@ export function wasUpdated(publishedAt: string | undefined | null, updatedAt: st
   if (!published || !updated || published === updated) return false;
   return (toDate(updatedAt)?.getTime() ?? 0) > (toDate(publishedAt)?.getTime() ?? 0);
 }
+
+/** The homepage "Latest from the blog" strip hides once the newest post is older than this. */
+export const FRESH_POST_DAYS = 120;
+
+/** True when the newest of these publish dates is at most FRESH_POST_DAYS old. */
+export function hasFreshPost(publishedDates: (string | undefined | null)[], now: Date = new Date()): boolean {
+  const newest = Math.max(...publishedDates.map((value) => toDate(value)?.getTime() ?? 0), 0);
+  if (!newest) return false;
+  return now.getTime() - newest <= FRESH_POST_DAYS * 24 * 60 * 60 * 1000;
+}

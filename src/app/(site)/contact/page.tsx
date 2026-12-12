@@ -11,6 +11,7 @@ import {
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
+import { TrustStrip } from "@/components/conversion/TrustStrip";
 import {
   Mail,
   Phone,
@@ -164,7 +165,7 @@ export default function ContactPage() {
               </span>
               <div>
                 <div className="font-display text-xs uppercase tracking-[0.18em] text-[#e40a2d] mb-1">
-                  OUR LOCATION
+                  BASED IN
                 </div>
                 <div className="font-display text-xl font-bold text-white">
                   {siteConfig.location}
@@ -427,6 +428,7 @@ export default function ContactPage() {
                     )}
                     <BookCallButton size="lg" />
                   </div>
+                  <TrustStrip align="left" />
                 </form>
               )}
             </div>

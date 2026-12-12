@@ -5,7 +5,6 @@ import { aboutContent } from "@/data/about";
 import {
   getPublicExperiences,
   getPublicSettings,
-  getPublicSkills,
   safePublicImage,
 } from "@/lib/content/public";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
@@ -18,8 +17,8 @@ import {
   Reveal,
   StaggerGroup,
   StaggerItem,
-  AnimatedSkillBar,
 } from "@/components/mystory/MotionPrimitives";
+import { ProductionStack } from "@/components/conversion/ProductionStack";
 import { MapPin } from "lucide-react";
 import { ContentIcon } from "../content-icons";
 
@@ -35,12 +34,6 @@ export async function generateMetadata() {
     },
   });
 }
-
-const levelToPercent = (level: string): number => {
-  if (level === "Advanced") return 95;
-  if (level === "Specialized") return 92;
-  return 86;
-};
 
 /**
  * Renders a biography paragraph as plain text. `**words**` are highlighted;
@@ -77,9 +70,8 @@ const text = (value: unknown, fallback: string): string =>
   typeof value === "string" && value.trim() ? value : fallback;
 
 export default async function AboutPage() {
-  const [settings, skills, experiences] = await Promise.all([
+  const [settings, experiences] = await Promise.all([
     getPublicSettings("about"),
-    getPublicSkills(),
     getPublicExperiences(),
   ]);
   const d = aboutContent;
@@ -91,7 +83,6 @@ export default async function AboutPage() {
   const principles = (Array.isArray(settings.principles) ? settings.principles : []).filter(
     (p) => p && typeof p.title === "string" && p.title.trim()
   );
-  const skillGroups = skills.groups;
 
   return (
     <div className="bg-[#0d0d0d] min-h-screen overflow-hidden">
@@ -215,47 +206,8 @@ export default async function AboutPage() {
           </StaggerGroup>
         </div>
 
-        {/* Technical Arsenal */}
-        <div>
-          <Reveal className="mb-12">
-            <SectionTitle
-              eyebrow="TECHNICAL ARSENAL"
-              title="SKILLS & ARCHITECTURE"
-              align="center"
-            />
-          </Reveal>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {skillGroups.map((group) => (
-              <Reveal key={group.category}>
-                <div className="mystory-card p-7 space-y-6 h-full">
-                  <div>
-                    <div className="font-display text-xs uppercase tracking-[0.2em] text-[#e40a2d] mb-1">
-                      SPECIALTY
-                    </div>
-                    <h3 className="font-display text-2xl font-bold uppercase text-white">
-                      {group.category}
-                    </h3>
-                    <p className="text-xs text-[#878c8f] mt-1">
-                      {group.description}
-                    </p>
-                  </div>
-
-                  <div className="space-y-4">
-                    {group.skills.map((s, idx) => (
-                      <AnimatedSkillBar
-                        key={s.name}
-                        name={s.name}
-                        percent={s.percent ?? levelToPercent(s.level)}
-                        delay={idx * 0.04}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+        {/* Shipped in production (replaces the old skill % bars) */}
+        <ProductionStack />
 
         {/* Career Journey (MyStory Resume Spine Style) */}
         <div>
@@ -284,7 +236,7 @@ export default async function AboutPage() {
                         {item.role}
                       </h3>
                       <div className="text-xs font-semibold text-[#e40a2d]">
-                        {item.organization} — {item.location}
+                        {[item.organization, item.location].filter(Boolean).join(" — ")}
                       </div>
                     </div>
                     <span className="font-display text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#191919] border border-white/10 text-white self-start">

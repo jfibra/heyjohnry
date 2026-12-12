@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { normalizeYears } from "@/lib/content/years";
 import { siteConfig } from "@/data/siteConfig";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
@@ -263,7 +264,12 @@ function createFallbackSeo(
   };
 }
 
-export async function resolveSeo(
+/** SEO for a path, with "N+ years" copy updated to the current figure. */
+export async function resolveSeo(...args: Parameters<typeof resolveSeoRaw>): Promise<MyDailyKitSeo> {
+  return normalizeYears(await resolveSeoRaw(...args));
+}
+
+async function resolveSeoRaw(
   path: string,
   options?: {
     locale?: string;
@@ -333,7 +339,11 @@ async function loadSeoOverride(path: string): Promise<SeoPage | null> {
   }
 }
 
-export async function buildNextMetadata(
+export async function buildNextMetadata(...args: Parameters<typeof buildNextMetadataRaw>): Promise<Metadata> {
+  return normalizeYears(await buildNextMetadataRaw(...args));
+}
+
+async function buildNextMetadataRaw(
   path: string,
   options?: {
     locale?: string;

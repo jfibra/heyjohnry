@@ -1,4 +1,6 @@
 import { getPublishedProjects } from "@/lib/content/public";
+import { getShownTestimonials } from "@/lib/content/testimonials";
+import { TestimonialsSection } from "@/components/conversion/Testimonials";
 import { projectCategories } from "@/data/projects";
 import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
 
@@ -8,7 +10,7 @@ import ProjectsClient, { type ProjectCardData } from "./ProjectsClient";
  * unavailable getPublishedProjects() serves the bundled src/data projects.
  */
 export default async function ProjectsPage() {
-  const projects = await getPublishedProjects();
+  const [projects, testimonials] = await Promise.all([getPublishedProjects(), getShownTestimonials()]);
 
   // Known categories keep their original order; new ones from the CMS follow.
   const used = new Set(projects.map((p) => p.category));
@@ -28,5 +30,10 @@ export default async function ProjectsPage() {
     badge: p.badge,
   }));
 
-  return <ProjectsClient projects={cards} categories={categories} />;
+  return (
+    <>
+      <ProjectsClient projects={cards} categories={categories} />
+      <TestimonialsSection items={testimonials} className="border-t" />
+    </>
+  );
 }

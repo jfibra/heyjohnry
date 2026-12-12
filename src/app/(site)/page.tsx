@@ -3,21 +3,21 @@ import HomeClient, {
   type HomeExperience,
   type HomePost,
   type HomeProject,
-  type HomeTestimonial,
   type HomeTool,
 } from "./HomeClient";
 import {
   getPublicExperiences,
   getPublicSettings,
-  getPublicSkills,
   getPublishedFaqs,
   getPublishedPosts,
   getPublishedProjects,
-  getPublishedTestimonials,
   getPublishedTools,
   safePublicImage as safeImage,
 } from "@/lib/content/public";
 import { homepageContent } from "@/data/homepage";
+import { byPriority, visibleCaseStudy } from "@/lib/content/case-studies";
+import { getShownTestimonials } from "@/lib/content/testimonials";
+import { hasFreshPost } from "@/lib/content/dates";
 import { ContentIcon } from "./content-icons";
 import type { HomepageSettings } from "@/lib/studio/types";
 import {
@@ -120,7 +120,6 @@ export default async function HomePage() {
     projects,
     posts,
     tools,
-    skills,
     faqs,
     experiences,
     testimonials,
@@ -129,10 +128,9 @@ export default async function HomePage() {
     getPublishedProjects(),
     getPublishedPosts(),
     getPublishedTools(),
-    getPublicSkills(),
     getPublishedFaqs("homepage"),
     getPublicExperiences(),
-    getPublishedTestimonials(),
+    getShownTestimonials(),
   ]);
 
   const content = resolveContent(stored);
@@ -144,12 +142,12 @@ export default async function HomePage() {
   );
 
   // Carousel: the slugs picked in Studio (in that order), otherwise every
-  // published project in portfolio order.
+  // published project by case-study priority (src/data/caseStudies.ts).
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
   const picked = content.featured_project_slugs
     .map((slug) => bySlug.get(slug))
     .filter((p): p is (typeof projects)[number] => Boolean(p));
-  const carousel: HomeProject[] = (picked.length > 0 ? picked : projects).map(
+  const carousel: HomeProject[] = (picked.length > 0 ? picked : byPriority(projects)).map(
     (p) => ({
       id: p.id,
       slug: p.slug,
@@ -159,6 +157,7 @@ export default async function HomePage() {
       liveUrl: p.liveUrl,
       category: p.category,
       badge: p.badge,
+      status: visibleCaseStudy(p.slug, p.liveUrl).status,
       tags: p.tags,
     })
   );
@@ -179,7 +178,9 @@ export default async function HomePage() {
       href: t.url || `/tools/${t.slug}`,
     }));
 
-  const latestPosts: HomePost[] = posts.slice(0, 3).map((p) => ({
+  // "Latest from the blog" hides itself once the newest post is over 120 days old.
+  const freshPosts = hasFreshPost(posts.map((p) => p.publishedAt)) ? posts : [];
+  const latestPosts: HomePost[] = freshPosts.slice(0, 3).map((p) => ({
     id: p.id,
     slug: p.slug,
     title: p.title,
@@ -202,15 +203,6 @@ export default async function HomePage() {
     description: e.description,
   }));
 
-  const quotes: HomeTestimonial[] = testimonials.map((t) => ({
-    id: t.id,
-    clientName: t.clientName,
-    clientTitle: t.clientTitle,
-    company: t.company,
-    content: t.content,
-    avatarUrl: safeImage(t.avatarUrl, null),
-    rating: t.rating,
-  }));
 
   const props: HomeClientProps = {
     content,
@@ -223,9 +215,8 @@ export default async function HomePage() {
     tools: spotlight,
     toolCount: tools.length,
     experiences: timeline,
-    skillBars: skills.bars,
     faqs,
-    testimonials: quotes,
+    testimonials,
   };
 
   return <HomeClient {...props} />;

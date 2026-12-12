@@ -13,11 +13,11 @@ export const HOME_SECTIONS = [
   { key: "portfolio", label: "Featured portfolio" },
   { key: "tools", label: "Developer tools spotlight" },
   { key: "resume", label: "Resume (experience & highlights)" },
-  { key: "skills", label: "Skill bars" },
+  { key: "skills", label: "Shipped in production (tool grid)" },
   { key: "clients", label: "Client / platform band" },
-  { key: "testimonials", label: "Testimonials (only when one is published)" },
+  { key: "testimonials", label: "Testimonials (only when there is a real one)" },
   { key: "faq", label: "FAQ" },
-  { key: "blog", label: "Latest articles" },
+  { key: "blog", label: "Latest from the blog (hides after 120 days without a new post)" },
   { key: "contact", label: "Contact form" },
 ] as const;
 

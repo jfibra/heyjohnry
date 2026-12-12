@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublishedProjects } from "@/lib/content/public";
+import { getPublishedProjects, safePublicImage } from "@/lib/content/public";
+import { visibleCaseStudy } from "@/lib/content/case-studies";
 import { Markdown } from "@/components/content/Markdown";
 import { PageBanner, SplitPillButton } from "@/components/mystory/MyStoryUI";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
@@ -11,8 +12,10 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Layers,
+  Quote,
 } from "lucide-react";
 import { isOptimizableImage } from "../image-src";
 import { withContentSeo } from "../seo";
@@ -92,6 +95,12 @@ export default async function ProjectCaseStudyPage({
 
   const showcaseImage = project.image || `/images/projects/${project.slug}.jpg`;
 
+  // Status, results, before/after, quote and timeline from src/data/caseStudies.ts;
+  // anything still marked TODO-JOHNRY is left out.
+  const caseStudy = visibleCaseStudy(project.slug, project.liveUrl);
+  const beforeImage = caseStudy.beforeAfter ? safePublicImage(caseStudy.beforeAfter.before, null) : null;
+  const afterImage = caseStudy.beforeAfter ? safePublicImage(caseStudy.beforeAfter.after, null) : null;
+
   const domainName = project.liveUrl
     ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
     : `${project.slug}.com`;
@@ -151,19 +160,17 @@ export default async function ProjectCaseStudyPage({
                     Role in Project
                   </div>
                   <div className="text-white font-semibold">
-                    Lead Full-Stack Engineer
+                    {caseStudy.timeline?.role ?? "Lead Full-Stack Engineer"}
                   </div>
                 </div>
-                {project.badge && (
-                  <div>
-                    <div className="text-xs uppercase font-display tracking-wider text-[#878c8f]">
-                      Status
-                    </div>
-                    <div className="text-[#e40a2d] font-semibold">
-                      {project.badge}
-                    </div>
+                <div>
+                  <div className="text-xs uppercase font-display tracking-wider text-[#878c8f]">
+                    Status
                   </div>
-                )}
+                  <div className="text-[#e40a2d] font-semibold">
+                    {caseStudy.status}
+                  </div>
+                </div>
               </div>
 
               {project.liveUrl && (
@@ -219,7 +226,7 @@ export default async function ProjectCaseStudyPage({
                 unoptimized={!isOptimizableImage(showcaseImage)}
                 alt={`${project.title} Showcase`}
                 fill
-                priority
+                preload
                 quality={95}
                 className="object-cover object-top"
                 sizes="(max-width: 1200px) 100vw, 1200px"
@@ -227,6 +234,30 @@ export default async function ProjectCaseStudyPage({
             </div>
           </div>
         </Reveal>
+
+        {caseStudy.results.length > 0 && (
+          <Reveal>
+            <section aria-labelledby="results-heading" className="space-y-5">
+              <h3 id="results-heading" className="font-display text-2xl font-bold uppercase text-white">
+                Results
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {caseStudy.results.map((result) => (
+                  <div
+                    key={result.label}
+                    className="rounded-[20px] bg-[#141414] border border-white/10 p-6 space-y-1.5"
+                  >
+                    <div className="font-display text-4xl font-bold text-[#e40a2d]">{result.value}</div>
+                    <div className="font-display text-sm font-semibold uppercase tracking-wider text-white">
+                      {result.label}
+                    </div>
+                    {result.detail && <p className="text-xs text-[#878c8f] leading-relaxed">{result.detail}</p>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </Reveal>
+        )}
 
         {/* Challenges, Solutions & Crimson Checkmark Highlights */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -256,6 +287,45 @@ export default async function ProjectCaseStudyPage({
           )}
         </div>
 
+        {beforeImage && afterImage && (
+          <Reveal>
+            <section aria-labelledby="before-after-heading" className="space-y-5">
+              <h3 id="before-after-heading" className="font-display text-2xl font-bold uppercase text-white">
+                Before &amp; After
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {[
+                  { label: "Before", src: beforeImage },
+                  { label: "After", src: afterImage },
+                ].map((shot) => (
+                  <figure
+                    key={shot.label}
+                    className="rounded-[20px] overflow-hidden border border-white/10 bg-[#141414]"
+                  >
+                    <div className="relative aspect-[16/10] w-full">
+                      <Image
+                        src={shot.src}
+                        unoptimized={!isOptimizableImage(shot.src)}
+                        alt={`${project.title}, ${shot.label.toLowerCase()} the project`}
+                        fill
+                        quality={90}
+                        className="object-cover object-top"
+                        sizes="(max-width: 768px) 100vw, 560px"
+                      />
+                    </div>
+                    <figcaption className="px-5 py-3 font-display text-xs font-semibold uppercase tracking-[0.18em] text-[#e40a2d] border-t border-white/8">
+                      {shot.label}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+              {caseStudy.beforeAfter?.caption && (
+                <p className="text-sm text-[#878c8f]">{caseStudy.beforeAfter.caption}</p>
+              )}
+            </section>
+          </Reveal>
+        )}
+
         {project.caseStudy && project.caseStudy.trim() && (
           <Reveal>
             <div className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-10 space-y-5">
@@ -265,6 +335,55 @@ export default async function ProjectCaseStudyPage({
               <Markdown content={project.caseStudy} variant="site" />
             </div>
           </Reveal>
+        )}
+
+        {(caseStudy.timeline || caseStudy.quote) && (
+          <div className={`grid grid-cols-1 gap-6 ${caseStudy.timeline && caseStudy.quote ? "md:grid-cols-2" : ""}`}>
+            {caseStudy.timeline && (
+              <Reveal direction="right">
+                <section className="mystory-bracket-left p-7 space-y-4 h-full" aria-labelledby="timeline-heading">
+                  <h3 id="timeline-heading" className="font-display text-xl font-bold uppercase text-white">
+                    Timeline &amp; My Role
+                  </h3>
+                  {caseStudy.timeline.duration && (
+                    <div className="flex items-center gap-2 text-sm text-[#b4b8bb]">
+                      <Clock className="w-4 h-4 text-[#e40a2d]" aria-hidden="true" />
+                      <span>{caseStudy.timeline.duration}</span>
+                    </div>
+                  )}
+                  {caseStudy.timeline.role && (
+                    <p className="text-sm text-white font-semibold">{caseStudy.timeline.role}</p>
+                  )}
+                  {caseStudy.timeline.responsibilities.length > 0 && (
+                    <ul className="space-y-2">
+                      {caseStudy.timeline.responsibilities.map((item) => (
+                        <li key={item} className="flex items-start gap-2.5 text-sm text-[#b4b8bb]">
+                          <CheckCircle2 className="w-4 h-4 text-[#e40a2d] shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </Reveal>
+            )}
+            {caseStudy.quote && (
+              <Reveal direction="left">
+                <figure className="mystory-card p-7 h-full flex flex-col justify-between gap-5">
+                  <Quote className="w-8 h-8 text-[#e40a2d]" aria-hidden="true" />
+                  <blockquote className="text-base text-[#b4b8bb] leading-relaxed">
+                    &ldquo;{caseStudy.quote.text}&rdquo;
+                  </blockquote>
+                  <figcaption className="pt-4 border-t border-white/8">
+                    <div className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                      {caseStudy.quote.name}
+                    </div>
+                    {caseStudy.quote.role && <div className="text-xs text-[#878c8f]">{caseStudy.quote.role}</div>}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            )}
+          </div>
         )}
 
         {project.gallery.length > 0 && (

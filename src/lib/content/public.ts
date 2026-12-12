@@ -14,6 +14,8 @@ import { homepageFaqs } from "@/data/faqs";
 import { homepageSkillBars } from "@/data/homepage";
 import { localDateString } from "@/lib/studio/date-range";
 import { readingMinutes, wordCount } from "./reading";
+import { normalizeYears, withCurrentYears } from "./years";
+import { isTodo, TODO_MARKER } from "@/lib/todo";
 import type {
   BlogPost,
   DeveloperTool,
@@ -111,9 +113,9 @@ export async function getPublicSettings<K extends SettingsKey>(key: K): Promise<
     [CONTENT_TAGS.settings],
     async () => {
       const row = check(await client().from("site_settings").select("value").eq("key", key).maybeSingle()) as { value: unknown } | null;
-      return withDefaults(key, row?.value);
+      return normalizeYears(withDefaults(key, row?.value));
     },
-    () => SETTINGS_DEFAULTS[key]
+    () => normalizeYears(SETTINGS_DEFAULTS[key])
   );
 }
 
@@ -176,7 +178,11 @@ export async function getPublishedProjects(): Promise<PublicProject[]> {
           .order("display_order", { ascending: true })
           .order("created_at", { ascending: true })
       ) as (PortfolioProject & { project_images: ProjectImage[] })[];
-      return rows.map(mapProject);
+      // A project still holding TODO-JOHNRY placeholders is never public,
+      // even if it is published by mistake.
+      return rows
+        .filter((row) => ![row.title, row.tagline, row.description].some((v) => typeof v === "string" && v.includes(TODO_MARKER)))
+        .map(mapProject);
     },
     staticProjectList
   );
@@ -398,9 +404,9 @@ export async function getPublishedFaqs(placement = "homepage"): Promise<{ q: str
       const rows = check(
         await client().from("faqs").select("*").eq("status", "published").eq("placement", placement).order("display_order")
       ) as Faq[];
-      return rows.map((f) => ({ q: f.question, a: f.answer }));
+      return rows.map((f) => ({ q: withCurrentYears(f.question), a: withCurrentYears(f.answer) }));
     },
-    () => (placement === "homepage" ? homepageFaqs : [])
+    () => (placement === "homepage" ? normalizeYears(homepageFaqs) : [])
   );
 }
 
@@ -491,6 +497,17 @@ export async function getPublicSkills(): Promise<PublicSkills> {
   );
 }
 
+/**
+ * Employer names that were placeholders in the first import; like TODO-JOHNRY
+ * values they are hidden until a real employer (or company type) is entered.
+ */
+const PLACEHOLDER_EMPLOYERS = new Set(["digital product studio", "web innovation lab"]);
+
+function publicOrganization(value: string | null | undefined): string {
+  const org = value?.trim() ?? "";
+  return isTodo(org) || PLACEHOLDER_EMPLOYERS.has(org.toLowerCase()) ? "" : org;
+}
+
 export async function getPublicExperiences(): Promise<ExperienceItem[]> {
   return cached(
     ["experiences"],
@@ -502,10 +519,10 @@ export async function getPublicExperiences(): Promise<ExperienceItem[]> {
       return rows.map((e) => ({
         id: e.legacy_id || e.id,
         role: e.role,
-        organization: e.organization,
+        organization: publicOrganization(e.organization),
         period: e.period,
         location: e.location ?? "",
-        description: e.description ?? "",
+        description: withCurrentYears(e.description ?? ""),
         achievements: e.achievements ?? [],
         skills: e.skills ?? [],
         type: (["Full-time", "Contract / Freelance", "Open Source"].includes(e.employment_type)
@@ -513,7 +530,7 @@ export async function getPublicExperiences(): Promise<ExperienceItem[]> {
           : "Full-time") as ExperienceItem["type"],
       }));
     },
-    () => staticExperiences
+    () => staticExperiences.map((e) => ({ ...e, organization: publicOrganization(e.organization) }))
   );
 }
 

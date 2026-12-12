@@ -4,6 +4,9 @@
  */
 import type { HomepageSettings } from "../lib/studio/types";
 
+/** Years since Johnry started building for the web (2019). */
+const CAREER_YEARS = Math.max(1, new Date().getFullYear() - 2019);
+
 export const homepageContent: HomepageSettings = {
   hero_badge: "MY DIGITAL SPACE",
   hero_title: "JOHNRY FIBRA",
@@ -30,20 +33,20 @@ export const homepageContent: HomepageSettings = {
   about_description:
     "Based in Cebu, Philippines, I partner with founders, startups, and enterprises to craft fast, resilient, and SEO-driven web applications from concept to production.",
   about_body:
-    "Over the past 5+ years, I've engineered multi-carrier shipping platforms, nationwide Philippine real estate portals, international summit experiences in Bangkok, financial SaaS apps, and a suite of 10 free developer tools.",
+    `Over the past ${CAREER_YEARS}+ years, I've engineered multi-carrier shipping platforms, nationwide Philippine real estate portals, international summit experiences in Bangkok, financial SaaS apps, and a suite of 10 free developer tools.`,
   personal_info: [
     { label: "Name", value: "Johnry Fibra" },
     { label: "Location", value: "Cebu, Philippines" },
     { label: "Email", value: "build@heyjohnry.com" },
     { label: "Phone", value: "+63 919 310 3370" },
-    { label: "Experience", value: "5+ Years Full-Stack" },
+    { label: "Experience", value: `${CAREER_YEARS}+ Years Full-Stack` },
     { label: "Freelance", value: "Available for Hire" },
     { label: "Languages", value: "English, Filipino, Cebuano" },
     { label: "Core Stack", value: "Next.js, React, PostgreSQL" },
   ],
   stats: [
     { value: 30, suffix: "+", label: "Projects Completed" },
-    { value: 5, suffix: "+", label: "Years Experience" },
+    { value: CAREER_YEARS, suffix: "+", label: "Years Experience" },
     { value: 10, suffix: "", label: "Free Web Tools" },
   ],
   service_highlights: [
