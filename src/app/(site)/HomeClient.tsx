@@ -319,12 +319,16 @@ export default function HomeClient({
                 />
               </motion.div>
 
+              {/* Desktop only: on phones this line pushed the portrait (the LCP
+                  image) below the fold, so the late-fading intro paragraph
+                  became the LCP element. Phones see it by the other CTAs. */}
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
+                className="hidden lg:block"
               >
-                <RecommendedByLine className="lg:text-right" />
+                <RecommendedByLine align="right" />
               </motion.div>
             </div>
 
