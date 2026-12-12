@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarClock, FileText, Send, Wrench } from "lucide-react";
 import { CONTACT, SOCIAL_LINKS } from "@/config/social";
 import { siteConfig } from "@/data/siteConfig";
-import { bookingUrl } from "@/lib/booking";
+import { BOOK_CALL_LABEL, bookingUrl } from "@/lib/booking";
 import { getPublishedPosts } from "@/lib/content/public";
 import { SocialIcon } from "@/components/social/SocialIcons";
 
@@ -12,7 +12,7 @@ import { SocialIcon } from "@/components/social/SocialIcons";
  * Bio-link page for Instagram / TikTok profiles: big tappable buttons for the
  * main actions, then every social profile. Every button sends an analytics
  * event (data-track): conversions keep their usual names (hire_me_click,
- * whatsapp_click, email_click, social_click); the rest are links_click. Not indexed (it duplicates the
+ * book_call, whatsapp_click, email_click, social_click); the rest are links_click. Not indexed (it duplicates the
  * site's navigation), but links are followed.
  */
 export const metadata: Metadata = {
@@ -66,9 +66,9 @@ export default async function LinksPage() {
           </Link>
 
           {booking && (
-            <a href={booking} target="_blank" rel="noopener noreferrer" className={secondary} data-track="links_click" data-track-category="links" data-track-label="book a call">
+            <a href={booking} target="_blank" rel="noopener noreferrer" className={secondary} data-track="book_call" data-track-category="conversion" data-track-label="links">
               <CalendarClock className="w-5 h-5 shrink-0 text-[#e40a2d]" aria-hidden="true" />
-              <span className="flex-1">Book a Call</span>
+              <span className="flex-1">{BOOK_CALL_LABEL}</span>
               <ArrowUpRight className="w-4 h-4 shrink-0 text-[#e40a2d]" aria-hidden="true" />
             </a>
           )}

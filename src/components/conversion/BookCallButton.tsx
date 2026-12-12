@@ -1,16 +1,21 @@
 import { SplitPillButton } from "@/components/ui/SplitPillButton";
-import { bookingUrl } from "@/lib/booking";
+import { bookingUrl, BOOK_CALL_LABEL } from "@/lib/booking";
 
 /**
- * "Book a 15-min call" — opens the scheduling link from siteConfig.bookingUrl.
- * Renders nothing until that link is set (it is a TODO-JOHNRY placeholder).
+ * "Book a free 15-min call": opens the scheduling link from
+ * siteConfig.bookingUrl in a new tab and records a book_call event (the
+ * tracker adds the page path; `placement` says which button on the page).
+ * Renders nothing while the link is unset.
  */
 export function BookCallButton({
-  label = "Book a 15-min call",
+  placement,
+  label = BOOK_CALL_LABEL,
   size = "md",
   variant = "outline",
   className,
 }: {
+  /** Where the button sits, e.g. "home hero"; sent as the event label. */
+  placement: string;
   label?: string;
   size?: "sm" | "md" | "lg";
   variant?: "crimson" | "outline";
@@ -18,5 +23,15 @@ export function BookCallButton({
 }) {
   const url = bookingUrl();
   if (!url) return null;
-  return <SplitPillButton label={label} href={url} external size={size} variant={variant} className={className} />;
+  return (
+    <SplitPillButton
+      label={label}
+      href={url}
+      external
+      size={size}
+      variant={variant}
+      className={className}
+      track={{ event: "book_call", category: "conversion", label: placement }}
+    />
+  );
 }

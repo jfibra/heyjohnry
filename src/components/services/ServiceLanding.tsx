@@ -241,7 +241,7 @@ export async function ServiceLanding({ route }: { route: string }) {
               href={page.cta.projectType ? `/contact?type=${encodeURIComponent(page.cta.projectType)}` : "/contact"}
               size="lg"
             />
-            <BookCallButton />
+            <BookCallButton placement={`service: ${route}`} />
           </div>
         </section>
         <TrustStrip className="-mt-14" />

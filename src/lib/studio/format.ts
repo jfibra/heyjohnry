@@ -130,6 +130,7 @@ export const CHANNEL_LABELS: Record<string, string> = {
 export const EVENT_LABELS: Record<string, string> = {
   contact_submit: "Contact form lead",
   hire_me_click: "Hire Me / CTA click",
+  book_call: "Book a call click",
   email_click: "Email link click",
   phone_click: "Phone link click",
   whatsapp_click: "WhatsApp click",

@@ -36,6 +36,9 @@ const isDev = process.env.NODE_ENV === "development";
 const CSP_SOURCES = {
   // gtag.js (src/components/analytics/GoogleAnalytics.tsx).
   scripts: ["https://www.googletagmanager.com"],
+  // The Calendly scheduler on /contact, an iframe added only after "Show
+  // available times" is clicked (src/components/conversion/BookCallCard.tsx).
+  frames: ["https://calendly.com"],
   connect: [
     // Studio image uploads go straight to Supabase Storage (media.tsx).
     // Realtime is not used, so no wss:// origin is needed.
@@ -50,7 +53,7 @@ const CSP_SOURCES = {
   ],
 };
 
-function contentSecurityPolicy(frameAncestors: "'self'" | "'none'") {
+function contentSecurityPolicy(frameAncestors: "'self'" | "'none'", frames: string[]) {
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
     // 'unsafe-inline': Next.js streams the page data as inline <script> tags
@@ -65,7 +68,7 @@ function contentSecurityPolicy(frameAncestors: "'self'" | "'none'") {
     // next/font serves Lato and Oswald from this site.
     ["font-src", "'self'", "data:"],
     ["connect-src", "'self'", ...CSP_SOURCES.connect],
-    ["frame-src", "'none'"],
+    frames.length ? ["frame-src", ...frames] : ["frame-src", "'none'"],
     ["frame-ancestors", frameAncestors],
     ["form-action", "'self'"],
     ["base-uri", "'self'"],
@@ -91,7 +94,7 @@ const securityHeaders = [
     // Everything outside /studio.
     source: "/((?!studio(?:/|$)).*)",
     headers: [
-      { key: CSP_HEADER, value: contentSecurityPolicy("'self'") },
+      { key: CSP_HEADER, value: contentSecurityPolicy("'self'", CSP_SOURCES.frames) },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     ],
@@ -99,7 +102,7 @@ const securityHeaders = [
   {
     // Studio is never framed, matching its X-Frame-Options: DENY.
     source: "/studio/:path*",
-    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'none'") }],
+    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'none'", []) }],
   },
 ];
 

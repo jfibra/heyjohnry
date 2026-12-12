@@ -12,6 +12,7 @@ import {
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
 import { BookCallButton } from "@/components/conversion/BookCallButton";
+import { BookCallCard } from "@/components/conversion/BookCallCard";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
 import {
   Mail,
@@ -129,6 +130,8 @@ export default function ContactClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left: MyStory Crimson Left-Bracketed Contact Info Cards */}
           <Reveal direction="right" className="lg:col-span-5 space-y-5 order-2 lg:order-1">
+            <BookCallCard />
+
             <div className="mystory-bracket-left p-6 flex items-center gap-5">
               <span className="w-14 h-14 rounded-full bg-[#191919] border border-white/10 text-[#e40a2d] flex items-center justify-center shrink-0">
                 <Phone className="w-5 h-5" />
@@ -243,7 +246,7 @@ export default function ContactClient({
                   </p>
                   <div className="pt-2 flex flex-wrap justify-center gap-3">
                     <SplitPillButton label="Send Another Message" onClick={reset} />
-                    <BookCallButton />
+                    <BookCallButton placement="contact: after sending" />
                   </div>
                 </div>
               ) : (
@@ -422,7 +425,7 @@ export default function ContactClient({
                     {sending && (
                       <Loader2 className="w-5 h-5 text-[#e40a2d] animate-spin" aria-label="Sending" />
                     )}
-                    <BookCallButton size="lg" />
+                    <BookCallButton placement="contact: form" size="md" />
                   </div>
                   <TrustStrip align="left" />
                 </form>

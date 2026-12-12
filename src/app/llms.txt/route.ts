@@ -3,6 +3,7 @@ import { requireSeo, seoFor } from "@/data/seoKeywords";
 import { siteConfig } from "@/data/siteConfig";
 import { specializedServices } from "@/data/specializedServices";
 import { compressorSizes } from "@/data/toolGuides";
+import { bookingUrl } from "@/lib/booking";
 import { getPublishedPosts, getPublishedTools } from "@/lib/content/public";
 
 /**
@@ -25,6 +26,7 @@ const page = (path: string) => {
 export async function GET() {
   const [tools, posts] = await Promise.all([getPublishedTools(), getPublishedPosts()]);
   const toolPages = tools.filter((t) => !t.url);
+  const booking = bookingUrl();
 
   const body = [
     `# ${siteConfig.name}`,
@@ -32,6 +34,7 @@ export async function GET() {
     `> ${siteConfig.name} is the website of ${siteConfig.author}, a full-stack web developer based in Cebu, Philippines. He builds websites, web apps and SaaS MVPs with Next.js, React, TypeScript and PostgreSQL for clients in the Philippines and abroad, and publishes free, privacy-first browser tools.`,
     "",
     `- Contact: ${CONTACT.email}, ${CONTACT.phoneDisplay} (phone and WhatsApp), or the form at ${url("/contact")}`,
+    ...(booking ? [`- Book a free 15-minute call: ${booking}`] : []),
     "- Time zone: Philippine Time (UTC+8). Replies within 2–4 hours on business days.",
     "- Every project gets a written scope and a quote before any work starts.",
     "",

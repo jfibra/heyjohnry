@@ -495,7 +495,7 @@ ${steps
             </table>
             ${
               booking
-                ? `<div style="padding-top:6px;">${buttons([{ label: "Book a 15-min call", href: booking, primary: true }])}</div>`
+                ? `<div style="padding-top:6px;">${buttons([{ label: "Book a call", href: booking, primary: true }])}</div>`
                 : p("Prefer to talk sooner? Just reply to this email with a couple of times that suit you.")
             }`
     ),
@@ -548,7 +548,7 @@ ${projects
     "WHAT HAPPENS NEXT",
     "1. I reply within 2–4 hours on business days (Philippine time) with questions or next steps.",
     "2. If it looks like a fit, we book a short discovery call to talk through goals, scope and timing.",
-    booking ? `Book a 15-min call: ${booking}` : "Prefer to talk sooner? Reply with a couple of times that suit you.",
+    booking ? `Book a call: ${booking}` : "Prefer to talk sooner? Reply with a couple of times that suit you.",
     "",
     "WHILE YOU WAIT",
     ...projects.map((c) => `- ${c.title}: ${c.url}`),

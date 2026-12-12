@@ -20,7 +20,7 @@ export function PostCta() {
         </p>
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <SplitPillButton label="Start a project" href="/contact" />
-          <BookCallButton label="Book a call" />
+          <BookCallButton placement="blog post cta" />
         </div>
       </div>
     </section>

@@ -14,6 +14,8 @@ interface SplitPillButtonProps {
   size?: "sm" | "md" | "lg";
   variant?: "crimson" | "outline";
   className?: string;
+  /** Click event for the analytics tracker (data-track attributes). */
+  track?: { event: string; category?: string; label?: string };
 }
 
 export function SplitPillButton({
@@ -26,7 +28,11 @@ export function SplitPillButton({
   size = "md",
   variant = "crimson",
   className = "",
+  track,
 }: SplitPillButtonProps) {
+  const trackAttrs = track
+    ? { "data-track": track.event, "data-track-category": track.category, "data-track-label": track.label }
+    : {};
   const pillSize =
     size === "sm"
       ? "px-5 py-2.5 text-xs"
@@ -70,20 +76,20 @@ export function SplitPillButton({
   if (href) {
     if (external) {
       return (
-        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-block" {...trackAttrs}>
           {content}
         </a>
       );
     }
     return (
-      <Link href={href} className="inline-block">
+      <Link href={href} className="inline-block" {...trackAttrs}>
         {content}
       </Link>
     );
   }
 
   return (
-    <button type={type} onClick={onClick} disabled={disabled} className="inline-block bg-transparent border-0 p-0">
+    <button type={type} onClick={onClick} disabled={disabled} className="inline-block bg-transparent border-0 p-0" {...trackAttrs}>
       {content}
     </button>
   );

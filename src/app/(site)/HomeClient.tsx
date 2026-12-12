@@ -309,7 +309,7 @@ export default function HomeClient({
                   href={content.cta_primary.href}
                   size="md"
                 />
-                <BookCallButton size="md" />
+                <BookCallButton placement="home: hero" size="md" />
                 <SplitPillButton
                   label={content.cta_secondary.label}
                   href={content.cta_secondary.href}
@@ -1278,7 +1278,7 @@ export default function HomeClient({
                       {sending && (
                         <Loader2 className="w-4 h-4 text-[#e40a2d] animate-spin" aria-label="Sending" />
                       )}
-                      <BookCallButton size="lg" />
+                      <BookCallButton placement="home: contact form" size="md" />
                     </div>
                     <TrustStrip align="left" className="pt-1" />
                   </form>

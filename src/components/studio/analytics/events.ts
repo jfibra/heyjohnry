@@ -4,6 +4,7 @@ import type { StudioIconName } from "@/components/studio/icons";
 const EVENT_ICONS: Record<string, StudioIconName> = {
   contact_submit: "Send",
   hire_me_click: "Target",
+  book_call: "CalendarClock",
   email_click: "Mail",
   phone_click: "Phone",
   whatsapp_click: "MessageSquare",
