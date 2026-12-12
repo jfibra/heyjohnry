@@ -10,14 +10,14 @@ interface Props {
 }
 
 /**
- * Vercel Web Analytics (a ~4.5 KB same-origin script from /_vercel/insights,
- * no cookies). It follows the same choice as the first-party analytics: each
- * page view is checked against the visitor's consent when it is sent, so
- * "Opt out", opt-in mode, GPC / Do Not Track (when respected) and the Studio
- * owner's excluded browser all stop it. Query strings other than UTM campaign
- * tags are removed from the URL before it leaves the browser. Rendered by
- * AnalyticsTracker only while analytics is enabled in Studio, so never in
- * Studio itself.
+ * Vercel Web Analytics: a ~4.5 KB script and page-view beacons on this origin
+ * (Vercel serves them under a project-specific path), no cookies. It follows
+ * the same choice as the first-party analytics: each page view is checked
+ * against the visitor's consent when it is sent, so "Opt out", opt-in mode,
+ * GPC / Do Not Track (when respected) and the Studio owner's excluded browser
+ * all stop it. Query strings other than UTM campaign tags are removed from the
+ * URL before it leaves the browser. Rendered by AnalyticsTracker only while
+ * analytics is enabled in Studio, so never in Studio itself.
  */
 export function VercelAnalytics({ consentMode, respectGpc }: Props) {
   const beforeSend = useCallback(
