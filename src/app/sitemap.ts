@@ -3,8 +3,10 @@ import { fetchMyDailyKitSitemap } from "@/lib/mydailykit";
 import {
   getPublishedPosts,
   getPublishedProjects,
+  getPublishedServices,
   getPublishedTools,
   getSeoOverrides,
+  getSettingsUpdatedAt,
 } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
 
@@ -83,38 +85,70 @@ function applySeoOverrides(
   return out;
 }
 
+/** Public pages that are not Studio detail pages (the homepage is ""). */
+const STATIC_ROUTES: { path: string; priority: number; changeFrequency: SitemapEntry["changeFrequency"] }[] = [
+  { path: "", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/projects", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/tools", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/services", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/news", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
+];
+
+function toDate(value?: string | null): Date | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function newest(...dates: (Date | undefined)[]): Date | undefined {
+  return dates.reduce<Date | undefined>((max, d) => (d && (!max || d > max) ? d : max), undefined);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Published content comes from Studio (falls back to src/data when the
   // database is unavailable), so drafts never reach the sitemap.
-  const [remote, initialProjects, allTools, initialNewsPosts, seoOverrides] =
+  const [remote, initialProjects, allTools, initialNewsPosts, seoOverrides, services, settingsUpdated] =
     await Promise.all([
       fetchMyDailyKitSitemap(),
       getPublishedProjects(),
       getPublishedTools(),
       getPublishedPosts(),
       getSeoOverrides(),
+      getPublishedServices(),
+      getSettingsUpdatedAt(),
     ]);
   // Tools hosted elsewhere have no page on this site
   const toolsList = allTools.filter((t) => !t.url);
-  const lastModifiedOf = (item: { updatedAt?: string }) =>
-    item.updatedAt ? new Date(item.updatedAt) : new Date();
   const liveDetailPaths = new Set<string>([
     ...initialProjects.map((p) => `/projects/${p.slug}`),
     ...toolsList.map((t) => `/tools/${t.slug}`),
     ...initialNewsPosts.map((n) => `/news/${n.slug}`),
   ]);
-  // Our own content knows when posts and projects last changed; prefer that
-  // over MyDailyKit's lastmod so Google sees real "updated" dates.
+
+  // lastmod = when the content shown on the page last changed. Pages with no
+  // such date (the tool pages and /privacy are code) get no lastmod rather
+  // than the time the sitemap was generated.
   const contentLastMod = new Map<string, Date>();
-  for (const p of initialProjects) if (p.updatedAt) contentLastMod.set(`/projects/${p.slug}`, new Date(p.updatedAt));
-  for (const n of initialNewsPosts) {
-    const date = n.updatedAt || n.publishedAtIso || n.publishedAt;
-    if (date) contentLastMod.set(`/news/${n.slug}`, new Date(date));
-  }
-  const newestPost = [...contentLastMod.entries()]
-    .filter(([path]) => path.startsWith("/news/"))
-    .reduce<Date | null>((max, [, d]) => (!max || d > max ? d : max), null);
-  if (newestPost) contentLastMod.set("/news", newestPost);
+  const setLastMod = (path: string, date: Date | undefined) => {
+    if (date) contentLastMod.set(path, date);
+  };
+  for (const p of initialProjects) setLastMod(`/projects/${p.slug}`, toDate(p.updatedAt));
+  for (const n of initialNewsPosts) setLastMod(`/news/${n.slug}`, toDate(n.updatedAt || n.publishedAtIso || n.publishedAt));
+  const newestPost = newest(...initialNewsPosts.map((n) => contentLastMod.get(`/news/${n.slug}`)));
+  const newestProject = newest(...initialProjects.map((p) => toDate(p.updatedAt)));
+  const newestTool = newest(...allTools.map((t) => toDate(t.updatedAt)));
+  const setting = (key: string) => toDate(settingsUpdated[key]);
+  setLastMod("/news", newestPost);
+  setLastMod("/projects", newestProject);
+  setLastMod("/tools", newestTool);
+  setLastMod("/services", newest(...services.map((s) => toDate(s.updatedAt))));
+  setLastMod("/about", newest(setting("about"), setting("profile")));
+  setLastMod("/contact", newest(setting("business"), setting("profile")));
+  // The homepage shows the hero/profile plus the latest posts, projects and tools.
+  setLastMod("/", newest(setting("homepage"), setting("profile"), newestPost, newestProject, newestTool));
 
   if (remote && Array.isArray(remote.urls) && remote.urls.length > 0) {
     const base = remote.baseUrl.replace(/\/$/, "");
@@ -130,21 +164,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const path =
         entry.path === "/" ? "/" : entry.path.replace(/\/+$/, "");
       if (isDetailPath(path) && !liveDetailPaths.has(path)) continue;
+      if (RESERVED_PATH.test(path)) continue;
       if (byPath.has(path)) continue;
       byPath.set(path, {
         url: path === "/" ? `${base}/` : `${base}${path}`,
-        lastModified: contentLastMod.get(path) ?? (entry.lastmod ? new Date(entry.lastmod) : new Date()),
+        lastModified: contentLastMod.get(path) ?? toDate(entry.lastmod),
         changeFrequency: entry.changefreq || "weekly",
         priority: typeof entry.priority === "number" ? entry.priority : 0.7,
       });
     }
 
-    // Detail pages MyDailyKit doesn't know about yet
+    // Public pages MyDailyKit doesn't know about yet
+    for (const route of STATIC_ROUTES) {
+      const path = route.path || "/";
+      if (byPath.has(path)) continue;
+      byPath.set(path, {
+        url: `${base}${route.path}`,
+        lastModified: contentLastMod.get(path),
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+      });
+    }
     for (const path of liveDetailPaths) {
       if (byPath.has(path)) continue;
       byPath.set(path, {
         url: `${base}${path}`,
-        lastModified: contentLastMod.get(path) ?? new Date(),
+        lastModified: contentLastMod.get(path),
         changeFrequency: "monthly",
         priority: 0.7,
       });
@@ -158,41 +203,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
   }
 
-  // Safe local fallback if MyDailyKit is unreachable
+  // Local sitemap (used whenever MyDailyKit is unreachable)
   const baseUrl = "https://heyjohnry.com";
 
-  const staticRoutes = [
-    "",
-    "/projects",
-    "/tools",
-    "/services",
-    "/about",
-    "/news",
-    "/contact",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: contentLastMod.get(route) ?? new Date(),
-    changeFrequency: "weekly" as const,
-    priority: route === "" ? 1.0 : 0.8,
+  const staticRoutes = STATIC_ROUTES.map((route) => ({
+    url: `${baseUrl}${route.path}`, // the homepage canonical has no trailing slash
+    lastModified: contentLastMod.get(route.path || "/"),
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
   }));
 
   const toolRoutes = toolsList.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
+    changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
 
   const projectRoutes = initialProjects.map((p) => ({
     url: `${baseUrl}/projects/${p.slug}`,
-    lastModified: lastModifiedOf(p),
+    lastModified: contentLastMod.get(`/projects/${p.slug}`),
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));
 
   const newsRoutes = initialNewsPosts.map((post) => ({
     url: `${baseUrl}/news/${post.slug}`,
-    lastModified: contentLastMod.get(`/news/${post.slug}`) ?? lastModifiedOf(post),
+    lastModified: contentLastMod.get(`/news/${post.slug}`),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

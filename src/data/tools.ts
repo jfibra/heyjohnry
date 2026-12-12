@@ -11,6 +11,8 @@ export interface ToolItem {
   tags: string[];
   /** Optional external URL (defaults to /tools/{slug}) */
   url?: string;
+  /** When the Studio directory entry was last saved. */
+  updatedAt?: string;
 }
 
 export const toolCategories = [

@@ -120,6 +120,19 @@ export async function getPublicSettings<K extends SettingsKey>(key: K): Promise<
   );
 }
 
+/** When each public settings group (homepage, about, profile, …) was last saved; for sitemap lastmod. */
+export async function getSettingsUpdatedAt(): Promise<Record<string, string>> {
+  return cached(
+    ["settings", "updated_at"],
+    [CONTENT_TAGS.settings],
+    async () => {
+      const rows = check(await client().from("site_settings").select("key, updated_at")) as { key: string; updated_at: string }[];
+      return Object.fromEntries(rows.map((r) => [r.key, r.updated_at]));
+    },
+    () => ({})
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Portfolio
 // ---------------------------------------------------------------------------
@@ -349,6 +362,7 @@ export async function getPublishedTools(): Promise<ToolItem[]> {
         badge: t.badge ?? undefined,
         tags: t.tags ?? [],
         url: t.url ?? undefined,
+        updatedAt: t.updated_at,
       }));
     },
     () => toolsList
@@ -364,6 +378,7 @@ export interface PublicService extends ServiceItem {
   isFeatured?: boolean;
   ctaLabel?: string | null;
   ctaHref?: string | null;
+  updatedAt?: string;
 }
 
 export async function getPublishedServices(): Promise<PublicService[]> {
@@ -376,10 +391,10 @@ export async function getPublishedServices(): Promise<PublicService[]> {
       const rows = check(
         await client()
           .from("services")
-          .select("slug, title, icon, badge, description, outcomes, summary, public_price_label, is_featured, cta_label, cta_href")
+          .select("slug, title, icon, badge, description, outcomes, summary, public_price_label, is_featured, cta_label, cta_href, updated_at")
           .eq("status", "published")
           .order("display_order")
-      ) as (Pick<Service, "slug" | "title" | "icon" | "badge" | "description" | "outcomes" | "summary" | "is_featured" | "cta_label" | "cta_href"> & {
+      ) as (Pick<Service, "slug" | "title" | "icon" | "badge" | "description" | "outcomes" | "summary" | "is_featured" | "cta_label" | "cta_href" | "updated_at"> & {
         public_price_label: string | null;
       })[];
       return rows.map((s) => ({
@@ -394,6 +409,7 @@ export async function getPublishedServices(): Promise<PublicService[]> {
         isFeatured: s.is_featured,
         ctaLabel: s.cta_label,
         ctaHref: s.cta_href,
+        updatedAt: s.updated_at,
       }));
     },
     () => servicesList
