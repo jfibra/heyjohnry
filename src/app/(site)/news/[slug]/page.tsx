@@ -6,10 +6,28 @@ import { notFound } from "next/navigation";
 import { getPublishedPosts } from "@/lib/content/public";
 import { Markdown } from "@/components/content/Markdown";
 import { PageBanner } from "@/components/mystory/MyStoryUI";
-import { Reveal } from "@/components/mystory/MotionPrimitives";
-import { ArrowLeft, Calendar, Clock, User, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, User, ArrowUpRight, RefreshCw } from "lucide-react";
+import { AuthorBox } from "@/components/blog/AuthorBox";
+import { PostCta } from "@/components/blog/PostCta";
+import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
+import type { PublicPost } from "@/lib/content/public";
 import { isOptimizableImage } from "../../projects/image-src";
 import { withContentSeo } from "../../projects/seo";
+
+/** Two related posts: same category or shared tags first, then newest. */
+function relatedTo(post: PublicPost, posts: PublicPost[]): PublicPost[] {
+  const tags = new Set(post.tags.map((t) => t.toLowerCase()));
+  return posts
+    .filter((p) => p.slug !== post.slug)
+    .map((p, index) => ({
+      p,
+      index,
+      score: (p.category === post.category ? 2 : 0) + p.tags.filter((t) => tags.has(t.toLowerCase())).length,
+    }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, 2)
+    .map(({ p }) => p);
+}
 
 /**
  * Blog article. Posts come from HeyJohnry Studio → Blog (published and due);
@@ -50,11 +68,13 @@ export async function generateMetadata({
       description: post.excerpt,
     },
   });
+  const ogImage = post.ogImage ?? post.coverImage;
   return withContentSeo(metadata, {
     title: post.seoTitle,
-    description: post.seoDescription,
-    image: post.coverImage,
-    imageAlt: post.title,
+    description: post.seoDescription || post.excerpt,
+    image: ogImage,
+    imageAlt: post.coverAlt ?? post.title,
+    ...(ogImage?.startsWith("/blog/og/") ? { imageWidth: 1200, imageHeight: 630 } : {}),
   });
 }
 
@@ -77,13 +97,18 @@ export default async function NewsDetailPage({
     },
   });
 
-  const relatedPosts = posts
-    .filter((p) => p.slug !== slug)
-    .slice(0, 2);
+  const relatedPosts = relatedTo(post, posts);
+  const updated = wasUpdated(post.publishedAt, post.updatedAt);
 
   const schemas = getPageStructuredData(`/news/${slug}`, seo, {
     title: post.title,
-    publishedAt: post.publishedAt,
+    description: post.seoDescription || post.excerpt,
+    image: post.ogImage ?? post.coverImage,
+    publishedAt: isoDate(post.publishedAtIso ?? post.publishedAt),
+    updatedAt: isoDate(post.updatedAt) ?? isoDate(post.publishedAtIso ?? post.publishedAt),
+    wordCount: post.wordCount,
+    category: post.category,
+    keywords: post.tags,
   });
 
   return (
@@ -116,7 +141,6 @@ export default async function NewsDetailPage({
         </Link>
 
         {/* Meta Header */}
-        <Reveal>
           <div className="space-y-4">
             <span className="inline-block font-display text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#e40a2d] text-white">
               {post.category}
@@ -132,39 +156,42 @@ export default async function NewsDetailPage({
                 {post.author}
               </span>
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" />
-                {post.publishedAt}
+                <Calendar className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
+                <span className="sr-only">Published </span>
+                <time dateTime={isoDate(post.publishedAtIso ?? post.publishedAt)}>{formatPostDate(post.publishedAt)}</time>
               </span>
+              {updated && (
+                <span className="flex items-center gap-1.5">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
+                  Updated <time dateTime={isoDate(post.updatedAt)}>{formatPostDate(post.updatedAt)}</time>
+                </span>
+              )}
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#e40a2d]" />
                 {post.readingTime}
               </span>
             </div>
           </div>
-        </Reveal>
 
         {/* Cover Image (when the post has one) */}
         {post.coverImage && (
-          <Reveal>
             <div className="rounded-[24px] overflow-hidden border border-white/12 bg-[#141414] shadow-2xl">
               <div className="relative aspect-[16/9] w-full">
                 <Image
                   src={post.coverImage}
                   unoptimized={!isOptimizableImage(post.coverImage)}
-                  alt={post.title}
+                  alt={post.coverAlt ?? `Cover image for “${post.title}”`}
                   fill
-                  priority
-                  quality={90}
-                  className="object-cover object-top"
+                  preload
+                  quality={85}
+                  className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 896px"
                 />
               </div>
             </div>
-          </Reveal>
         )}
 
         {/* Article Content */}
-        <Reveal>
           <article className="rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-10 space-y-5 text-sm sm:text-base text-[#b4b8bb] leading-relaxed">
             <Markdown content={post.content} variant="site" skipFirstH1 />
 
@@ -179,13 +206,15 @@ export default async function NewsDetailPage({
               ))}
             </div>
           </article>
-        </Reveal>
+
+        <AuthorBox />
+        <PostCta />
 
         {/* Related Articles */}
         {relatedPosts.length > 0 && (
           <div className="pt-8 border-t border-white/10 space-y-6">
             <h2 className="font-display text-2xl font-bold uppercase text-white">
-              More Engineering Notes
+              Related Articles
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {relatedPosts.map((rel) => (

@@ -13,6 +13,7 @@ import { servicesList, type ServiceItem } from "@/data/services";
 import { homepageFaqs } from "@/data/faqs";
 import { homepageSkillBars } from "@/data/homepage";
 import { localDateString } from "@/lib/studio/date-range";
+import { readingMinutes, wordCount } from "./reading";
 import type {
   BlogPost,
   DeveloperTool,
@@ -194,6 +195,11 @@ export interface PublicPost extends NewsPost {
   seoDescription?: string;
   updatedAt?: string;
   publishedAtIso?: string;
+  /** Descriptive alt text for the cover image. */
+  coverAlt?: string;
+  /** 1200×630 social image. */
+  ogImage?: string;
+  wordCount?: number;
 }
 
 type PostRow = BlogPost & {
@@ -201,9 +207,71 @@ type PostRow = BlogPost & {
   blog_post_tags: { blog_tags: { name: string } | null }[];
 };
 
-function mapPost(row: PostRow): PublicPost {
-  const minutes = row.reading_time_minutes ?? Math.max(1, Math.round(row.content.split(/\s+/).length / 220));
+/** Cover for posts that have no artwork of their own. */
+export const DEFAULT_POST_COVER = "/blog/default.png";
+
+/**
+ * Posts whose copy also lives in the repo (content/blog/*.md, compiled into
+ * src/data/news.ts). The repo copy is served until the database row is
+ * edited after the Markdown file's updatedAt day, so a rewrite ships with a
+ * deploy and Studio edits made later still win.
+ */
+const repoPosts = new Map(initialNewsPosts.map((p) => [p.slug, p]));
+
+function endOfDayManila(date: string): number {
+  return Date.parse(`${date.slice(0, 10)}T23:59:59+08:00`);
+}
+
+function withRepoCopy(post: PublicPost): PublicPost {
+  const repo = repoPosts.get(post.slug);
+  if (!repo?.updatedAt) return post;
+  const dbUpdated = post.updatedAt ? Date.parse(post.updatedAt) : 0;
+  if (dbUpdated > endOfDayManila(repo.updatedAt)) return post;
   return {
+    ...post,
+    title: repo.title,
+    excerpt: repo.excerpt,
+    content: repo.content,
+    tags: repo.tags.length ? repo.tags : post.tags,
+    seoDescription: repo.seoDescription ?? post.seoDescription,
+    updatedAt: repo.updatedAt,
+  };
+}
+
+/**
+ * Covers: an image uploaded in Studio wins; otherwise the generated branded
+ * cover (public/blog/<slug>.png), then the shared default. Old local photo
+ * paths from the first import are no longer used.
+ */
+function postImages(slug: string, title: string, category: string, stored: string | null | undefined) {
+  const uploaded = safePublicImage(stored, null);
+  const repo = repoPosts.get(slug);
+  if (uploaded && /^https:/i.test(uploaded)) {
+    return { coverImage: uploaded, ogImage: uploaded, coverAlt: `Cover image for “${title}”` };
+  }
+  const generated = repo?.coverImage ?? (uploaded?.startsWith("/blog/") ? uploaded : null);
+  return {
+    coverImage: generated ?? DEFAULT_POST_COVER,
+    ogImage: repo?.ogImage ?? generated ?? undefined,
+    coverAlt: generated
+      ? `Branded cover for “${title}”, a ${category} article by Johnry Fibra`
+      : "HeyJohnry blog cover with the HeyJohnry logo and a code-bracket illustration",
+  };
+}
+
+/** Derived fields every post gets, whichever source it came from. */
+function finishPost(post: PublicPost, storedCover?: string | null): PublicPost {
+  const words = wordCount(post.content);
+  return {
+    ...post,
+    ...postImages(post.slug, post.title, post.category, storedCover ?? post.coverImage),
+    readingTime: `${readingMinutes(post.content)} min read`,
+    wordCount: words,
+  };
+}
+
+function mapPost(row: PostRow): PublicPost {
+  const post: PublicPost = {
     id: row.legacy_id || row.id,
     slug: row.slug,
     title: row.title,
@@ -212,14 +280,14 @@ function mapPost(row: PostRow): PublicPost {
     category: row.blog_categories?.name ?? "Engineering",
     tags: (row.blog_post_tags ?? []).map((t) => t.blog_tags?.name).filter((t): t is string => Boolean(t)),
     author: row.author_name,
-    readingTime: `${minutes} min read`,
+    readingTime: "",
     publishedAt: row.published_at ? localDateString(new Date(row.published_at)) : "",
     publishedAtIso: row.published_at ?? undefined,
-    coverImage: row.cover_image_url ?? undefined,
     seoTitle: row.seo_title ?? undefined,
     seoDescription: row.seo_description ?? undefined,
     updatedAt: row.updated_at,
   };
+  return finishPost(withRepoCopy(post), row.cover_image_url);
 }
 
 export async function getPublishedPosts(): Promise<PublicPost[]> {
@@ -237,7 +305,7 @@ export async function getPublishedPosts(): Promise<PublicPost[]> {
       ) as PostRow[];
       return rows.map(mapPost);
     },
-    () => initialNewsPosts,
+    () => initialNewsPosts.map((p) => finishPost({ ...p }, p.coverImage)),
     // Short revalidation so scheduled posts appear close to their publish time
     300
   );

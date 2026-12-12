@@ -102,6 +102,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...toolsList.map((t) => `/tools/${t.slug}`),
     ...initialNewsPosts.map((n) => `/news/${n.slug}`),
   ]);
+  // Our own content knows when posts and projects last changed; prefer that
+  // over MyDailyKit's lastmod so Google sees real "updated" dates.
+  const contentLastMod = new Map<string, Date>();
+  for (const p of initialProjects) if (p.updatedAt) contentLastMod.set(`/projects/${p.slug}`, new Date(p.updatedAt));
+  for (const n of initialNewsPosts) {
+    const date = n.updatedAt || n.publishedAtIso || n.publishedAt;
+    if (date) contentLastMod.set(`/news/${n.slug}`, new Date(date));
+  }
+  const newestPost = [...contentLastMod.entries()]
+    .filter(([path]) => path.startsWith("/news/"))
+    .reduce<Date | null>((max, [, d]) => (!max || d > max ? d : max), null);
+  if (newestPost) contentLastMod.set("/news", newestPost);
 
   if (remote && Array.isArray(remote.urls) && remote.urls.length > 0) {
     const base = remote.baseUrl.replace(/\/$/, "");
@@ -120,7 +132,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (byPath.has(path)) continue;
       byPath.set(path, {
         url: path === "/" ? `${base}/` : `${base}${path}`,
-        lastModified: entry.lastmod ? new Date(entry.lastmod) : new Date(),
+        lastModified: contentLastMod.get(path) ?? (entry.lastmod ? new Date(entry.lastmod) : new Date()),
         changeFrequency: entry.changefreq || "weekly",
         priority: typeof entry.priority === "number" ? entry.priority : 0.7,
       });
@@ -131,7 +143,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (byPath.has(path)) continue;
       byPath.set(path, {
         url: `${base}${path}`,
-        lastModified: new Date(),
+        lastModified: contentLastMod.get(path) ?? new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
       });
@@ -158,7 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
+    lastModified: contentLastMod.get(route) ?? new Date(),
     changeFrequency: "weekly" as const,
     priority: route === "" ? 1.0 : 0.8,
   }));
@@ -179,7 +191,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const newsRoutes = initialNewsPosts.map((post) => ({
     url: `${baseUrl}/news/${post.slug}`,
-    lastModified: lastModifiedOf(post),
+    lastModified: contentLastMod.get(`/news/${post.slug}`) ?? lastModifiedOf(post),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

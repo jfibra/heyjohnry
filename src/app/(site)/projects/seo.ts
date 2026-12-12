@@ -7,7 +7,14 @@ import type { Metadata } from "next";
  */
 export function withContentSeo(
   base: Metadata,
-  overrides: { title?: string | null; description?: string | null; image?: string | null; imageAlt?: string | null }
+  overrides: {
+    title?: string | null;
+    description?: string | null;
+    image?: string | null;
+    imageAlt?: string | null;
+    imageWidth?: number;
+    imageHeight?: number;
+  }
 ): Metadata {
   const title = overrides.title?.trim() || undefined;
   const description = overrides.description?.trim() || undefined;
@@ -26,7 +33,19 @@ export function withContentSeo(
       ...openGraph,
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
-      ...(image ? { images: [{ url: image, ...(alt ? { alt } : {}) }] } : {}),
+      ...(image
+        ? {
+            images: [
+              {
+                url: image,
+                ...(alt ? { alt } : {}),
+                ...(overrides.imageWidth && overrides.imageHeight
+                  ? { width: overrides.imageWidth, height: overrides.imageHeight }
+                  : {}),
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       ...twitter,

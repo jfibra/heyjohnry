@@ -1,10 +1,13 @@
 import { Fragment, type ReactNode } from "react";
+import { highlightCode } from "./highlight";
 
 /**
  * Small, safe Markdown renderer for blog posts and Studio previews. It builds
  * React elements directly (no HTML injection), supports the subset authors
- * need — headings, paragraphs, lists, quotes, code, images, links, emphasis,
- * horizontal rules — and only allows http(s), mailto, tel and relative URLs.
+ * need — headings, paragraphs, lists, checklists, quotes, highlighted code,
+ * images, links, emphasis, horizontal rules — and only allows http(s),
+ * mailto, tel and relative URLs. HTML comments (`<!-- … -->`, used for
+ * TODO-JOHNRY notes in drafts) are dropped and never rendered.
  */
 
 type Variant = "site" | "studio";
@@ -20,12 +23,22 @@ const STYLES: Record<Variant, Record<string, string>> = {
     ul: "list-disc pl-6 space-y-2 marker:text-[#e40a2d]",
     ol: "list-decimal pl-6 space-y-2 marker:text-[#e40a2d]",
     quote: "border-l-4 border-[#e40a2d] bg-[#191919] rounded-r-xl px-5 py-3 italic text-white/85",
-    pre: "overflow-x-auto rounded-xl bg-black/60 border border-white/10 p-4 text-[13px] leading-6 text-[#e5e7eb] font-mono",
+    pre: "overflow-x-auto rounded-xl bg-black/60 border border-white/10 p-4 text-[13px] leading-6 text-[#b4b8bb] font-mono",
     code: "rounded bg-white/10 px-1.5 py-0.5 text-[0.9em] text-white font-mono",
     a: "text-[#e40a2d] underline underline-offset-2 hover:text-white",
     hr: "border-white/10",
     img: "rounded-xl border border-white/10 w-full h-auto",
     strong: "text-white font-semibold",
+    tasks: "space-y-2",
+    task: "flex items-start gap-3",
+    box: "mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#e40a2d] text-[10px] leading-none text-[#e40a2d]",
+    "tok-keyword": "text-[#ff4d6a]",
+    "tok-string": "text-white",
+    "tok-comment": "text-[#b4b8bb]/80 italic",
+    "tok-number": "text-[#ff4d6a]",
+    "tok-tag": "text-white font-semibold",
+    "tok-attr": "text-[#b4b8bb]",
+    "tok-punct": "text-[#b4b8bb]/70",
   },
   studio: {
     root: "space-y-4 text-sm text-zinc-700 leading-relaxed",
@@ -43,6 +56,16 @@ const STYLES: Record<Variant, Record<string, string>> = {
     hr: "border-zinc-200",
     img: "rounded-lg border border-zinc-200 max-w-full h-auto",
     strong: "font-semibold text-zinc-900",
+    tasks: "space-y-1",
+    task: "flex items-start gap-2",
+    box: "mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border border-zinc-400 text-[10px] leading-none text-zinc-700",
+    "tok-keyword": "text-[#ff4d6a]",
+    "tok-string": "text-white",
+    "tok-comment": "text-zinc-400 italic",
+    "tok-number": "text-[#ff4d6a]",
+    "tok-tag": "text-white font-semibold",
+    "tok-attr": "text-zinc-300",
+    "tok-punct": "text-zinc-400",
   },
 };
 
@@ -97,11 +120,13 @@ function renderInline(text: string, s: Record<string, string>, keyPrefix: string
 }
 
 interface Block {
-  type: "h" | "p" | "ul" | "ol" | "quote" | "code" | "hr";
+  type: "h" | "p" | "ul" | "ol" | "tasks" | "quote" | "code" | "hr";
   level?: number;
   lines: string[];
   lang?: string;
 }
+
+const TASK = /^\s*[-*+]\s+\[( |x|X)\]\s+/;
 
 function parseBlocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
@@ -122,6 +147,12 @@ function parseBlocks(source: string): Block[] {
       blocks.push({ type: "code", lines: body, lang: fence[1] || undefined });
       continue;
     }
+    if (line.trim().startsWith("<!--")) {
+      // Hidden author notes: skip until the closing marker.
+      while (i < lines.length && !lines[i]!.includes("-->")) i++;
+      i++;
+      continue;
+    }
     const heading = /^(#{1,4})\s+(.*)$/.exec(line);
     if (heading) {
       blocks.push({ type: "h", level: heading[1]!.length, lines: [heading[2]!.trim()] });
@@ -137,6 +168,12 @@ function parseBlocks(source: string): Block[] {
       const body: string[] = [];
       while (i < lines.length && /^\s*>/.test(lines[i]!)) body.push(lines[i++]!.replace(/^\s*>\s?/, ""));
       blocks.push({ type: "quote", lines: body });
+      continue;
+    }
+    if (TASK.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && TASK.test(lines[i]!)) items.push(lines[i++]!);
+      blocks.push({ type: "tasks", lines: items });
       continue;
     }
     if (/^\s*[-*+]\s+/.test(line)) {
@@ -155,7 +192,7 @@ function parseBlocks(source: string): Block[] {
     while (
       i < lines.length &&
       lines[i]!.trim() &&
-      !/^(#{1,4})\s|^```|^\s*>|^\s*[-*+]\s+|^\s*\d+[.)]\s+/.test(lines[i]!)
+      !/^(#{1,4})\s|^```|^\s*>|^\s*[-*+]\s+|^\s*\d+[.)]\s+|^\s*<!--/.test(lines[i]!)
     ) {
       para.push(lines[i++]!.trim());
     }
@@ -205,6 +242,23 @@ export function Markdown({
               </List>
             );
           }
+          case "tasks":
+            return (
+              <ul key={key} className={s.tasks}>
+                {block.lines.map((item, j) => {
+                  const done = /\[(x|X)\]/.test(item.slice(0, 8));
+                  return (
+                    <li key={j} className={s.task}>
+                      <span aria-hidden="true" className={s.box}>{done ? "✓" : ""}</span>
+                      <span>
+                        <span className="sr-only">{done ? "Done: " : "To do: "}</span>
+                        {renderInline(item.replace(TASK, ""), s, `${key}-${j}`)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            );
           case "quote":
             return (
               <blockquote key={key} className={s.quote}>
@@ -214,7 +268,17 @@ export function Markdown({
           case "code":
             return (
               <pre key={key} className={s.pre} data-lang={block.lang}>
-                <code>{block.lines.join("\n")}</code>
+                <code>
+                  {highlightCode(block.lines.join("\n"), block.lang).map((tok, j) =>
+                    tok.kind === "plain" ? (
+                      <Fragment key={j}>{tok.text}</Fragment>
+                    ) : (
+                      <span key={j} className={s[`tok-${tok.kind}`]}>
+                        {tok.text}
+                      </span>
+                    )
+                  )}
+                </code>
               </pre>
             );
           case "hr":
@@ -236,8 +300,4 @@ export function Markdown({
   );
 }
 
-/** Rough reading time for Markdown content (220 wpm, minimum 1 minute). */
-export function readingMinutes(content: string): number {
-  const words = (content || "").replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
-}
+export { readingMinutes, wordCount } from "@/lib/content/reading";

@@ -26,6 +26,11 @@ export interface SiteConfig {
     availableForHire: boolean;
     text: string;
   };
+  /**
+   * Scheduling link (Calendly / Cal.com) for the "Book a 15-min call"
+   * buttons. They stay hidden while this holds a TODO-JOHNRY placeholder.
+   */
+  bookingUrl: string;
 }
 
 export const siteConfig: SiteConfig = {
@@ -52,6 +57,7 @@ export const siteConfig: SiteConfig = {
     availableForHire: true,
     text: "Available for new projects & client collaborations",
   },
+  bookingUrl: "TODO-JOHNRY: paste your Calendly or Cal.com 15-minute call link",
   stats: [
     { value: "5+", label: "Years Experience", sublabel: "Modern Web & Architecture" },
     { value: "30+", label: "Projects Delivered", sublabel: "Startups & Enterprises" },

@@ -709,10 +709,15 @@ export function getPageStructuredData(
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         headline: (extra?.title as string) || seo.title,
-        description: seo.description,
+        description: (extra?.description as string) || seo.description,
         url,
-        image,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        image: absoluteAsset(extra?.image as string | undefined) || image,
         datePublished: (extra?.publishedAt as string) || undefined,
+        dateModified: (extra?.updatedAt as string) || (extra?.publishedAt as string) || undefined,
+        ...(typeof extra?.wordCount === "number" ? { wordCount: extra.wordCount } : {}),
+        ...(extra?.category ? { articleSection: extra.category } : {}),
+        ...(Array.isArray(extra?.keywords) && extra.keywords.length ? { keywords: (extra.keywords as string[]).join(", ") } : {}),
         author: personRef,
         publisher: {
           "@type": "Organization",
@@ -733,6 +738,14 @@ export function getPageStructuredData(
       url,
     },
   ];
+}
+
+/** Site-relative asset paths become absolute URLs for structured data. */
+function absoluteAsset(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (value.startsWith("/") && !value.startsWith("//")) return `${siteConfig.url}${value}`;
+  return undefined;
 }
 
 export async function fetchMyDailyKitSitemap(): Promise<SitemapResponse | null> {
