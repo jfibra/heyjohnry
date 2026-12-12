@@ -1,5 +1,7 @@
 // Renders sample contact-form emails to HTML files for a quick look in a
-// browser: node scripts/email/preview-emails.mjs [outDir]
+// browser, including every lead-subject case (type + budget, type only,
+// budget only, neither, Quick Message):
+//   node scripts/email/preview-emails.mjs [outDir]
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,9 +30,17 @@ const sample = {
 };
 const quick = { name: "Sam", email: "sam@example.com", message: "Quick question about a website.", source: "quick_chat", page: "/" };
 
+// The four subject cases: type + budget, type only, budget only, neither.
+const typeOnly = { ...sample, budget: "", timeline: "" };
+const budgetOnly = { ...sample, projectType: "", timeline: "" };
+const neither = { ...sample, projectType: "", budget: "", timeline: "" };
+
 mkdirSync(out, { recursive: true });
 for (const [file, email] of [
   ["lead-notification.html", buildLeadNotification(sample)],
+  ["lead-subject-type-only.html", buildLeadNotification(typeOnly)],
+  ["lead-subject-budget-only.html", buildLeadNotification(budgetOnly)],
+  ["lead-subject-neither.html", buildLeadNotification(neither)],
   ["lead-quick-chat.html", buildLeadNotification(quick)],
   ["visitor-confirmation.html", buildVisitorConfirmation(sample)],
 ]) {

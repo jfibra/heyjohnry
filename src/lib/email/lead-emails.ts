@@ -315,6 +315,28 @@ function buttons(items: { label: string; href: string; primary?: boolean }[]): s
 // ---------------------------------------------------------------------------
 // Lead notification (to Johnry)
 // ---------------------------------------------------------------------------
+/** A form value that was actually filled in ("Not specified" counts as empty). */
+function given(value: string | undefined | null): string | undefined {
+  const v = value?.trim();
+  return v && v !== NOT_SPECIFIED ? v : undefined;
+}
+
+/**
+ * Notification subject built only from the parts that have values:
+ *   New lead: {name} — {projectType} ({budget})
+ *   New lead: {name} — {projectType}
+ *   New lead: {name} ({budget})
+ *   New lead: {name}
+ * Quick Message leads: "New quick message: {name}".
+ */
+export function leadSubject(data: Pick<LeadEmailData, "name" | "projectType" | "budget" | "source">): string {
+  const name = data.name.trim();
+  if (data.source === "quick_chat") return `New quick message: ${name}`;
+  const type = given(data.projectType);
+  const budget = given(data.budget);
+  return `New lead: ${name}${type ? ` — ${type}` : ""}${budget ? ` (${budget})` : ""}`;
+}
+
 export function buildLeadNotification(data: LeadEmailData): RenderedEmail {
   const projectType = orNotSpecified(data.projectType);
   const budget = orNotSpecified(data.budget);
@@ -333,8 +355,7 @@ export function buildLeadNotification(data: LeadEmailData): RenderedEmail {
     data.timeline?.trim() ? shortTimeline(data.timeline.trim()) : undefined,
   ].filter(Boolean);
   const preheader = `${summary.length ? summary.join(" · ") : "New inquiry"} — from ${data.name}`;
-  const subjectType = data.projectType?.trim() || (data.source === "quick_chat" ? "Quick Chat" : NOT_SPECIFIED);
-  const subject = `New lead: ${data.name} — ${subjectType} (${budget})`;
+  const subject = leadSubject(data);
 
   const detailRows = [
     { label: "Name", html: esc(data.name) },
