@@ -24,6 +24,15 @@ const wordCount = (md) =>
     .split(/\s+/)
     .filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
+// Visible placeholders must never be published: finish them, or keep the post
+// a draft. Notes inside HTML comments are fine (the site never renders them).
+for (const p of readPosts()) {
+  const visible = JSON.stringify({ ...p, content: p.content.replace(/<!--[\s\S]*?-->/g, "") });
+  if (visible.includes("TODO-JOHNRY")) {
+    throw new Error(`${p.slug} still shows TODO-JOHNRY placeholders; fill them in or add "draft: true"`);
+  }
+}
+
 const posts = readPosts().map((p) => {
   const words = wordCount(p.content);
   return {

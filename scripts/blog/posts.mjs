@@ -1,5 +1,9 @@
 // Reads the repo-owned blog posts in content/blog/*.md (simple "key: value"
 // frontmatter followed by Markdown). Shared by the blog build scripts.
+//
+// A post with "draft: true" is left out unless includeDrafts is set: it gets
+// a cover (build-covers.mjs) but never reaches src/data/news.ts, the database
+// migration or the sitemap. Remove the line to publish it.
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +13,7 @@ export const contentDir = path.join(root, "content/blog");
 
 const MOTIF_BY_CATEGORY = { Engineering: "code", "AI & Technology": "circuit", "Strategy & SEO": "graph" };
 
-export function readPosts() {
+export function readPosts({ includeDrafts = false } = {}) {
   return readdirSync(contentDir)
     .filter((f) => f.endsWith(".md"))
     .map((file) => {
@@ -35,8 +39,10 @@ export function readPosts() {
         seoTitle: meta.seoTitle || undefined,
         seoDescription: meta.seoDescription,
         motif: meta.motif || MOTIF_BY_CATEGORY[meta.category] || "code",
+        draft: meta.draft === "true",
         content: match[2].trim() + "\n",
       };
     })
+    .filter((post) => includeDrafts || !post.draft)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }

@@ -24,7 +24,8 @@ async function render(file, art, width, height) {
   console.log(`wrote public/blog/${file}`);
 }
 
-for (const post of readPosts()) {
+// Drafts get covers too, so they are ready when published.
+for (const post of readPosts({ includeDrafts: true })) {
   await render(`${post.slug}.png`, post, 1600, 900);
   await render(`og/${post.slug}.png`, post, 1200, 630);
 }
