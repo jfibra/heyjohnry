@@ -39,11 +39,12 @@ export function PageBanner({
             aria-hidden="true"
             fill
             preload
-            // Decorative backdrop shown at 22% opacity: a lighter file is
-            // visually identical and keeps it from delaying the first paint.
+            // Decorative backdrop at 22% opacity under a dark gradient (about
+            // 4% visible): a half-width, lighter file looks identical and keeps
+            // it from delaying the first paint.
             quality={50}
             className="object-cover object-center opacity-22 grayscale-[30%]"
-            sizes="(max-width: 768px) 50vw, 100vw"
+            sizes="50vw"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0d0d0d]/85 via-[#0d0d0d]/75 to-[#0d0d0d]" />
         </div>

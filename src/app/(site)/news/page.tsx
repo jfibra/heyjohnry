@@ -71,7 +71,7 @@ export default async function NewsPage() {
                         alt={post.coverAlt ?? `Cover image for “${post.title}”`}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 390px"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
                       {/* Generated covers already show the category. */}

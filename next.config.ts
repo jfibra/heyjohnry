@@ -42,6 +42,11 @@ const nextConfig: NextConfig = {
   },
   images: {
     qualities: [50, 75, 90, 95],
+    // AVIF first (smaller), WebP for browsers without it.
+    formats: ["image/avif", "image/webp"],
+    // Default widths plus 480, a close match for the ~390px portfolio and
+    // blog cards (384 is just under it).
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
     // Optimized /_next/image responses are cacheable for 30 days (was 0).
     minimumCacheTTL: 2592000,
     remotePatterns: supabaseHost

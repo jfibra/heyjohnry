@@ -102,9 +102,9 @@ export default function ProjectsClient({
                         unoptimized={!isOptimizableImage(imageSrc)}
                         alt={project.title}
                         fill
-                        quality={90}
+                        quality={75}
                         className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 480px"
+                        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 390px"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
 

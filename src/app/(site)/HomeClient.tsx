@@ -326,7 +326,7 @@ export default function HomeClient({
                       loading="eager"
                       fetchPriority="high"
                       className="object-cover object-top"
-                      sizes="(max-width: 1024px) 100vw, 480px"
+                      sizes="(max-width: 767px) 100vw, 460px"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/15 to-transparent" />
                   </div>
@@ -391,7 +391,7 @@ export default function HomeClient({
                     alt="Johnry Fibra Studio Portrait"
                     fill
                     className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 768px) 50vw, 260px"
+                    sizes="(max-width: 767px) 50vw, (max-width: 1023px) 350px, 230px"
                   />
                 </div>
                 <div className="space-y-4 flex flex-col justify-between">
@@ -401,7 +401,7 @@ export default function HomeClient({
                       alt="Johnry Fibra coding at developer workstation"
                       fill
                       className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 50vw, 240px"
+                      sizes="(max-width: 767px) 50vw, (max-width: 1023px) 350px, 230px"
                     />
                   </div>
                   {stat1 && (
@@ -591,9 +591,9 @@ export default function HomeClient({
                       }
                       alt={project.title}
                       fill
-                      quality={90}
+                      quality={75}
                       className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 480px"
+                      sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 390px"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-transparent" />
 
@@ -989,7 +989,7 @@ export default function HomeClient({
                         alt={post.coverAlt ?? `Cover image for “${post.title}”`}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 767px) 100vw, (max-width: 1279px) 33vw, 390px"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/80 via-transparent to-transparent" />
                       {/* Generated covers already show the category. */}

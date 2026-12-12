@@ -188,7 +188,7 @@ export default async function NewsDetailPage({
                   preload
                   quality={85}
                   className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 896px"
+                  sizes="(max-width: 896px) 100vw, 828px"
                 />
               </div>
             </div>
