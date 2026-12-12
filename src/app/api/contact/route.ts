@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabase/admin";
 import { clientKey, rateLimit } from "@/lib/security/rate-limit";
-import { isMailConfigured, sendContactNotification } from "@/lib/mail";
+import { isMailConfigured, sendContactNotification, sendVisitorConfirmation } from "@/lib/mail";
 import { readSetting } from "@/lib/settings/server";
 import { reportError } from "@/lib/monitoring/errors";
 import { siteConfig } from "@/data/siteConfig";
@@ -16,13 +16,17 @@ import { siteConfig } from "@/data/siteConfig";
  *   2. save the lead (service role, server-side only)
  *   3. record the conversion on the visitor's anonymous session
  *   4. respond, then send the email notification in the background and
- *      record whether it was delivered
+ *      record whether it was delivered, plus a confirmation to the visitor
+ *      (never for honeypot/timing traps or link-stuffed messages)
  * If the database is unavailable the email is sent synchronously instead, and
  * only if both fail does the visitor see an error (with a direct contact).
  */
 
 const MAX_BODY_BYTES = 20 * 1024;
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+/** Per-address limit, on top of the per-IP one. */
+const EMAIL_LIMIT = 3;
+const EMAIL_WINDOW_MS = 60 * 60 * 1000;
 
 const optionalText = (max: number) =>
   z
@@ -52,6 +56,8 @@ const contactSchema = z.object({
   visitorId: z.uuid().optional().nullable(),
   sessionId: z.uuid().optional().nullable(),
   page: optionalText(200),
+  /** Which form sent it: the /contact page, the Quick Message widget or the homepage form. */
+  source: z.enum(["contact_page", "quick_chat", "homepage"]).optional().nullable(),
 });
 
 const SUCCESS_MESSAGE = "Thank you! Your project inquiry has been received. Johnry will be in touch shortly.";
@@ -62,6 +68,11 @@ function fingerprint(email: string, message: string): string {
     .update(`${email}|${message.toLowerCase().replace(/\s+/g, " ").trim()}`)
     .digest("hex")
     .slice(0, 40);
+}
+
+/** Link-stuffed messages are treated as spam: saved, but not auto-answered. */
+function looksLikeSpam(message: string): boolean {
+  return (message.match(/https?:\/\/|www\./gi) ?? []).length > 3;
 }
 
 function cleanUrl(value: string | null): string | null {
@@ -107,10 +118,20 @@ export async function POST(request: NextRequest) {
     return success();
   }
 
+  const emailHash = createHash("sha256").update(data.email).digest("hex").slice(0, 32);
+  const perEmail = rateLimit(`contact-email:${emailHash}`, EMAIL_LIMIT, EMAIL_WINDOW_MS);
+  if (!perEmail.ok) {
+    return NextResponse.json(
+      { error: `You've already sent a few messages. Please wait a bit, or email ${siteConfig.email} directly.` },
+      { status: 429, headers: { "Retry-After": String(perEmail.retryAfterSeconds) } }
+    );
+  }
+
   const fp = fingerprint(data.email, data.message);
   const referenceUrl = cleanUrl(data.referenceUrl);
   const notificationSettings = await readSetting("notifications");
   const emailWanted = notificationSettings.email_on_new_lead && isMailConfigured();
+  const confirmVisitor = isMailConfigured() && !looksLikeSpam(data.message);
   const emailPayload = {
     name: data.name,
     email: data.email,
@@ -121,7 +142,19 @@ export async function POST(request: NextRequest) {
     timeline: data.timeline ?? undefined,
     message: data.message,
     referenceUrl: referenceUrl ?? undefined,
+    source: data.source ?? (data.projectType === "Quick Chat Inquiry" ? "quick_chat" : "contact_page"),
+    page: data.page?.split(/[?#]/)[0] ?? undefined,
+    visitorId: data.visitorId ?? undefined,
+    sessionId: data.sessionId ?? undefined,
+    submittedAt: new Date(),
     to: notificationSettings.lead_email_recipient || siteConfig.email,
+  } as const;
+  const sendConfirmation = async () => {
+    try {
+      await sendVisitorConfirmation(emailPayload);
+    } catch (err) {
+      await reportError(err, { route: "/api/contact", method: "POST", source: "api", extra: { stage: "visitor-confirmation" } });
+    }
   };
 
   let leadId: string | null = null;
@@ -201,6 +234,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (leadId) {
+    if (confirmVisitor) after(sendConfirmation);
     if (emailWanted) {
       const id = leadId;
       after(async () => {
@@ -225,6 +259,7 @@ export async function POST(request: NextRequest) {
   if (isMailConfigured()) {
     try {
       await sendContactNotification(emailPayload);
+      if (confirmVisitor) after(sendConfirmation);
       return success();
     } catch (err) {
       await reportError(err, { route: "/api/contact", method: "POST", source: "api", extra: { stage: "fallback-email" } });
