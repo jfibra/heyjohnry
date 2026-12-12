@@ -2,7 +2,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
-import { FollowUsStrip } from "@/components/mystory/MyStoryUI";
+import { SocialIcons } from "@/components/social/SocialIcons";
+import { CONTACT } from "@/config/social";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
@@ -29,8 +30,6 @@ export function Footer() {
 
   return (
     <>
-      <FollowUsStrip />
-
       <footer className="relative bg-[#0d0d0d] mystory-grain border-t border-white/10 text-[#878c8f] overflow-hidden">
         {/* Subtle Editorial Photo Texture in Footer Background */}
         <div className="pointer-events-none absolute inset-0 select-none">
@@ -92,7 +91,7 @@ export function Footer() {
           {/* 3-Column Footer Grid: Contact Cards + Popular Tools */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             <a
-              href={`mailto:${siteConfig.email}`}
+              href={`mailto:${CONTACT.email}`}
               className="mystory-bracket-left p-4 flex items-center gap-4 group"
             >
               <span className="w-11 h-11 rounded-full bg-[#e40a2d] text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -103,7 +102,7 @@ export function Footer() {
                   Write Email
                 </div>
                 <div className="text-sm font-bold text-white group-hover:text-[#e40a2d] transition-colors truncate">
-                  {siteConfig.email}
+                  {CONTACT.email}
                 </div>
               </div>
             </a>
@@ -117,11 +116,11 @@ export function Footer() {
                   Call / WhatsApp
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <a href={siteConfig.links.phone} className="text-sm font-bold text-white hover:text-[#e40a2d] transition-colors">
-                    {siteConfig.phone}
+                  <a href={CONTACT.phoneHref} className="text-sm font-bold text-white hover:text-[#e40a2d] transition-colors">
+                    {CONTACT.phoneDisplay}
                   </a>
                   <a
-                    href={siteConfig.links.whatsapp}
+                    href={CONTACT.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-display text-[11px] uppercase tracking-wider text-white/70 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
@@ -145,6 +144,27 @@ export function Footer() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Follow HeyJohnry: every profile from src/config/social.ts */}
+          <div className="mb-10 flex flex-col items-center gap-4">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-white">
+              Follow <span className="text-[#f52b47]">HeyJohnry</span>
+            </h2>
+            <SocialIcons variant="footer" className="justify-center" />
+            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[#b4b8bb]">
+              <a href={`mailto:${CONTACT.email}`} className="hover:text-[#e40a2d] transition-colors">
+                {CONTACT.email}
+              </a>
+              <span aria-hidden="true" className="text-white/20">·</span>
+              <a href={CONTACT.phoneHref} className="hover:text-[#e40a2d] transition-colors">
+                {CONTACT.phoneDisplay}
+              </a>
+              <span aria-hidden="true" className="text-white/20">·</span>
+              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-[#e40a2d] transition-colors">
+                WhatsApp
+              </a>
+            </p>
           </div>
 
           {/* Popular Free Tools Row */}

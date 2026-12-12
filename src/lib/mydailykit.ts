@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { normalizeYears } from "@/lib/content/years";
 import { siteConfig } from "@/data/siteConfig";
+import { CONTACT, SOCIAL_URLS, X_HANDLE } from "@/config/social";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
@@ -452,7 +453,7 @@ async function buildNextMetadataRaw(
       url: override?.canonical_url || seo.openGraph?.url || canonical,
       title: ogTitle,
       description: ogDescription,
-      siteName: seo.openGraph?.siteName || siteConfig.name,
+      siteName: siteConfig.name,
       ...(ogImage
         ? {
             images: [
@@ -470,8 +471,8 @@ async function buildNextMetadataRaw(
       card: seo.twitter?.card || "summary_large_image",
       title: twitterTitle,
       description: twitterDescription,
-      site: seo.twitter?.site || siteConfig.handle,
-      creator: seo.twitter?.creator || siteConfig.handle,
+      site: X_HANDLE,
+      creator: X_HANDLE,
       ...(twitterImage ? { images: [twitterImage] } : {}),
     },
     ...(icons ? { icons } : {}),
@@ -499,14 +500,30 @@ function organizationLogo(seo: MyDailyKitSeo) {
   );
 }
 
+/** Stable JSON-LD node ids: one Person (Johnry Fibra), one Organization (HeyJohnry). */
+export const PERSON_ID = `${siteConfig.url}/#person`;
+export const ORGANIZATION_ID = `${siteConfig.url}/#organization`;
+export const WEBSITE_ID = `${siteConfig.url}/#website`;
+
 export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORGANIZATION_ID,
     name: siteConfig.name,
     url: siteConfig.url,
     logo: organizationLogo(seo),
-    sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+    email: CONTACT.email,
+    founder: { "@id": PERSON_ID },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "sales",
+      email: CONTACT.email,
+      telephone: "+63-919-310-3370",
+      areaServed: "Worldwide",
+      availableLanguage: ["English", "Filipino", "Cebuano"],
+    },
+    sameAs: SOCIAL_URLS,
   };
 }
 
@@ -535,13 +552,16 @@ export function getPageStructuredData(
   // associate a face with the Person entity.
   const personImage = `${siteConfig.url}/johnry-fibra-profile.jpg`;
 
+  // Same @id everywhere, so search engines merge every mention into one Person.
   const personRef = {
     "@type": "Person",
+    "@id": PERSON_ID,
     name: siteConfig.author,
     url: siteConfig.url,
     image: personImage,
     jobTitle: "Full-Stack Web Developer",
-    sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+    worksFor: { "@id": ORGANIZATION_ID },
+    sameAs: SOCIAL_URLS,
   };
 
   if (normalizedPath === "/") {
@@ -549,27 +569,31 @@ export function getPageStructuredData(
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": WEBSITE_ID,
         name: siteConfig.name,
         url: `${siteConfig.url}/`,
         description: seo.description,
-        author: personRef,
+        author: { "@id": PERSON_ID },
+        publisher: { "@id": ORGANIZATION_ID },
       },
       {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": PERSON_ID,
         name: siteConfig.author,
         alternateName: siteConfig.name,
         url: `${siteConfig.url}/`,
         image: personImage,
         jobTitle: "Full-Stack Web Developer & Software Architect",
-        email: `mailto:${siteConfig.email}`,
-        telephone: siteConfig.phone,
+        email: `mailto:${CONTACT.email}`,
+        telephone: "+63-919-310-3370",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Cebu",
           addressCountry: "PH",
         },
-        sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+        worksFor: { "@id": ORGANIZATION_ID },
+        sameAs: SOCIAL_URLS,
       },
     ];
   }
@@ -597,11 +621,11 @@ export function getPageStructuredData(
         url,
         mainEntity: {
           "@type": "ContactPoint",
-          contactType: "Project Inquiries",
-          email: siteConfig.email,
-          telephone: siteConfig.phone,
+          contactType: "sales",
+          email: CONTACT.email,
+          telephone: "+63-919-310-3370",
           areaServed: "Worldwide",
-          availableLanguage: ["English", "Filipino"],
+          availableLanguage: ["English", "Filipino", "Cebuano"],
         },
       },
     ];

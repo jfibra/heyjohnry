@@ -3,6 +3,7 @@
  * unreachable and to fill keys missing from older stored documents.
  */
 import { siteConfig } from "@/data/siteConfig";
+import { socialLink } from "@/config/social";
 import { homepageContent } from "@/data/homepage";
 import { aboutContent } from "@/data/about";
 import type { SettingsMap } from "@/lib/studio/types";
@@ -19,7 +20,14 @@ export const SETTINGS_DEFAULTS: SettingsMap = {
     phone_raw: siteConfig.phoneRaw,
     location: siteConfig.location,
     avatar_url: "/johnry-fibra-profile.jpg",
-    socials: { github: siteConfig.links.github, linkedin: siteConfig.links.linkedin },
+    socials: {
+      github: socialLink("github").url,
+      linkedin: socialLink("linkedin").url,
+      twitter: socialLink("x").url,
+      facebook: socialLink("facebook").url,
+      instagram: socialLink("instagram").url,
+      youtube: socialLink("youtube").url,
+    },
   },
   business: {
     available_for_hire: siteConfig.status.availableForHire,

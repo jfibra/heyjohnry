@@ -23,6 +23,7 @@ import { Engagements } from "@/components/conversion/Engagements";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
 import { TestimonialsSection, type ShownTestimonial } from "@/components/conversion/Testimonials";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
+import { SocialIcons } from "@/components/social/SocialIcons";
 import {
   Mail,
   Phone,
@@ -165,8 +166,8 @@ export default function HomeClient({
           <a
             href={siteConfig.links.github}
             target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
+            rel="noopener noreferrer me"
+            aria-label="HeyJohnry on GitHub"
             className="w-10 h-10 rounded-full border border-white/15 bg-[#141414]/90 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-all"
           >
             <GithubIcon className="w-4 h-4" />
@@ -174,8 +175,8 @@ export default function HomeClient({
           <a
             href={siteConfig.links.linkedin}
             target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
+            rel="noopener noreferrer me"
+            aria-label="HeyJohnry on LinkedIn"
             className="w-10 h-10 rounded-full border border-white/15 bg-[#141414]/90 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-all"
           >
             <LinkedinIcon className="w-4 h-4" />
@@ -247,7 +248,7 @@ export default function HomeClient({
                 className="flex flex-wrap items-center justify-start lg:justify-end gap-x-6 gap-y-2 text-xs sm:text-sm pt-1"
               >
                 <div>
-                  <span className="font-display uppercase tracking-wider text-[#e40a2d] font-semibold mr-1.5">
+                  <span className="font-display uppercase tracking-wider text-[#f52b47] font-semibold mr-1.5">
                     Phone:
                   </span>
                   <a
@@ -258,7 +259,7 @@ export default function HomeClient({
                   </a>
                 </div>
                 <div>
-                  <span className="font-display uppercase tracking-wider text-[#e40a2d] font-semibold mr-1.5">
+                  <span className="font-display uppercase tracking-wider text-[#f52b47] font-semibold mr-1.5">
                     Email:
                   </span>
                   <a
@@ -269,11 +270,21 @@ export default function HomeClient({
                   </a>
                 </div>
                 <div>
-                  <span className="font-display uppercase tracking-wider text-[#e40a2d] font-semibold mr-1.5">
+                  <span className="font-display uppercase tracking-wider text-[#f52b47] font-semibold mr-1.5">
                     Address:
                   </span>
                   <span className="text-[#b4b8bb]">{siteConfig.location}</span>
                 </div>
+              </motion.div>
+
+              {/* Compact social row: the four most useful profiles */}
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.25 }}
+                className="flex lg:justify-end"
+              >
+                <SocialIcons variant="compact" only={["linkedin", "github", "instagram", "youtube"]} ariaLabel="HeyJohnry on LinkedIn, GitHub, Instagram and YouTube" />
               </motion.div>
 
               {/* CTAs */}

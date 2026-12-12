@@ -19,6 +19,8 @@ import {
   StaggerItem,
 } from "@/components/mystory/MotionPrimitives";
 import { ProductionStack } from "@/components/conversion/ProductionStack";
+import { SocialIcon } from "@/components/social/SocialIcons";
+import { SOCIAL_BLURBS, SOCIAL_LINKS } from "@/config/social";
 import { MapPin } from "lucide-react";
 import { ContentIcon } from "../content-icons";
 
@@ -133,7 +135,7 @@ export default async function AboutPage() {
               <a
                 href={siteConfig.links.github}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer me"
                 className="px-5 py-3 rounded-full bg-[#141414] border border-white/12 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center gap-2 transition-colors"
               >
                 <GithubIcon className="w-4 h-4" />
@@ -142,7 +144,7 @@ export default async function AboutPage() {
               <a
                 href={siteConfig.links.linkedin}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer me"
                 className="px-5 py-3 rounded-full bg-[#141414] border border-white/12 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center gap-2 transition-colors"
               >
                 <LinkedinIcon className="w-4 h-4" />
@@ -315,6 +317,44 @@ export default async function AboutPage() {
             ))}
           </StaggerGroup>
         </div>
+
+        {/* Find me online: every profile from src/config/social.ts */}
+        <section>
+          <Reveal className="mb-12">
+            <SectionTitle
+              eyebrow="SOCIAL"
+              title="FIND ME ONLINE"
+              description="Where I share builds, tutorials and updates."
+              align="center"
+            />
+          </Reveal>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {SOCIAL_LINKS.map((profile) => (
+              <li key={profile.id}>
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  className="group h-full flex items-start gap-4 p-5 rounded-[20px] bg-[#141414] border border-white/10 hover:border-[#e40a2d] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e40a2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d]"
+                >
+                  <span className="w-11 h-11 shrink-0 rounded-full bg-[#191919] border border-white/10 text-[#b4b8bb] group-hover:text-[#e40a2d] group-hover:border-[#e40a2d] flex items-center justify-center transition-colors">
+                    <SocialIcon id={profile.id} className="w-5 h-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-display text-base font-bold uppercase tracking-wide text-white group-hover:text-[#e40a2d] transition-colors">
+                        {profile.label}
+                      </span>
+                      <span className="text-xs text-[#878c8f]">{profile.handle}</span>
+                    </span>
+                    <span className="block text-sm text-[#b4b8bb] leading-relaxed mt-0.5">{SOCIAL_BLURBS[profile.id]}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* Bottom CTA */}
         <Reveal>

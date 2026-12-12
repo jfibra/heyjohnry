@@ -1,3 +1,6 @@
+// Relative .ts import: scripts/studio/generate-content-seed.mjs loads this file with plain Node.
+import { CONTACT, X_HANDLE, socialLink } from "../config/social.ts";
+
 export interface SiteConfig {
   name: string;
   title: string;
@@ -39,22 +42,23 @@ export const siteConfig: SiteConfig = {
   name: "HeyJohnry",
   title: "HeyJohnry | Johnry Fibra — Full-Stack Web Developer & Digital Solutions",
   tagline: "I build things for the web.",
-  handle: "@heyjohnry",
+  handle: X_HANDLE,
   author: "Johnry Fibra",
   location: "Cebu, Philippines",
-  phone: "+63 919 310 3370",
-  phoneRaw: "+639193103370",
-  email: "build@heyjohnry.com",
+  phone: CONTACT.phoneDisplay,
+  phoneRaw: CONTACT.phoneHref.replace(/^tel:/, ""),
+  email: CONTACT.email,
   description:
     "Portfolio, web projects, and technical insights of Johnry Fibra. Full-stack web developer based in Cebu, Philippines crafting high-performance web applications, digital products, and modern platforms.",
   url: "https://heyjohnry.com",
   ogImage: "/og-image.jpg",
+  // From src/config/social.ts (the single source for profiles and contact details).
   links: {
-    github: "https://github.com/heyjohnry",
-    linkedin: "https://www.linkedin.com/in/johnry-fibra/",
-    email: "mailto:build@heyjohnry.com",
-    phone: "tel:+639193103370",
-    whatsapp: "https://wa.me/639193103370",
+    github: socialLink("github").url,
+    linkedin: socialLink("linkedin").url,
+    email: `mailto:${CONTACT.email}`,
+    phone: CONTACT.phoneHref,
+    whatsapp: CONTACT.whatsapp,
   },
   status: {
     availableForHire: true,

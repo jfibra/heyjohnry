@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { toolsList } from "@/data/tools";
 import { SplitPillButton } from "@/components/ui/SplitPillButton";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { SocialIcons } from "@/components/social/SocialIcons";
 import {
   X,
   ChevronRight,
@@ -378,34 +378,8 @@ export function Navbar() {
                   </a>
                 </div>
 
-                {/* Circular Outlined Social Buttons */}
-                <div className="flex items-center gap-2.5 pt-2">
-                  <a
-                    href={siteConfig.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                    className="w-9 h-9 rounded-full border border-white/15 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-colors"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={siteConfig.links.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    className="w-9 h-9 rounded-full border border-white/15 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-colors"
-                  >
-                    <LinkedinIcon className="w-4 h-4" />
-                  </a>
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    aria-label="Email"
-                    className="w-9 h-9 rounded-full border border-white/15 hover:border-[#e40a2d] hover:bg-[#e40a2d] text-white flex items-center justify-center transition-colors"
-                  >
-                    <Mail className="w-4 h-4" />
-                  </a>
-                </div>
+                {/* Social profiles (src/config/social.ts) */}
+                <SocialIcons variant="compact" className="pt-2" />
 
                 <div className="pt-2">
                   <SplitPillButton
@@ -519,6 +493,13 @@ export function Navbar() {
                     </span>
                     <span>{siteConfig.location}</span>
                   </div>
+                </div>
+
+                <div className="space-y-3 pt-2 border-t border-white/10">
+                  <h3 className="font-display text-sm font-bold uppercase tracking-[0.16em] text-white">
+                    Follow HeyJohnry
+                  </h3>
+                  <SocialIcons variant="compact" />
                 </div>
 
                 <div className="pt-4 border-t border-white/10">

@@ -11,7 +11,8 @@ import type { SeoPage } from "@/lib/studio/types";
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
 const DETAIL_PATH = /^\/(projects|tools|news)\/[^/]+$/;
-const RESERVED_PATH = /^\/(studio|api|_next)(\/|$)/;
+// /links is the noindex bio-link page; keep it out even if added as an override.
+const RESERVED_PATH = /^\/(studio|api|_next|links)(\/|$)/;
 
 function normalizePath(path: string): string {
   const p = path.startsWith("/") ? path : `/${path}`;

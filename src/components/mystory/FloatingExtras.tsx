@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MessageSquare, X, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
+import { CONTACT, socialLink } from "@/config/social";
 
 /**
  * Subtle dual-ring crimson cursor on desktop fine-pointer devices only
@@ -266,6 +267,21 @@ export function QuickChatWidget() {
                   </button>
                 </form>
               )}
+              <p className="mt-3 pt-3 border-t border-white/10 text-[11px] leading-relaxed text-[#b4b8bb]">
+                Prefer DMs? Message me on{" "}
+                <a href={socialLink("instagram").url} target="_blank" rel="noopener noreferrer me" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
+                  Instagram
+                </a>
+                ,{" "}
+                <a href={socialLink("facebook").url} target="_blank" rel="noopener noreferrer me" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
+                  Facebook
+                </a>{" "}
+                or{" "}
+                <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
+                  WhatsApp
+                </a>
+                .
+              </p>
             </div>
           </motion.div>
         )}

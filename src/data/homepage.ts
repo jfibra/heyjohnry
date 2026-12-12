@@ -3,6 +3,7 @@
  * source used to seed HeyJohnry Studio). Edit live content in /studio.
  */
 import type { HomepageSettings } from "../lib/studio/types";
+import { CONTACT } from "../config/social.ts";
 
 /** Years since Johnry started building for the web (2019). */
 const CAREER_YEARS = Math.max(1, new Date().getFullYear() - 2019);
@@ -37,8 +38,8 @@ export const homepageContent: HomepageSettings = {
   personal_info: [
     { label: "Name", value: "Johnry Fibra" },
     { label: "Location", value: "Cebu, Philippines" },
-    { label: "Email", value: "build@heyjohnry.com" },
-    { label: "Phone", value: "+63 919 310 3370" },
+    { label: "Email", value: CONTACT.email },
+    { label: "Phone", value: CONTACT.phoneDisplay },
     { label: "Experience", value: `${CAREER_YEARS}+ Years Full-Stack` },
     { label: "Freelance", value: "Available for Hire" },
     { label: "Languages", value: "English, Filipino, Cebuano" },

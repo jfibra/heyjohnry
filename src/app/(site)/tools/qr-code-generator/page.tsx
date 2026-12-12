@@ -17,6 +17,9 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import { CONTACT } from "@/config/social";
+
+const DEFAULT_PHONE = CONTACT.phoneHref.replace(/^tel:/, "");
 
 type QRType = "url" | "text" | "wifi" | "vcard" | "email" | "phone";
 
@@ -36,17 +39,17 @@ export default function QRCodeGeneratorPage() {
   // vCard
   const [vcardName, setVcardName] = useState("Johnry Fibra");
   const [vcardOrg, setVcardOrg] = useState("HeyJohnry");
-  const [vcardPhone, setVcardPhone] = useState("+639193103370");
-  const [vcardEmail, setVcardEmail] = useState("build@heyjohnry.com");
+  const [vcardPhone, setVcardPhone] = useState(DEFAULT_PHONE);
+  const [vcardEmail, setVcardEmail] = useState(CONTACT.email);
   const [vcardUrl] = useState("https://heyjohnry.com");
 
   // Email
-  const [emailTo, setEmailTo] = useState("build@heyjohnry.com");
+  const [emailTo, setEmailTo] = useState(CONTACT.email);
   const [emailSubject, setEmailSubject] = useState("Project Inquiry");
   const [emailBody, setEmailBody] = useState("Hey Johnry, I'd like to discuss a new web project.");
 
   // Phone
-  const [phoneNumber, setPhoneNumber] = useState("+639193103370");
+  const [phoneNumber, setPhoneNumber] = useState(DEFAULT_PHONE);
 
   // Customization Options
   const [fgColor, setFgColor] = useState("#000000");
@@ -403,7 +406,7 @@ export default function QRCodeGeneratorPage() {
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="+639193103370"
+                    placeholder={DEFAULT_PHONE}
                     className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
                   />
                 </div>

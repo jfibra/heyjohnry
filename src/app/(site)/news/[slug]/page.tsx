@@ -8,6 +8,8 @@ import { Markdown } from "@/components/content/Markdown";
 import { PageBanner } from "@/components/mystory/MyStoryUI";
 import { ArrowLeft, Calendar, Clock, User, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AuthorBox } from "@/components/blog/AuthorBox";
+import { ShareButtons } from "@/components/blog/ShareButtons";
+import { siteConfig } from "@/data/siteConfig";
 import { PostCta } from "@/components/blog/PostCta";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import type { PublicPost } from "@/lib/content/public";
@@ -205,6 +207,8 @@ export default async function NewsDetailPage({
                 </span>
               ))}
             </div>
+
+            <ShareButtons url={`${siteConfig.url}/news/${post.slug}`} title={post.title} />
           </article>
 
         <AuthorBox />

@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { siteConfig } from "@/data/siteConfig";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
+import { SocialIcons } from "@/components/social/SocialIcons";
 import {
   PageBanner,
   SectionTitle,
   SplitPillButton,
+  FollowUsStrip,
 } from "@/components/mystory/MyStoryUI";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
@@ -207,25 +208,8 @@ export default function ContactPage() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 pt-3 border-t border-white/10">
-                <a
-                  href={siteConfig.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-3 rounded-full bg-[#191919] border border-white/10 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-colors"
-                >
-                  <LinkedinIcon className="w-4 h-4 text-[#e40a2d]" />
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  href={siteConfig.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-2.5 px-3 rounded-full bg-[#191919] border border-white/10 hover:border-[#e40a2d] text-xs font-display uppercase tracking-wider text-white flex items-center justify-center gap-2 transition-colors"
-                >
-                  <GithubIcon className="w-4 h-4 text-[#e40a2d]" />
-                  <span>GitHub</span>
-                </a>
+              <div className="pt-3 border-t border-white/10">
+                <SocialIcons variant="compact" />
               </div>
             </div>
           </Reveal>
@@ -435,6 +419,8 @@ export default function ContactPage() {
           </Reveal>
         </div>
       </div>
+
+      <FollowUsStrip />
     </div>
   );
 }
