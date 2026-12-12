@@ -15,6 +15,7 @@ import { homepageSkillBars } from "@/data/homepage";
 import { localDateString } from "@/lib/studio/date-range";
 import { readingMinutes, wordCount } from "./reading";
 import { normalizeYears, withCurrentYears } from "./years";
+import { normalizeClaims, withVerifiedClaims } from "./claims";
 import { isTodo, TODO_MARKER } from "@/lib/todo";
 import type {
   BlogPost,
@@ -113,9 +114,9 @@ export async function getPublicSettings<K extends SettingsKey>(key: K): Promise<
     [CONTENT_TAGS.settings],
     async () => {
       const row = check(await client().from("site_settings").select("value").eq("key", key).maybeSingle()) as { value: unknown } | null;
-      return normalizeYears(withDefaults(key, row?.value));
+      return normalizeClaims(normalizeYears(withDefaults(key, row?.value)));
     },
-    () => normalizeYears(SETTINGS_DEFAULTS[key])
+    () => normalizeClaims(normalizeYears(SETTINGS_DEFAULTS[key]))
   );
 }
 
@@ -404,9 +405,12 @@ export async function getPublishedFaqs(placement = "homepage"): Promise<{ q: str
       const rows = check(
         await client().from("faqs").select("*").eq("status", "published").eq("placement", placement).order("display_order")
       ) as Faq[];
-      return rows.map((f) => ({ q: withCurrentYears(f.question), a: withCurrentYears(f.answer) }));
+      return rows.map((f) => ({
+        q: withVerifiedClaims(withCurrentYears(f.question)),
+        a: withVerifiedClaims(withCurrentYears(f.answer)),
+      }));
     },
-    () => (placement === "homepage" ? normalizeYears(homepageFaqs) : [])
+    () => (placement === "homepage" ? normalizeClaims(normalizeYears(homepageFaqs)) : [])
   );
 }
 
@@ -522,15 +526,21 @@ export async function getPublicExperiences(): Promise<ExperienceItem[]> {
         organization: publicOrganization(e.organization),
         period: e.period,
         location: e.location ?? "",
-        description: withCurrentYears(e.description ?? ""),
-        achievements: e.achievements ?? [],
+        description: withVerifiedClaims(withCurrentYears(e.description ?? "")),
+        achievements: (e.achievements ?? []).map(withVerifiedClaims),
         skills: e.skills ?? [],
         type: (["Full-time", "Contract / Freelance", "Open Source"].includes(e.employment_type)
           ? e.employment_type
           : "Full-time") as ExperienceItem["type"],
       }));
     },
-    () => staticExperiences.map((e) => ({ ...e, organization: publicOrganization(e.organization) }))
+    () =>
+      staticExperiences.map((e) => ({
+        ...e,
+        organization: publicOrganization(e.organization),
+        description: withVerifiedClaims(e.description),
+        achievements: e.achievements.map(withVerifiedClaims),
+      }))
   );
 }
 

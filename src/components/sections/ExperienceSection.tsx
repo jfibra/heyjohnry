@@ -1,5 +1,6 @@
 import React from "react";
 import { experiences } from "@/data/experience";
+import { withVerifiedClaims } from "@/lib/content/claims";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Calendar, CheckCircle2 } from "lucide-react";
@@ -55,7 +56,7 @@ export function ExperienceSection() {
                   {exp.achievements.map((item, i) => (
                     <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
                       <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                      <span>{item}</span>
+                      <span>{withVerifiedClaims(item)}</span>
                     </div>
                   ))}
                 </div>

@@ -25,6 +25,7 @@ import { MapPin } from "lucide-react";
 import { ContentIcon } from "../content-icons";
 
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { withVerifiedClaims } from "@/lib/content/claims";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export async function generateMetadata() {
@@ -80,7 +81,7 @@ export default async function AboutPage() {
   const biography = (Array.isArray(settings.biography) ? settings.biography : []).filter(
     (p): p is string => typeof p === "string" && p.trim().length > 0
   );
-  const paragraphs = biography.length > 0 ? biography : d.biography;
+  const paragraphs = (biography.length > 0 ? biography : d.biography).map(withVerifiedClaims);
   const usesMarkers = paragraphs.some((p) => p.includes("**"));
   const principles = (Array.isArray(settings.principles) ? settings.principles : []).filter(
     (p) => p && typeof p.title === "string" && p.title.trim()
