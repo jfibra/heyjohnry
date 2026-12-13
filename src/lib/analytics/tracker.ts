@@ -103,6 +103,8 @@ class Tracker {
   private ctx: SessionContext;
   private queue: Item[] = [];
   private page: PageState | null = null;
+  /** The first page view after the full page load, which web vitals describe. */
+  private landing: { id: string; path: string } | null = null;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeat: ReturnType<typeof setInterval> | null = null;
   private scrollFrame = 0;
@@ -268,6 +270,7 @@ class Tracker {
       formsStarted: new Set(),
       errors: 0,
     };
+    this.landing ??= { id, path };
     const at = new Date().toISOString();
     // Give the router a moment to update document.title for the new route.
     setTimeout(() => {
@@ -333,16 +336,20 @@ class Tracker {
 
   // ---------------------------------------------------------------- events
   event(name: string, opts: EventOptions = {}) {
+    this.pushEvent(name, opts, this.page);
+  }
+
+  private pushEvent(name: string, opts: EventOptions, page: { id: string; path: string } | null) {
     if (this.stopped || !/^[a-z][a-z0-9_]{1,47}$/.test(name)) return;
     this.touch();
     this.queue.push({
       t: "ev",
       id: uuid(),
-      pageview_id: this.page?.id,
+      pageview_id: page?.id,
       name,
       category: opts.category,
       label: opts.label?.slice(0, 200),
-      path: this.page?.path ?? cleanPath(window.location.pathname),
+      path: page?.path ?? cleanPath(window.location.pathname),
       value: typeof opts.value === "number" && Number.isFinite(opts.value) ? opts.value : undefined,
       props: opts.props,
       at: new Date().toISOString(),
@@ -426,13 +433,23 @@ class Tracker {
     this.event("tool_launch", { category: "tool", label: slug });
   }
 
+  /**
+   * Web vitals measure the full page load (as Chrome's field data does), so
+   * they belong to its first page view even when reported after a client-side
+   * navigation: LCP is only final at the first click, CLS and INP when the tab
+   * is hidden.
+   */
   vital(metric: { name: string; value: number; rating?: string }) {
-    this.event("web_vital", {
-      category: "performance",
-      label: metric.name,
-      value: Math.round(metric.value * 1000) / 1000,
-      props: metric.rating ? { rating: metric.rating } : undefined,
-    });
+    this.pushEvent(
+      "web_vital",
+      {
+        category: "performance",
+        label: metric.name,
+        value: Math.round(metric.value * 1000) / 1000,
+        props: metric.rating ? { rating: metric.rating } : undefined,
+      },
+      this.landing ?? this.page,
+    );
   }
 
   private captureError(error: unknown, message?: string, filename?: string) {

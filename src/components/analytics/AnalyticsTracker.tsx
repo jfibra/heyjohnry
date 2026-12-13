@@ -23,6 +23,26 @@ type Vital = { name: string; value: number; rating?: string };
 
 // Web vitals can fire before the tracker has loaded; keep them until it does.
 const pendingVitals: Vital[] = [];
+let activeTracker: Tracker | null = null;
+
+// useReportWebVitals subscribes again whenever its callback changes (and on
+// remount) without unsubscribing, and web-vitals then reports this page load's
+// FCP, TTFB… once more: an inline callback re-reported every vital after each
+// render, and after a client-side navigation under the new page's path. So the
+// callback is one stable function and each metric value is sent once per
+// page load.
+const reportedVitals = new Set<string>();
+const VITALS = ["LCP", "INP", "CLS", "FCP", "TTFB"];
+
+function reportVital(metric: Vital) {
+  if (!VITALS.includes(metric.name)) return;
+  const key = `${metric.name}:${metric.value}`;
+  if (reportedVitals.has(key)) return;
+  reportedVitals.add(key);
+  const vital = { name: metric.name, value: metric.value, rating: metric.rating };
+  if (activeTracker) activeTracker.vital(vital);
+  else if (pendingVitals.length < 10) pendingVitals.push(vital);
+}
 
 function whenIdle(fn: () => void): () => void {
   if (typeof window.requestIdleCallback === "function") {
@@ -52,6 +72,7 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
         if (cancelled) return;
         const tracker = getTracker();
         trackerRef.current = tracker;
+        activeTracker = tracker;
         window.__hjAnalytics = tracker;
         tracker.start();
         tracker.pageview(window.location.pathname);
@@ -64,6 +85,7 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
       if (trackerRef.current) {
         import("@/lib/analytics/tracker").then(({ stopTracker }) => stopTracker());
         trackerRef.current = null;
+        activeTracker = null;
         delete window.__hjAnalytics;
       }
     };
@@ -73,12 +95,7 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
     trackerRef.current?.pageview(pathname);
   }, [pathname]);
 
-  useReportWebVitals((metric) => {
-    if (!["LCP", "INP", "CLS", "FCP", "TTFB"].includes(metric.name)) return;
-    const vital = { name: metric.name, value: metric.value, rating: metric.rating };
-    if (trackerRef.current) trackerRef.current.vital(vital);
-    else if (pendingVitals.length < 10) pendingVitals.push(vital);
-  });
+  useReportWebVitals(reportVital);
 
   if (!showNotice) return null;
 
