@@ -60,13 +60,18 @@ function motifSvg(motif, size) {
 }
 
 /**
- * @param {{ title: string, category: string, motif: "code"|"circuit"|"graph", width: number, height: number, logoDataUri: string }} opts
+ * @param {{ title: string, category: string, motif: "code"|"circuit"|"graph", width: number, height: number, logoDataUri: string, artworkDataUri?: string, artworkRatio?: number }} opts
+ * With artworkDataUri the image (width/height = artworkRatio) takes the
+ * motif's place on the right and the text column narrows to fit beside it.
  */
-export function coverArt({ title, category, motif, width, height, logoDataUri }) {
+export function coverArt({ title, category, motif, width, height, logoDataUri, artworkDataUri, artworkRatio }) {
   const s = width / 1600;
   const px = (n) => Math.round(n * s);
   const titleSize = title.length > 58 ? 78 : title.length > 44 ? 88 : 100;
   const motifSize = Math.min(px(560), Math.round(height * 0.66));
+  const artHeight = Math.round(height * 0.8);
+  const artWidth = artworkDataUri ? Math.min(Math.round(artHeight * (artworkRatio ?? 1)), Math.round(width * 0.42)) : 0;
+  const columnWidth = artworkDataUri ? width - px(70) - artWidth - px(10) : Math.round(width * 0.66);
 
   return h(
     "div",
@@ -84,12 +89,27 @@ export function coverArt({ title, category, motif, width, height, logoDataUri })
     },
     // red accent bar
     h("div", { style: { position: "absolute", left: 0, top: 0, bottom: 0, width: px(18), backgroundColor: RED } }),
-    // motif
-    h(
-      "div",
-      { style: { position: "absolute", right: px(70), top: Math.round((height - motifSize) / 2) - px(20), display: "flex", opacity: 0.95 } },
-      motifSvg(motif, motifSize)
-    ),
+    // artwork, or the motif
+    artworkDataUri
+      ? h("img", {
+          src: artworkDataUri,
+          width: artWidth,
+          height: Math.round(artWidth / (artworkRatio ?? 1)),
+          style: {
+            position: "absolute",
+            right: px(70),
+            top: Math.round((height - artWidth / (artworkRatio ?? 1)) / 2),
+            objectFit: "cover",
+            borderRadius: px(22),
+            border: `${px(3)}px solid rgba(255,255,255,0.14)`,
+            boxShadow: `0 ${px(24)}px ${px(60)}px rgba(228,10,45,0.28)`,
+          },
+        })
+      : h(
+          "div",
+          { style: { position: "absolute", right: px(70), top: Math.round((height - motifSize) / 2) - px(20), display: "flex", opacity: 0.95 } },
+          motifSvg(motif, motifSize)
+        ),
     // content column
     h(
       "div",
@@ -98,8 +118,8 @@ export function coverArt({ title, category, motif, width, height, logoDataUri })
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: `${px(84)}px ${px(96)}px ${px(76)}px ${px(118)}px`,
-          width: Math.round(width * 0.66),
+          padding: `${px(84)}px ${px(artworkDataUri ? 40 : 96)}px ${px(76)}px ${px(118)}px`,
+          width: columnWidth,
           height,
         },
       },
@@ -125,7 +145,8 @@ export function coverArt({ title, category, motif, width, height, logoDataUri })
       ),
       h(
         "div",
-        { style: { display: "flex", fontSize: px(28), fontWeight: 500, color: GRAY, letterSpacing: px(3), textTransform: "uppercase" } },
+        // Smaller beside artwork so the line stays on one row.
+        { style: { display: "flex", fontSize: px(artworkDataUri ? 23 : 28), fontWeight: 500, color: GRAY, letterSpacing: px(artworkDataUri ? 2 : 3), textTransform: "uppercase", whiteSpace: "nowrap" } },
         "Johnry Fibra · Full-Stack Developer · heyjohnry.com"
       )
     )

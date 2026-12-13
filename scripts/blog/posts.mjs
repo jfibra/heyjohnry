@@ -1,6 +1,9 @@
 // Reads the repo-owned blog posts in content/blog/*.md (simple "key: value"
 // frontmatter followed by Markdown). Shared by the blog build scripts.
 //
+// Optional "artwork: /blog/art/<slug>.jpg" puts that image on the generated
+// cover instead of the motif.
+//
 // A post with "draft: true" is left out unless includeDrafts is set: it gets
 // a cover (build-covers.mjs) but never reaches src/data/news.ts, the database
 // migration or the sitemap. Remove the line to publish it.
@@ -13,11 +16,12 @@ export const contentDir = path.join(root, "content/blog");
 
 const MOTIF_BY_CATEGORY = { Engineering: "code", "AI & Technology": "circuit", "Strategy & SEO": "graph" };
 
-export function readPosts({ includeDrafts = false } = {}) {
-  return readdirSync(contentDir)
+/** `dir` defaults to content/blog (tests pass their own folder). */
+export function readPosts({ includeDrafts = false, dir = contentDir } = {}) {
+  return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
     .map((file) => {
-      const raw = readFileSync(path.join(contentDir, file), "utf8").replace(/\r\n?/g, "\n");
+      const raw = readFileSync(path.join(dir, file), "utf8").replace(/\r\n?/g, "\n");
       const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(raw);
       if (!match) throw new Error(`${file}: missing frontmatter`);
       const meta = {};
@@ -39,6 +43,9 @@ export function readPosts({ includeDrafts = false } = {}) {
         seoTitle: meta.seoTitle || undefined,
         seoDescription: meta.seoDescription,
         motif: meta.motif || MOTIF_BY_CATEGORY[meta.category] || "code",
+        // A JPEG or PNG under public/ (e.g. /blog/art/<slug>.jpg) shown on the
+        // cover in place of the motif.
+        artwork: meta.artwork || undefined,
         draft: meta.draft === "true",
         content: match[2].trim() + "\n",
       };

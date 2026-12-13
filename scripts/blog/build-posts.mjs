@@ -16,11 +16,6 @@ import { readPosts, root } from "./posts.mjs";
 import { buildBlogSql, nextMigrationStamp } from "./sql.mjs";
 
 const MIGRATIONS = path.join(root, "supabase/migrations");
-const LEGACY_IDS = {
-  "architecting-high-performance-nextjs-web-apps-2026": "post-1",
-  "future-of-fullstack-ai-integrations": "post-2",
-  "why-clean-code-and-seo-driven-architecture-matters": "post-3",
-};
 
 // Keep in sync with wordCount() in src/lib/content/reading.ts
 const wordCount = (md) =>
@@ -42,7 +37,7 @@ for (const p of readPosts()) {
 const posts = readPosts().map((p) => {
   const words = wordCount(p.content);
   return {
-    id: LEGACY_IDS[p.slug] ?? `post-${p.slug}`,
+    id: `post-${p.slug}`,
     slug: p.slug,
     title: p.title,
     excerpt: p.excerpt,

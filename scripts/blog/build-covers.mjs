@@ -24,9 +24,36 @@ async function render(file, art, width, height) {
   console.log(`wrote public/blog/${file}`);
 }
 
+/** Data URI and width/height ratio of a post's artwork (JPEG or PNG under public/). */
+function artwork(src) {
+  if (!src) return {};
+  if (!/^\/[\w/.-]+\.(jpe?g|png)$/i.test(src)) throw new Error(`artwork "${src}" must be a .jpg or .png path under public/`);
+  const data = readFileSync(path.join(root, "public", src));
+  let width, height;
+  if (data.readUInt32BE(0) === 0x89504e47) {
+    width = data.readUInt32BE(16);
+    height = data.readUInt32BE(20);
+  } else {
+    // JPEG: walk the segments to the first start-of-frame marker.
+    for (let i = 2; i < data.length; ) {
+      const marker = data[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        height = data.readUInt16BE(i + 5);
+        width = data.readUInt16BE(i + 7);
+        break;
+      }
+      i += 2 + data.readUInt16BE(i + 2);
+    }
+  }
+  if (!width || !height) throw new Error(`could not read the size of ${src}`);
+  const type = /png$/i.test(src) ? "png" : "jpeg";
+  return { artworkDataUri: `data:image/${type};base64,${data.toString("base64")}`, artworkRatio: width / height };
+}
+
 // Drafts get covers too, so they are ready when published.
 for (const post of readPosts({ includeDrafts: true })) {
-  await render(`${post.slug}.png`, post, 1600, 900);
-  await render(`og/${post.slug}.png`, post, 1200, 630);
+  const art = { ...post, ...artwork(post.artwork) };
+  await render(`${post.slug}.png`, art, 1600, 900);
+  await render(`og/${post.slug}.png`, art, 1200, 630);
 }
 await render("default.png", { title: "Notes on building fast, useful web apps", category: "Blog", motif: "code" }, 1600, 900);
