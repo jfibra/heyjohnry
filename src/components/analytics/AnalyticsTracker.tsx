@@ -7,6 +7,7 @@ import { useReportWebVitals } from "next/web-vitals";
 import {
   mayTrack,
   needsNotice,
+  readConsent,
   subscribeConsent,
   writeConsent,
   type ConsentMode,
@@ -83,7 +84,10 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
       cancelled = true;
       cancelIdle();
       if (trackerRef.current) {
-        import("@/lib/analytics/tracker").then(({ stopTracker }) => stopTracker());
+        // After "Opt out" nothing more is sent, not even what was still queued;
+        // an unmount (e.g. leaving for /links) sends it as usual.
+        const optedOut = readConsent() === "denied";
+        import("@/lib/analytics/tracker").then(({ stopTracker }) => stopTracker(optedOut));
         trackerRef.current = null;
         activeTracker = null;
         delete window.__hjAnalytics;

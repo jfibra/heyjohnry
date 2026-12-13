@@ -242,8 +242,10 @@ class Tracker {
     }, HEARTBEAT_MS);
   }
 
-  stop() {
-    this.end(true);
+  /** Stops tracking. After an opt-out (discard), queued items are dropped instead of sent. */
+  stop(discard = false) {
+    if (discard) this.queue.length = 0;
+    else this.end(true);
     this.stopped = true;
     this.cleanups.splice(0).forEach((fn) => fn());
     if (this.heartbeat) clearInterval(this.heartbeat);
@@ -526,8 +528,8 @@ export function getTracker(): Tracker {
   return instance;
 }
 
-export function stopTracker() {
-  instance?.stop();
+export function stopTracker(discard = false) {
+  instance?.stop(discard);
   instance = null;
 }
 
