@@ -141,6 +141,8 @@ export const EVENT_LABELS: Record<string, string> = {
   file_download: "File download",
   tool_launch: "Tool launch",
   tool_action: "Tool action",
+  video_play: "Intro video played",
+  video_complete: "Intro video watched to the end",
   web_vital: "Web vital",
 };
 

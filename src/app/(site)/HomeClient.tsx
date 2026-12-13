@@ -116,6 +116,8 @@ export interface HomeClientProps {
   productionStack: React.ReactNode;
   /** A client quote and the "Verified elsewhere" row, under the contact details. */
   contactProof: React.ReactNode;
+  /** The intro video section, right after the hero and the marquee. */
+  introVideo: React.ReactNode;
 }
 
 export default function HomeClient({
@@ -133,6 +135,7 @@ export default function HomeClient({
   engagements,
   productionStack,
   contactProof,
+  introVideo,
 }: HomeClientProps) {
   const show = (section: HomeSectionKey) => !hiddenSections.includes(section);
   const [stat1, stat2, stat3] = content.stats;
@@ -396,6 +399,11 @@ export default function HomeClient({
         </div>
       </div>
       )}
+
+      {/* =================================================================== */}
+      {/* 2b. INTRO VIDEO (click to play)                                     */}
+      {/* =================================================================== */}
+      {show("video") && introVideo}
 
       {/* =================================================================== */}
       {/* 3. ABOUT SECTION ("WHO AM I ?")                                     */}

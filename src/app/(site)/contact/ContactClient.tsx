@@ -68,13 +68,18 @@ function projectTypeFromQuery(): string {
 
 const labelClass = "block font-display text-xs uppercase tracking-wider mb-2";
 
-/** The /contact page body; `aside` (server-rendered) goes under the contact details. */
+/**
+ * The /contact page body; `aside` (server-rendered) goes under the contact
+ * details and `video` (server-rendered) under the form.
+ */
 export default function ContactClient({
   aside,
+  video,
   heading,
   intro,
 }: {
   aside?: React.ReactNode;
+  video?: React.ReactNode;
   /** H1 and lead paragraph from src/data/seoKeywords.ts. */
   heading: string;
   intro: string;
@@ -433,6 +438,8 @@ export default function ContactClient({
             </div>
           </Reveal>
         </div>
+
+        {video}
       </div>
 
       <FollowUsStrip />

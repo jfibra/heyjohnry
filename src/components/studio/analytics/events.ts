@@ -15,6 +15,8 @@ const EVENT_ICONS: Record<string, StudioIconName> = {
   file_download: "Download",
   tool_launch: "Wrench",
   tool_action: "Zap",
+  video_play: "PlayCircle",
+  video_complete: "CheckCircle2",
   web_vital: "Gauge",
 };
 

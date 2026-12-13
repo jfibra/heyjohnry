@@ -123,6 +123,9 @@ const nextConfig: NextConfig = {
       cache("/:path*.:ext(woff|woff2|ttf|otf)", YEAR_IMMUTABLE),
       cache("/blog/:path*", MONTH_REVALIDATE),
       cache("/email/:path*", MONTH_REVALIDATE),
+      // Intro video and its poster: not immutable, so a replaced file under
+      // the same name shows up within the month.
+      cache("/videos/:path*", MONTH_REVALIDATE),
       cache("/:file(heyjohnry-logo.svg|logo.png|og-image.jpg)", MONTH_REVALIDATE),
     ];
   },

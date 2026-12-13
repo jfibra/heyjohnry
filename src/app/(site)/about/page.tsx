@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { IntroVideoSection } from "@/components/video/IntroVideoSection";
 import { siteConfig } from "@/data/siteConfig";
 import { aboutContent } from "@/data/about";
 import {
@@ -165,6 +166,14 @@ export default async function AboutPage() {
             </div>
           </Reveal>
         </div>
+
+        {/* Intro video */}
+        <IntroVideoSection
+          placement="about"
+          eyebrow="IN MY OWN WORDS"
+          title="MEET ME ON VIDEO"
+          bookCall
+        />
 
         {/* Core Principles */}
         <div>

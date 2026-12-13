@@ -21,6 +21,7 @@ import { getPublishedProjects } from "@/lib/content/public";
 import { getShownTestimonials } from "@/lib/content/testimonials";
 import { resolveLandingFaqs } from "@/lib/content/landing-faqs";
 import { PERSON_ID } from "@/lib/mydailykit";
+import { IntroVideoSection } from "@/components/video/IntroVideoSection";
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -105,6 +106,9 @@ export async function ServiceLanding({ route }: { route: string }) {
             </p>
           ))}
         </section>
+
+        {/* Intro video */}
+        <IntroVideoSection placement={`service: ${route}`} eyebrow="MEET YOUR DEVELOPER" />
 
         {/* What's offered */}
         <section>

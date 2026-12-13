@@ -26,6 +26,9 @@ import { RecommendationsSection } from "@/components/conversion/Recommendations"
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
 import { withProcessFaqs, type FaqItem } from "@/lib/content/process-faqs";
 import { siteConfig } from "@/data/siteConfig";
+import { introVideo } from "@/data/introVideo";
+import { IntroVideoSection } from "@/components/video/IntroVideoSection";
+import { PERSON_ID } from "@/lib/mydailykit";
 import { requireSeo } from "@/data/seoKeywords";
 import type { HomepageSettings } from "@/lib/studio/types";
 import {
@@ -144,6 +147,23 @@ function faqPageJsonLd(faqs: FaqItem[]) {
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
     })),
+  };
+}
+
+/** VideoObject for the intro video (none when the section is hidden). */
+function videoJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${siteConfig.url}/#intro-video`,
+    name: introVideo.title,
+    description: introVideo.description,
+    thumbnailUrl: [`${siteConfig.url}${introVideo.poster}`],
+    contentUrl: `${siteConfig.url}${introVideo.src}`,
+    uploadDate: introVideo.uploadDate,
+    duration: introVideo.isoDuration,
+    inLanguage: "en",
+    creator: { "@id": PERSON_ID },
   };
 }
 
@@ -271,17 +291,29 @@ export default async function HomePage() {
         <VerifiedElsewhere />
       </>
     ),
+    introVideo: (
+      <IntroVideoSection
+        placement="home"
+        bookCall
+        className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#0d0d0d] border-b border-white/8"
+      />
+    ),
   };
 
   const faqSchema = hiddenSections.includes("faq") ? null : faqPageJsonLd(faqs);
+  const videoSchema = hiddenSections.includes("video") ? null : videoJsonLd();
 
   return (
     <>
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }}
-        />
+      {[faqSchema, videoSchema].map(
+        (schema, i) =>
+          schema && (
+            <script
+              key={i}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+            />
+          )
       )}
       <HomeClient {...props} />
     </>

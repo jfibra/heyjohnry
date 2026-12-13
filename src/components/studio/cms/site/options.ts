@@ -8,6 +8,7 @@ import { CONTENT_ICON_NAMES } from "@/app/(site)/content-icons";
 /** Homepage sections that can be hidden from Studio (the hero always shows). */
 export const HOME_SECTIONS = [
   { key: "marquee", label: "Crimson marquee ticker" },
+  { key: "video", label: "Intro video (under the ticker)" },
   { key: "about", label: "About (“Who am I?”)" },
   { key: "services", label: "Service highlights" },
   { key: "portfolio", label: "Featured portfolio" },
