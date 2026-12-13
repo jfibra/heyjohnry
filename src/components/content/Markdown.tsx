@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { getImageProps } from "next/image";
 import { highlightCode } from "./highlight";
 
 /**
@@ -7,7 +8,9 @@ import { highlightCode } from "./highlight";
  * need — headings, paragraphs, lists, checklists, quotes, highlighted code,
  * images, links, emphasis, horizontal rules — and only allows http(s),
  * mailto, tel and relative URLs. HTML comments (`<!-- … -->`, used for
- * TODO-JOHNRY notes in drafts) are dropped and never rendered.
+ * TODO-JOHNRY notes in drafts) are dropped and never rendered. Images on this
+ * site (JPEG, PNG, WebP, AVIF) go through the Next.js image optimizer, so
+ * each screen gets a right-sized AVIF/WebP instead of the original file.
  */
 
 type Variant = "site" | "studio";
@@ -69,6 +72,23 @@ const STYLES: Record<Variant, Record<string, string>> = {
   },
 };
 
+const OPTIMIZABLE_IMAGE = /^\/[^?#]+\.(jpe?g|png|webp|avif)$/i;
+
+/** A Markdown image: optimized and responsive when it is a raster file on this site. */
+function MarkdownImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  if (!OPTIMIZABLE_IMAGE.test(src)) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} />;
+  }
+  // `fill` gives a srcset for every width without knowing the image's size;
+  // its absolute positioning (style) is dropped so the image flows with the text.
+  const { props } = getImageProps({ src, alt, fill: true, sizes: "(max-width: 896px) 100vw, 750px", quality: 75 });
+  const { style: _fillStyle, ...img } = props;
+  void _fillStyle;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img {...img} alt={alt} className={className} />;
+}
+
 export function safeUrl(raw: string): string | null {
   const url = raw.trim();
   if (/^(https?:|mailto:|tel:)/i.test(url)) return url;
@@ -93,8 +113,7 @@ function renderInline(text: string, s: Record<string, string>, keyPrefix: string
     } else if (match[2]) {
       const [, alt, src] = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(token) ?? [];
       const href = src ? safeUrl(src) : null;
-      // eslint-disable-next-line @next/next/no-img-element
-      nodes.push(href ? <img key={key} src={href} alt={alt ?? ""} loading="lazy" className={s.img} /> : alt ?? "");
+      nodes.push(href ? <MarkdownImage key={key} src={href} alt={alt ?? ""} className={s.img} /> : alt ?? "");
     } else if (match[3]) {
       const [, label, target] = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(token) ?? [];
       const href = target ? safeUrl(target) : null;
