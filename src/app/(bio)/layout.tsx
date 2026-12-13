@@ -11,7 +11,7 @@ export default async function BioLayout({ children }: { children: React.ReactNod
   const analytics = await getPublicSettings("analytics");
   return (
     <>
-      <GoogleAnalytics />
+      <GoogleAnalytics consentMode={analytics.consent_mode} respectGpc={analytics.respect_gpc} />
       <main className="flex-1">{children}</main>
       <AnalyticsTracker
         enabled={analytics.enabled}

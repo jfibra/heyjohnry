@@ -61,10 +61,13 @@ export default async function PrivacyPage() {
           shared for marketing.
         </p>
 
-        <h2 className={H2}>Google Tag Manager</h2>
+        <h2 className={H2}>Google Analytics</h2>
         <p>
-          This site also loads Google Tag Manager, which may set Google cookies according to Google&apos;s own policies.
-          You can block it with your browser&apos;s tracking protection or an extension without affecting the site.
+          This site also uses Google Analytics, loaded from Google Tag Manager, which may set Google cookies according to
+          Google&apos;s own policies. It follows the same choice as the first-party analytics: while analytics is off for
+          your browser{analytics.respect_gpc ? " (including through Global Privacy Control or Do Not Track)" : ""}, nothing
+          is sent to Google Analytics, and turning analytics off removes its cookies from this site. You can also block it
+          with your browser&apos;s tracking protection or an extension without affecting the site.
         </p>
 
         <h2 className={H2}>Your requests</h2>

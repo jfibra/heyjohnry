@@ -1,8 +1,10 @@
 /**
- * Browser-side consent state for first-party analytics. Shared by the
- * tracker, the consent notice and the privacy page. Safe to import from
- * client components only (touches `window`).
+ * Browser-side consent state for the site's analytics: the first-party
+ * tracker and Google Analytics. Shared by both, the consent notice and the
+ * privacy page. Safe to import from client components only (touches `window`).
  */
+
+import { GA_ID } from "./ga";
 
 export type ConsentChoice = "granted" | "denied";
 export type ConsentMode = "off" | "notice" | "opt_in";
@@ -33,8 +35,50 @@ export function writeConsent(choice: ConsentChoice) {
   if (choice === "denied") {
     store.removeItem(VISITOR_KEY);
     store.removeItem(SESSION_KEY);
+    setGoogleAnalyticsDisabled(true);
+    clearGoogleAnalyticsCookies();
   }
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
+}
+
+/** Re-render when the visitor's choice changes, in this tab or another. */
+export function subscribeConsent(onChange: () => void) {
+  window.addEventListener(CONSENT_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/**
+ * Google's documented opt-out for gtag.js: while window["ga-disable-<ID>"] is
+ * true, Google Analytics sends nothing and writes no cookies, even if gtag.js
+ * has already loaded on the page.
+ */
+export function setGoogleAnalyticsDisabled(disabled: boolean) {
+  if (!GA_ID || typeof window === "undefined") return;
+  (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] = disabled;
+}
+
+/** Expires Google Analytics' cookies (_ga, _ga_<stream>, _gid, _gat…) on this site. */
+function clearGoogleAnalyticsCookies() {
+  if (typeof document === "undefined") return;
+  const names = document.cookie
+    .split(";")
+    .map((cookie) => cookie.split("=")[0].trim())
+    .filter((name) => /^_ga($|_)|^_gid$|^_gat/.test(name));
+  if (!names.length) return;
+  // GA sets them on the registrable domain (.heyjohnry.com); clear every
+  // parent of this host plus the host-only cookie.
+  const parts = window.location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < parts.length - 1; i++) domains.push(parts.slice(i).join("."));
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=.${domain}` : ""}`;
+    }
+  }
 }
 
 /** Global Privacy Control or Do Not Track. */

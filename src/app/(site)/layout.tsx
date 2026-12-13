@@ -27,7 +27,7 @@ export async function generateViewport(): Promise<Viewport> {
   return buildNextViewport("/");
 }
 
-/** Public website chrome: navigation, footer, Google Analytics and first-party analytics. */
+/** Public website chrome: navigation, footer, Google Analytics and first-party analytics (both follow the visitor's analytics choice). */
 export default async function SiteLayout({
   children,
 }: {
@@ -44,7 +44,7 @@ export default async function SiteLayout({
 
   return (
     <>
-      <GoogleAnalytics />
+      <GoogleAnalytics consentMode={analytics.consent_mode} respectGpc={analytics.respect_gpc} />
       {/* rel="me" lets LinkedIn, X and others verify heyjohnry.com (React hoists these into <head>). */}
       {SOCIAL_URLS.map((url) => (
         <link key={url} rel="me" href={url} />

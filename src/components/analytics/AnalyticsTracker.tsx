@@ -5,9 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import {
-  CONSENT_EVENT,
   mayTrack,
   needsNotice,
+  subscribeConsent,
   writeConsent,
   type ConsentMode,
 } from "@/lib/analytics/consent";
@@ -20,15 +20,6 @@ interface Props {
 }
 
 type Vital = { name: string; value: number; rating?: string };
-
-function subscribeConsent(onChange: () => void) {
-  window.addEventListener(CONSENT_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(CONSENT_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
 
 // Web vitals can fire before the tracker has loaded; keep them until it does.
 const pendingVitals: Vital[] = [];
