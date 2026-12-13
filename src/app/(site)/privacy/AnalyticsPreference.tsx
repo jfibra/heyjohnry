@@ -29,8 +29,8 @@ export function AnalyticsPreference({ respectGpc }: { respectGpc: boolean }) {
           : signal && respectGpc
             ? "Your browser sends a Global Privacy Control / Do Not Track signal, so analytics is off unless you turn it on here."
             : choice === "granted"
-              ? "You allowed privacy-friendly analytics for this browser."
-              : "Privacy-friendly analytics is on for this browser."}
+              ? "You allowed analytics for this browser."
+              : "Analytics is on for this browser."}
       </p>
       <div className="flex flex-wrap gap-3 font-display text-xs uppercase tracking-widest">
         <button

@@ -112,8 +112,8 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
     >
       <p className="leading-relaxed">
         {optIn
-          ? "May I count your visit? I use privacy-friendly, first-party analytics with no cookies or ad tracking."
-          : "This site counts visits with privacy-friendly, first-party analytics. No cookies, no ad tracking, no IP addresses stored."}{" "}
+          ? "May I count your visit? I use my own privacy-friendly analytics and Google Analytics, which sets cookies."
+          : "This site counts visits with its own privacy-friendly analytics and Google Analytics, which sets cookies."}{" "}
         <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
           Privacy policy
         </Link>
