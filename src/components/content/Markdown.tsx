@@ -30,7 +30,9 @@ const STYLES: Record<Variant, Record<string, string>> = {
     code: "rounded bg-white/10 px-1.5 py-0.5 text-[0.9em] text-white font-mono",
     a: "text-[#ff4d6a] underline underline-offset-2 hover:text-white",
     hr: "border-white/10",
-    img: "rounded-xl border border-white/10 w-full h-auto",
+    // Full width, but never taller than 600px from sm up: tall graphics shrink
+    // (keeping their shape) and center; wide images are unaffected.
+    img: "rounded-xl border border-white/10 w-auto max-w-full h-auto sm:max-h-[600px] mx-auto",
     strong: "text-white font-semibold",
     tasks: "space-y-2",
     task: "flex items-start gap-3",
