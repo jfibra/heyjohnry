@@ -13,6 +13,7 @@ import {
   type ConsentMode,
 } from "@/lib/analytics/consent";
 import type { Tracker } from "@/lib/analytics/tracker";
+import { VercelAnalytics } from "./VercelAnalytics";
 
 interface Props {
   enabled: boolean;
@@ -55,8 +56,9 @@ function whenIdle(fn: () => void): () => void {
 }
 
 /**
- * Mounts the first-party analytics tracker on public pages (never in Studio)
- * and shows the consent notice configured in Studio → Settings → Analytics.
+ * Mounts the first-party analytics tracker and Vercel Web Analytics on public
+ * pages (never in Studio) and shows the consent notice configured in
+ * Studio → Settings → Analytics.
  */
 export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
   const pathname = usePathname();
@@ -101,39 +103,44 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
 
   useReportWebVitals(reportVital);
 
-  if (!showNotice) return null;
-
   const optIn = consentMode === "opt_in";
+  // One stable tree whether or not the notice shows: if <VercelAnalytics> moved
+  // when the notice closed, React would remount it and record the page twice.
   return (
-    <div
-      role="region"
-      aria-label="Analytics notice"
-      className="fixed inset-x-3 bottom-3 z-[60] sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-sm rounded-2xl border border-white/10 bg-[#141414]/95 backdrop-blur p-4 text-sm text-[#b4b8bb] shadow-2xl"
-    >
-      <p className="leading-relaxed">
-        {optIn
-          ? "May I count your visit? I use my own privacy-friendly analytics and Google Analytics, which sets cookies."
-          : "This site counts visits with its own privacy-friendly analytics and Google Analytics, which sets cookies."}{" "}
-        <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
-          Privacy policy
-        </Link>
-      </p>
-      <div className="mt-3 flex gap-2 font-display text-xs uppercase tracking-wider">
-        <button
-          type="button"
-          onClick={() => writeConsent("granted")}
-          className="rounded-full bg-[#e40a2d] px-4 py-2 text-white hover:bg-[#c50826] transition-colors cursor-pointer"
+    <>
+      {enabled && <VercelAnalytics consentMode={consentMode} respectGpc={respectGpc} />}
+      {showNotice && (
+        <div
+          role="region"
+          aria-label="Analytics notice"
+          className="fixed inset-x-3 bottom-3 z-[60] sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-sm rounded-2xl border border-white/10 bg-[#141414]/95 backdrop-blur p-4 text-sm text-[#b4b8bb] shadow-2xl"
         >
-          {optIn ? "Allow" : "OK"}
-        </button>
-        <button
-          type="button"
-          onClick={() => writeConsent("denied")}
-          className="rounded-full border border-white/15 px-4 py-2 text-white hover:border-[#e40a2d] transition-colors cursor-pointer"
-        >
-          {optIn ? "No thanks" : "Opt out"}
-        </button>
-      </div>
-    </div>
+          <p className="leading-relaxed">
+            {optIn
+              ? "May I count your visit? I use privacy-friendly analytics (my own and Vercel's) and Google Analytics, which sets cookies."
+              : "This site counts visits with privacy-friendly analytics (its own and Vercel's) and Google Analytics, which sets cookies."}{" "}
+            <Link href="/privacy" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
+              Privacy policy
+            </Link>
+          </p>
+          <div className="mt-3 flex gap-2 font-display text-xs uppercase tracking-wider">
+            <button
+              type="button"
+              onClick={() => writeConsent("granted")}
+              className="rounded-full bg-[#e40a2d] px-4 py-2 text-white hover:bg-[#c50826] transition-colors cursor-pointer"
+            >
+              {optIn ? "Allow" : "OK"}
+            </button>
+            <button
+              type="button"
+              onClick={() => writeConsent("denied")}
+              className="rounded-full border border-white/15 px-4 py-2 text-white hover:border-[#e40a2d] transition-colors cursor-pointer"
+            >
+              {optIn ? "No thanks" : "Opt out"}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
