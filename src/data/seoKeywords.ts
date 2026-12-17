@@ -43,7 +43,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["Johnry Fibra", "HeyJohnry"],
     title: "Johnry Fibra | Full-Stack Web Developer in Cebu, Philippines",
     description:
-      "Johnry Fibra is a full-stack web developer in Cebu, Philippines, building fast Next.js websites, web apps and SaaS products for businesses worldwide.",
+      "Johnry Fibra is a full-stack web developer in Cebu, Philippines. See live client websites and web apps, watch the intro, and book a free 30-minute call.",
     h1: "Johnry Fibra — Full-Stack Web Developer",
     intro:
       "I'm Johnry Fibra (HeyJohnry), a full-stack web developer in Cebu, Philippines. I design and build fast websites, web apps and SaaS products for businesses worldwide.",
@@ -53,9 +53,9 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "About",
     primary: "freelance full-stack developer Philippines",
     secondary: ["Johnry Fibra developer"],
-    title: "Freelance Full-Stack Developer, Philippines | Johnry Fibra",
+    title: "Johnry Fibra, Freelance Full-Stack Developer, Philippines",
     description:
-      "Johnry Fibra is a freelance full-stack developer in the Philippines. Read his background, how he works with clients and the stack behind every build.",
+      "Johnry Fibra is a freelance full-stack developer in the Philippines. Watch a short intro, see the skills and tools behind each build, and get in touch.",
     h1: "Johnry Fibra, Freelance Full-Stack Developer in the Philippines",
     intro:
       "The developer behind HeyJohnry: a freelance full-stack developer in the Philippines who builds and looks after websites and web apps for clients abroad and at home.",
@@ -103,12 +103,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "Web Developer in Cebu",
     primary: "website developer Cebu",
     secondary: ["web design Cebu", "web development company in Cebu"],
-    title: "Website Developer in Cebu | HeyJohnry",
+    title: "Website Developer in Cebu: Web Design & Development",
     description:
-      "Looking for a website developer in Cebu? Johnry Fibra designs and builds fast, search-ready websites and web apps for Cebu businesses, start to finish.",
+      "Website developer in Cebu for web design and development. Work directly with Johnry Fibra on a fast, search-ready site, with a written quote up front.",
     h1: "Website Developer in Cebu",
     intro:
-      "I'm a website developer based in Cebu, building fast, search-ready websites and web apps for local businesses and for clients overseas.",
+      "I'm a website developer based in Cebu. I handle both web design and development: fast, search-ready websites and web apps for local businesses and for clients overseas.",
     ogImage: "/og/web-developer-cebu.png",
   },
   {
@@ -139,12 +139,14 @@ export const seoKeywords: SeoKeywordEntry[] = [
   {
     route: "/contact",
     label: "Contact",
-    primary: "hire a full-stack web developer",
+    // Kept to a plain contact page so it doesn't compete with /web-developer-cebu
+    // and the hiring pages for their searches.
+    primary: "contact Johnry Fibra",
     secondary: ["start a web project"],
-    title: "Hire a Full-Stack Web Developer | HeyJohnry",
+    title: "Contact Johnry Fibra | HeyJohnry",
     description:
-      "Hire a full-stack web developer and start your web project. Share your goals, timeline and budget by form, email, phone or WhatsApp to get a reply.",
-    h1: "Hire a Full-Stack Web Developer",
+      "Contact Johnry Fibra about a website, web app or SaaS project. Send the form, email, call or message on WhatsApp, or pick a time for a free 30-minute call.",
+    h1: "Contact Johnry Fibra",
     intro:
       "Ready to start a web project? Tell me what you're building and I'll help plan the solution, roadmap the build and ship it.",
   },
@@ -256,25 +258,25 @@ export const seoKeywords: SeoKeywordEntry[] = [
   {
     route: "/tools/link-shortener",
     label: "Link Shortener",
-    primary: "free link shortener",
-    secondary: ["link shortener custom name", "link shortener with click tracking"],
-    title: "Free Link Shortener – Custom Names & Click Tracking",
+    primary: "custom name URL shortener",
+    secondary: ["custom link maker", "free link shortener", "link shortener with click tracking"],
+    title: "Custom Name URL Shortener – Free Custom Link Maker",
     description:
-      "Free link shortener with a custom name for each link and a click counter you can check at any time. No account; only the link and its click count are stored.",
-    h1: "Free Link Shortener",
-    h1Accent: "Link Shortener",
+      "Custom name URL shortener: turn a long link into a short one with a name you choose, then check its clicks. A free custom link maker with no account.",
+    h1: "Custom Name URL Shortener",
+    h1Accent: "URL Shortener",
     intro:
-      "Turn a long URL into a short heyjohnry.com/s/ link with a custom name you choose, then check how many times it has been clicked. No account needed.",
-    hubLine: "A free link shortener with a custom name you choose and a click count you can check. No account needed.",
+      "A free custom link maker: turn a long URL into a short heyjohnry.com/s/ link with a name you choose, then check how many times it has been clicked. No account needed.",
+    hubLine: "A free custom name URL shortener: choose the name, share the link and check its clicks. No account needed.",
   },
   {
     route: "/tools/json-formatter",
     label: "JSON Formatter",
     primary: "JSON formatter and validator",
     secondary: ["JSON formatter online free", "JSON formatter no upload"],
-    title: "JSON Formatter & Validator – Free, No Upload",
+    title: "JSON Formatter & Validator Online – Free, No Upload",
     description:
-      "JSON formatter and validator that runs in your browser: beautify, minify and catch syntax errors as you paste. Free, private, and nothing is uploaded.",
+      "JSON formatter and validator, free and private: paste JSON, beautify or minify it in one click and see why it fails. Nothing is uploaded, no sign-up.",
     h1: "JSON Formatter and Validator",
     h1Accent: "JSON Formatter",
     intro:

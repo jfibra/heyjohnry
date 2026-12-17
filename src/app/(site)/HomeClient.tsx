@@ -740,6 +740,22 @@ export default function HomeClient({
               className="h-full bg-[#e40a2d]"
             />
           </div>
+
+          {/* Every case study as a plain link: the carousel only renders three at a time */}
+          <nav aria-label="All case studies" className="mt-8 flex flex-wrap items-center gap-2.5">
+            <span className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mr-2">
+              All case studies:
+            </span>
+            {portfolioList.map((project) => (
+              <Link
+                key={project.id}
+                href={`/projects/${project.slug}`}
+                className="px-3.5 py-1.5 rounded-full bg-[#141414] border border-white/10 hover:border-[#e40a2d] text-xs text-white/85 hover:text-white transition-colors"
+              >
+                {project.title}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
       )}

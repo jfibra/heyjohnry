@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { isOptimizableImage } from "../image-src";
 import { withContentSeo } from "../seo";
+import { ServiceLinks } from "@/components/services/ServiceLinks";
+import { servicesForProject, similarProjects } from "@/data/projectServices";
 
 /**
  * Project case study. Content comes from HeyJohnry Studio → Portfolio
@@ -96,6 +98,8 @@ export default async function ProjectCaseStudyPage({
   const nextProject =
     currentIdx < projects.length - 1 ? projects[currentIdx + 1] : projects[0];
 
+  const similar = similarProjects(projects, project);
+
   const showcaseImage = project.image || `/images/projects/${project.slug}.jpg`;
 
   // Status, results, before/after, quote and timeline from src/data/caseStudies.ts;
@@ -132,7 +136,7 @@ export default async function ProjectCaseStudyPage({
         ]}
       />
       <PageBanner
-        title="PROJECT DETAILS"
+        title={project.title}
         subtitle={project.tagline}
         breadcrumbs={[
           { label: "Home", href: "/" },
@@ -179,7 +183,7 @@ export default async function ProjectCaseStudyPage({
                   <div className="text-xs uppercase font-display tracking-wider text-[#878c8f]">
                     Status
                   </div>
-                  <div className="text-[#e40a2d] font-semibold">
+                  <div className="text-[#f52b47] font-semibold">
                     {caseStudy.status}
                   </div>
                 </div>
@@ -203,11 +207,16 @@ export default async function ProjectCaseStudyPage({
 
           <Reveal direction="left" className="lg:col-span-8 space-y-6">
             <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase text-white leading-tight">
-              {project.title}
+              About the project
             </h2>
             <p className="text-base text-[#b4b8bb] leading-relaxed">
-              {project.longDescription || project.description}
+              {project.description}
             </p>
+            {project.longDescription && project.longDescription !== project.description && (
+              <p className="text-base text-[#b4b8bb] leading-relaxed">
+                {project.longDescription}
+              </p>
+            )}
 
             {/* Tech Stack Chips */}
             <div className="space-y-2 pt-2">
@@ -456,6 +465,35 @@ export default async function ProjectCaseStudyPage({
               </div>
             </div>
           </Reveal>
+        )}
+
+        {/* The service pages behind this kind of project */}
+        <ServiceLinks
+          heading="Need something like this?"
+          text={`The services closest to the ${project.title} project.`}
+          routes={servicesForProject(project.slug)}
+        />
+
+        {/* Similar case studies (same category first) */}
+        {similar.length > 0 && (
+          <section className="space-y-6" aria-labelledby="similar-heading">
+            <h2 id="similar-heading" className="font-display text-2xl font-bold uppercase text-white">
+              More case studies
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {similar.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/projects/${p.slug}`} className="mystory-card group p-6 h-full flex flex-col gap-2">
+                    <span className="font-display text-[11px] uppercase tracking-widest text-[#f52b47]">{p.category}</span>
+                    <span className="font-display text-lg font-bold uppercase text-white group-hover:text-[#e40a2d] transition-colors">
+                      {p.title}
+                    </span>
+                    <span className="text-sm text-[#b4b8bb] leading-relaxed">{p.tagline}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* Previous / Next Project Navigation */}

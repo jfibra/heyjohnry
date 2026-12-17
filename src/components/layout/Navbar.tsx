@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { toolsList } from "@/data/tools";
+import { specializedServices } from "@/data/specializedServices";
 import { SplitPillButton } from "@/components/ui/SplitPillButton";
 import { SocialIcons } from "@/components/social/SocialIcons";
 import {
@@ -24,7 +25,7 @@ const navLinks = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
-  { label: "Services", href: "/services" },
+  { label: "Services", href: "/services", hasServicesMenu: true },
   { label: "Tools", href: "/tools", hasToolsMenu: true },
   { label: "Insights", href: "/news" },
   { label: "Contact", href: "/contact" },
@@ -36,6 +37,10 @@ export function Navbar() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [infoDrawerOpen, setInfoDrawerOpen] = useState(false);
   const [mobileToolsExpanded, setMobileToolsExpanded] = useState(false);
+  const [mobileServicesExpanded, setMobileServicesExpanded] = useState(false);
+  // Closes the CSS-opened Services menu after a click or Escape, until the
+  // pointer or keyboard focus leaves it.
+  const [servicesMenuClosed, setServicesMenuClosed] = useState(false);
   const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
 
   useEffect(() => {
@@ -72,7 +77,11 @@ export function Navbar() {
   }
 
   const isRouteActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/"
+      ? pathname === "/"
+      : pathname.startsWith(href) ||
+        // /web-developer-cebu and /hire-filipino-web-developer are services too
+        (href === "/services" && specializedServices.some((s) => s.route === pathname));
 
   return (
     <>
@@ -103,6 +112,64 @@ export function Navbar() {
             >
               {navLinks.map((link) => {
                 const active = isRouteActive(link.href);
+
+                if (link.hasServicesMenu) {
+                  // Opened with CSS (hover or keyboard focus), so the links are
+                  // in the page's HTML for search engines as well.
+                  return (
+                    <div
+                      key={link.href}
+                      className="relative group/services"
+                      onMouseLeave={() => setServicesMenuClosed(false)}
+                      onBlur={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget)) setServicesMenuClosed(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setServicesMenuClosed(true);
+                      }}
+                      onClick={() => setServicesMenuClosed(true)}
+                    >
+                      <Link
+                        href={link.href}
+                        className={`font-display text-[13px] font-semibold uppercase tracking-[0.12em] px-4 py-2 rounded-full transition-all duration-250 inline-flex items-center gap-1 ${active
+                          ? "bg-[#e40a2d] text-white shadow-[0_6px_18px_rgba(228,10,45,0.35)]"
+                          : "text-white/85 hover:text-[#e40a2d]"
+                          }`}
+                      >
+                        <span>{link.label}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 transition-transform duration-200 group-hover/services:rotate-180 group-focus-within/services:rotate-180"
+                        />
+                      </Link>
+                      <div
+                        className={`absolute left-0 top-full pt-3 w-72 z-50 invisible opacity-0 translate-y-2 transition-all duration-200 ${servicesMenuClosed
+                          ? ""
+                          : "group-hover/services:visible group-hover/services:opacity-100 group-hover/services:translate-y-0 group-focus-within/services:visible group-focus-within/services:opacity-100 group-focus-within/services:translate-y-0"
+                          }`}
+                      >
+                        <div className="rounded-2xl bg-[#141414] border border-white/12 shadow-2xl overflow-hidden py-2 divide-y divide-white/6">
+                          {specializedServices.map((s) => (
+                            <Link
+                              key={s.route}
+                              href={s.route}
+                              className="block px-4 py-2.5 text-xs text-white/80 hover:text-white hover:bg-[#e40a2d]/15 hover:pl-5 transition-all"
+                            >
+                              {s.label}
+                            </Link>
+                          ))}
+                          <Link
+                            href="/services"
+                            className="px-4 pt-3 pb-1.5 font-display text-xs font-semibold uppercase tracking-wider text-[#f52b47] hover:text-white transition-colors flex items-center gap-1"
+                          >
+                            <span>All Services</span>
+                            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
 
                 if (link.hasToolsMenu) {
                   return (
@@ -308,6 +375,20 @@ export function Navbar() {
                           <span>{link.label}</span>
                         </Link>
 
+                        {link.hasServicesMenu && (
+                          <button
+                            type="button"
+                            onClick={() => setMobileServicesExpanded((prev) => !prev)}
+                            aria-label="Toggle services submenu"
+                            aria-expanded={mobileServicesExpanded}
+                            className="w-7 h-7 rounded-[4px] bg-[#e40a2d] text-white flex items-center justify-center cursor-pointer transition-transform"
+                          >
+                            <ChevronRight
+                              className={`w-4 h-4 transition-transform duration-300 ${mobileServicesExpanded ? "rotate-90" : ""}`}
+                            />
+                          </button>
+                        )}
+
                         {link.hasToolsMenu && (
                           <button
                             type="button"
@@ -324,6 +405,22 @@ export function Navbar() {
                           </button>
                         )}
                       </div>
+
+                      {/* Expandable Services Submenu */}
+                      {link.hasServicesMenu && mobileServicesExpanded && (
+                        <div className="mt-2.5 pl-4 border-l border-[#e40a2d]/50 space-y-2 pb-1">
+                          {specializedServices.map((s) => (
+                            <Link
+                              key={s.route}
+                              href={s.route}
+                              onClick={() => setMobileDrawerOpen(false)}
+                              className="block text-xs text-[#b8bdc0] hover:text-[#e40a2d] transition-colors py-0.5"
+                            >
+                              {s.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
 
                       {/* Expandable Tools Submenu */}
                       <AnimatePresence initial={false}>

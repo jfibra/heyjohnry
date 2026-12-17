@@ -78,7 +78,7 @@ test("shared price and timeline FAQs name a real engagement", () => {
 });
 
 test("inline links point to pages that exist", () => {
-  const known = new Set([...seoKeywords.map((e) => e.route), "/projects", "/news", "/contact", "/tools", "/services"]);
+  const known = new Set([...seoKeywords.map((e) => e.route), "/projects", "/news", "/contact", "/tools", "/services", ...projects.map((p) => `/projects/${p.slug}`)]);
   for (const page of landingPages) {
     for (const text of alwaysShown(page)) {
       for (const m of text.matchAll(LINK)) assert.ok(known.has(m[2]), `${page.route}: link to ${m[2]}`);

@@ -299,17 +299,17 @@ export const landingPages: LandingPage[] = [
       title: "Websites and web apps, built in Cebu",
       paragraphs: [
         "I'm Johnry Fibra, a full-stack web developer based in Cebu, Philippines. I design and build websites and web apps for local businesses, and for clients overseas, including in the United States.",
-        "Hiring a website developer in Cebu instead of an agency means the person you talk to is the person who builds your site. Questions get answered directly, in English, Filipino or Cebuano, and nothing gets lost between a salesperson, a designer and a developer.",
+        "Hiring an independent website developer instead of a web development company in Cebu means the person you talk to is the person who builds your site. Questions get answered directly, in English, Filipino or Cebuano, and nothing gets lost between a salesperson, a designer and a developer.",
         "Every site I build is made to load fast on a phone, to be easy for Google to read, and to turn visitors into inquiries. You can see examples in my [web development portfolio](/projects).",
       ],
     },
     cards: {
       eyebrow: "WHAT I BUILD",
-      title: "Web development for Cebu businesses",
+      title: "Web design and development for Cebu businesses",
       items: [
         {
-          title: "Business websites",
-          text: "A fast site that explains what you do, shows your work and has a contact form that sends each inquiry straight to your email.",
+          title: "Business web design",
+          text: "A fast site designed around your brand that explains what you do, shows your work and has a contact form that sends each inquiry straight to your email.",
         },
         {
           title: "Local SEO",
@@ -363,6 +363,14 @@ export const landingPages: LandingPage[] = [
     },
     sections: [
       {
+        eyebrow: "A CEBU CLIENT",
+        title: "Signature Outsourcing, Cebu I.T. Park",
+        paragraphs: [
+          "Signature Outsourcing runs dedicated offshore teams from Cebu I.T. Park: CAD designers, civil engineers, quantity surveyors and operations specialists who work for companies abroad. Its website has to explain those technical roles clearly to international engineering firms.",
+          "I built it with Next.js and Tailwind CSS. It shows the roles available, explains the onboarding steps and leads visitors to request a quote or schedule a call. Read the [Signature Outsourcing case study](/projects/signature-outsourcing).",
+        ],
+      },
+      {
         eyebrow: "WHY A DEVELOPER, NOT A PAGE BUILDER",
         title: "Built to load fast and rank",
         paragraphs: [
@@ -381,6 +389,22 @@ export const landingPages: LandingPage[] = [
         a: "I'm based in Cebu, Philippines. I work with clients in Cebu, elsewhere in the Philippines and overseas, mostly remotely.",
       },
       { q: "Can we meet in person in Cebu?", a: landingFacts.inPersonMeetings },
+      {
+        q: "Are you a web development company in Cebu or a freelancer?",
+        a: "I'm an independent developer, not an agency. You deal with me directly from the first message to the launch, and I do the design and the code myself.",
+      },
+      {
+        q: "Do you do web design as well as development?",
+        a: "Yes. The design comes first, built around your brand, and then I build the pages, forms and content from it. You don't need to hire a separate designer.",
+      },
+      {
+        q: "Do you work with businesses outside Cebu City?",
+        a: "Yes. I work mostly remotely, so it makes no difference whether you're in Cebu City, Mandaue, Lapu-Lapu or anywhere else in the province.",
+      },
+      {
+        q: "Will my website show up on Google?",
+        a: "I build every site so Google can read it: clear page titles, structured data and fast mobile pages, with Search Console set up at launch. Nobody can promise a position, and a new site usually takes time to be indexed and ranked.",
+      },
       { price: "business-website", q: "How much does a website cost?" },
       {
         q: "Do you build websites for small businesses?",

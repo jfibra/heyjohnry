@@ -1,6 +1,7 @@
 /**
  * The four landing pages for specific services, linked from /services
- * ("Specialized services"), the footer, the homepage and each other.
+ * ("Specialized services"), the header menu, the footer, the homepage, /about,
+ * /contact, articles, case studies (src/data/projectServices.ts) and each other.
  * Labels match src/data/seoKeywords.ts (checked by tests/service-pages.test.ts).
  * Plain TypeScript with no imports: safe in client components.
  */
@@ -25,7 +26,7 @@ export const specializedServices: SpecializedService[] = [
   {
     route: "/web-developer-cebu",
     label: "Web Developer in Cebu",
-    blurb: "Fast, search-ready websites and web apps for Cebu businesses, from a developer based in Cebu.",
+    blurb: "Web design and development for Cebu businesses, from a website developer based in Cebu.",
   },
   {
     route: "/hire-filipino-web-developer",

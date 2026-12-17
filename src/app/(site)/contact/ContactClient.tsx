@@ -70,16 +70,16 @@ const labelClass = "block font-display text-xs uppercase tracking-wider mb-2";
 
 /**
  * The /contact page body; `aside` (server-rendered) goes under the contact
- * details and `video` (server-rendered) under the form.
+ * details and `below` (server-rendered) under the form.
  */
 export default function ContactClient({
   aside,
-  video,
+  below,
   heading,
   intro,
 }: {
   aside?: React.ReactNode;
-  video?: React.ReactNode;
+  below?: React.ReactNode;
   /** H1 and lead paragraph from src/data/seoKeywords.ts. */
   heading: string;
   intro: string;
@@ -439,7 +439,7 @@ export default function ContactClient({
           </Reveal>
         </div>
 
-        {video}
+        {below}
       </div>
 
       <FollowUsStrip />

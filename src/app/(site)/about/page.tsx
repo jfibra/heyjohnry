@@ -1,6 +1,8 @@
 import React from "react";
 import Image from "next/image";
 import { IntroVideoSection } from "@/components/video/IntroVideoSection";
+import { ServiceLinks } from "@/components/services/ServiceLinks";
+import { InlineLinks } from "@/components/content/InlineLinks";
 import { siteConfig } from "@/data/siteConfig";
 import { aboutContent } from "@/data/about";
 import {
@@ -355,6 +357,14 @@ export default async function AboutPage() {
             ))}
           </ul>
         </section>
+
+        {/* What to hire me for, with links to the service pages and the portfolio */}
+        <div className="space-y-6">
+          <ServiceLinks heading="What I can build for you" />
+          <p className="text-sm sm:text-base text-[#b4b8bb] leading-relaxed">
+            <InlineLinks text="See finished work in my [web development portfolio](/projects), or all [web development services](/services)." />
+          </p>
+        </div>
 
         {/* Bottom CTA */}
         <Reveal>

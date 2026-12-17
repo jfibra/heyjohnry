@@ -5,7 +5,7 @@ import { CONTACT, X_HANDLE } from "@/config/social";
 import { SAME_AS } from "@/lib/content/profiles";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
-import { requireSeo, seoFor, seoKeywords } from "@/data/seoKeywords";
+import { seoFor, seoKeywords } from "@/data/seoKeywords";
 import type { SeoPage } from "@/lib/studio/types";
 
 /**
@@ -157,11 +157,9 @@ export function fitDescription(description: string): string {
   return d.slice(0, DESCRIPTION_MAX).replace(/\s+\S*$/, "").replace(/[\s,:;—–-]+$/, "") + "…";
 }
 
-const HOME_SEO = requireSeo("/");
-
-/** Homepage title and description; also the Person/Organization JSON-LD description. */
-export const HOME_TITLE = HOME_SEO.title;
-export const HOME_DESCRIPTION = HOME_SEO.description;
+/** Describes Johnry in the Person and Organization JSON-LD (a fact, not a search snippet). */
+const ENTITY_DESCRIPTION =
+  "Johnry Fibra is a full-stack web developer in Cebu, Philippines, building fast Next.js websites, web apps and SaaS products for businesses worldwide.";
 
 /**
  * Default title and description per route, from the keyword map in
@@ -536,7 +534,7 @@ export function getOrganizationJsonLd(seo: MyDailyKitSeo) {
     "@id": ORGANIZATION_ID,
     name: siteConfig.name,
     url: siteConfig.url,
-    description: HOME_DESCRIPTION,
+    description: ENTITY_DESCRIPTION,
     logo: organizationLogo(seo),
     email: CONTACT.email,
     founder: { "@id": PERSON_ID },
@@ -610,7 +608,7 @@ export function getPageStructuredData(
         url: `${siteConfig.url}/`,
         image: personImage,
         jobTitle: "Full-Stack Web Developer & Software Architect",
-        description: HOME_DESCRIPTION,
+        description: ENTITY_DESCRIPTION,
         email: `mailto:${CONTACT.email}`,
         telephone: "+63-919-310-3370",
         address: {

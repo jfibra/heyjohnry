@@ -12,6 +12,7 @@ import { ArrowLeft, Calendar, Clock, User, ArrowUpRight, RefreshCw } from "lucid
 import { AuthorBox } from "@/components/blog/AuthorBox";
 import { ShareButtons } from "@/components/blog/ShareButtons";
 import { siteConfig } from "@/data/siteConfig";
+import { ServiceLinks } from "@/components/services/ServiceLinks";
 import { PostCta } from "@/components/blog/PostCta";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
 import type { PublicPost } from "@/lib/content/public";
@@ -227,6 +228,10 @@ export default async function NewsDetailPage({
 
         <AuthorBox />
         <PostCta />
+        <ServiceLinks
+          heading="How I can help"
+          routes={["/web-developer-cebu", "/hire-filipino-web-developer", "/services/nextjs-development", "/services/saas-mvp-development"]}
+        />
 
         {/* Related Articles */}
         {relatedPosts.length > 0 && (

@@ -266,12 +266,12 @@ export const toolGuides: ToolGuide[] = [
   },
   {
     route: "/tools/link-shortener",
-    title: "About this free link shortener",
+    title: "About this custom name URL shortener",
     intro: [
-      "This free link shortener turns a long address into a short heyjohnry.com/s/ link. Give it a custom name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
+      "This custom name URL shortener turns a long address into a short heyjohnry.com/s/ link. It works as a free custom link maker: give the link a name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
       "Unlike the other tools here, a short link has to be stored so it can send people on. Only four things are saved: the name, the destination URL, a running count of clicks and the date the link was created. Clicks are counted, not logged: no IP addresses, locations or referrers are recorded. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
     ],
-    howToTitle: "How to shorten a link",
+    howToTitle: "How to make a custom short link",
     steps: [
       "Paste the long URL you want to share into Destination URL.",
       "Type a custom name if you want one. Letters, numbers, hyphens and underscores work, and the preview shows your final link.",
@@ -302,7 +302,24 @@ export const toolGuides: ToolGuide[] = [
         text: "Social media bios, printed materials, podcasts and videos where people must type the link, text messages, and anywhere a long tracking URL looks messy.",
       },
     ],
+    sections: [
+      {
+        title: "How to pick a good custom link name",
+        paragraphs: [
+          "Keep it short enough to say out loud: two or three words joined by hyphens, such as open-house or summer-menu, are easier to remember and to type than one long word. Capital letters are turned into lowercase, so you don't need to worry about how people type them on a poster.",
+          "Name the link after what people get, not after the date or the campaign code. If you need to know which post or ad a visitor came from, put that in the long address with the [UTM builder](/tools/utm-builder) first, then shorten the tagged link. The custom name stays clean and your analytics still get the detail.",
+        ],
+      },
+    ],
     faqs: [
+      {
+        q: "Is this custom link maker free?",
+        a: "Yes. Making a short link, choosing its name and checking its clicks are all free, and you don't need an account.",
+      },
+      {
+        q: "Can I use my own domain for the short links?",
+        a: "Not with this tool. Every short link starts with heyjohnry.com/s/, followed by the name you choose.",
+      },
       {
         q: "What does this link shortener store?",
         a: "The short name, the destination URL, the number of clicks and the date the link was created. No account, IP address or per-click details are stored.",
