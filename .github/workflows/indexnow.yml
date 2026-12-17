@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # to download the previous run's fingerprints
 
 concurrency:
   group: indexnow
@@ -27,12 +28,17 @@ jobs:
         with:
           node-version: 24
 
+      # Kept as an artifact, not in actions/cache: the cache refuses
+      # deployment_status runs (with only a warning), so nothing was ever saved.
       - name: Restore fingerprints from the last deploy
-        uses: actions/cache/restore@v4
-        with:
-          path: .indexnow-state
-          key: indexnow-fingerprints-${{ github.run_id }}
-          restore-keys: indexnow-fingerprints-
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
+          if [ -z "$id" ]; then echo "No saved fingerprints yet."; exit 0; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > fingerprints.zip
+          unzip -o fingerprints.zip -d .indexnow-state
 
       # Vercel reports success as the deployment is promoted; give the
       # heyjohnry.com alias a moment to serve it before fingerprinting.
@@ -45,8 +51,11 @@ jobs:
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/indexnow/submit-changed.ts --state .indexnow-state/fingerprints.json
 
       - name: Save fingerprints for the next deploy
-        if: hashFiles('.indexnow-state/fingerprints.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/upload-artifact@v4
         with:
-          path: .indexnow-state
-          key: indexnow-fingerprints-${{ github.run_id }}
+          name: indexnow-fingerprints
+          path: .indexnow-state/fingerprints.json
+          include-hidden-files: true # the folder name starts with a dot
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90

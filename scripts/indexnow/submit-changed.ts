@@ -6,7 +6,7 @@
  * Each sitemap page is reduced to a fingerprint of what a search engine sees
  * (title, meta description, canonical, robots and the text of <main>; scripts,
  * the RSC payload and the header/footer are ignored). Fingerprints from the
- * previous run come from the --state file (kept in the GitHub Actions cache).
+ * previous run come from the --state file (kept as a GitHub Actions artifact).
  * Changed pages, new pages and pages that left the sitemap are submitted;
  * nothing is submitted when nothing changed. The first run only records a
  * baseline.
@@ -79,7 +79,7 @@ async function main() {
 
   if (!previous) {
     await save();
-    console.log(`No previous fingerprints: recorded a baseline for ${Object.keys(current).length} page(s); nothing submitted.`);
+    console.log(`::warning::No previous fingerprints: recorded a baseline for ${Object.keys(current).length} page(s); nothing submitted.`);
     return;
   }
 
