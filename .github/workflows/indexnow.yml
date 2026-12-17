@@ -1,7 +1,8 @@
 # After each successful Production deploy on Vercel, submit the pages whose
 # content changed to IndexNow (Bing, Yandex, Seznam, Naver, Yep). Nothing is
 # sent when nothing changed. Needs the repository secret INDEXNOW_KEY (the
-# same value as the Vercel env var); without it the job only logs.
+# same value as the Vercel env var); without it, or when a submission is
+# refused, the job fails.
 name: IndexNow after production deploy
 
 on:

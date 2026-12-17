@@ -44,8 +44,10 @@ function pageFingerprint(html: string): string {
 async function main() {
   if (!getIndexNowKey()) {
     // Without a key nothing can be submitted; keep the old baseline so the
-    // changes are still detected once the secret is added.
-    console.log("INDEXNOW_KEY is not set; skipping (baseline not updated).");
+    // changes are still detected once the secret is added. Fail the job: a
+    // green run that sent nothing went unnoticed for 25 deploys.
+    console.error("::error::INDEXNOW_KEY is missing or not 32 lowercase hex characters; nothing was submitted.");
+    process.exitCode = 1;
     return;
   }
 
@@ -98,7 +100,10 @@ async function main() {
   // force: the workflow only runs for successful Production deployments.
   const result = await submitToIndexNow(toSubmit, { force: true });
   if (result.submitted === toSubmit.length) await save();
-  else console.warn("Submission incomplete; keeping the previous baseline so the next deploy retries.");
+  else {
+    console.error("::error::IndexNow submission incomplete; keeping the previous baseline so the next deploy retries.");
+    process.exitCode = 1;
+  }
 }
 
 await main();
