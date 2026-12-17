@@ -7,6 +7,7 @@ name: IndexNow after production deploy
 
 on:
   deployment_status:
+  workflow_dispatch: # the "Run workflow" button: submit whatever changed since the last run
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   submit-changed-pages:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
