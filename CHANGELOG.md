@@ -5,6 +5,8 @@ Changes to the free tools on heyjohnry.com, newest first.
 ## 2026-12-20
 
 ### Link shortener
+- Google Web Risk checking is on in production (`WEB_RISK_API_KEY` set in Vercel); the tool's guide and FAQ now say links on Google's malware, phishing and unwanted-software lists are refused.
+- Migration `20261220090000_short_links_safety.sql` applied to production: 6 of 21 existing links turned off (3 pointing to other heyjohnry.com short links, 2 with reserved names, 1 to a private IP address). A copy of the table taken just before is kept in `backups.short_links_20261220`.
 - Refuses destinations that aren't http or https (now a 400 with a message instead of a 500), IP addresses, private and local networks (checked by DNS, and again when connecting), other link shorteners, other heyjohnry.com short links (no more redirect loops or chains), and links with a user name or password in them.
 - Follows a destination's redirects on the server (up to 5, within 5 seconds) and checks every address on the way.
 - Checks the destination with Google Web Risk when `WEB_RISK_API_KEY` is set; flagged links are refused, and links checked while the key or the API is unavailable are marked "unchecked".

@@ -307,7 +307,7 @@ export const toolGuides: ToolGuide[] = [
         title: "Which links can't be shortened",
         paragraphs: [
           "Short links are a favourite way to hide where a link really goes, so some destinations are refused: anything that isn't an http or https address, IP addresses and private or local networks, other link shorteners and other heyjohnry.com short links, links with a user name or password in them, and links that redirect more than five times.",
-          "Before a link is saved, this site requests the address once from its server, without loading the page, to see where any redirects lead, and checks each of those addresses the same way. Short links that break these rules are turned off.",
+          "Before a link is saved, this site requests the address once from its server, without loading the page, to see where any redirects lead, and checks each of those addresses the same way. The address you enter and the one it finally lands on are also checked against Google Web Risk, Google's lists of known malware, phishing and unwanted-software sites, and links on those lists are refused. Short links that break these rules are turned off.",
         ],
       },
       {
@@ -337,7 +337,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Why was my link refused?",
-        a: "Links to IP addresses, private or local networks, other link shorteners or other heyjohnry.com short links are refused, as are links with a user name or password in them, links that redirect more than five times and addresses that aren't http or https. Use the full, final address of the page instead.",
+        a: "Links to IP addresses, private or local networks, other link shorteners or other heyjohnry.com short links are refused, as are links with a user name or password in them, links that redirect more than five times and addresses that aren't http or https. Use the full, final address of the page instead. Links that Google Web Risk lists as malware, phishing or unwanted software are refused too.",
       },
       {
         q: "What is the private stats link?",
