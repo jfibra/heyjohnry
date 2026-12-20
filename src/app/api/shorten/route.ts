@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createShortLink, getShortLinkBySlug } from "@/lib/shortLinks";
+import {
+  SaveFailedError,
+  SlugTakenError,
+  createShortLink,
+  getShortLinkBySlug,
+  slugExists,
+} from "@/lib/shortLinks";
 import { clientKey, rateLimit } from "@/lib/security/rate-limit";
+import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug } from "@/lib/shortlinks/rules";
+import { vetDestination } from "@/lib/shortlinks/destination";
+import { checkWebRisk } from "@/lib/shortlinks/web-risk";
+import { siteConfig } from "@/data/siteConfig";
 
-/** Custom names: a–z, 0–9, "-" and "_", 2 to 50 characters (same rule as the form). */
-const SLUG_MAX = 50;
-const normalizeSlug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9-_]/g, "");
+const NO_STORE = { "Cache-Control": "no-store" };
+const fail = (status: number, error: string, headers: Record<string, string> = {}) =>
+  NextResponse.json({ error }, { status, headers: { ...NO_STORE, ...headers } });
 
 /**
  * Click count for a short link: GET /api/shorten?slug=my-name. Only what the
@@ -14,96 +24,95 @@ const normalizeSlug = (value: string) => value.toLowerCase().trim().replace(/[^a
 export async function GET(request: NextRequest) {
   const limit = rateLimit(clientKey(request.headers, "shorten-stats"), 60, 10 * 60 * 1000);
   if (!limit.ok) {
-    return NextResponse.json(
-      { error: "Too many lookups. Please wait a few minutes and try again." },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds), "Cache-Control": "no-store" } }
-    );
+    return fail(429, "Too many lookups. Please wait a few minutes and try again.", {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
   }
-  const slug = normalizeSlug(request.nextUrl.searchParams.get("slug") ?? "");
-  if (slug.length < 2 || slug.length > SLUG_MAX) {
-    return NextResponse.json({ error: "Enter the name after /s/ in your short link." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  const slug = (request.nextUrl.searchParams.get("slug") ?? "").trim().toLowerCase();
+  if (slug.length < SLUG_MIN || slug.length > SLUG_MAX || !/^[a-z0-9_-]+$/.test(slug)) {
+    return fail(400, "Enter the name after /s/ in your short link.");
   }
   const link = await getShortLinkBySlug(slug);
-  if (!link || link.active === false) {
-    return NextResponse.json({ error: `No short link named '${slug}' was found.` }, { status: 404, headers: { "Cache-Control": "no-store" } });
-  }
+  if (!link) return fail(404, `No short link named '${slug}' was found.`);
   return NextResponse.json(
-    {
-      slug: link.slug,
-      clicks: link.click_count ?? 0,
-      created_at: link.created_at,
-    },
-    { headers: { "Cache-Control": "no-store" } }
+    { slug: link.slug, clicks: link.click_count ?? 0, created_at: link.created_at },
+    { headers: NO_STORE }
   );
 }
 
+/**
+ * Creates a short link: POST { url, customSlug? }.
+ *
+ * 400 bad input · 409 name taken or reserved · 422 destination not allowed
+ * (private network, another shortener, this site's short links, too many
+ * redirects, flagged by Google Web Risk) · 429 too many links · 503 not saved.
+ */
 export async function POST(request: NextRequest) {
   const limit = rateLimit(clientKey(request.headers, "shorten"), 20, 10 * 60 * 1000);
   if (!limit.ok) {
-    return NextResponse.json(
-      { error: "Too many links created. Please wait a few minutes and try again." },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
-    );
-  }
-  try {
-    const body = await request.json();
-    const { url, customSlug } = body;
-
-    if (!url || typeof url !== "string") {
-      return NextResponse.json(
-        { error: "A valid destination URL is required." },
-        { status: 400 }
-      );
-    }
-
-    if (customSlug !== undefined && typeof customSlug !== "string") {
-      return NextResponse.json({ error: "The custom name must be text." }, { status: 400 });
-    }
-    if (customSlug && normalizeSlug(customSlug).length > SLUG_MAX) {
-      return NextResponse.json(
-        { error: `Custom names can be up to ${SLUG_MAX} characters.` },
-        { status: 400 }
-      );
-    }
-
-    // Generate random slug if customSlug is not provided
-    let slug = customSlug
-      ? normalizeSlug(customSlug)
-      : Math.random().toString(36).substring(2, 8);
-
-    if (!slug || slug.length < 2) {
-      slug = Math.random().toString(36).substring(2, 8);
-    }
-
-    // Check if custom slug is already taken
-    if (customSlug) {
-      const existing = await getShortLinkBySlug(slug);
-      if (existing) {
-        return NextResponse.json(
-          { error: `The custom name '${slug}' is already taken. Please try another.` },
-          { status: 409 }
-        );
-      }
-    }
-
-    const shortLink = await createShortLink(slug, url);
-
-    const origin =
-      request.headers.get("origin") ||
-      request.headers.get("host") ||
-      "https://heyjohnry.com";
-
-    const fullShortUrl = `${origin.startsWith("http") ? origin : `https://${origin}`}/s/${shortLink.slug}`;
-
-    return NextResponse.json({
-      success: true,
-      shortLink: {
-        ...shortLink,
-        shortUrl: fullShortUrl,
-      },
+    return fail(429, "Too many links created. Please wait a few minutes and try again.", {
+      "Retry-After": String(limit.retryAfterSeconds),
     });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to shorten link.";
-    return NextResponse.json({ error: message }, { status: 500 });
   }
+
+  let body: { url?: unknown; customSlug?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return fail(400, "Send the link as JSON: { \"url\": \"https://…\" }.");
+  }
+  if (!body || typeof body !== "object") return fail(400, "Enter the URL you want to shorten.");
+
+  const parsed = parseDestination(body.url);
+  if (!parsed.ok) return fail(parsed.status, parsed.error);
+
+  // Custom name: validated as typed, never silently changed.
+  let slug: string | null = null;
+  if (body.customSlug !== undefined && body.customSlug !== null && body.customSlug !== "") {
+    const custom = validateCustomSlug(body.customSlug);
+    if (!custom.ok) return fail(custom.status, custom.error);
+    if (await slugExists(custom.slug)) {
+      return fail(409, `The custom name '${custom.slug}' is already taken. Please try another.`);
+    }
+    slug = custom.slug;
+  }
+
+  const vetted = await vetDestination(parsed.url);
+  if (!vetted.ok) return fail(vetted.status, vetted.error);
+
+  const risk = await checkWebRisk([vetted.url.href, vetted.finalUrl.href]);
+  if (risk.status === "unsafe") return fail(422, "This link was flagged as unsafe by Google Web Risk.");
+
+  // A random name is retried if it happens to be taken.
+  let link;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      link = await createShortLink({
+        slug: slug ?? randomSlug(),
+        destinationUrl: vetted.url.href,
+        riskStatus: risk.status,
+      });
+      break;
+    } catch (err) {
+      if (err instanceof SlugTakenError) {
+        if (slug) return fail(409, `The custom name '${slug}' is already taken. Please try another.`);
+        continue;
+      }
+      if (err instanceof SaveFailedError) return fail(503, "The link couldn't be saved. Please try again in a minute.");
+      throw err;
+    }
+  }
+  if (!link) return fail(503, "The link couldn't be saved. Please try again in a minute.");
+
+  const site = siteConfig.url.replace(/\/$/, "");
+  return NextResponse.json(
+    {
+      slug: link.slug,
+      short_url: `${site}/s/${link.slug}`,
+      destination_url: link.destination_url,
+      created_at: link.created_at,
+      stats_url: link.stats_key ? `${site}/s/${link.slug}/stats?key=${link.stats_key}` : null,
+    },
+    { status: 201, headers: NO_STORE }
+  );
 }

@@ -127,6 +127,8 @@ const nextConfig: NextConfig = {
       // the same name shows up within the month.
       cache("/videos/:path*", MONTH_REVALIDATE),
       cache("/:file(heyjohnry-logo.svg|logo.png|og-image.jpg)", MONTH_REVALIDATE),
+      // Short links and their stats pages are never indexed.
+      { source: "/s/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
   async rewrites() {

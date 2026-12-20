@@ -269,15 +269,15 @@ export const toolGuides: ToolGuide[] = [
     title: "About this custom name URL shortener",
     intro: [
       "This custom name URL shortener turns a long address into a short heyjohnry.com/s/ link. It works as a free custom link maker: give the link a name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
-      "Unlike the other tools here, a short link has to be stored so it can send people on. Only four things are saved: the name, the destination URL, a running count of clicks and the date the link was created. Clicks are counted, not logged: no IP addresses, locations or referrers are recorded. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
+      "Unlike the other tools here, a short link has to be stored so it can send people on. Only these are saved: the name, the destination URL, a running count of clicks, the date the link was created, the result of its safety check and a private key for its stats page. Clicks are counted, not logged: no IP addresses, locations or referrers are recorded. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
     ],
     howToTitle: "How to make a custom short link",
     steps: [
       "Paste the long URL you want to share into Destination URL.",
-      "Type a custom name if you want one. Letters, numbers, hyphens and underscores work, and the preview shows your final link.",
-      "Click Shorten URL. If the name is taken, try another.",
+      "Type a custom name if you want one. Use letters, numbers, hyphens and underscores, with no spaces; the preview shows your final link.",
+      "Click Shorten URL. If the name is taken or reserved, try another.",
       "Copy the short link, test it, or turn it into a QR code.",
-      "Come back any time and enter the link under How many clicks? to see its total.",
+      "Save the private stats link shown with your new link, or enter the link under How many clicks? at any time to see its total.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
@@ -304,6 +304,13 @@ export const toolGuides: ToolGuide[] = [
     ],
     sections: [
       {
+        title: "Which links can't be shortened",
+        paragraphs: [
+          "Short links are a favourite way to hide where a link really goes, so some destinations are refused: anything that isn't an http or https address, IP addresses and private or local networks, other link shorteners and other heyjohnry.com short links, links with a user name or password in them, and links that redirect more than five times.",
+          "Before a link is saved, this site requests the address once from its server, without loading the page, to see where any redirects lead, and checks each of those addresses the same way. Short links that break these rules are turned off.",
+        ],
+      },
+      {
         title: "How to pick a good custom link name",
         paragraphs: [
           "Keep it short enough to say out loud: two or three words joined by hyphens, such as open-house or summer-menu, are easier to remember and to type than one long word. Capital letters are turned into lowercase, so you don't need to worry about how people type them on a poster.",
@@ -322,11 +329,19 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "What does this link shortener store?",
-        a: "The short name, the destination URL, the number of clicks and the date the link was created. No account, IP address or per-click details are stored.",
+        a: "The short name, the destination URL, the number of clicks, the date the link was created, the result of its safety check and a private key for its stats page. No account, IP address or per-click details are stored.",
       },
       {
         q: "Can I choose my own short link name?",
-        a: "Yes. Type it in the Custom name field. Use lowercase letters, numbers, hyphens or underscores, between 2 and 50 characters; other characters are removed. If a name is already taken, you'll be asked to choose another.",
+        a: "Yes. Type it in the Custom name field. Use letters, numbers, hyphens or underscores, between 2 and 50 characters, with no spaces; capital letters become lowercase. If the name has other characters, is reserved (such as admin or tools) or is already taken, you'll be asked to choose another.",
+      },
+      {
+        q: "Why was my link refused?",
+        a: "Links to IP addresses, private or local networks, other link shorteners or other heyjohnry.com short links are refused, as are links with a user name or password in them, links that redirect more than five times and addresses that aren't http or https. Use the full, final address of the page instead.",
+      },
+      {
+        q: "What is the private stats link?",
+        a: "A page that shows your short link's total clicks, when it was created and where it goes. It's shown once, when you create the link, and only people with its address can open it, so save it somewhere safe.",
       },
       {
         q: "How do I see how many clicks my link got?",

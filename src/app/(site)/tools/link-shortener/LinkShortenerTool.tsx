@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Link2,
@@ -20,9 +20,29 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-/** Same rule as /api/shorten: a–z, 0–9, "-" and "_", up to 50 characters. */
+/** Same rule as /api/shorten: a–z, 0–9, "-" and "_", 2 to 50 characters, case-insensitive. */
 const SLUG_MAX = 50;
+const SLUG_CHARS = /^[a-z0-9_-]*$/;
 const normalizeSlug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9-_]/g, "");
+
+/** What the name field says about the current custom name (the server makes the final check). */
+function slugHint(raw: string): { ok: boolean; text: string } | null {
+  const slug = raw.trim().toLowerCase();
+  if (!slug) return null;
+  if (!SLUG_CHARS.test(slug)) return { ok: false, text: "Use only letters, numbers, - and _ (no spaces or other symbols)." };
+  if (slug.length < 2) return { ok: false, text: "Use at least 2 characters." };
+  if (slug.length > SLUG_MAX) return { ok: false, text: `Use at most ${SLUG_MAX} characters.` };
+  return { ok: true, text: slug };
+}
+
+interface CreatedLink {
+  slug: string;
+  short_url: string;
+  destination_url: string;
+  created_at: string;
+  stats_url: string | null;
+  click_count: number;
+}
 
 interface ClickStats {
   slug: string;
@@ -46,7 +66,18 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const slugPreview = normalizeSlug(customSlug).slice(0, SLUG_MAX);
+  const hint = slugHint(customSlug);
+  // Set when /s/<name> sent the visitor here because the link doesn't exist or was turned off.
+  const [arrivalNotice, setArrivalNotice] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slug = (params.get("slug") ?? "").slice(0, 60);
+    const error = params.get("error");
+    // Read once from the address the visitor arrived on (no client router state involved).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (error === "not_found") setArrivalNotice(`The short link /s/${slug} doesn't exist or is no longer active.`);
+    else if (error === "blocked") setArrivalNotice(`The short link /s/${slug} was turned off because its destination isn't allowed.`);
+  }, []);
 
   // Click lookup ("How many clicks?")
   const [lookupSlug, setLookupSlug] = useState("");
@@ -84,20 +115,19 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   };
 
   // Result state
-  const [shortResult, setShortResult] = useState<{
-    slug: string;
-    shortUrl: string;
-    destination_url: string;
-    click_count: number;
-    created_at: string;
-  } | null>(null);
+  const [shortResult, setShortResult] = useState<CreatedLink | null>(null);
 
   const handleShorten = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!destinationUrl.trim()) return;
+    if (hint && !hint.ok) {
+      setErrorMessage(hint.text);
+      return;
+    }
 
     setIsLoading(true);
     setErrorMessage(null);
+    setArrivalNotice(null);
 
     try {
       const response = await fetch("/api/shorten", {
@@ -115,7 +145,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
         throw new Error(data.error || "Failed to create short link.");
       }
 
-      setShortResult(data.shortLink);
+      setShortResult({ ...(data as Omit<CreatedLink, "click_count">), click_count: 0 });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An error occurred.";
       setErrorMessage(msg);
@@ -126,7 +156,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
 
   const handleCopy = () => {
     if (!shortResult) return;
-    navigator.clipboard.writeText(shortResult.shortUrl);
+    navigator.clipboard.writeText(shortResult.short_url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -196,16 +226,29 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                     className="flex-1 min-w-0 px-3 py-3 rounded-r-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
                   />
                 </div>
-                <p id="custom-name-help" className="mt-2 text-[11px] text-[#878c8f] leading-relaxed">
-                  {slugPreview.length >= 2 ? (
+                <p
+                  id="custom-name-help"
+                  aria-live="polite"
+                  className={`mt-2 text-[11px] leading-relaxed ${hint && !hint.ok ? "text-rose-300" : "text-[#878c8f]"}`}
+                >
+                  {hint?.ok ? (
                     <>
-                      Your link: <span className="text-[#f52b47] font-mono break-all">heyjohnry.com/s/{slugPreview}</span>
+                      Your link: <span className="text-[#f52b47] font-mono break-all">heyjohnry.com/s/{hint.text}</span>
                     </>
+                  ) : hint ? (
+                    hint.text
                   ) : (
                     "Letters, numbers, - and _ (2–50 characters). Leave empty for a random 6-character name."
                   )}
                 </p>
               </div>
+
+              {arrivalNotice && !errorMessage && (
+                <div role="status" className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-xs text-amber-200 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <span>{arrivalNotice}</span>
+                </div>
+              )}
 
               {/* Error Notification */}
               {errorMessage && (
@@ -272,7 +315,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                   </label>
                   <div className="p-3.5 rounded-xl bg-[#191919] border border-white/12 flex items-center justify-between gap-3">
                     <span className="text-sm font-bold text-[#f52b47] font-mono truncate">
-                      {shortResult.shortUrl}
+                      {shortResult.short_url}
                     </span>
                     <button
                       type="button"
@@ -319,10 +362,26 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                   </button>
                 </div>
 
+                {/* Private stats link, shown once */}
+                {shortResult.stats_url && (
+                  <div className="p-3 rounded-xl bg-[#0d0d0d] border border-white/10 space-y-1.5">
+                    <p className="text-[11px] text-[#878c8f] uppercase tracking-wider font-bold">Your private stats page</p>
+                    <a
+                      href={shortResult.stats_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-xs font-mono text-[#f52b47] hover:text-white break-all"
+                    >
+                      {shortResult.stats_url}
+                    </a>
+                    <p className="text-[11px] text-[#b4b8bb]">Save this address now: it is shown only once and can&apos;t be recovered.</p>
+                  </div>
+                )}
+
                 {/* Test Action */}
                 <div className="pt-2 flex items-center gap-3">
                   <a
-                    href={shortResult.shortUrl}
+                    href={shortResult.short_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 py-2 px-4 rounded-xl bg-[#222222] hover:bg-slate-700 text-white text-xs font-semibold flex items-center justify-center gap-2 border border-white/12 transition-colors"
@@ -331,7 +390,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <Link
-                    href={`/tools/qr-code-generator?url=${encodeURIComponent(shortResult.shortUrl)}`}
+                    href={`/tools/qr-code-generator?url=${encodeURIComponent(shortResult.short_url)}`}
                     className="py-2 px-3 rounded-xl bg-[#191919] hover:bg-[#222222] text-[#b4b8bb] text-xs font-semibold flex items-center gap-1.5 border border-white/10 transition-colors"
                   >
                     <QrCode className="w-3.5 h-3.5 text-[#e40a2d]" />
