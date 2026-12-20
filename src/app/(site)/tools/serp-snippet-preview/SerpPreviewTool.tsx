@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Monitor, Smartphone } from "lucide-react";
 import type { ToolChromeProps } from "../ToolChrome";
 import { CopyButton, ToolFrame, hint, input, label, panel, segment, smallInput } from "@/components/seo-tools/ui";
@@ -12,7 +12,6 @@ import {
   boldWords,
   displayUrl,
   PHONE,
-  estimateWidth,
   fitLines,
   fitToWidth,
   metaTags,
@@ -20,21 +19,12 @@ import {
   snippetDate,
   verdict,
   type Device,
-  type Measure,
   type Verdict,
 } from "@/lib/seo-tools/serp";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { useTextMeasure } from "@/components/seo-tools/useTextMeasure";
 
 const TOOL = "serp-snippet-preview";
-
-let context: CanvasRenderingContext2D | null = null;
-const canvasMeasure: Measure = (text, font) => {
-  context ??= document.createElement("canvas").getContext("2d");
-  if (!context) return estimateWidth(text, font);
-  context.font = font;
-  return context.measureText(text).width;
-};
-const subscribe = () => () => {};
 
 const VERDICT_STYLE: Record<Verdict, { bar: string; text: string }> = {
   empty: { bar: "bg-white/20", text: "text-[#878c8f]" },
@@ -106,9 +96,7 @@ export default function SerpPreviewTool({ breadcrumb, heading }: ToolChromeProps
   const [device, setDevice] = useState<Device>("desktop");
   const tracked = useRef(false);
 
-  // The server and the first render estimate widths; the browser then measures with a canvas.
-  const inBrowser = useSyncExternalStore(subscribe, () => true, () => false);
-  const measure = inBrowser ? canvasMeasure : estimateWidth;
+  const measure = useTextMeasure();
 
   const edited = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     set(e.target.value);

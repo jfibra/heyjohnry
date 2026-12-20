@@ -261,4 +261,26 @@ export const toolsList: ToolItem[] = [
     newTool: true,
     tags: ["SERP", "Meta Description", "Title Tag"],
   },
+  {
+    id: "word-counter",
+    slug: "word-counter",
+    name: "Word Counter",
+    description:
+      "Count words, characters and sentences as you type, with reading time, keyword density and limits for Google, X, Instagram and LinkedIn.",
+    category: "Marketing",
+    iconName: "WholeWord",
+    newTool: true,
+    tags: ["Word Count", "Character Count", "Keyword Density"],
+  },
+  {
+    id: "http-header-checker",
+    slug: "http-header-checker",
+    name: "HTTP Header and SSL Checker",
+    description:
+      "See every response header for a URL, grade its security headers and check its SSL certificate: issuer, covered names, expiry date and chain.",
+    category: "Web",
+    iconName: "ShieldCheck",
+    newTool: true,
+    tags: ["HTTP Headers", "SSL Certificate", "Security Headers"],
+  },
 ];

@@ -2241,6 +2241,220 @@ export const toolGuides: ToolGuide[] = [
       "Copy title and meta description tags",
       "Runs in your browser"
     ],
+  },  {
+    route: "/tools/word-counter",
+    title: "About this word counter",
+    intro: [
+      "This word counter counts words, characters, sentences and paragraphs as you type, and estimates how long your text takes to read. Paste a blog post, an essay, a product description or a social media caption, and every number updates at once.",
+      "It also checks your text against the limits you write for most often: the width Google shows for a page title and a meta description, and the length of an X post, an Instagram caption and a LinkedIn post. The keyword density table shows which words and phrases you repeat most."
+    ],
+    howToTitle: "How to count words and characters",
+    steps: [
+      "Type or paste your text into the box. The counts update as you write.",
+      "Read the word count and the character count, with and without spaces, beside the box (below it on phones).",
+      "Check the reading time, or the reading-aloud time if you're writing a speech or a video script.",
+      "Look at Does it fit? to see whether the text works as a page title, meta description, X post, Instagram caption or LinkedIn post.",
+      "Use Keyword density to see the words and phrases you use most, and type a focus keyword to count how often it appears.",
+      "Press Clear to start again. Nothing is saved or sent anywhere."
+    ],
+    featuresTitle: "What it counts",
+    features: [
+      {
+        "title": "Words and characters",
+        "text": "Words, characters with and without spaces, sentences and paragraphs. An emoji or a flag counts as one character, and joined words such as e-mail and don't count as one word."
+      },
+      {
+        "title": "Reading time",
+        "text": "Based on an average adult silent reading speed of 238 words a minute, and 183 words a minute for reading aloud, from Marc Brysbaert's 2019 review of reading-speed studies."
+      },
+      {
+        "title": "Platform limits",
+        "text": "Page titles (about 600 pixels wide) and meta descriptions (about 920 pixels on desktop) in Google, 280 characters on X, 2,200 characters and 30 hashtags on Instagram, and 3,000 characters on LinkedIn."
+      },
+      {
+        "title": "Keyword density",
+        "text": "Your most used words and two- or three-word phrases, with common English and Filipino words left out if you like, plus a count for one focus keyword."
+      }
+    ],
+    sections: [
+      {
+        "title": "How X counts characters",
+        "paragraphs": [
+          "X doesn't count every character the same way. Under its published rules, a link counts as 23 characters however long it is, every emoji counts as 2, and Chinese, Japanese and Korean characters count as 2. Letters, numbers, punctuation and spaces count as 1. The X post row follows those rules, so its number can be higher than the plain character count.",
+          "Instagram and LinkedIn don't say how they count emoji, so this counter counts each emoji once for them. If a caption is close to the limit and full of emoji, leave a little room."
+        ]
+      },
+      {
+        "title": "What keyword density tells you",
+        "paragraphs": [
+          "Keyword density is how often a word or phrase appears, divided by the total number of words. A word used 10 times in a 500-word article has a density of 2%.",
+          "Google doesn't publish a target density, and its spam policies name keyword stuffing: repeating words or phrases so often that the text sounds unnatural. Use the table to spot words you overuse and to check that your main topic actually comes up, then write for the reader. The [SERP snippet preview](/tools/serp-snippet-preview) shows how your title and description look in search results."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "How does it count words?",
+        "a": "A word is a run of letters or numbers. Words joined by an apostrophe or a hyphen, such as don't and e-mail, count as one word, and so do numbers such as 1,000 and 3.5. Each Chinese or Japanese character counts as a word, as in most word processors."
+      },
+      {
+        "q": "How is reading time worked out?",
+        "a": "Your word count divided by 238 words a minute, the average silent reading speed for non-fiction found in Brysbaert's 2019 review of reading-speed studies. Reading aloud uses 183 words a minute from the same review. People vary, so treat both as estimates."
+      },
+      {
+        "q": "What are the character limits on X, Instagram and LinkedIn?",
+        "a": "A standard post on X can have 280 characters. An Instagram caption can have 2,200 characters, 30 hashtags and 20 @ tags, according to Meta's developer documentation. A LinkedIn post can have 3,000 characters."
+      },
+      {
+        "q": "How long should a title and meta description be?",
+        "a": "Google cuts titles and descriptions by width, not by a set number of characters. Titles up to about 600 pixels and descriptions up to about 920 pixels on desktop usually show in full, and phones show less of the description. Google doesn't publish exact limits, so treat these as working estimates."
+      },
+      {
+        "q": "Is my text saved or sent anywhere?",
+        "a": "No. Everything is counted in your browser, and your text isn't uploaded or stored. If you accept analytics, we only record that the tool was used, never what you typed."
+      },
+      {
+        "q": "Does it work with Filipino text?",
+        "a": "Yes. Words and characters are counted the same way in any language, and the common words you can leave out of keyword density include Filipino words such as ang, ng, sa and mga as well as English ones."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/serp-snippet-preview",
+        "anchor": "Preview your Google result",
+        "text": "See your title and meta description as a search result, with pixel widths."
+      },
+      {
+        "href": "/tools/meta-tag-checker",
+        "anchor": "Check a page's meta tags",
+        "text": "Read the title, description and social tags of a live page."
+      },
+      {
+        "href": "/tools/utm-builder",
+        "anchor": "Build a tracked link",
+        "text": "Add UTM tags to the links you share in posts."
+      }
+    ],
+    featureList: [
+      "Word, character, sentence and paragraph counts",
+      "Characters with and without spaces",
+      "Reading and reading-aloud time",
+      "Google title and meta description width",
+      "X, Instagram and LinkedIn limits",
+      "Keyword density for words and phrases",
+      "Focus keyword count",
+      "Runs in your browser"
+    ],
+  },
+  {
+    route: "/tools/http-header-checker",
+    title: "About this HTTP header and SSL checker",
+    intro: [
+      "Each time a browser loads a page, the server sends response headers before the page itself: the status code, the type of content, caching rules and a set of security instructions. This HTTP header checker shows all of them for any public address, after following redirects to the final page.",
+      "It grades the security headers that protect your visitors, such as HSTS and Content Security Policy, and reads the SSL certificate of the same host: who issued it, which names it covers, when it expires and whether the chain is complete."
+    ],
+    howToTitle: "How to check HTTP headers and an SSL certificate",
+    steps: [
+      "Enter an address, such as example.com or the full address of a page.",
+      "Choose who to visit as. Our checker suits most sites; pick Desktop browser or Phone browser if a site treats browsers differently.",
+      "Press Check headers. Redirects are followed to the final page.",
+      "Read Security headers. Each one is marked Good, Needs work, Missing or Optional, with the fix.",
+      "Check SSL certificate for the expiry date, the names it covers and the certificate chain.",
+      "Copy the full list of response headers if you need to send it to your developer or host."
+    ],
+    featuresTitle: "What it checks",
+    features: [
+      {
+        "title": "Every response header",
+        "text": "The full list from the final response, after up to 10 redirects, with a copy button. Only the headers are requested; the page itself isn't downloaded."
+      },
+      {
+        "title": "Five key security headers",
+        "text": "Strict-Transport-Security (HSTS), Content-Security-Policy, clickjacking protection (frame-ancestors or X-Frame-Options), X-Content-Type-Options and Referrer-Policy, each graded with a fix."
+      },
+      {
+        "title": "Optional extras",
+        "text": "Permissions-Policy, Cross-Origin-Opener-Policy and the outdated X-XSS-Protection, plus headers that show which server software and version you run."
+      },
+      {
+        "title": "SSL certificate details",
+        "text": "Issuer, the names it covers, valid-from and expiry dates, key type, signature, TLS version, cipher, HTTP/2 support and the certificate chain."
+      }
+    ],
+    sections: [
+      {
+        "title": "Common certificate problems",
+        "paragraphs": [
+          "Expired: the certificate's end date has passed, and browsers show a full-page warning. Wrong name: the certificate doesn't list the address you visited, often the www version or a subdomain added later. Self-signed or untrusted root: no browser trusts whoever signed it.",
+          "Missing intermediate: the server sends only your certificate, not the one that links it to a trusted root. Some desktop browsers repair this on their own, so the site looks fine to you while phones, apps and search engine crawlers fail. Installing the full chain, often a file called fullchain.pem or a CA bundle, fixes it."
+        ]
+      },
+      {
+        "title": "Why certificates expire sooner now",
+        "paragraphs": [
+          "Since 15 March 2026, publicly trusted SSL certificates can be valid for at most 200 days under the CA/Browser Forum's Baseline Requirements. The maximum drops to 100 days on 15 March 2027 and to 47 days on 15 March 2029, so automatic renewal, which most hosts and Let's Encrypt offer, is the practical way to keep up."
+        ]
+      },
+      {
+        "title": "About HSTS preload",
+        "paragraphs": [
+          "The HSTS preload list builds HTTPS-only rules into browsers. It asks for a max-age of at least one year (31536000 seconds), includeSubDomains and preload, and every subdomain must work over HTTPS. Leaving the list is slow, so add preload only when you're sure. The [redirect checker](/tools/redirect-checker) shows whether http:// goes to https:// in one step."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What are HTTP response headers?",
+        "a": "Short lines of information a server sends before the page: the status code, the type of content, how long it can be cached, cookies and security rules for the browser. Visitors don't see them, but browsers and search engines act on them."
+      },
+      {
+        "q": "Which security headers should every site send?",
+        "a": "Strict-Transport-Security (HSTS) once the whole site works over HTTPS, a Content-Security-Policy, protection against framing (frame-ancestors or X-Frame-Options), X-Content-Type-Options: nosniff and a Referrer-Policy. This checker grades those five and lists optional extras."
+      },
+      {
+        "q": "Why does Content Security Policy say Needs work?",
+        "a": "Usually because the policy allows 'unsafe-inline' for scripts, which lets injected inline scripts run and undoes most of its protection. Replacing it with nonces or hashes for the scripts you need fixes that."
+      },
+      {
+        "q": "Should I still use X-XSS-Protection?",
+        "a": "No. It's deprecated: modern browsers ignore it, and in some older ones it could create security holes. Remove it or set it to 0, and rely on a Content-Security-Policy instead."
+      },
+      {
+        "q": "How long is an SSL certificate valid?",
+        "a": "At most 200 days for certificates issued since 15 March 2026, falling to 100 days in March 2027 and 47 days in March 2029. Let's Encrypt's standard certificates last 90 days. Turn on automatic renewal so expiry never catches you out."
+      },
+      {
+        "q": "Is anything about the site stored?",
+        "a": "No. The checker makes one request to the address, plus any redirects, and opens one secure connection to read the certificate, much like a browser visit. Private and local network addresses are refused, and the results go straight to your browser."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/redirect-checker",
+        "anchor": "Check a redirect",
+        "text": "See every hop between http://, https://, www and the final page."
+      },
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run a free website audit",
+        "text": "Check SEO, speed, mobile and security in one report."
+      },
+      {
+        "href": "/tools/broken-link-checker",
+        "anchor": "Find broken links",
+        "text": "Crawl your site for links that return 404 or server errors."
+      }
+    ],
+    featureList: [
+      "All response headers after redirects",
+      "Grades five key security headers",
+      "A fix for each missing or weak header",
+      "Flags software versions on show",
+      "SSL certificate issuer, names and expiry",
+      "Certificate chain, TLS version and cipher",
+      "HTTP/2 check",
+      "Visit as our checker, a desktop or a phone browser"
+    ],
   },
 ];
 

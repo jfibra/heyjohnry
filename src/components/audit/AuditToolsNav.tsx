@@ -13,6 +13,8 @@ export const AUDIT_PAGES = [
   { href: "/tools/broken-link-checker", label: "Broken link checker" },
   { href: "/tools/schema-markup-generator", label: "Schema markup generator" },
   { href: "/tools/serp-snippet-preview", label: "SERP preview" },
+  { href: "/tools/word-counter", label: "Word counter" },
+  { href: "/tools/http-header-checker", label: "Header and SSL checker" },
 ] as const;
 
 export default function AuditToolsNav({ current }: { current: string }) {

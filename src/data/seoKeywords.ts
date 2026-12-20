@@ -511,6 +511,34 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Type a title and meta description to see an approximate Google result on desktop and phones. Pixel-width meters show when Google is likely to cut them off, search words appear in bold, and you can copy the finished tags.",
     hubLine: "A SERP preview of your Google result on desktop and phones, with pixel widths for the title and meta description.",
   },
+  {
+    route: "/tools/word-counter",
+    label: "Word Counter",
+    primary: "word counter",
+    secondary: ["character counter", "word count", "keyword density checker", "reading time calculator"],
+    title: "Word Counter: Characters, Reading Time, Keyword Density",
+    description:
+      "Free word counter: count words and characters as you type, see reading time and keyword density, and check limits for Google, X, Instagram and LinkedIn.",
+    h1: "Word and Character Counter",
+    h1Accent: "Word",
+    intro:
+      "Type or paste your text to count words, characters, sentences and paragraphs as you write. You also get reading time, the words and phrases you repeat most, and whether the text fits a Google title, a meta description, an X post, an Instagram caption or a LinkedIn post.",
+    hubLine: "A word counter with characters, reading time, keyword density and limits for Google, X, Instagram and LinkedIn.",
+  },
+  {
+    route: "/tools/http-header-checker",
+    label: "HTTP Header Checker",
+    primary: "http header checker",
+    secondary: ["ssl checker", "ssl certificate checker", "security headers checker", "check http headers"],
+    title: "HTTP Header Checker and SSL Certificate Checker",
+    description:
+      "Free HTTP header checker: see every response header for a URL, grade security headers such as HSTS and CSP, and check the SSL certificate, expiry and chain.",
+    h1: "HTTP Header and SSL Checker",
+    h1Accent: "SSL Checker",
+    intro:
+      "Enter an address to see every response header the server sends, how well its security headers are set, and the SSL certificate behind it: who issued it, which names it covers, when it expires and whether the chain is complete.",
+    hubLine: "An HTTP header checker with security header grades and SSL certificate details: issuer, names, expiry and chain.",
+  },
 ];
 
 const BY_ROUTE = new Map(seoKeywords.map((entry) => [entry.route, entry]));
