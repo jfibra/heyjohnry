@@ -387,6 +387,28 @@ export function parseJson(text: string, options: ParseOptions = {}): ParseResult
   return { node: root as unknown as JsonNode, fixes };
 }
 
+/** True when `raw` is a number exactly as JSON writes it ("007", "+1" and ".5" are not). */
+export function isJsonNumber(raw: string): boolean {
+  NUMBER_RE.lastIndex = 0;
+  const m = NUMBER_RE.exec(raw);
+  return m !== null && m[0] === raw;
+}
+
+/**
+ * A number literal as JSON: unchanged when it's already valid JSON, otherwise
+ * rewritten (+1 → 1, .5 → 0.5, 0x1F → 31). Null when JSON can't hold it
+ * (NaN, Infinity, .inf) or it isn't a number at all.
+ */
+export function toJsonNumber(raw: string): string | null {
+  if (isJsonNumber(raw)) return raw;
+  try {
+    const fixed = fixNumber(raw);
+    return fixed === "null" ? null : fixed;
+  } catch {
+    return null; // e.g. BigInt("0xZZ")
+  }
+}
+
 /** Lenient number forms → JSON: +1 → 1, .5 → 0.5, 5. → 5, 0x1F → 31, 007 → 7; NaN/Infinity → null. */
 function fixNumber(raw: string): string | null {
   let s = raw;
@@ -482,7 +504,8 @@ export function printJson(node: JsonNode, options: PrintOptions = {}): string {
   return out.join("");
 }
 
-function sortEntries(entries: JsonEntry[]): JsonEntry[] {
+/** Entries sorted by key A→Z, stable for equal keys (as printJson's sortKeys). */
+export function sortEntries(entries: JsonEntry[]): JsonEntry[] {
   return entries
     .map((e, index) => ({ e, index }))
     .sort((a, b) => (a.e.key < b.e.key ? -1 : a.e.key > b.e.key ? 1 : a.index - b.index))

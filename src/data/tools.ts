@@ -57,11 +57,11 @@ export const toolsList: ToolItem[] = [
     slug: "json-formatter",
     name: "JSON Formatter & Validator",
     description:
-      "Beautify, validate and minify JSON in your browser. Errors show the exact line and column, Auto-fix repairs common mistakes, and long numbers keep every digit.",
+      "Beautify, validate and minify JSON in your browser. Search it as a tree, check a JSON Schema, convert to YAML or CSV, and open files up to 10 MB. Long numbers stay exact.",
     category: "Developer",
     iconName: "FileJson",
     popular: true,
-    tags: ["JSON", "Formatter", "Validator", "Minifier", "Auto-fix"],
+    tags: ["JSON", "Tree View", "JSON Schema", "YAML", "CSV"],
   },
   {
     id: "image-compressor",

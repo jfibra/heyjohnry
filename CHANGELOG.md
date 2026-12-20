@@ -4,6 +4,15 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### JSON formatter: Tree view, JSON Schema, YAML and CSV, files up to 10 MB
+- Output tabs: JSON, Tree, YAML, CSV and Schema. Input can be JSON, YAML or CSV. Numbers stay exactly as typed in every direction (`src/lib/tools/json/yaml.ts`, `csv.ts`).
+- Tree view: open and close objects and lists, search keys and values (step through matches), click a row to see and copy its JSONPath (RFC 9535 style: `$.items[1].sku`, `$['first name']`). The parsed data stays in the worker and the page loads 100 rows at a time; lists over 100 items come in groups (`[0 … 99]`, `[0 … 9,999]`), so a 52,000-row file opens without drawing more than 100 rows per list.
+- JSON Schema tab (drafts 4, 6, 7, 2019-09, 2020-12) with each problem's JSONPath. Uses `@cfworker/json-schema` (MIT) instead of ajv: ajv compiles schemas with `new Function`, which the site's Content-Security-Policy blocks (no `'unsafe-eval'`), in workers too. A `$ref` to another file isn't fetched.
+- YAML via `yaml` (ISC), loaded only when reading YAML: anchors, aliases and merge keys expanded (alias bombs stop at 500,000 values), several documents become a list, `.inf`/`.nan` become null with a note. Writing YAML quotes anything a reader could misread (`yes`, `007`, dates).
+- CSV: RFC 4180 with quoted cells and line breaks, comma/semicolon/tab detected, nested objects as dotted columns and back, `{"data": [...]}` uses the list, formula cells guarded with `'` (can be turned off), exported with a BOM for Excel.
+- Open file or drag and drop, up to 10 MB. Parsing, converting, searching and schema checks run in a Web Worker (classic worker: Turbopack's bootstrap uses importScripts), falling back to the page if a worker can't start. Inputs over 1 MB show as a summary (Edit anyway), and the output box previews the first 195 KB; Copy and Export give everything. A 9 MB file: about 0.6 s to "Valid JSON", longest main-thread task about 0.3 s (was 3 s before the tree moved into the worker).
+- New sample data (an order) replaces the old one, which listed ratings and uptime figures.
+
 ### UTM builder: GA4 channel preview, bulk mode, presets and history
 - Shows the GA4 default channel a source and medium will count under (Email, Organic Social, Paid Search…), following Google's published rules in their listed order, case-insensitive, with a warning for Unassigned (`src/lib/tools/ga4-channels.ts`). Source and medium fields suggest values that GA4 recognises.
 - Values are lowercased with spaces turned into underscores by default, with a note showing what changed; with that turned off, a warning flags capital letters that would split GA4 reports.

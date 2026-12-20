@@ -284,12 +284,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["JSON formatter online free", "JSON formatter no upload"],
     title: "JSON Formatter & Validator Online – Free, No Upload",
     description:
-      "Free JSON formatter and validator: beautify or minify JSON, see the line and column of any error and auto-fix common mistakes. No upload, no sign-up.",
+      "Free JSON formatter and validator: beautify or minify, browse a searchable tree, check a JSON Schema and convert to YAML or CSV. Files up to 10 MB, no upload.",
     h1: "JSON Formatter and Validator",
     h1Accent: "JSON Formatter",
     intro:
-      "Paste JSON to validate it, beautify it with 2 or 4 spaces, or minify it for production. Errors point to the exact line and column, and your data stays on your device.",
-    hubLine: "A JSON formatter and validator that points to the line and column of errors and fixes common mistakes.",
+      "Paste or drop JSON, YAML or CSV to validate and beautify it, browse it as a tree, check it against a JSON Schema or convert it. Errors point to the exact line and column, and your data stays on your device.",
+    hubLine: "A JSON formatter and validator with a searchable tree, JSON Schema checks, YAML/CSV conversion and clear errors.",
   },
   {
     route: "/tools/color-palette-generator",

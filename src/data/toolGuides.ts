@@ -446,14 +446,16 @@ export const toolGuides: ToolGuide[] = [
     title: "About this JSON formatter and validator",
     intro: [
       "Paste JSON into this JSON formatter and validator to check that it is valid and make it readable. It indents nested objects and arrays, points to the line and column of any syntax error, can repair common mistakes such as trailing commas and comments, and can minify JSON back to a single line for production or for pasting into a config value.",
-      "Everything runs in your browser. Your data is not uploaded, logged or stored, so you can use it with API responses, configuration files and payloads that contain customer details. (If you ever paste a secret key somewhere you don't control, rotate it.) Numbers are copied exactly as written, so long IDs keep every digit.",
+      "It also reads YAML and CSV, shows your data as a tree you can search and copy paths from, checks it against a JSON Schema, and converts it to YAML or CSV. Open or drop a file up to 10 MB; the work happens in a background thread, so the page stays responsive.",
+      "Everything runs in your browser. Your data is not uploaded, logged or stored, so you can use it with API responses, configuration files and payloads that contain customer details. (If you ever paste a secret key somewhere you don't control, rotate it.) Numbers are copied exactly as written, so long IDs keep every digit, in every format.",
     ],
     howToTitle: "How to format and validate JSON",
     steps: [
-      "Paste or type your JSON into the input box.",
+      "Paste or type your JSON into the input box, or click Open file (or drop a file on the box). For YAML or CSV, pick YAML or CSV above the box first; files are recognized by their extension.",
       "Click Beautify (2 Spaces) or Beautify (4 Spaces) to validate and indent it, or Minify (1 Line) to remove all whitespace. Tick Sort keys A–Z to put every object's keys in order.",
-      "If the JSON is invalid, the error shows the line and column with the spot marked. Fix it (Go to error jumps there), or click Auto-fix to repair trailing commas, comments, single quotes and unquoted keys.",
-      "Copy the result or download it as a .json file.",
+      "If the input is invalid, the error shows the line and column with the spot marked. Fix it (Go to error jumps there), or click Auto-fix to repair trailing commas, comments, single quotes and unquoted keys.",
+      "Use the tabs above the result to see it as JSON, a Tree, YAML or CSV, or to check it against a JSON Schema.",
+      "Copy the result or export it as a .json, .yaml or .csv file.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
@@ -474,12 +476,28 @@ export const toolGuides: ToolGuide[] = [
         text: "Pretty-print with 2 or 4 spaces for reading and code reviews, or minify to the smallest valid JSON for network payloads and environment variables.",
       },
       {
+        title: "Tree view with search and JSONPath",
+        text: "Open and close objects and lists, search every key and value, and step through the matches. Click any row to see its JSONPath (such as $.items[1].sku) and copy it for code, tests or a jq-style query. Long lists come in groups of 100, so even a 10 MB file opens at once.",
+      },
+      {
+        title: "JSON Schema check",
+        text: "Paste a JSON Schema (drafts 4, 6, 7, 2019-09 or 2020-12) and see every place your data doesn't match, each with its JSONPath and the rule it breaks.",
+      },
+      {
+        title: "JSON, YAML and CSV, both ways",
+        text: "Turn JSON into YAML or CSV, or read YAML and CSV into JSON. YAML anchors and merge keys are expanded; CSV handles quoted cells, line breaks inside cells, and comma, semicolon or tab separators. Nested objects become dotted columns (address.city) and back again.",
+      },
+      {
+        title: "Files up to 10 MB",
+        text: "Open or drop a file up to 10 MB. Formatting, converting and searching run in a Web Worker, a background thread, so the page doesn't freeze.",
+      },
+      {
         title: "Quick stats",
         text: "See the number of lines, the size in bytes, the number of keys and the nesting depth at a glance.",
       },
       {
         title: "Private: nothing is uploaded",
-        text: "Parsing happens on your device. Close the tab and the data is gone.",
+        text: "Parsing, conversion and schema checks happen on your device. Close the tab and the data is gone.",
       },
       {
         title: "When to use it",
@@ -519,6 +537,26 @@ export const toolGuides: ToolGuide[] = [
       {
         q: "Can formatting change my data?",
         a: "No. Keys, values and their order stay the same (unless you tick Sort keys A–Z), and numbers are copied exactly as written, so long IDs keep every digit. If your JSON has numbers that JavaScript would round, the tool tells you, so you can check the code that reads them.",
+      },
+      {
+        q: "How do I convert JSON to CSV?",
+        a: "Paste the JSON and open the CSV tab. A list of objects becomes one row per object, with a column for every key; nested objects become dotted columns such as address.city, and lists inside a row are written as JSON text. If the JSON is an object holding a list (like {\"data\": [...]}), that list is used. Cells that start with =, +, - or @ get a leading apostrophe so spreadsheets don't run them as formulas; you can turn that off.",
+      },
+      {
+        q: "Can I convert YAML to JSON, or JSON to YAML?",
+        a: "Yes. Pick YAML above the input to read YAML (anchors, aliases and merge keys are expanded, and several documents become a list), or open the YAML tab to write JSON as YAML. Strings that YAML could misread, such as yes, no or 007, are quoted so they stay strings.",
+      },
+      {
+        q: "How do I validate JSON against a schema?",
+        a: "Open the Schema tab, paste your JSON Schema (or try the example), and click Check against schema. Each problem lists the JSONPath of the value and the rule it breaks. The draft is read from the schema's $schema; without one, 2020-12 is used. A $ref to another file isn't fetched, so put shared parts under $defs.",
+      },
+      {
+        q: "What is a JSONPath?",
+        a: "An address for one value inside a JSON document: $ is the whole document, .name or ['first name'] picks a key, and [0] picks a list item. So $.items[1].sku is the sku of the second item. Click a row in the Tree view to see its path, then copy it.",
+      },
+      {
+        q: "How large a JSON file can it handle?",
+        a: "Up to 10 MB. Big files are processed in a background thread, the input is shown as a summary instead of a huge text box (you can still edit it), and the output box previews the first 195 KB while Copy and Export give you all of it.",
       },
     ],
     related: [
