@@ -20,8 +20,8 @@ const MSG = {
   scheme: "Only web pages (http:// or https://) can be audited.",
   typedScheme: "Enter a website address that starts with http:// or https://, or just the domain.",
 };
-const redirectRefused = (target: string) => `The page redirects to ${target}, which isn't a public website, so the audit stopped there.`;
-const redirectPrivate = (host: string) => `The page redirects to ${host}, which points to a private network, so the audit stopped there.`;
+const redirectRefused = (target: string) => `The page redirects to ${target}, which isn't a public website, so the check stopped there.`;
+const redirectPrivate = (host: string) => `The page redirects to ${host}, which points to a private network, so the check stopped there.`;
 
 /** Inputs a visitor might type, and the refusal each gets in production. */
 const TYPED: [string, string][] = [

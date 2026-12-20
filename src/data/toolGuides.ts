@@ -1622,6 +1622,315 @@ export const toolGuides: ToolGuide[] = [
       "Facebook, LinkedIn and X card previews",
       "Favicon and language"
     ],
+  },  {
+    route: "/tools/robots-txt-generator",
+    title: "About this robots.txt generator",
+    intro: [
+      "A robots.txt file sits at the root of your site (example.com/robots.txt) and tells crawlers which pages they may visit. This robots.txt generator builds one from a preset and a short form, so you don't have to remember the syntax, and checks it for the mistakes that quietly hide a site from Google.",
+      "The tester reads rules the way Google documents them: the group for the most specific user agent applies, the longest matching rule wins, and Allow wins a tie. Test your draft before you upload it, or fetch any site's live file and see which crawlers may open a page. Everything except fetching a live file runs in your browser."
+    ],
+    howToTitle: "How to create and test a robots.txt file",
+    steps: [
+      "Type your website, so the Sitemap line points to the right address.",
+      "Pick a preset: Allow all for most sites, Block AI training to opt out of AI model training, or WordPress or Shopify to match those platforms' defaults.",
+      "Adjust the rules: add Disallow lines for folders crawlers shouldn't visit, and tick any other AI crawlers you want to block.",
+      "Read the notes under the file and fix anything marked as an error. Then copy the text or download robots.txt.",
+      "Press Test this file, type an address and pick a crawler, and check it's allowed or blocked the way you expect.",
+      "Upload robots.txt to the root of your site, then fetch it in the Test tab to confirm the live file matches."
+    ],
+    featuresTitle: "What it does",
+    features: [
+      {
+        "title": "Presets that match real defaults",
+        "text": "The WordPress preset is the file WordPress itself serves, and the Shopify preset carries the main rules from Shopify's default file. Allow all and Block everything cover the two extremes."
+      },
+      {
+        "title": "AI crawlers, sorted by what they do",
+        "text": "Training crawlers (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, meta-externalagent and CCBot) are kept apart from AI search crawlers (OAI-SearchBot, Claude-SearchBot and PerplexityBot), because blocking a search crawler can keep you out of AI answers. Each one links to its company's documentation."
+      },
+      {
+        "title": "A tester that explains itself",
+        "text": "You see Allowed or Blocked, the exact rule that decided it and its line number, plus a table showing the same path for 12 common crawlers."
+      },
+      {
+        "title": "Mistakes caught before upload",
+        "text": "Rules before any User-agent line, paths without a leading slash, sitemap lines without a full address, unknown directives, a site-wide block and files over Google's 500 KiB limit are all flagged."
+      }
+    ],
+    sections: [
+      {
+        "title": "What robots.txt can and can't do",
+        "paragraphs": [
+          "robots.txt controls crawling, not indexing. A blocked page can still appear in Google if other sites link to it, just without a description. To keep a page out of search results, let Google crawl it and add a noindex tag instead; the [SEO checker](/tools/seo-checker) shows whether a page has one.",
+          "It's a request, not a lock. Well-behaved crawlers follow it, but it doesn't protect private files, so use a password for those. And because anyone can read robots.txt, don't list secret folders in it."
+        ]
+      },
+      {
+        "title": "Blocking AI crawlers",
+        "paragraphs": [
+          "Blocking a training crawler such as GPTBot or ClaudeBot asks that your pages not be used to train future models. It doesn't remove what was collected before, and it doesn't affect Google Search. Google-Extended and Applebot-Extended aren't separate crawlers but tokens: Google and Apple still crawl your pages for search and simply don't use them for AI training.",
+          "AI search crawlers are different. Blocking OAI-SearchBot, Claude-SearchBot or PerplexityBot can keep your site out of answers in ChatGPT search, Claude and Perplexity. Fetchers that act for one person (ChatGPT-User, Claude-User and Perplexity-User) may not follow robots.txt at all, according to their own documentation."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Where do I put robots.txt?",
+        "a": "At the root of your domain, so it opens at https://yourdomain.com/robots.txt. A file in a subfolder is ignored, and each subdomain (shop.example.com, blog.example.com) needs its own."
+      },
+      {
+        "q": "Does a robots.txt file help SEO?",
+        "a": "It doesn't raise rankings by itself. It helps by keeping crawlers out of pages that waste their time, such as cart, internal search and admin pages, and by pointing them to your sitemap. The biggest risk is a mistake that blocks important pages, which is what the tester and the notes are for."
+      },
+      {
+        "q": "What does Disallow: / mean?",
+        "a": "It blocks the whole site for the user agents in that group. Under User-agent: * it blocks every crawler, Google included, so the site drops out of search over time. It's only meant for staging or private sites."
+      },
+      {
+        "q": "Will blocking GPTBot remove my site from ChatGPT?",
+        "a": "No. GPTBot collects pages for training. ChatGPT search uses OAI-SearchBot, which you can block separately; OpenAI says sites that block OAI-SearchBot won't be shown in ChatGPT search answers, though they can still appear as plain links."
+      },
+      {
+        "q": "Does Google follow Crawl-delay?",
+        "a": "No. Google ignores Crawl-delay and sets its crawl rate from how your server responds. Bing and some other crawlers do follow it."
+      },
+      {
+        "q": "How do I change robots.txt on Shopify or WordPress?",
+        "a": "Shopify builds robots.txt from the robots.txt.liquid template in your theme, so edit that template instead of uploading a file. WordPress serves a built-in file until you upload your own robots.txt to the site root or change it with an SEO plugin."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/xml-sitemap-generator",
+        "anchor": "Create an XML sitemap",
+        "text": "Crawl your site and download the sitemap your robots.txt points to."
+      },
+      {
+        "href": "/tools/seo-checker",
+        "anchor": "Check a page's SEO",
+        "text": "See noindex, canonical and robots.txt problems on one page."
+      },
+      {
+        "href": "/tools/redirect-checker",
+        "anchor": "Check a redirect",
+        "text": "Follow a link through every 301 and 302 hop."
+      }
+    ],
+    featureList: [
+      "Presets: allow all, block AI training, WordPress, Shopify, block everything",
+      "AI crawler checklist with links to each company's documentation",
+      "Allow and Disallow rules per user agent",
+      "Crawl-delay and Sitemap lines",
+      "robots.txt tester for any address and crawler",
+      "Fetch and test a site's live robots.txt",
+      "Mistake checks before upload",
+      "Copy or download robots.txt"
+    ],
+  },
+  {
+    route: "/tools/xml-sitemap-generator",
+    title: "About this XML sitemap generator",
+    intro: [
+      "An XML sitemap lists the pages you want search engines to find, in one file they can read in seconds. This XML sitemap generator builds one by crawling your site the way a search engine does: it starts at the address you enter, follows the links in each page's HTML and checks every page it reaches.",
+      "Only pages that should be indexed go in. Pages that redirect, return errors, carry a noindex tag, point their canonical tag elsewhere or are blocked by robots.txt are left out, and the list shows why, so the crawl doubles as a quick health check of your site."
+    ],
+    howToTitle: "How to create an XML sitemap",
+    steps: [
+      "Enter your homepage address, such as example.com.",
+      "Leave \"Skip addresses with ?parameters\" ticked for most sites. Untick it only if your real pages have a ? in their address.",
+      "Press Generate sitemap and wait while the crawler checks your pages. A small site takes seconds; a few hundred pages can take a minute or more.",
+      "Look through the Left out and Errors lists. Fix broken links and pages that shouldn't redirect, then crawl again.",
+      "Download sitemap.xml and upload it to the root of your site, so it opens at yourdomain.com/sitemap.xml.",
+      "Add a Sitemap line to robots.txt and submit the sitemap in Google Search Console, under Sitemaps."
+    ],
+    featuresTitle: "What it does",
+    features: [
+      {
+        "title": "A crawl, not a guess",
+        "text": "Pages are found by following links, the way search engines find them. A page that no link points to won't be found, which is worth knowing: Google may not find it either."
+      },
+      {
+        "title": "Only pages that can be indexed",
+        "text": "Each page is checked for its status code, redirects, noindex in the robots meta tag or the X-Robots-Tag header, its canonical tag and robots.txt, and only the clean ones are listed."
+      },
+      {
+        "title": "Clean XML",
+        "text": "The file follows the sitemaps.org format Google reads: full addresses, special characters escaped and no duplicates. Optional lastmod dates come from the server's Last-Modified header."
+      },
+      {
+        "title": "Polite and limited",
+        "text": "It crawls one site at a time, at most four pages at once, follows robots.txt, and stops at 500 pages or 100 seconds, whichever comes first."
+      }
+    ],
+    sections: [
+      {
+        "title": "Why priority and changefreq are left out",
+        "paragraphs": [
+          "Google says it ignores the priority and changefreq values in sitemaps, so this generator doesn't write them. Google does use lastmod when the dates are consistently accurate, which is why that option is off until you turn it on."
+        ]
+      },
+      {
+        "title": "When a generated sitemap isn't enough",
+        "paragraphs": [
+          "Sites that change often, such as blogs and shops, are better served by a sitemap the site builds itself, so new pages appear without crawling again. WordPress (since version 5.5) serves one at /wp-sitemap.xml, Shopify at /sitemap.xml, and Next.js and most frameworks can build one on every deploy. This tool suits small sites that don't have one, and shows what a crawler can actually reach.",
+          "The crawler reads the HTML your server sends. If your menu and links only appear after JavaScript runs, it may find little more than the homepage. Links in the HTML help search engines too, so that's worth fixing either way; the [free website audit](/tools/website-audit) checks the rest of the page."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "How many pages can it crawl?",
+        "a": "Up to 500 addresses per crawl, within 100 seconds, on the domain you enter. A sitemap file can hold up to 50,000 addresses, so for a bigger site use your platform's built-in sitemap."
+      },
+      {
+        "q": "Why is a page missing from my sitemap?",
+        "a": "Either no link leads to it from the pages the crawler reached, or it was left out for the reason shown in the Left out list: a redirect, an error, a noindex tag, a canonical tag pointing to another address or a robots.txt block. Addresses with ?parameters are skipped when that option is ticked."
+      },
+      {
+        "q": "Where do I upload sitemap.xml?",
+        "a": "To the root of your site, so it opens at https://yourdomain.com/sitemap.xml. Then add the line Sitemap: https://yourdomain.com/sitemap.xml to robots.txt and submit it in Google Search Console and Bing Webmaster Tools."
+      },
+      {
+        "q": "Does a sitemap improve rankings?",
+        "a": "Not directly. It helps search engines find and recrawl your pages, which matters most for new sites, large sites and pages with few links pointing to them."
+      },
+      {
+        "q": "Does it crawl subdomains or other sites?",
+        "a": "No. It stays on the exact host it lands on after any redirect from the address you enter, so www.example.com and shop.example.com are crawled separately, and links to other sites aren't followed."
+      },
+      {
+        "q": "Is anything about my site saved?",
+        "a": "No. The crawl runs on the server, the results stream to your browser and the sitemap is built in your browser. Nothing is stored."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/robots-txt-generator",
+        "anchor": "Generate a robots.txt file",
+        "text": "Add your sitemap's address to robots.txt and test your rules."
+      },
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run a free website audit",
+        "text": "Check SEO, speed, mobile and security in one report."
+      },
+      {
+        "href": "/tools/redirect-checker",
+        "anchor": "Check a redirect",
+        "text": "See every hop of a page that redirects, with its headers."
+      }
+    ],
+    featureList: [
+      "Crawls up to 500 pages on one domain",
+      "Follows robots.txt",
+      "Leaves out redirects, errors, noindex and canonicalized pages",
+      "Reasons for every page left out",
+      "Optional lastmod from Last-Modified",
+      "Skips ?parameter duplicates",
+      "Download or copy sitemap.xml"
+    ],
+  },
+  {
+    route: "/tools/redirect-checker",
+    title: "About this redirect checker",
+    intro: [
+      "A redirect sends visitors and search engines from one address to another. This redirect checker follows a link the way a browser does, one hop at a time, and shows every response along the way: the status code, the address it points to and the full response headers.",
+      "Use it after moving a site to https, changing domains, renaming pages or making a short link, to confirm that every old address lands on the right page in one permanent step, with no loops, error pages or detours through http."
+    ],
+    howToTitle: "How to check a redirect",
+    steps: [
+      "Paste the address you want to check, such as an old page, a domain without www or an http:// link.",
+      "Choose who to visit as: our checker, a desktop browser or a phone browser. Some sites send phones to a different address.",
+      "Press Check redirects. Each response appears as a step, with its status code and how long it took.",
+      "Read the notes. They flag chains, temporary redirects that should be permanent, redirects back to http, loops and final pages that return errors.",
+      "Open Response headers on any step to see its exact Location, caching, cookies and security headers."
+    ],
+    featuresTitle: "What it shows",
+    features: [
+      {
+        "title": "Every hop, in order",
+        "text": "Up to 10 redirects are followed. Each step shows the status code and its meaning, whether the redirect is permanent or temporary, and what changed: http to https, adding or removing www, a trailing slash, a new path or a new domain."
+      },
+      {
+        "title": "Full response headers",
+        "text": "Each response's headers are listed as the server sent them, so you can check Location, Cache-Control, Set-Cookie, Strict-Transport-Security and anything else."
+      },
+      {
+        "title": "Loops and dead ends",
+        "text": "A redirect that leads back to an address already visited is reported as a loop, a chain longer than 10 hops is stopped, and a chain that ends in a 404 or 500 error is flagged."
+      },
+      {
+        "title": "Meta refresh too",
+        "text": "If the final page sends visitors on with a meta refresh tag instead of a server redirect, that's flagged as well, because search engines handle a 301 better."
+      }
+    ],
+    sections: [
+      {
+        "title": "301, 302, 307 and 308: which to use",
+        "paragraphs": [
+          "301 and 308 are permanent: search engines treat the new address as the one to show in results. 302 and 307 are temporary: the old address usually stays in results. Use 301 or 308 when a page has moved for good, and 302 or 307 only for short-term moves, such as a seasonal page. 307 and 308 also keep the request method, which matters for forms and APIs rather than ordinary links."
+        ]
+      },
+      {
+        "title": "Why redirect chains matter",
+        "paragraphs": [
+          "Each hop is another round trip before the page starts loading, which hurts most on slow mobile connections. Google follows up to 10 hops, but long chains waste crawl time and break if any step breaks. When you move pages, point old redirects straight at the final address, and update your own links so they need no redirect at all. The [free website audit](/tools/website-audit) also checks that the http and www versions of your homepage redirect in one step."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What is a redirect chain?",
+        "a": "Two or more redirects in a row, such as http://example.com to https://example.com to https://www.example.com. Each extra step slows the page and gives search engines more to follow, so point the first address straight at the last one."
+      },
+      {
+        "q": "Is a 302 redirect bad for SEO?",
+        "a": "Not when the move really is temporary. When it's permanent, a 302 tells search engines to keep the old address in results, so use a 301 or 308 instead."
+      },
+      {
+        "q": "Why does my site redirect differently on phones?",
+        "a": "Some sites send phones to a separate mobile address, or pick a language or app page from the browser. Choose Phone browser to see the redirects a mobile visitor gets."
+      },
+      {
+        "q": "What does a redirect loop mean?",
+        "a": "The redirects lead back to an address already visited, so browsers give up with a \"too many redirects\" error. It's often two settings fighting, such as a plugin forcing www while the host removes it, or https forced in two places."
+      },
+      {
+        "q": "Can I check where a short link goes?",
+        "a": "Yes. Paste the short link to see every step to its final destination, which is a safe way to check a link before you open it."
+      },
+      {
+        "q": "Does it follow JavaScript redirects?",
+        "a": "No. It follows server redirects (3xx responses) and reports a meta refresh on the final page. JavaScript redirects only happen inside a browser, and search engines handle them less reliably than a 301."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run a free website audit",
+        "text": "Check SEO, speed, mobile and security in one report."
+      },
+      {
+        "href": "/tools/link-shortener",
+        "anchor": "Shorten a link",
+        "text": "Make a short link with UTM tags and click stats."
+      },
+      {
+        "href": "/tools/xml-sitemap-generator",
+        "anchor": "Create an XML sitemap",
+        "text": "List only pages that load without redirects."
+      }
+    ],
+    featureList: [
+      "Follows up to 10 redirects",
+      "Status code and meaning for every hop",
+      "Permanent and temporary redirects labeled",
+      "Full response headers per hop",
+      "Loop and chain detection",
+      "Meta refresh detection",
+      "Desktop and phone browser user agents",
+      "Shows http to https, www and path changes"
+    ],
   },
 ];
 

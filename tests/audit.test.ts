@@ -167,7 +167,7 @@ function facts(over: Partial<AuditFacts> = {}, html = PAGE): AuditFacts {
     finalUrl: "https://coolpro.example/",
     status: 200,
     headers: { "content-encoding": "br", "strict-transport-security": "max-age=63072000", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "content-security-policy": "default-src 'self'; frame-ancestors 'self'" },
-    hops: [{ url: "https://coolpro.example/", status: 200, location: null }],
+    hops: [{ url: "https://coolpro.example/", status: 200, location: null, headers: {}, ms: 200 }],
     serverMs: 200,
     transferBytes: 9_000,
     htmlBytes: 40_000,

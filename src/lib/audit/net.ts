@@ -25,6 +25,10 @@ export interface Hop {
   url: string;
   status: number;
   location: string | null;
+  /** Response headers of this hop (lower-case names). */
+  headers: Record<string, string>;
+  /** Time for this hop, connection included. */
+  ms: number;
 }
 
 export interface Certificate {
@@ -61,8 +65,10 @@ export interface FetchResult {
 export interface RequestOptions {
   method?: "GET" | "HEAD";
   headers?: Record<string, string>;
-  /** Follow up to 5 redirects (default true). */
+  /** Follow redirects (default true), up to maxRedirects. */
   follow?: boolean;
+  /** Most redirects to follow (default MAX_REDIRECTS, at most 10). */
+  maxRedirects?: number;
   maxBytes?: number;
   timeoutMs?: number;
   /** Don't read the body (only status and headers). */
@@ -289,12 +295,14 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
     certificate,
   });
 
-  for (let i = 0; i <= MAX_REDIRECTS; i++) {
+  const maxRedirects = Math.min(10, Math.max(0, opts.maxRedirects ?? MAX_REDIRECTS));
+  for (let i = 0; i <= maxRedirects; i++) {
     const shape = checkAuditUrl(current);
     if (!shape.ok) {
-      return fail(i === 0 ? shape.error : `The page redirects to ${redirectTarget(current)}, which isn't a public website, so the audit stopped there.`);
+      return fail(i === 0 ? shape.error : `The page redirects to ${redirectTarget(current)}, which isn't a public website, so the check stopped there.`);
     }
     let res: OneResponse;
+    const hopStart = performance.now();
     try {
       res = await once(current, opts, signal, insecure);
     } catch (error) {
@@ -308,7 +316,7 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
         continue;
       }
       if (i > 0 && code === "EBLOCKED") {
-        return fail(`The page redirects to ${redirectTarget(current)}, which points to a private network, so the audit stopped there.`);
+        return fail(`The page redirects to ${redirectTarget(current)}, which points to a private network, so the check stopped there.`);
       }
       return fail(describeError(error));
     }
@@ -316,15 +324,21 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
     if (res.certificate) {
       certificate = insecure ? { ...res.certificate, valid: false, error: certError ?? res.certificate.error } : res.certificate;
     }
-    hops.push({ url: current.href, status: res.status, location: res.location });
+    hops.push({ url: current.href, status: res.status, location: res.location, headers: res.headers, ms: Math.round(performance.now() - hopStart) });
     const redirect = res.status >= 300 && res.status < 400 && res.location;
     if (redirect && opts.follow !== false) {
-      if (i === MAX_REDIRECTS) return fail(`The page redirects more than ${MAX_REDIRECTS} times.`, res.status);
+      if (i === maxRedirects) return fail(`The page redirects more than ${maxRedirects} times.`, res.status);
+      let next: URL;
       try {
-        current = new URL(res.location!, current);
+        next = new URL(res.location!, current);
       } catch {
         return fail("The page redirects to an address that isn't valid.", res.status);
       }
+      next.hash = "";
+      if (hops.some((h) => h.url === next.href)) {
+        return fail(`The page redirects in a loop: ${redirectTarget(next)} leads back to an address already visited.`, res.status);
+      }
+      current = next;
       continue;
     }
     const decoded = decode(res.raw, res.headers["content-encoding"]);

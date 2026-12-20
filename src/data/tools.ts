@@ -195,4 +195,37 @@ export const toolsList: ToolItem[] = [
     newTool: true,
     tags: ["Meta Tags", "Open Graph", "Twitter Card", "SERP Preview"],
   },
+  {
+    id: "robots-txt-generator",
+    slug: "robots-txt-generator",
+    name: "Robots.txt Generator",
+    description:
+      "Build a robots.txt file from presets (allow all, block AI training crawlers, WordPress, Shopify) and test whether Googlebot, GPTBot or any crawler may open a URL.",
+    category: "SEO",
+    iconName: "Bot",
+    newTool: true,
+    tags: ["robots.txt", "AI Crawlers", "Tester"],
+  },
+  {
+    id: "xml-sitemap-generator",
+    slug: "xml-sitemap-generator",
+    name: "XML Sitemap Generator",
+    description:
+      "Crawl up to 500 pages of your site and download a sitemap.xml with only the pages Google should index: no redirects, errors or noindex pages.",
+    category: "SEO",
+    iconName: "Network",
+    newTool: true,
+    tags: ["Sitemap", "sitemap.xml", "Crawler"],
+  },
+  {
+    id: "redirect-checker",
+    slug: "redirect-checker",
+    name: "Redirect Checker",
+    description:
+      "Follow a link through every 301, 302, 307 and 308 redirect and see each hop's status code and response headers, with loops and long chains flagged.",
+    category: "SEO",
+    iconName: "Workflow",
+    newTool: true,
+    tags: ["301 Redirect", "Redirect Chain", "HTTP Headers"],
+  },
 ];

@@ -272,7 +272,7 @@ test("the API refuses localhost, private and reserved IPs, IPv6 and other scheme
       const res = await post(`${origin}${path}`);
       expect(res.status(), target).toBe(200);
       const lines = (await res.text()).trim().split("\n").map((line) => JSON.parse(line) as { type: string; error?: string });
-      expect(lines.find((l) => l.type === "error")?.error, target).toBe(`The page redirects to ${shown}, which isn't a public website, so the audit stopped there.`);
+      expect(lines.find((l) => l.type === "error")?.error, target).toBe(`The page redirects to ${shown}, which isn't a public website, so the check stopped there.`);
       expect(lines.some((l) => l.type === "result"), target).toBe(false);
       // robots.txt, then the page; nothing after the redirect.
       expect(seen, target).toEqual(["/robots.txt", path]);

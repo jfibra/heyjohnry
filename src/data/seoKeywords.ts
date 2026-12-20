@@ -427,6 +427,47 @@ export const seoKeywords: SeoKeywordEntry[] = [
     intro:
       "Paste a link to see the title, description and social tags the page really sends, and how it will look on Google, Facebook, LinkedIn and X, before you share it or pay to promote it.",
     hubLine: "A meta tag checker that previews your page on Google, Facebook, LinkedIn and X, and flags missing tags.",
+  },  {
+    route: "/tools/robots-txt-generator",
+    label: "Robots.txt Generator",
+    primary: "robots.txt generator",
+    secondary: ["robots.txt tester", "robots.txt checker", "block AI crawlers robots.txt"],
+    title: "Robots.txt Generator & Tester: Block AI Crawlers",
+    description:
+      "Free robots.txt generator and tester. Start from a preset (allow all, block AI crawlers, WordPress, Shopify), then check if Googlebot or GPTBot may crawl a URL.",
+    h1: "Robots.txt Generator and Tester",
+    h1Accent: "Robots.txt",
+    intro:
+      "Build a robots.txt file from a preset, pick which AI crawlers to block, then test any address against your draft or a site's live file to see whether Googlebot, Bingbot or GPTBot may crawl it.",
+    hubLine: "A robots.txt generator with presets for WordPress, Shopify and blocking AI crawlers, plus a URL tester.",
+  },
+  {
+    route: "/tools/xml-sitemap-generator",
+    label: "XML Sitemap Generator",
+    primary: "xml sitemap generator",
+    secondary: ["sitemap generator", "sitemap.xml generator", "create a sitemap"],
+    title: "Free XML Sitemap Generator: Crawl Up to 500 Pages",
+    description:
+      "Free XML sitemap generator: crawl up to 500 pages of your site, leave out noindex, redirected and blocked pages, and download a clean sitemap.xml for Google.",
+    h1: "XML Sitemap Generator",
+    h1Accent: "XML Sitemap",
+    intro:
+      "Enter your website and the generator follows its links page by page, keeping only the pages Google should index: no redirects, errors, noindex pages or duplicates. Then download sitemap.xml and submit it in Search Console.",
+    hubLine: "An XML sitemap generator that crawls up to 500 pages and leaves out redirects, errors and noindex pages.",
+  },
+  {
+    route: "/tools/redirect-checker",
+    label: "Redirect Checker",
+    primary: "redirect checker",
+    secondary: ["301 redirect checker", "redirect chain checker", "http status checker"],
+    title: "Redirect Checker: See Every 301 and 302 Hop",
+    description:
+      "Free redirect checker: follow a link through every 301, 302, 307 and 308 redirect, see each hop's status code and headers, and catch long chains and loops.",
+    h1: "Redirect Checker",
+    h1Accent: "Redirect",
+    intro:
+      "Paste a link to follow it hop by hop. You'll see each status code, where it points, what changed (http to https, www, trailing slash) and the full response headers, plus any loops or long chains to fix.",
+    hubLine: "A redirect checker that follows every 301, 302, 307 and 308 hop and shows each status code and its headers.",
   },
 ];
 
