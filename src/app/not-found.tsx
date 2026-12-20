@@ -1,13 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
   title: "Page not found | HeyJohnry",
   robots: { index: false, follow: true },
 };
 
+const FOOTER_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/tools", label: "Free tools" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+];
+
+/**
+ * The 404 page. Next.js sends the root not-found tree in every page's React
+ * payload, so it gets a short footer instead of the full site footer (which
+ * would otherwise be serialized twice on every page).
+ */
 export default function NotFound() {
   return (
     <>
@@ -34,7 +47,16 @@ export default function NotFound() {
           </div>
         </div>
       </main>
-      <Footer />
+      <footer className="relative z-10 border-t border-white/10 px-4 py-8">
+        <nav aria-label="Footer" className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-[#b4b8bb]">
+          {FOOTER_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="inline-flex min-h-6 items-center hover:text-[#e40a2d] transition-colors">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <p className="mt-4 text-center text-xs text-[#878c8f]">© {new Date().getFullYear()} HeyJohnry · Johnry Fibra</p>
+      </footer>
     </>
   );
 }

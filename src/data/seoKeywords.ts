@@ -39,9 +39,7 @@ export interface SeoKeywordEntry {
  * Titles the site owner specified word for word. They are kept whole even
  * past the usual 60-character limit (search results may cut the end).
  */
-export const OWNER_TITLES: ReadonlySet<string> = new Set([
-  "UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder",
-]);
+export const OWNER_TITLES: ReadonlySet<string> = new Set<string>([]);
 
 export const seoKeywords: SeoKeywordEntry[] = [
   {
@@ -352,7 +350,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "UTM Builder",
     primary: "UTM builder for GA4",
     secondary: ["campaign URL builder"],
-    title: "UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder",
+    title: "UTM Builder for GA4: Free Campaign URL Builder",
     description:
       "UTM builder for GA4: tag links with source, medium and campaign, see which GA4 channel they count under, save presets and tag up to 500 links at once.",
     h1: "UTM Builder for GA4",

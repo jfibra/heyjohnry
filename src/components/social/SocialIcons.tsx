@@ -1,13 +1,10 @@
 import { SOCIAL_LINKS, type SocialId } from "@/config/social";
-import { SOCIAL_ICON_PATHS, type SocialIconName } from "./socialIconPaths";
+import type { SocialIconName } from "./socialIconPaths";
+import { BrandIcon } from "@/components/icons/BrandIcon";
 
-/** One brand mark (Simple Icons, currentColor). Decorative: label the link instead. */
+/** One brand mark (Simple Icons, currentColor), from the shared sprite. Decorative: label the link instead. */
 export function SocialIcon({ id, className = "w-4 h-4" }: { id: SocialIconName; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" className={className}>
-      <path d={SOCIAL_ICON_PATHS[id]} />
-    </svg>
-  );
+  return <BrandIcon id={`social-${id}`} className={className} />;
 }
 
 const VARIANTS = {

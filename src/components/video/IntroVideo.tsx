@@ -70,7 +70,7 @@ export function IntroVideo({
         >
           <Image
             src={introVideo.poster}
-            alt=""
+            alt="Johnry Fibra, full-stack web developer in Cebu, Philippines, speaking to the camera"
             fill
             sizes={sizes}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"

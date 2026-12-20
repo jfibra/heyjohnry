@@ -2,7 +2,7 @@ import { productionStack } from "@/data/productionStack";
 import { isTodo } from "@/lib/todo";
 import { Reveal } from "@/components/mystory/MotionPrimitives";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { STACK_ICONS } from "./stackIcons";
+import { BrandIcon } from "@/components/icons/BrandIcon";
 
 /** Groups with their real (non-TODO) tools; empty groups are dropped. */
 function visibleStack() {
@@ -47,14 +47,12 @@ export function ProductionStack() {
               </h3>
               <ul className="space-y-4">
                 {group.tools.map((tool) => {
-                  const icon = tool.icon ? STACK_ICONS[tool.icon] : undefined;
+                  const icon = tool.icon;
                   return (
                     <li key={tool.name} className="flex items-start gap-4">
                       <span className="w-11 h-11 shrink-0 rounded-xl bg-[#191919] border border-white/10 text-white flex items-center justify-center">
                         {icon ? (
-                          <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
-                            <path d={icon} />
-                          </svg>
+                          <BrandIcon id={`stack-${icon}`} className="w-5 h-5" />
                         ) : (
                           <span aria-hidden="true" className="font-display text-sm font-bold">
                             {tool.name.charAt(0)}

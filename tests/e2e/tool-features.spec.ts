@@ -26,7 +26,7 @@ async function fillUtm(page: Page, v: Partial<Record<"url" | "source" | "medium"
 
 test("UTM builder lowercases values, warns about capitals and previews the GA4 channel", async ({ page }) => {
   await page.goto("/tools/utm-builder");
-  await expect(page).toHaveTitle("UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder");
+  await expect(page).toHaveTitle("UTM Builder for GA4: Free Campaign URL Builder");
   await fillUtm(page, { url: "https://example.com/", source: "Newsletter", medium: "Email", campaign: "Spring Sale", term: "", content: "" });
   const result = page.getByTestId("utm-result");
   await expect(result).toHaveText("https://example.com/?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale");
