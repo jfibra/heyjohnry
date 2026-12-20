@@ -35,6 +35,14 @@ export interface SeoKeywordEntry {
   hubLine?: string;
 }
 
+/**
+ * Titles the site owner specified word for word. They are kept whole even
+ * past the usual 60-character limit (search results may cut the end).
+ */
+export const OWNER_TITLES: ReadonlySet<string> = new Set([
+  "UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder",
+]);
+
 export const seoKeywords: SeoKeywordEntry[] = [
   {
     route: "/",
@@ -304,12 +312,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["secure random password generator"],
     title: "Strong Password Generator – Secure & Random | HeyJohnry",
     description:
-      "Strong password generator using your browser's secure random numbers. Pick the length and character sets and check strength. Nothing is sent or stored.",
+      "Strong password generator using your browser's secure random numbers: passwords, passphrases and PINs, with entropy and crack-time estimates. Nothing is sent.",
     h1: "Strong Password Generator",
     h1Accent: "Password Generator",
     intro:
-      "Create strong, random passwords from 8 to 64 characters with your browser's cryptographic random number generator. Nothing is sent to a server or saved.",
-    hubLine: "A strong password generator built on your browser's secure randomness. Nothing is sent or saved.",
+      "Create strong random passwords, EFF passphrases and PINs with your browser's cryptographic random number generator, and see how long each would take to crack.",
+    hubLine: "A strong password generator for random passwords, passphrases and PINs, built on your browser's secure randomness.",
   },
   {
     route: "/tools/og-image-generator",
@@ -344,9 +352,9 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "UTM Builder",
     primary: "UTM builder for GA4",
     secondary: ["campaign URL builder"],
-    title: "UTM Builder for GA4 – Free Campaign URL Builder",
+    title: "UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder",
     description:
-      "UTM builder for GA4: add source, medium, campaign, term and content to any link and copy a clean campaign URL that reports correctly in Google Analytics.",
+      "UTM builder for GA4: tag links with source, medium and campaign, see which GA4 channel they count under, save presets and tag up to 500 links at once.",
     h1: "UTM Builder for GA4",
     h1Accent: "UTM Builder",
     intro:

@@ -4,6 +4,20 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### UTM builder: GA4 channel preview, bulk mode, presets and history
+- Shows the GA4 default channel a source and medium will count under (Email, Organic Social, Paid Search…), following Google's published rules in their listed order, case-insensitive, with a warning for Unassigned (`src/lib/tools/ga4-channels.ts`). Source and medium fields suggest values that GA4 recognises.
+- Values are lowercased with spaces turned into underscores by default, with a note showing what changed; with that turned off, a warning flags capital letters that would split GA4 reports.
+- Bulk mode: up to 500 links, one per line, with an optional per-line utm_content after a comma; copy all or download a CSV (cells that start like a spreadsheet formula are neutralised).
+- Named presets and the 20 most recent links (added on Copy, Shorten or Make QR), saved in this browser's localStorage only.
+- Shorten and Make QR open the link shortener and QR code generator with the tagged link filled in (`?url=`); the shortener now accepts `?url=` too, and still creates nothing until its button is pressed.
+- Page title is now "UTM Builder for Google Analytics 4 (GA4): Free Campaign URL Builder", with new sections "How to use UTM links in GA4" and "HeyJohnry vs Google's Campaign URL Builder" (Google's builder checked against its public source code; no Google logo, and a note that HeyJohnry isn't affiliated with Google).
+
+### Password generator: passphrases, PINs, entropy and a private checker
+- Passphrase mode: 4 to 8 words from the EFF Long Wordlist (7,776 words, CC BY 3.0 US, loaded only when used), with a choice of separator, optional capitals and an optional number.
+- PIN mode (4 to 12 digits), custom symbol lists (keyboard punctuation only), and Generate 10.
+- The Security Rating now comes from entropy in bits (exact count for "at least one of each type"), shown with the average time to guess it at 10 billion/s, 10,000/s and 100 per hour.
+- "Check a password you already use": zxcvbn-ts scores a typed password in the browser, with its crack times, warning and suggestions. The library loads only when someone types; nothing is sent, and the field has spellcheck and password-manager autofill turned off.
+
 ### JSON formatter: long numbers kept exactly, errors with line and column
 - Fixed: 12345678901234567890 came back as 12345678901234567000. A new parser (`src/lib/tools/json/lossless.ts`) keeps every number exactly as written, and a notice lists numbers that JavaScript's JSON.parse would round.
 - Errors give the line and column, show the line with a caret under the problem, highlight it in the input and offer Go to error. Specific messages for trailing commas, comments, single quotes, unquoted keys, leading zeros, True/False/None and JSON that ends early or has extra text after it.

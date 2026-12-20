@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Link2,
@@ -69,6 +69,16 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   const hint = slugHint(customSlug);
   // Off by default: the destination is saved exactly as entered unless ticked.
   const [addUtmSource, setAddUtmSource] = useState(false);
+
+  // A link passed in the address (?url=…), e.g. from the UTM builder's
+  // Shorten button, fills the destination field. Nothing is created until
+  // the visitor presses the button.
+  useEffect(() => {
+    const shared = new URLSearchParams(window.location.search).get("url");
+    if (!shared || !/^https?:\/\//i.test(shared) || shared.length > 2048) return;
+    const frame = requestAnimationFrame(() => setDestinationUrl(shared));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   // Click lookup ("How many clicks?")
   const [lookupSlug, setLookupSlug] = useState("");

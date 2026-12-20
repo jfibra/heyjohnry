@@ -52,3 +52,58 @@ test("source, medium and campaign are required", () => {
   assert.deepEqual(missingRequired(values()), []);
   assert.deepEqual(missingRequired(values({ source: " ", campaign: "" })), ["source", "campaign"]);
 });
+
+import { addToHistory, buildBulk, bulkCsv, csvCell, mixedCaseKeys, parseStored, savePreset } from "../src/lib/tools/utm.ts";
+
+const shared = { source: "Newsletter", medium: "email", campaign: "Spring Sale", term: "", content: "" };
+
+test("bulk mode tags every line and takes utm_content after a comma", () => {
+  const { rows, skipped } = buildBulk("https://a.com/x\n\n  b.com/y?ref=2 , Header Banner\nnot a url\nhttps://c.com/?utm_source=old", shared, { normalize: true });
+  assert.equal(skipped, 0);
+  assert.deepEqual(rows.map((r) => r.line), [1, 3, 4, 5]);
+  assert.equal(rows[0].result.ok && rows[0].result.url, "https://a.com/x?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale");
+  assert.equal(rows[1].result.ok && rows[1].result.url, "https://b.com/y?ref=2&utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale&utm_content=header_banner");
+  assert.equal(rows[2].result.ok, false);
+  assert.ok(rows[3].result.ok && rows[3].result.replaced.length === 1);
+  const many = Array.from({ length: 505 }, (_, i) => `https://e.com/${i}`).join("\n");
+  const big = buildBulk(many, shared);
+  assert.equal(big.rows.length, 500);
+  assert.equal(big.skipped, 5);
+});
+
+test("bulk CSV escapes cells and neutralises formulas", () => {
+  assert.equal(csvCell("plain"), "plain");
+  assert.equal(csvCell('a,"b"'), '"a,""b"""');
+  assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)");
+  assert.equal(csvCell("-1,2"), "\"'-1,2\"");
+  const { rows } = buildBulk("https://a.com, =cmd\nbad", shared, { normalize: true });
+  const csv = bulkCsv(rows, shared, { normalize: true });
+  const lines = csv.trimEnd().split("\r\n");
+  assert.equal(lines[0], "original_url,tagged_url,utm_source,utm_medium,utm_campaign,utm_term,utm_content,error");
+  assert.equal(lines[1], "https://a.com,https://a.com/?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale&utm_content=%3Dcmd,newsletter,email,spring_sale,,'=cmd,");
+  assert.match(lines[2], /^bad,,newsletter,email,spring_sale,,,"?Enter a full web address/);
+  assert.ok(csv.endsWith("\r\n"));
+});
+
+test("history keeps 20 unique links, newest first; presets replace by name", () => {
+  let list: { url: string; values: typeof shared; at: string }[] = [];
+  for (let i = 0; i < 25; i++) list = addToHistory(list, { url: `https://a.com/${i % 22}`, values: shared, at: String(i) });
+  assert.equal(list.length, 20);
+  assert.equal(list[0].url, "https://a.com/2");
+  assert.equal(new Set(list.map((e) => e.url)).size, 20);
+
+  let presets = savePreset([], { name: " Newsletter ", values: shared });
+  presets = savePreset(presets, { name: "ads", values: shared });
+  presets = savePreset(presets, { name: "newsletter", values: { ...shared, medium: "e-mail" } });
+  presets = savePreset(presets, { name: "   ", values: shared });
+  assert.deepEqual(presets.map((p) => p.name), ["ads", "newsletter"]);
+  assert.equal(presets[1].values.medium, "e-mail");
+});
+
+test("stored data is validated and mixed case is spotted", () => {
+  assert.deepEqual(parseStored("not json", "presets"), []);
+  assert.deepEqual(parseStored('{"a":1}', "history"), []);
+  const ok = { name: "x", values: shared };
+  assert.deepEqual(parseStored(JSON.stringify([ok, { name: 1 }, null, { name: "y", values: { source: "a" } }]), "presets"), [ok]);
+  assert.deepEqual(mixedCaseKeys(shared), ["source", "campaign"]);
+});

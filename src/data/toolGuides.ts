@@ -601,16 +601,16 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/password-generator",
     title: "About this strong password generator",
     intro: [
-      "This strong password generator creates random passwords from 8 to 64 characters with your browser's cryptographic random number generator (crypto.getRandomValues), the source browsers use for security features. Each password is made on your device and is never sent, logged or saved.",
-      "Choose which characters to include: uppercase, lowercase, numbers and symbols. Every password contains at least one character of each type you pick. To make a password easier to read and type, you can also leave out characters that look alike, such as O and 0 or l and 1.",
+      "This strong password generator creates random passwords from 8 to 64 characters, passphrases of 4 to 8 words and PINs of 4 to 12 digits with your browser's cryptographic random number generator (crypto.getRandomValues), the source browsers use for security features. Each one is made on your device and is never sent, logged or saved.",
+      "Choose which characters to include: uppercase, lowercase, numbers and symbols. Every password contains at least one character of each type you pick. To make a password easier to read and type, you can also leave out characters that look alike, such as O and 0 or l and 1. Every result shows its entropy in bits and how long it would take to crack.",
     ],
     howToTitle: "How to generate a secure password",
     steps: [
-      "Set the length with the slider. Sixteen characters or more is a good default for accounts.",
-      "Turn character types on or off to match the site's password rules (at least one stays on), and tick Leave out look-alike characters if you'll need to read or type it.",
-      "Check the Security Rating next to the password.",
-      "Click Copy and paste the password into your password manager or the sign-up form.",
-      "Want a different one? Click the regenerate button.",
+      "Choose Password, Passphrase or PIN.",
+      "Set the length with the slider. Sixteen characters, or five words or more, is a good default for accounts.",
+      "For a password, turn character types on or off to match the site's rules (at least one stays on), change the symbols if the site allows only some, and tick Leave out look-alike characters if you'll need to read or type it.",
+      "Check the Security Rating, the entropy and the crack-time estimates under the result.",
+      "Click Copy and paste it into your password manager or the sign-up form, or click Generate 10 to choose from a list.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
@@ -627,12 +627,28 @@ export const toolGuides: ToolGuide[] = [
         text: "Each password has at least one character from every type you switch on, so it meets rules like 'must contain a number and a symbol'. Their positions are shuffled at random.",
       },
       {
+        title: "Passphrases from the EFF wordlist",
+        text: "Passphrase mode joins 4 to 8 words picked at random from the EFF Long Wordlist of 7,776 words, with a hyphen, space, period or underscore between them. Capitals and a number are optional.",
+      },
+      {
+        title: "PINs and lists of 10",
+        text: "Make numeric PINs of 4 to 12 digits, or generate 10 passwords, passphrases or PINs at once, each with its own copy button.",
+      },
+      {
+        title: "Custom symbols",
+        text: "Some sites allow only certain symbols. Edit the symbol list and the generator uses just those.",
+      },
+      {
         title: "Optional look-alike filter",
         text: "Tick Leave out look-alike characters to skip I, l, 1, |, O, 0 and o, which look alike in many fonts. You lose a little strength and avoid typing mistakes.",
       },
       {
-        title: "Instant strength rating",
-        text: "A quick rating based on length and character variety helps you spot weak settings before you copy.",
+        title: "Entropy and crack time",
+        text: "Each result shows its entropy in bits, a rating, and the average time to guess it at three attack speeds, from a fast offline attack to a rate-limited login.",
+      },
+      {
+        title: "Check a password you already use",
+        text: "Type an existing password into the checker under the generator. It's tested in your browser with the open-source zxcvbn-ts library for common words, names, dates and keyboard patterns, and nothing you type is sent.",
       },
       {
         title: "When to use it",
@@ -643,7 +659,8 @@ export const toolGuides: ToolGuide[] = [
       {
         title: "How the Security Rating works",
         paragraphs: [
-          "The rating is a quick guide to your settings, not a crack-time estimate. Very Strong means at least 16 characters with all four character types switched on. Strong means at least 12 characters with uppercase letters or symbols. Moderate covers anything shorter, down to the 8-character minimum.",
+          "The rating comes from the entropy: how many equally likely results your settings can produce, counted in bits. Under 45 bits is Weak, 45 to 59 Moderate, 60 to 74 Strong and 75 or more Very Strong. Each extra bit doubles the number of guesses an attacker needs.",
+          "The crack times are the average time to guess the result at three speeds: 10 billion guesses a second (an offline attack on a leaked database with a fast hash), 10,000 a second (a slow hash such as bcrypt) and 100 an hour (a login page that slows down repeated tries). They assume the attacker knows exactly how it was made, so they are cautious estimates.",
           "A strong password is only half the job. Keep it in a password manager rather than a note or spreadsheet, and turn on two-factor authentication wherever a site offers it, so a stolen password alone isn't enough to get in.",
         ],
       },
@@ -655,7 +672,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "How long should a password be?",
-        a: "For accounts, 16 characters or more with mixed character types is a sensible default. Go longer wherever a site allows it, especially for email, banking and admin accounts.",
+        a: "For accounts, 16 characters or more with mixed character types, or a passphrase of five words or more, is a sensible default. Go longer wherever a site allows it, especially for email, banking and admin accounts.",
       },
       {
         q: "Will every password include a number and a symbol?",
@@ -664,6 +681,14 @@ export const toolGuides: ToolGuide[] = [
       {
         q: "Can I leave out characters that look alike?",
         a: "Yes. Tick Leave out look-alike characters and the tool skips I, l, 1, |, O, 0 and o, which are easy to mix up when reading or typing a password. The remaining characters still give an enormous number of combinations.",
+      },
+      {
+        q: "Is a passphrase as strong as a password?",
+        a: "It can be. Each word picked at random from the 7,776-word EFF list adds about 12.9 bits, so six words (77.5 bits) are about as strong as a random 12-character password with all four character types (77.4 bits), and much easier to type and remember.",
+      },
+      {
+        q: "Is it safe to type my password into the checker?",
+        a: "The checker runs zxcvbn-ts in your browser, and the password isn't sent, saved or put in the page address. As a habit, only type a real password into sites you trust, and change any password the checker rates weak.",
       },
       {
         q: "Can I reuse a strong password?",
@@ -847,15 +872,15 @@ export const toolGuides: ToolGuide[] = [
     title: "About this UTM builder for GA4",
     intro: [
       "UTM parameters are short tags at the end of a link, like ?utm_source=newsletter&utm_medium=email, that tell Google Analytics 4 where a visitor came from. This UTM builder for GA4 adds them correctly: fill in the fields and it encodes the values and joins them to your URL, ready to copy.",
-      "Without UTMs, clicks from emails, PDFs, QR codes and many apps show up as direct traffic, and you can't tell which campaign worked. The builder runs in your browser and doesn't store the links you make.",
+      "Without UTMs, clicks from emails, PDFs, QR codes and many apps show up as direct traffic, and you can't tell which campaign worked. The builder runs in your browser; presets and recent links are kept in your browser only, never on a server.",
     ],
     howToTitle: "How to build a campaign URL",
     steps: [
-      "Paste the address of the page you want to send people to.",
-      "Fill in Campaign Source (where the link is placed, such as newsletter), Campaign Medium (the type of channel, such as email) and Campaign Name (such as spring_sale). These three are required: Copy and Shorten stay off until they're filled in.",
+      "Paste the address of the page you want to send people to, or choose Many links (bulk) and paste up to 500, one per line.",
+      "Fill in Campaign Source (where the link is placed, such as newsletter), Campaign Medium (the type of channel, such as email) and Campaign Name (such as spring_sale). These three are required: Copy and Shorten stay off until they're filled in. The line under the fields shows which GA4 channel the visits will count under.",
       "Optionally add Campaign Term for paid keywords and Campaign Content to tell apart two links in the same campaign.",
-      "Copy the full campaign URL and use it in your email, ad, post or QR code.",
-      "Optionally shorten it with the link shortener so it looks tidy.",
+      "Copy the full campaign URL, or press Shorten or Make QR to open the link shortener or QR code generator with the link already filled in.",
+      "Save the values as a preset to reuse them next time. Recent links are listed under the result.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
@@ -864,12 +889,24 @@ export const toolGuides: ToolGuide[] = [
         text: "utm_source, utm_medium and utm_campaign fill GA4's Session source, Session medium and Session campaign; utm_term and utm_content fill the manual term and manual ad content dimensions.",
       },
       {
+        title: "See the GA4 channel",
+        text: "The builder applies GA4's default channel rules to your source and medium and shows the channel, such as Email, Organic Social or Paid Search, with a warning when visits would land in Unassigned. Suggestions in the source and medium fields follow the same rules.",
+      },
+      {
+        title: "Clean, consistent values",
+        text: "Values are lowercased and spaces become underscores, so Summer Sale is sent as summer_sale. You can turn this off; then a warning shows when capital letters would split your reports.",
+      },
+      {
+        title: "Presets, history and bulk",
+        text: "Save values you use often as named presets, reuse recent links, or tag up to 500 links at once and download them as a CSV. Presets and history stay in your browser.",
+      },
+      {
         title: "Correct encoding",
         text: "Spaces and special characters are encoded for you, and existing query parameters on your URL are kept, so links don't break. UTM tags already on the link are replaced, and a note lists what changed.",
       },
       {
         title: "Private",
-        text: "Links are built in your browser. Nothing is sent or saved.",
+        text: "Links are built in your browser and nothing is sent to a server. Presets and recent links are saved only in this browser.",
       },
       {
         title: "When to use it",
@@ -883,6 +920,22 @@ export const toolGuides: ToolGuide[] = [
           "GA4 treats Email and email as two different values, so pick lowercase and stick to it, with underscores or hyphens instead of spaces.",
           "Use mediums GA4 recognises in its default channel groups, such as email, cpc, social or referral, so traffic lands in the right channel instead of Unassigned.",
           "Don't add UTM tags to links between pages of your own site. They overwrite where the visit really came from.",
+        ],
+      },
+      {
+        title: "How to use UTM links in GA4",
+        paragraphs: [
+          "Tag every link you place outside your own site: emails, social posts, ads on networks without auto-tagging, partner sites, PDFs and QR codes. Use the same source, medium and campaign names every time; presets make that easy.",
+          "To see the results, open Reports, then Acquisition, then Traffic acquisition, and set the primary dimension to Session source / medium or Session campaign. For new visitors, the User acquisition report shows First user source and First user campaign. The Session default channel group column shows which channel each visit counted under. Standard reports can take 24 to 48 hours to show new data.",
+          "Visits whose source and medium don't match any of GA4's channel rules are grouped as Unassigned. If you see many, check the mediums you used; the builder's channel line shows the result before you share a link.",
+        ],
+      },
+      {
+        title: "HeyJohnry vs Google's Campaign URL Builder",
+        paragraphs: [
+          "Google's Campaign URL Builder, part of its free GA Dev Tools, is the official option. It builds the tagged link in your browser, replaces UTM tags already on the address, remembers the last values you typed, has a Campaign ID (utm_id) field and a separate builder for Google Play app links, and can shorten links through Bitly once you sign in to a Bitly account.",
+          "This builder adds what Google's doesn't (checked against Google's public source code in December 2026): a preview of the GA4 channel your source and medium will count under, lowercasing with a warning about capital letters, named presets and a list of recent links, bulk tagging of up to 500 links with a CSV download, and one-click handoff to a free link shortener and QR code generator without a separate account.",
+          "Use Google's builder when you need a campaign ID or Google Play links, and this one for everyday campaigns, bulk tagging and tidier reports. HeyJohnry isn't affiliated with Google; Google Analytics is a trademark of Google LLC.",
         ],
       },
     ],
@@ -901,7 +954,15 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Are UTM parameters case-sensitive?",
-        a: "Yes. GA4 reports Facebook and facebook as separate sources, so use lowercase everywhere to keep reports tidy.",
+        a: "Yes. GA4 reports Facebook and facebook as separate sources, so use lowercase everywhere to keep reports tidy. The builder lowercases values for you unless you turn that off.",
+      },
+      {
+        q: "Can I tag many links at once?",
+        a: "Yes. Choose Many links (bulk), paste up to 500 links, one per line, and fill in the values once. Add a comma and a value after a link to give it its own utm_content. Then copy all the tagged links or download them as a CSV.",
+      },
+      {
+        q: "Where are my presets and recent links saved?",
+        a: "Only in your browser's local storage on this device. They're never sent to HeyJohnry, and clearing your browser data removes them.",
       },
       {
         q: "Where do I see UTM data in GA4?",

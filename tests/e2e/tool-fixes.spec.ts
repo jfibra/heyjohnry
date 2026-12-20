@@ -240,7 +240,7 @@ test("UTM builder replaces existing tags and requires source, medium and campaig
   await page.locator("#utm-campaign").fill("spring sale");
   await expect(copy).toBeEnabled();
   const result = page.getByTestId("utm-result");
-  await expect(result).toHaveText("https://example.com/page?ref=1&utm_source=newsletter&utm_medium=email&utm_campaign=spring%20sale#top");
+  await expect(result).toHaveText("https://example.com/page?ref=1&utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale#top");
   await expect(page.getByRole("status").filter({ hasText: "utm_source" })).toContainText("old");
   await expect(page.getByRole("link", { name: "Shorten", exact: true })).toBeVisible();
 

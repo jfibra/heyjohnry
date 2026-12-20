@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seoKeywords, splitH1 } from "../src/data/seoKeywords.ts";
+import { OWNER_TITLES, seoKeywords, splitH1 } from "../src/data/seoKeywords.ts";
 
 const norm = (s: string) => s.toLowerCase().replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
 // Words that may be dropped or reworded when the primary keyword is used in
@@ -24,10 +24,13 @@ test("no primary keyword is used on two pages", () => {
   assert.deepEqual(dupes, []);
 });
 
-test("titles are at most 60 characters and unique", () => {
+test("titles are at most 60 characters (or owner-specified) and unique", () => {
   for (const e of seoKeywords) {
+    if (OWNER_TITLES.has(e.title)) continue;
     assert.ok(e.title.length <= 60, `${e.route}: title is ${e.title.length} characters`);
   }
+  // Every owner title is in use, so the list can't hide a typo.
+  for (const t of OWNER_TITLES) assert.ok(seoKeywords.some((e) => e.title === t), `unused owner title: ${t}`);
   const titles = seoKeywords.map((e) => e.title);
   assert.equal(new Set(titles).size, titles.length);
 });

@@ -5,7 +5,7 @@ import { CONTACT, X_HANDLE } from "@/config/social";
 import { SAME_AS } from "@/lib/content/profiles";
 import { toolsList } from "@/data/tools";
 import { getSeoOverride } from "@/lib/content/public";
-import { seoFor, seoKeywords } from "@/data/seoKeywords";
+import { OWNER_TITLES, seoFor, seoKeywords } from "@/data/seoKeywords";
 import type { SeoPage } from "@/lib/studio/types";
 
 /**
@@ -137,7 +137,7 @@ const BRAND_SUFFIX = / \| HeyJohnry$/;
 /** Drops the " | HeyJohnry" suffix, then trims at a word, when a title runs long. */
 export function fitTitle(title: string): string {
   const t = title.trim();
-  if (t.length <= TITLE_MAX) return t;
+  if (t.length <= TITLE_MAX || OWNER_TITLES.has(t)) return t;
   const bare = t.replace(BRAND_SUFFIX, "");
   if (bare.length <= TITLE_MAX) return bare;
   return bare.slice(0, TITLE_MAX + 1).replace(/\s+\S*$/, "").replace(/[\s,:;—–&|-]+$/, "");

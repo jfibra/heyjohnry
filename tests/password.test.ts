@@ -74,3 +74,81 @@ test("the shuffle moves the guaranteed characters around", () => {
   const items = [1, 2, 3, 4, 5];
   assert.deepEqual(shuffle([...items]).sort(), items);
 });
+
+import {
+  cleanSymbols,
+  crackSeconds,
+  formatDuration,
+  generatePassphrase,
+  generatePin,
+  passphraseEntropyBits,
+  passwordEntropyBits,
+  strengthFromBits,
+} from "../src/lib/tools/password.ts";
+import { EFF_LARGE_WORDLIST } from "../src/lib/tools/eff-large-wordlist.ts";
+
+test("custom symbols keep unique ASCII punctuation only", () => {
+  assert.deepEqual(cleanSymbols("!! @a 1é#€_"), { chars: "!@#_", dropped: ["a", "1", "é", "€"] });
+  assert.equal(cleanSymbols("").chars, "");
+  const pw = generatePassword({ length: 40, sets: { upper: false, lower: false, digits: false, symbols: true }, customSymbols: "*-" });
+  assert.match(pw, /^[*-]{40}$/);
+});
+
+test("password entropy counts only passwords with every selected type", () => {
+  // One set: plain length × log2(size).
+  assert.equal(passwordEntropyBits(10, [10]), 10 * Math.log2(10));
+  // Two sets of one character each, length 2: only "ab" and "ba" qualify → 1 bit.
+  assert.ok(Math.abs(passwordEntropyBits(2, [1, 1]) - 1) < 1e-9);
+  // Length 3 over {a},{b}: 2^3 − 2 = 6 strings.
+  assert.ok(Math.abs(passwordEntropyBits(3, [1, 1]) - Math.log2(6)) < 1e-9);
+  // 16 characters from all four default sets (90 characters): a little under 16·log2(90).
+  const bits = passwordEntropyBits(16, [26, 26, 10, 28]);
+  assert.ok(bits < 16 * Math.log2(90) && bits > 16 * Math.log2(90) - 1, String(bits));
+  assert.equal(passwordEntropyBits(5, [1]), 0);
+});
+
+test("PINs are random digits", () => {
+  for (let i = 0; i < 200; i++) assert.match(generatePin(6), /^\d{6}$/);
+  const counts = new Array(10).fill(0);
+  for (let i = 0; i < 20000; i++) counts[Number(generatePin(1))]++;
+  for (const c of counts) assert.ok(c > 1700 && c < 2300, String(counts));
+});
+
+test("the EFF list has 7,776 unique words and passphrases use it", () => {
+  assert.equal(EFF_LARGE_WORDLIST.length, 7776);
+  assert.equal(new Set(EFF_LARGE_WORDLIST).size, 7776);
+  assert.equal(EFF_LARGE_WORDLIST[0], "abacus");
+  assert.equal(EFF_LARGE_WORDLIST[7775], "zoom");
+  const words = new Set(EFF_LARGE_WORDLIST);
+  for (let i = 0; i < 300; i++) {
+    const p = generatePassphrase({ words: 6, separator: "-", capitalize: false, addNumber: false }, EFF_LARGE_WORDLIST);
+    // Some EFF words contain a hyphen, so rebuild greedily from the list.
+    assert.ok(p.split("-").every((part) => /^[a-z]+$/.test(part)), p);
+    assert.ok(p.split("-").length >= 6);
+  }
+  const caps = generatePassphrase({ words: 4, separator: " ", capitalize: true, addNumber: true }, ["alpha", "beta"], (m) => m - 1);
+  assert.equal(caps, "Beta Beta Beta Beta9");
+  assert.ok(words.has("zoom"));
+});
+
+test("passphrase entropy is 12.9 bits a word, plus the number", () => {
+  assert.ok(Math.abs(passphraseEntropyBits({ words: 6, addNumber: false }, 7776) - 6 * Math.log2(7776)) < 1e-9);
+  assert.ok(Math.abs(passphraseEntropyBits({ words: 5, addNumber: true }, 7776) - (5 * Math.log2(7776) + Math.log2(50))) < 1e-9);
+});
+
+test("crack times and ratings read sensibly", () => {
+  assert.equal(crackSeconds(1, 1), 1);
+  assert.equal(formatDuration(0.2), "less than a second");
+  assert.equal(formatDuration(1), "1 second");
+  assert.equal(formatDuration(150), "3 minutes");
+  assert.equal(formatDuration(3 * 86400), "3 days");
+  assert.equal(formatDuration(400 * 31_557_600), "about 400 years");
+  assert.equal(formatDuration(5e6 * 31_557_600), "about 5 million years");
+  assert.equal(formatDuration(Infinity), "longer than the universe has existed");
+  // A 6-digit PIN falls in under a second offline.
+  assert.equal(formatDuration(crackSeconds(6 * Math.log2(10), 1e10)), "less than a second");
+  assert.equal(strengthFromBits(20), "Weak");
+  assert.equal(strengthFromBits(51.7), "Moderate");
+  assert.equal(strengthFromBits(64.6), "Strong");
+  assert.equal(strengthFromBits(77.5), "Very Strong");
+});

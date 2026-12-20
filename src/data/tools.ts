@@ -101,10 +101,10 @@ export const toolsList: ToolItem[] = [
     slug: "password-generator",
     name: "Secure Password Generator",
     description:
-      "Generate strong random passwords from 8 to 64 characters with your browser's secure random numbers. Every character type you pick is included, and look-alikes can be left out.",
+      "Generate strong random passwords, EFF passphrases and PINs with your browser's secure random numbers, see the entropy and crack time, and check a password privately.",
     category: "Productivity",
     iconName: "ShieldAlert",
-    tags: ["Security", "Random Password", "Crypto API", "No Upload"],
+    tags: ["Security", "Random Password", "Passphrase", "Crypto API"],
   },
   {
     id: "favicon-generator",
@@ -132,9 +132,9 @@ export const toolsList: ToolItem[] = [
     slug: "utm-builder",
     name: "UTM Campaign Builder",
     description:
-      "Build GA4 campaign URLs with source, medium, campaign, term and content. Required fields are checked, UTM tags already on the link are replaced, and nothing leaves your browser.",
+      "Build GA4 campaign URLs one at a time or 500 at once, see the GA4 channel each lands in, save presets, and send the link to the shortener or a QR code.",
     category: "Marketing",
     iconName: "Target",
-    tags: ["Google Analytics", "UTM Parameters", "Campaign URL", "Marketing"],
+    tags: ["GA4", "UTM Parameters", "Campaign URL", "Bulk CSV"],
   },
 ];
