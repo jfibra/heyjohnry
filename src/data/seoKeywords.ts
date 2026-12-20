@@ -469,6 +469,48 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Paste a link to follow it hop by hop. You'll see each status code, where it points, what changed (http to https, www, trailing slash) and the full response headers, plus any loops or long chains to fix.",
     hubLine: "A redirect checker that follows every 301, 302, 307 and 308 hop and shows each status code and its headers.",
   },
+  {
+    route: "/tools/broken-link-checker",
+    label: "Broken Link Checker",
+    primary: "broken link checker",
+    secondary: ["dead link checker", "404 checker", "check broken links on website"],
+    title: "Broken Link Checker: Find 404s Across Your Site",
+    description:
+      "Free broken link checker: crawl up to 100 pages of your site, find links that return 404 or server errors, and see the page and link text for each.",
+    h1: "Broken Link Checker",
+    h1Accent: "Broken Link",
+    intro:
+      "Enter your website and the checker reads up to 100 pages, then tests every link on them: your own pages, files and links to other sites. Each broken link comes with the page it's on and its link text, ready to fix.",
+    hubLine: "A broken link checker that crawls up to 100 pages and lists every 404 and server error with the page it's on.",
+  },
+  {
+    route: "/tools/schema-markup-generator",
+    label: "Schema Markup Generator",
+    primary: "schema markup generator",
+    secondary: ["json-ld generator", "structured data generator", "local business schema generator"],
+    title: "Schema Markup Generator: Free JSON-LD for Google",
+    description:
+      "Free schema markup generator: build JSON-LD for a local business, organization, article, product, event, person or breadcrumbs, checked against Google's rules.",
+    h1: "Schema Markup Generator",
+    h1Accent: "Schema Markup",
+    intro:
+      "Pick what your page is about, fill in the form and copy ready-to-paste JSON-LD. Each field shows whether Google requires or recommends it, and the checks flag missing or malformed values before you test the code in Google's Rich Results Test.",
+    hubLine: "A schema markup generator for JSON-LD: local business, organization, article, product, event, person and more.",
+  },
+  {
+    route: "/tools/serp-snippet-preview",
+    label: "SERP Snippet Preview",
+    primary: "serp preview",
+    secondary: ["serp snippet preview", "google serp simulator", "meta description length checker", "title tag length checker"],
+    title: "SERP Preview Tool: Check Title and Description Length",
+    description:
+      "Free SERP preview tool: see how your title and meta description look in Google on desktop and phones, with pixel widths and where Google cuts them off.",
+    h1: "SERP Snippet Preview",
+    h1Accent: "SERP",
+    intro:
+      "Type a title and meta description to see an approximate Google result on desktop and phones. Pixel-width meters show when Google is likely to cut them off, search words appear in bold, and you can copy the finished tags.",
+    hubLine: "A SERP preview of your Google result on desktop and phones, with pixel widths for the title and meta description.",
+  },
 ];
 
 const BY_ROUTE = new Map(seoKeywords.map((entry) => [entry.route, entry]));

@@ -10,6 +10,9 @@ export const AUDIT_PAGES = [
   { href: "/tools/robots-txt-generator", label: "Robots.txt generator" },
   { href: "/tools/xml-sitemap-generator", label: "XML sitemap generator" },
   { href: "/tools/redirect-checker", label: "Redirect checker" },
+  { href: "/tools/broken-link-checker", label: "Broken link checker" },
+  { href: "/tools/schema-markup-generator", label: "Schema markup generator" },
+  { href: "/tools/serp-snippet-preview", label: "SERP preview" },
 ] as const;
 
 export default function AuditToolsNav({ current }: { current: string }) {

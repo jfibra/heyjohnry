@@ -1931,6 +1931,316 @@ export const toolGuides: ToolGuide[] = [
       "Desktop and phone browser user agents",
       "Shows http to https, www and path changes"
     ],
+  },  {
+    route: "/tools/broken-link-checker",
+    title: "About this broken link checker",
+    intro: [
+      "A broken link sends visitors to an error page instead of what they clicked for. This broken link checker crawls your site the way a search engine does, reading up to 100 pages, and tests every link on them: links between your own pages, links to files such as PDFs and images, and links to other websites.",
+      "Each broken link is listed with the pages it's on and its link text, so you know exactly where to fix it. Links that return 404 (not found), 410 (gone) or a server error count as broken. Some sites refuse automated checks, so those links are listed separately instead of being called broken."
+    ],
+    howToTitle: "How to find broken links on your website",
+    steps: [
+      "Enter your homepage address, such as example.com.",
+      "Leave \"Also check links to other websites\" ticked to test outgoing links too, or untick it for a faster check of your own pages.",
+      "Press Check links. The checker reads your pages first, then tests the links it found. A small site takes under a minute; 100 pages with many outgoing links can take a few minutes.",
+      "Open the Broken list. Each entry shows the error, the link's address and the pages it appears on, with the link text.",
+      "Fix each link in your site's editor: change it to the right address, point it at a replacement page or remove it. If you moved a page, also add a 301 redirect from its old address.",
+      "Download the CSV to share the list or work through it, then run the check again."
+    ],
+    featuresTitle: "What it checks",
+    features: [
+      {
+        "title": "Your pages and files",
+        "text": "Links between your own pages are checked as the crawler reads them, following redirects to the page they end on. Links to PDFs, images and pages the crawl didn't reach get a quick request of their own."
+      },
+      {
+        "title": "Links to other sites",
+        "text": "Outgoing links are tested with a HEAD request, falling back to GET when a server refuses HEAD, and redirects are followed to the final page. Up to 300 addresses are tested per check."
+      },
+      {
+        "title": "Where each link is",
+        "text": "Every broken link lists the pages it's on, up to 25, with the link's text, so you can find it in your editor. The CSV has one row per link and page."
+      },
+      {
+        "title": "Gentle on every site",
+        "text": "At most 2 requests a second to any one site, robots.txt is followed on yours, and a site that answers 429 (too many requests) or 503 (unavailable) isn't asked again during that check."
+      }
+    ],
+    sections: [
+      {
+        "title": "Broken, or couldn't be checked?",
+        "paragraphs": [
+          "A link is broken when the server answers 404 (not found), 410 (gone), another 4xx error or a 5xx server error, when its domain doesn't exist, or when its redirects go round in a loop. Those need fixing.",
+          "Some sites, including many social networks, refuse automated requests with 403, 429 or 999, or need a login (401). That says nothing about whether the link works for people, so those links are listed under Couldn't check. Open them in your browser to be sure."
+        ]
+      },
+      {
+        "title": "Why broken links matter",
+        "paragraphs": [
+          "Visitors who hit an error page often leave, and every broken internal link is a dead end for search engines crawling your site. Fixing them keeps people moving through your pages and lets crawlers reach everything you link to. The [XML sitemap generator](/tools/xml-sitemap-generator) uses the same crawler to list the pages that load cleanly."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "How many pages does it check?",
+        "a": "Up to 100 pages on the domain you enter, plus up to 300 other addresses linked from them: files, pages the crawl didn't reach and other websites. The crawl gets 2½ minutes and the whole check 4½ minutes, so a very slow site may be checked only in part."
+      },
+      {
+        "q": "Why is a link that works listed under Couldn't check?",
+        "a": "The site refused or limited our automated request, usually with 403, 429 or 999. Many social networks and some shops do this. It isn't proof the link is broken, so open it in a browser to confirm."
+      },
+      {
+        "q": "Does it check images, scripts and stylesheets?",
+        "a": "It checks links (a and area tags), including links that point to images, PDFs and other files. Images displayed on the page, scripts and stylesheets aren't checked."
+      },
+      {
+        "q": "Does it follow robots.txt?",
+        "a": "Yes, on your site. Addresses robots.txt asks crawlers or Googlebot to stay out of aren't read or tested, and the summary counts them."
+      },
+      {
+        "q": "Will it slow down my site?",
+        "a": "It asks for at most 2 pages a second, only one check of a site runs at a time, and it stops as soon as your server answers 429 or 503."
+      },
+      {
+        "q": "Is anything about my site saved?",
+        "a": "Nothing about your pages or links. The check runs on the server and the results stream to your browser. Only salted, hashed counters are kept for the usage limits."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/xml-sitemap-generator",
+        "anchor": "Create an XML sitemap",
+        "text": "List the pages that load without errors or redirects."
+      },
+      {
+        "href": "/tools/redirect-checker",
+        "anchor": "Check a redirect",
+        "text": "See every hop of a link that redirects, with its headers."
+      },
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run a free website audit",
+        "text": "Check SEO, speed, mobile and security in one report."
+      }
+    ],
+    featureList: [
+      "Crawls up to 100 pages on one domain",
+      "Tests links to your pages, files and other sites",
+      "Flags 404, 410 and server errors",
+      "Pages and link text for every broken link",
+      "Separate list for sites that refuse automated checks",
+      "Follows robots.txt",
+      "At most 2 requests a second per site",
+      "CSV download"
+    ],
+  },
+  {
+    route: "/tools/schema-markup-generator",
+    title: "About this schema markup generator",
+    intro: [
+      "Schema markup is a block of code that describes a page in a vocabulary search engines understand: this is a bakery, open 9 to 6, at this address; this is a product that costs ₱1,499 and is in stock. Google uses it to understand the page and, for some types, to show extra details in results.",
+      "This schema markup generator writes that code as JSON-LD, the format Google recommends. Pick a type, fill in the form and copy the finished script tag. Every field is labeled as required or recommended by Google, and the checks flag anything missing or malformed before you test it."
+    ],
+    howToTitle: "How to add schema markup to a page",
+    steps: [
+      "Choose what the page is about: local business, organization, article, product, FAQ page, event, person or breadcrumbs.",
+      "Fill in the fields. Start with the ones marked Required, then add the Recommended ones you have.",
+      "Read the checks under the code and correct anything they flag.",
+      "Press Copy code and paste the script tag into the page's HTML, in the head or the body.",
+      "Open Google's Rich Results Test, choose Code, paste the code and press Test code. Once the page is live, test its address and request indexing in Search Console."
+    ],
+    featuresTitle: "What it does",
+    features: [
+      {
+        "title": "Eight types",
+        "text": "Local business (with 35 business types, opening hours and map location), organization, article, product, FAQ page, event, person (as a profile page) and breadcrumbs."
+      },
+      {
+        "title": "Google's rules built in",
+        "text": "Fields follow Google's structured data documentation and are marked Required or Recommended, with notes where Google limits a feature, such as event results that only show in some countries."
+      },
+      {
+        "title": "Checks as you type",
+        "text": "Addresses, emails, phone numbers, prices, currency codes, dates and barcodes are checked, and so are mistakes like an event that ends before it starts."
+      },
+      {
+        "title": "Ready to paste",
+        "text": "The output is a complete script tag, with dates in ISO 8601 format and your time zone, empty fields left out and special characters escaped."
+      }
+    ],
+    sections: [
+      {
+        "title": "Which type should I use?",
+        "paragraphs": [
+          "Use the type that matches what the page is mainly about. A homepage or About page usually gets Organization, or Local business if customers can visit you. Blog posts get Article, product pages get Product and a page for one event gets Event. Breadcrumbs can go on almost any page below the homepage, alongside another type."
+        ]
+      },
+      {
+        "title": "Rules Google enforces",
+        "paragraphs": [
+          "Markup has to describe what visitors can see on the page. Google can ignore markup, or take manual action against a site, when it describes hidden content, fake reviews or something other than the page. That's why ratings and reviews aren't in this generator: add them only for genuine reviews shown on the page.",
+          "Valid markup doesn't guarantee a rich result; Google decides when to show one, and it retires features over time. It stopped showing FAQ rich results in May 2026, though FAQ markup is still valid schema.org. To preview the title and description of your result, use the [SERP preview](/tools/serp-snippet-preview)."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What is JSON-LD?",
+        "a": "JavaScript Object Notation for Linked Data: structured data written as JSON inside a script tag, separate from the page's visible HTML. Google recommends it because it's the easiest format to add and maintain."
+      },
+      {
+        "q": "Where do I put the code?",
+        "a": "Anywhere in the page's HTML, in the head or the body. Each page gets its own markup describing that page."
+      },
+      {
+        "q": "Can I use more than one type on a page?",
+        "a": "Yes. Add one script tag per type, for example Organization and Breadcrumbs on an About page. Generate each one here and paste them one after the other."
+      },
+      {
+        "q": "Will schema markup improve my rankings?",
+        "a": "Not directly. It helps Google understand the page and can make it eligible for rich results, which can make your listing stand out. Useful content and a fast, crawlable site matter more."
+      },
+      {
+        "q": "Why doesn't my FAQ markup show in Google?",
+        "a": "Google stopped showing FAQ rich results in May 2026, for every site. The markup is still valid, but it won't change how your result looks in Google."
+      },
+      {
+        "q": "Does Google show event results in the Philippines?",
+        "a": "Not at the moment. Google lists Australia, Brazil, Canada, Germany, India, Latin America, Spain, the UK and the US for event results. The markup still describes your event clearly."
+      },
+      {
+        "q": "Is what I type saved?",
+        "a": "No. The code is built in your browser, and nothing you type is sent anywhere."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/serp-snippet-preview",
+        "anchor": "Preview your Google result",
+        "text": "See your title and meta description at Google's widths."
+      },
+      {
+        "href": "/tools/meta-tag-checker",
+        "anchor": "Check a page's meta tags",
+        "text": "See a live page's title, description and social previews."
+      },
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run a free website audit",
+        "text": "Check SEO, speed, mobile and security in one report."
+      }
+    ],
+    featureList: [
+      "Local business, organization, article, product, FAQ, event, person and breadcrumb markup",
+      "Fields marked required or recommended by Google",
+      "Checks for missing and malformed values",
+      "Opening hours, map location and 35 business types",
+      "Time zones for dates",
+      "Copy-ready JSON-LD script tag",
+      "Links to Google's Rich Results Test and the schema.org validator",
+      "Runs in your browser"
+    ],
+  },
+  {
+    route: "/tools/serp-snippet-preview",
+    title: "About this SERP preview tool",
+    intro: [
+      "Your title tag and meta description are usually the first thing searchers read about your page. This SERP preview tool shows an approximation of how they'll look in a Google result on desktop and phones, so you can see where long text gets cut off before you publish.",
+      "Google shortens titles and descriptions by width, not by a set number of characters: a title full of wide letters like W and M runs out of room sooner than one with narrow letters. The meters measure your text's width in pixels, in Arial as most SEO tools do, and compare it with the commonly used limits."
+    ],
+    howToTitle: "How to preview your Google result",
+    steps: [
+      "Type or paste your page's title tag.",
+      "Add the meta description.",
+      "Enter the page's address to see it the way Google shows it, with the site name and path above the title.",
+      "Switch between Desktop and Phone and watch the meters: green fits, amber is short and red will probably be cut off.",
+      "If you like, add the words people search for to see them in bold, and a date if Google shows one for the page.",
+      "Copy the finished title and meta description tags into your page's head."
+    ],
+    featuresTitle: "What it shows",
+    features: [
+      {
+        "title": "Pixel widths, not just characters",
+        "text": "The title is measured against about 600 pixels, and the description against about 920 pixels on desktop and 680 on phones, in 20 and 14 pixel Arial."
+      },
+      {
+        "title": "Cut where Google cuts",
+        "text": "Text that doesn't fit is shortened at a word break and ends with ..., the way Google shortens long results."
+      },
+      {
+        "title": "Desktop and phone",
+        "text": "See the result at desktop width and at phone width, with your site name, address path, bold search words and an optional date."
+      },
+      {
+        "title": "Copy-ready tags",
+        "text": "The title and meta description tags are written for you, with special characters escaped."
+      }
+    ],
+    sections: [
+      {
+        "title": "How long should a title and meta description be?",
+        "paragraphs": [
+          "Aim for a title of about 50 to 60 characters that starts with what the page is about, and a description of about 120 to 155 characters that says what the visitor gets. Shorter is fine if it's complete; there's no bonus for using every pixel.",
+          "Google sometimes rewrites titles and writes its own description from the page, especially when yours doesn't match the search. A clear, accurate description of the page gives yours the best chance of being shown."
+        ]
+      },
+      {
+        "title": "Check a live page",
+        "paragraphs": [
+          "To see the title and description a published page actually has, with its social sharing previews, use the [meta tag checker](/tools/meta-tag-checker). The [schema markup generator](/tools/schema-markup-generator) adds structured data to the same page."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Why pixels instead of characters?",
+        "a": "Google's result column has a fixed width, so how much fits depends on the letters: 60 narrow characters can fit where 45 wide ones don't."
+      },
+      {
+        "q": "Is this exactly what Google shows?",
+        "a": "No, it's an approximation. Google doesn't publish its limits, changes its layout from time to time and may rewrite your title or description. The limits here are the working targets SEO tools commonly use."
+      },
+      {
+        "q": "Why does Google show a different description?",
+        "a": "Google picks the snippet it thinks best answers the search. It often uses your meta description when it describes the page well, and writes its own from the page text when it doesn't or when there isn't one."
+      },
+      {
+        "q": "Does the meta description affect rankings?",
+        "a": "Not directly, but a clear description can lead more people to click your result."
+      },
+      {
+        "q": "Is my text saved?",
+        "a": "No. Everything runs in your browser."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/meta-tag-checker",
+        "anchor": "Check a page's meta tags",
+        "text": "See the title and description a live page really has."
+      },
+      {
+        "href": "/tools/schema-markup-generator",
+        "anchor": "Generate schema markup",
+        "text": "Write JSON-LD for your business, articles or products."
+      },
+      {
+        "href": "/tools/seo-checker",
+        "anchor": "Check a page's SEO",
+        "text": "Find title, heading and indexing problems on one page."
+      }
+    ],
+    featureList: [
+      "Desktop and phone previews",
+      "Pixel-width meters for title and description",
+      "Shortens text at a word break, as Google does",
+      "Site name and breadcrumb address",
+      "Bold search words",
+      "Optional date",
+      "Copy title and meta description tags",
+      "Runs in your browser"
+    ],
   },
 ];
 

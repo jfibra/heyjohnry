@@ -228,4 +228,37 @@ export const toolsList: ToolItem[] = [
     newTool: true,
     tags: ["301 Redirect", "Redirect Chain", "HTTP Headers"],
   },
+  {
+    id: "broken-link-checker",
+    slug: "broken-link-checker",
+    name: "Broken Link Checker",
+    description:
+      "Crawl up to 100 pages of your site and list every link that returns 404, 410 or a server error, with the page it's on and its link text.",
+    category: "SEO",
+    iconName: "Unlink",
+    newTool: true,
+    tags: ["Broken Links", "404 Checker", "Crawler"],
+  },
+  {
+    id: "schema-markup-generator",
+    slug: "schema-markup-generator",
+    name: "Schema Markup Generator",
+    description:
+      "Build JSON-LD for local businesses, organizations, articles, products, events, people and breadcrumbs, with Google's required fields checked.",
+    category: "SEO",
+    iconName: "Braces",
+    newTool: true,
+    tags: ["Schema", "JSON-LD", "Structured Data"],
+  },
+  {
+    id: "serp-snippet-preview",
+    slug: "serp-snippet-preview",
+    name: "SERP Snippet Preview",
+    description:
+      "See your title and meta description as a Google result on desktop and phones, with pixel-width limits and where long text gets cut off.",
+    category: "SEO",
+    iconName: "ScanSearch",
+    newTool: true,
+    tags: ["SERP", "Meta Description", "Title Tag"],
+  },
 ];
