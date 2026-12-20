@@ -21,6 +21,8 @@ export interface ToolGuide {
   sections?: { title: string; paragraphs: string[] }[];
   faqs: { q: string; a: string }[];
   related: { href: string; anchor: string; text: string }[];
+  /** The WebApplication JSON-LD featureList. */
+  featureList?: string[];
 }
 
 const compressorSizeLinks =
@@ -184,38 +186,59 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/qr-code-generator",
     title: "About this free QR code generator",
     intro: [
-      "This free QR code generator makes static QR codes: the link, text or details you enter are written straight into the pattern of squares. Nothing redirects through a server, so a code never expires, never stops working because a subscription lapsed, and needs no account. The code is drawn in your browser, and what you type isn't sent anywhere.",
-      "You can encode a website or Google Form link, plain text, a Wi-Fi login, a contact card (vCard), an email or a phone number; choose the colors; add your logo in the centre; and download a PNG for screens or an SVG for print.",
+      "This free QR code generator makes codes for 15 kinds of content: a website or Google Form link, text, Wi-Fi, a contact card (vCard or MeCard), an email, a phone call or SMS, WhatsApp, a map location, a calendar event, an app store link, a social profile, a PDF or other file, and a payment link. The code is drawn in your browser, with no sign-up and no watermark.",
+      "Links can be tracked or static. A tracked code opens a free heyjohnry.com short link, which counts scans, checks the destination with Google Web Risk and shows a 3-second redirect page before sending people on. A static code holds your link directly: nothing passes through a server, nothing is counted, and it never expires. Text, Wi-Fi, contacts and the other types that aren't links are always static, and what you type for them isn't sent anywhere.",
+      "You can style the code with six dot shapes, separate shapes and colors for the three corner markers, solid or gradient colors and a transparent background; put your logo or one of 13 icons in the middle; and add one of eight frames with a call to action. Every change is read back by a QR decoder in your browser, so you know before you download whether the code scans.",
+    ],
+    featureList: [
+      "15 content types: URL, text, Wi-Fi, vCard, MeCard, email, phone, SMS, WhatsApp, location, calendar event, app link, social profile, file link and payment link",
+      "Tracked codes with private scan stats, or static codes that never expire",
+      "Six dot styles, four corner marker borders and three corner marker centers",
+      "Solid, linear and radial gradient colors, and transparent backgrounds",
+      "Center logo upload or 13 built-in icons, with automatic High error correction",
+      "Eight frames with call-to-action text",
+      "In-browser scan check and contrast warnings",
+      "PNG up to 4096 px, SVG and vector PDF downloads",
+      "Bulk CSV to ZIP, up to 500 codes",
+      "Save your style in your browser",
     ],
     howToTitle: "How to make a QR code",
     steps: [
-      "Choose what the code should do: open a URL, show text, join Wi-Fi, save a contact, start an email or call a number.",
-      "Fill in the fields. The preview updates as you type.",
-      "Pick foreground and background colors, a size and an error correction level. Dark squares on a light background scan best.",
-      "Optionally add a logo; error correction switches to High (H) automatically.",
-      "Download a PNG or SVG, or copy the PNG, and test-scan it with your phone before you print.",
+      "On the Content tab, choose what the code should do and fill in the details. For links, pick Tracked to count scans or Static for a code that holds the link itself.",
+      "On the Style tab, pick a template or set the dots, corner markers and white margin. Set the colors on the Colors tab.",
+      "Add your logo or an icon on the Center image tab, and a frame with a call to action such as \"Scan for menu\" on the Frame tab.",
+      "Check the badge under the preview. \"Scans OK\" means the code was read back; if it says it won't scan, raise the contrast, make the image smaller or use square markers.",
+      "Download a PNG (512 to 4096 px), an SVG or a PDF, or copy the PNG, and test-scan it with your phone before you print.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
-        title: "No expiration, no sign-up",
-        text: "Static codes keep working for as long as the link or details inside them are valid. Nothing is tracked, and nothing can be switched off later.",
+        title: "Dot and corner styles",
+        text: "Six dot shapes (square, rounded, dots, classy, classy rounded and extra rounded), four corner marker borders and three marker centers, plus eight ready-made templates you can still adjust.",
       },
       {
-        title: "QR code with your logo",
-        text: "Upload a PNG, JPG, SVG or WebP logo and it is placed on a small square in the middle. High error correction lets phones read the code even with the centre covered.",
+        title: "Your logo in the middle",
+        text: "Upload a PNG, JPG, SVG or WebP up to 2 MB, or pick one of 13 icons. Set its size, padding and background shape. The image stays in your browser, and error correction switches to High so the code still scans.",
       },
       {
-        title: "Wi-Fi, contact, email and phone codes",
-        text: "Guests can join a WPA/WPA2 network without typing the password, save your contact details in one tap, or start an email or a call.",
+        title: "Frames with a call to action",
+        text: "Eight frames, from a simple box to a ticket, speech bubble, phone or banner, with your own text of up to 30 characters, your colors and one of three fonts. The frame is part of every download.",
       },
       {
-        title: "PNG and SVG downloads",
-        text: "PNG at up to 800 × 800 pixels for slides and screens, and SVG for printing at any size without blur. You can also copy the PNG straight to your clipboard.",
+        title: "Tracked or static",
+        text: "Tracked codes count scans on a private stats page, separately from clicks on the same short link. Static codes need no server and never expire.",
+      },
+      {
+        title: "PNG, SVG and PDF, one or 500 at a time",
+        text: "PNG up to 4096 px, and SVG or vector PDF for print at any size; transparent backgrounds stay transparent. Upload a CSV of names and links to get up to 500 codes in one ZIP.",
+      },
+      {
+        title: "A scan check before you print",
+        text: "Every change is read back by a QR decoder in your browser, and the contrast between the dots and the background is measured. Codes that probably won't scan can only be downloaded after you confirm you tested one.",
       },
       {
         title: "When to use it",
-        text: "Flyers, restaurant menus, product packaging, event badges, business cards, posters and feedback forms.",
+        text: "Flyers, restaurant menus, product packaging, event badges, business cards, posters, table tents and feedback forms.",
       },
     ],
     sections: [
@@ -223,35 +246,62 @@ export const toolGuides: ToolGuide[] = [
         title: "Example: a QR code for a Google Form",
         paragraphs: [
           "Say you want people at an event to fill in a feedback form. Open the form in Google Forms and click Send. Choose the link tab, tick Shorten URL and copy the forms.gle link.",
-          "Paste the link into the Website URL field above. Add your logo if you like, download the PNG, and put it on a slide or a printed card next to a line such as \"Scan to give feedback\". Because the code holds the form's address directly, it works for as long as the form accepts responses.",
-          "Want to know how many people opened it? A static code can't count scans, so first make a short link with the [free link shortener](/tools/link-shortener), which counts every click, then press its Make QR button: the code it opens here counts scans separately from link clicks.",
+          "Paste the link into the Website URL field above. Choose Static if the code should hold the form's address itself, or Tracked to see how many people scanned it. Add a frame that says \"Scan to give feedback\", download the PNG and put it on a slide or a printed card. A static code works for as long as the form accepts responses.",
+          "Already made a short link with the [free link shortener](/tools/link-shortener)? Press its Make QR button: the code it opens here counts scans separately from clicks on the link.",
+        ],
+      },
+      {
+        title: "Keeping a styled code scannable",
+        paragraphs: [
+          "Phone cameras look for dark dots on a light background, three square-ish corner markers and a clear margin around the code. Rounded dots, circle markers, gradients and a logo all work, as long as the dots stay clearly darker than the background: aim for a contrast of at least 4:1, measured on the lightest color you use.",
+          "Keep a white margin (the quiet zone) of at least 2 modules, keep the center image at 30% of the width or less, and avoid light dots on a dark background, which many phones can't read. Then print a test copy at the size you'll use and scan it with a phone or two.",
         ],
       },
     ],
     faqs: [
       {
         q: "Do these QR codes expire?",
-        a: "No. They are static codes, so the content is stored in the code itself and nothing runs on a server. A code only stops working if the link inside it stops working, for example when the web page is taken down.",
+        a: "Static codes don't: the content is stored in the code itself, so it works for as long as the link or details inside it are valid. Tracked codes open a heyjohnry.com short link, so they work while that link is active. A short link is turned off if Google Web Risk flags its destination or it's reported as harmful three times.",
       },
       {
-        q: "Can I add a logo to my QR code?",
-        a: "Yes. Click Add a logo in the centre and choose an image. Error correction is locked to High (H), which lets scanners rebuild up to 30% of the code, so the logo doesn't break it. Always test-scan before printing.",
+        q: "Can I track how many people scan my code?",
+        a: "Yes, with Tracked. The code opens a heyjohnry.com short link tagged as a QR scan, and its private stats page shows scans per day for the last 30 days, link clicks and QR scans separately, and the top countries and devices. The stats link is shown once, so save it. Static codes can't be counted, because scans don't pass through any server.",
       },
       {
-        q: "Why is error correction locked to H when I add a logo?",
-        a: "The logo hides some of the squares. Level H stores the most backup data, so the hidden part can be recovered. Lower levels make a simpler code, but it may not scan with a logo on top.",
+        q: "How do I change the dot and corner shapes?",
+        a: "Open the Style tab. Pick one of six dot styles, then the corner markers: the border (square, rounded, extra rounded or circle) and the center (square, rounded or circle). Each choice shows a small drawing, and the preview updates at once. Templates set the shapes and colors in one click, and you can change any of them afterwards.",
+      },
+      {
+        q: "Can I add a logo or an image to the middle?",
+        a: "Yes. On the Center image tab, upload a PNG, JPG, SVG or WebP up to 2 MB, or pick one of 13 icons. You can set the size (10 to 30% of the width), the padding and a square, rounded or circle background behind it. The image never leaves your browser, and SVG files are redrawn as a plain picture first, so nothing inside them can run.",
+      },
+      {
+        q: "Why does error correction switch to High when I add an image?",
+        a: "The image covers part of the code. High (H) error correction stores enough backup data to rebuild about 30% of the code, so phones can still read it. It stays on High while the image is there and goes back to your earlier choice when you remove it.",
+      },
+      {
+        q: "Can I make a QR code with a transparent background?",
+        a: "Yes. On the Colors tab, turn on Transparent; PNG, SVG and PDF downloads keep it. Put the code on a light surface: scanners need dark dots on a light background, so the contrast check measures it against white.",
+      },
+      {
+        q: "Do gradients affect scanning?",
+        a: "They can. A gradient is only as readable as its lightest color, so the contrast check uses the weakest color in the gradient (and in the corner markers, if they have their own colors). It warns below 4:1, and below 2.5:1 downloads pause until you confirm you tested the code with your phone.",
+      },
+      {
+        q: "Is the \"Scans OK\" badge a guarantee?",
+        a: "No. After each change the code is drawn and read back by a QR decoder in your browser, which catches most problems. Cameras, lighting, print size and paper vary, so always test the printed code with a phone before printing many copies.",
+      },
+      {
+        q: "Should I download a PNG, SVG or PDF?",
+        a: "PNG is best for screens, documents and social posts; choose 2048 or 4096 px for large prints. SVG and PDF are vector files that stay sharp at any size, which makes them the better choice for print shops and large signs.",
+      },
+      {
+        q: "Can I make many QR codes at once?",
+        a: "Yes. On the Download tab, upload a CSV with two columns, name and url, of up to 500 rows. Every code gets your current style and you get one ZIP of PNG or SVG files with a list of the codes. In Tracked mode, short links are created at up to 20 every 10 minutes, so large batches take a while.",
       },
       {
         q: "How do I make a QR code for a Google Form?",
         a: "In Google Forms, click Send, choose the link tab, tick Shorten URL and copy the link. Paste it into the Website URL field and download your code.",
-      },
-      {
-        q: "Can I track how many people scan my code?",
-        a: "Not with a static code, because scans don't pass through any server. If you need a count, create a short link with the free link shortener, which counts clicks, and put that link in the QR code.",
-      },
-      {
-        q: "Should I download a PNG or an SVG?",
-        a: "PNG is best for screens, documents and social posts. SVG is a vector file that stays sharp at any size, which makes it the better choice for print and large signs.",
       },
       {
         q: "Do I need to sign up or pay?",
@@ -373,7 +423,7 @@ export const toolGuides: ToolGuide[] = [
       },
     ],
     related: [
-      { href: "/tools/qr-code-generator", anchor: "Turn your short link into a QR code", text: "Free static QR codes with your colors and logo, in PNG or SVG." },
+      { href: "/tools/qr-code-generator", anchor: "Turn your short link into a QR code", text: "Styled QR codes with your colors, logo and a frame, in PNG, SVG or PDF." },
       { href: "/tools/utm-builder", anchor: "Build a UTM campaign URL for GA4", text: "Tag the long URL first, then shorten it for sharing." },
       { href: "/tools/og-image-generator", anchor: "Design the preview image for your links", text: "Make the 1200×630 card people see when a link is shared." },
     ],

@@ -33,12 +33,12 @@ export const toolsList: ToolItem[] = [
     slug: "qr-code-generator",
     name: "QR Code Generator",
     description:
-      "Generate custom, high-resolution QR codes for URLs, Wi-Fi passwords, contact vCards, emails, and phone numbers with instant PNG & SVG downloads.",
+      "QR codes for links, Wi-Fi, contacts and 12 more types, with custom dot and corner styles, a logo or icon in the center, frames, tracked or static links, and PNG, SVG and PDF downloads.",
     category: "Productivity",
     iconName: "QrCode",
     popular: true,
     badge: "Flagship",
-    tags: ["QR Code", "Wi-Fi", "vCard", "SVG Export", "PNG Download"],
+    tags: ["QR Code", "Custom Styles", "Center Logo", "Frames", "PNG / SVG / PDF"],
   },
   {
     id: "link-shortener",

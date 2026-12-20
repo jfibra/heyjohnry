@@ -57,14 +57,22 @@ const CSP_SOURCES = {
   ],
 };
 
-function contentSecurityPolicy(frameAncestors: "'self'" | "'none'", frames: string[]) {
+function contentSecurityPolicy(frameAncestors: "'self'" | "'none'", frames: string[], opts: { wasm?: boolean } = {}) {
   const directives: [string, ...string[]][] = [
     ["default-src", "'self'"],
     // 'unsafe-inline': Next.js streams the page data as inline <script> tags
     // and the GA bootstrap is inline. A nonce would force every page to render
     // per request (no static pages, ISR or CDN cache). Dev needs eval for
-    // React's debugging tools.
-    ["script-src", "'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : []), ...CSP_SOURCES.scripts],
+    // React's debugging tools. 'wasm-unsafe-eval' (WebAssembly only, not JS
+    // eval) only where a page runs a WebAssembly module from this site.
+    [
+      "script-src",
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      ...(opts.wasm ? ["'wasm-unsafe-eval'"] : []),
+      ...CSP_SOURCES.scripts,
+    ],
     // style="…" attributes from React, next/image, framer-motion and recharts.
     ["style-src", "'self'", "'unsafe-inline'"],
     // Tool previews use data:/blob: URLs; Studio content may use any https image.
@@ -108,6 +116,12 @@ const securityHeaders = [
     source: "/studio/:path*",
     headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'none'", []) }],
   },
+  {
+    // The QR code generator checks each code with zxing's WebAssembly decoder
+    // (public/vendor/zxing). Same policy as other pages, plus WebAssembly.
+    source: "/tools/qr-code-generator",
+    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'self'", CSP_SOURCES.frames, { wasm: true }) }],
+  },
 ];
 
 const nextConfig: NextConfig = {
@@ -121,6 +135,8 @@ const nextConfig: NextConfig = {
       ...securityHeaders,
       cache(`/:path*.:ext(${IMAGE_EXT})`, YEAR_IMMUTABLE),
       cache("/:path*.:ext(woff|woff2|ttf|otf)", YEAR_IMMUTABLE),
+      // Third-party files with the version in their name (zxing's decoder).
+      cache("/vendor/:path*", YEAR_IMMUTABLE),
       cache("/blog/:path*", MONTH_REVALIDATE),
       cache("/email/:path*", MONTH_REVALIDATE),
       // Intro video and its poster: not immutable, so a replaced file under

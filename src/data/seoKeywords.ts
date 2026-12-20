@@ -252,8 +252,8 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1: "Free QR Code Generator",
     h1Accent: "QR Code Generator",
     intro:
-      "Create static QR codes for links, Wi-Fi, contact cards, email and phone, with your own colors and logo. No sign-up, no watermark, and the codes never expire.",
-    hubLine: "A free QR code generator for links, Wi-Fi and contact cards, with your logo and codes that never expire.",
+      "Make QR codes for links, Wi-Fi, contacts, events, payments and more. Choose the dot and corner shapes, colors, your logo and a frame, then download PNG, SVG or PDF. No sign-up, no watermark.",
+    hubLine: "A free QR code generator with custom styles, your logo, frames and scan tracking, in PNG, SVG or PDF.",
   },
   {
     route: "/tools/link-shortener",

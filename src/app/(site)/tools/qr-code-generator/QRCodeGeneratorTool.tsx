@@ -1,270 +1,367 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import QRCode from "qrcode";
+import { ArrowRight, CircleCheck, CircleX, Download, Link2, LoaderCircle, QrCode, Sparkles, TriangleAlert } from "lucide-react";
+import { buildPayload, fileBaseName, isShortLink, tagShortLink, type ContentFields, type ContentType } from "@/lib/qr/content";
+import type { IconId } from "@/lib/qr/icons";
 import {
-  QrCode,
-  Download,
-  Copy,
-  Check,
-  Globe,
-  FileText,
-  Wifi,
-  User,
-  Mail,
-  Phone,
-  Sparkles,
-  ArrowRight,
-  ImagePlus,
-  X,
-} from "lucide-react";
-import { CONTACT } from "@/config/social";
+  DEFAULT_DESIGN,
+  STYLE_STORAGE_KEY,
+  applyTemplate,
+  contrastReport,
+  resetColorsTab,
+  resetImageTab,
+  resetStyleTab,
+  restoreStyle,
+  serializeStyle,
+  swapColors,
+  type CenterImage,
+  type QrDesign,
+  type TemplateId,
+} from "@/lib/qr/style";
+import { UploadError, copyPng, loadDecoder, readUpload, saveBlob, scanSvg, svgToPdf, svgToPng } from "@/lib/qr/browser";
+import { qrEvent, qrEventOnce } from "@/lib/qr/analytics";
+import { ContentPanel, type LinkMode, type TrackedLink } from "./ContentPanel";
+import { ColorsPanel, ContrastNote, FramePanel, ImagePanel, StylePanel, type DesignChange } from "./panels";
+import { DownloadPanel, GateNotice, type DownloadFormat, type PngSize } from "./DownloadPanel";
+import { INITIAL_FIELDS, INITIAL_MODE, INITIAL_TEXT, INITIAL_TYPE } from "./defaults";
+import { Tabs, focusRing } from "./ui";
 
-const DEFAULT_PHONE = CONTACT.phoneHref.replace(/^tel:/, "");
+type Renderer = typeof import("@/lib/qr/render");
+type TabId = "content" | "style" | "colors" | "image" | "frame" | "download";
 
-type QRType = "url" | "text" | "wifi" | "vcard" | "email" | "phone";
+const TABS: { id: TabId; label: string }[] = [
+  { id: "content", label: "Content" },
+  { id: "style", label: "Style" },
+  { id: "colors", label: "Colors" },
+  { id: "image", label: "Center image" },
+  { id: "frame", label: "Frame" },
+  { id: "download", label: "Download" },
+];
 
-/** Share of the QR code's width covered by the logo (with its backing square). */
-const LOGO_SHARE = 0.22;
-const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+/** The renderer is loaded on first use (or a few seconds after the page settles); the first preview comes from the server. */
+let rendererPromise: Promise<Renderer> | null = null;
+const loadRenderer = () => (rendererPromise ??= import("@/lib/qr/render"));
 
-interface Logo {
-  /** data: URL, so it can also be embedded in the downloaded SVG. */
-  src: string;
-  img: HTMLImageElement;
+function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
 }
 
-/** Fits a w×h image inside a box×box square: [x offset, y offset, width, height]. */
-function containIn(w: number, h: number, box: number): [number, number, number, number] {
-  const scale = Math.min(box / w, box / h);
-  const dw = w * scale;
-  const dh = h * scale;
-  return [(box - dw) / 2, (box - dh) / 2, dw, dh];
+// "Save my style": read from localStorage, kept in sync across tabs.
+const STYLE_EVENT = "hj-qr-style";
+function subscribeSaved(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(STYLE_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(STYLE_EVENT, cb);
+  };
+}
+function readSaved(): string | null {
+  try {
+    return localStorage.getItem(STYLE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
-/** Adds the logo, on a square in the background color, to the centre of an SVG QR code. */
-function svgWithLogo(svg: string, logo: Logo, bgColor: string): string {
-  const viewBox = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
-  if (!viewBox) return svg;
-  const size = Number(viewBox[1]);
-  const box = size * LOGO_SHARE;
-  const pad = box * 0.1;
-  const at = (size - box) / 2;
-  const [dx, dy, dw, dh] = containIn(logo.img.naturalWidth, logo.img.naturalHeight, box - pad * 2);
-  const extra =
-    `<rect x="${at}" y="${at}" width="${box}" height="${box}" rx="${box * 0.12}" fill="${bgColor}"/>` +
-    `<image href="${logo.src}" x="${at + pad + dx}" y="${at + pad + dy}" width="${dw}" height="${dh}" preserveAspectRatio="xMidYMid meet"/>`;
-  return svg.replace(/<\/svg>\s*$/, `${extra}</svg>`);
+const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+interface Props extends ToolChromeProps {
+  /** The default code, rendered on the server. */
+  initialSvg: string;
 }
 
-export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
-  const [qrType, setQrType] = useState<QRType>("url");
+export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }: Props) {
+  const [type, setType] = useState<ContentType>(INITIAL_TYPE);
+  const [fields, setFields] = useState<ContentFields>(INITIAL_FIELDS);
+  const [mode, setMode] = useState<LinkMode>(INITIAL_MODE);
+  const [tracked, setTracked] = useState<TrackedLink | null>(null);
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+  const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+  const [image, setImage] = useState<CenterImage | null>(null);
+  const [template, setTemplate] = useState<TemplateId | null>(null);
+  const [tab, setTab] = useState<TabId>("content");
+  const [pngSize, setPngSize] = useState<PngSize>(1024);
+  const [engine, setEngine] = useState<Renderer | null>(null);
+  const [awake, setAwake] = useState(false);
+  const [scan, setScan] = useState<{ svg: string; result: "ok" | "fail" | "unavailable" } | null>(null);
+  const [testedSvg, setTestedSvg] = useState<string | null>(null);
+  const [busy, setBusy] = useState<DownloadFormat | "copy" | null>(null);
   const [copied, setCopied] = useState(false);
-  const [downloading, setDownloading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const generated = useRef(new Set<string>());
 
-  // Form states
-  const [urlInput, setUrlInput] = useState("https://heyjohnry.com");
-  const [textInput, setTextInput] = useState("Hello from HeyJohnry Developer Studio!");
-  const [wifiSsid, setWifiSsid] = useState("");
-  const [wifiPassword, setWifiPassword] = useState("");
-  const [wifiEncryption] = useState("WPA");
-  const [wifiHidden, setWifiHidden] = useState(false);
+  const savedJson = useSyncExternalStore(subscribeSaved, readSaved, () => null);
 
-  // vCard
-  const [vcardName, setVcardName] = useState("Johnry Fibra");
-  const [vcardOrg, setVcardOrg] = useState("HeyJohnry");
-  const [vcardPhone, setVcardPhone] = useState(DEFAULT_PHONE);
-  const [vcardEmail, setVcardEmail] = useState(CONTACT.email);
-  const [vcardUrl] = useState("https://heyjohnry.com");
-
-  // Email
-  const [emailTo, setEmailTo] = useState(CONTACT.email);
-  const [emailSubject, setEmailSubject] = useState("Project Inquiry");
-  const [emailBody, setEmailBody] = useState("Hey Johnry, I'd like to discuss a new web project.");
-
-  // Phone
-  const [phoneNumber, setPhoneNumber] = useState(DEFAULT_PHONE);
-
-  // Customization Options
-  const [fgColor, setFgColor] = useState("#000000");
-  const [bgColor, setBgColor] = useState("#ffffff");
-  const [qrSize, setQrSize] = useState(300);
-  const [errorCorrection, setErrorCorrection] = useState<"L" | "M" | "Q" | "H">("M");
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [svgDataUrl, setSvgDataUrl] = useState<string>("");
-  const [logo, setLogo] = useState<Logo | null>(null);
-  const [logoError, setLogoError] = useState<string | null>(null);
-  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  // Load the renderer and the scan checker when the visitor starts using the
+  // tool, or a few seconds after the page has loaded.
+  const wake = useCallback(() => {
+    if (rendererPromise) return;
+    void loadRenderer().then((r) => {
+      setEngine(() => r);
+      setAwake(true);
+      void loadDecoder().catch(() => undefined);
+    });
+  }, []);
+  useEffect(() => {
+    const idle = setTimeout(wake, 3500);
+    return () => clearTimeout(idle);
+  }, [wake]);
 
   // A link passed in the address (?url=…), e.g. from the link shortener's
-  // "QR code" button, fills the URL field.
+  // Make QR button, fills the URL field.
   useEffect(() => {
     const shared = new URLSearchParams(window.location.search).get("url");
     if (!shared || !/^https?:\/\//i.test(shared)) return;
+    wake();
     const frame = requestAnimationFrame(() => {
-      setQrType("url");
-      setUrlInput(shared);
+      setType("url");
+      setFields((f) => ({ ...f, url: shared }));
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [wake]);
 
-  const handleLogo = (file: File | undefined) => {
-    setLogoError(null);
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setLogoError("Choose an image file (PNG, JPG, SVG or WebP).");
-      return;
-    }
-    if (file.size > LOGO_MAX_BYTES) {
-      setLogoError("Choose a logo under 2 MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const src = String(reader.result);
-      const img = new Image();
-      img.onload = () => {
-        setLogo({ src, img });
-        // The logo hides the centre modules; level H restores up to 30%.
-        setErrorCorrection("H");
-      };
-      img.onerror = () => setLogoError("This image could not be read.");
-      img.src = src;
-    };
-    reader.readAsDataURL(file);
-  };
+  // ---------------------------------------------------------------- what goes in the code
+  const typedFields = useDebounced(fields, 100);
+  const payload = useMemo(() => buildPayload(type, typedFields), [type, typedFields]);
+  const alreadyShort = payload.ok && isShortLink(payload.text);
+  const trackable = payload.ok && payload.link && !alreadyShort;
+  const useTracking = mode === "tracked" && trackable;
+  const trackedReady = useTracking && tracked !== null && payload.ok && tracked.destination === payload.text;
+  const needsTrackedLink = useTracking && !trackedReady;
+  const encoded = !payload.ok ? null : alreadyShort ? tagShortLink(payload.text) : trackedReady && tracked ? tagShortLink(tracked.shortUrl) : payload.text;
 
-  const getPayload = useCallback((): string => {
-    switch (qrType) {
-      case "url":
-        return urlInput.startsWith("http") ? urlInput : `https://${urlInput}`;
-      case "text":
-        return textInput || " ";
-      case "wifi":
-        return `WIFI:T:${wifiEncryption};S:${wifiSsid};P:${wifiPassword};H:${wifiHidden ? "true" : "false"};;`;
-      case "vcard":
-        return `BEGIN:VCARD\nVERSION:3.0\nN:${vcardName}\nORG:${vcardOrg}\nTEL:${vcardPhone}\nEMAIL:${vcardEmail}\nURL:${vcardUrl}\nEND:VCARD`;
-      case "email":
-        return `mailto:${emailTo}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-      case "phone":
-        return `tel:${phoneNumber}`;
-      default:
-        return urlInput;
-    }
-  }, [
-    qrType,
-    urlInput,
-    textInput,
-    wifiEncryption,
-    wifiSsid,
-    wifiPassword,
-    wifiHidden,
-    vcardName,
-    vcardOrg,
-    vcardPhone,
-    vcardEmail,
-    vcardUrl,
-    emailTo,
-    emailSubject,
-    emailBody,
-    phoneNumber,
-  ]);
-
-  // Render QR Code
-  useEffect(() => {
-    const payload = getPayload();
-    if (!payload.trim()) return;
-
-    if (canvasRef.current) {
-      const canvas = canvasRef.current;
-      QRCode.toCanvas(canvas, payload, {
-        width: qrSize,
-        margin: 2,
-        color: {
-          dark: fgColor,
-          light: bgColor,
-        },
-        errorCorrectionLevel: errorCorrection,
-      })
-        .then(() => {
-          if (!logo) return;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return;
-          const size = canvas.width;
-          const box = size * LOGO_SHARE;
-          const pad = box * 0.1;
-          const at = (size - box) / 2;
-          ctx.fillStyle = bgColor;
-          ctx.beginPath();
-          ctx.roundRect(at, at, box, box, box * 0.12);
-          ctx.fill();
-          const [dx, dy, dw, dh] = containIn(logo.img.naturalWidth, logo.img.naturalHeight, box - pad * 2);
-          ctx.drawImage(logo.img, at + pad + dx, at + pad + dy, dw, dh);
-        })
-        .catch((err) => console.error("QR canvas render error:", err));
-    }
-
-    QRCode.toString(payload, {
-      type: "svg",
-      margin: 2,
-      color: {
-        dark: fgColor,
-        light: bgColor,
-      },
-      errorCorrectionLevel: errorCorrection,
-    })
-      .then((svgString) => {
-        const svg = logo ? svgWithLogo(svgString, logo, bgColor) : svgString;
-        const encoded = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-        setSvgDataUrl(encoded);
-      })
-      .catch((err) => console.error("QR SVG error:", err));
-  }, [getPayload, fgColor, bgColor, qrSize, errorCorrection, logo]);
-
-  // Download PNG
-  const handleDownloadPng = () => {
-    if (!canvasRef.current) return;
-    setDownloading(true);
-    const link = document.createElement("a");
-    link.download = `heyjohnry-qrcode-${Date.now()}.png`;
-    link.href = canvasRef.current.toDataURL("image/png");
-    link.click();
-    setTimeout(() => setDownloading(false), 800);
-  };
-
-  // Download SVG
-  const handleDownloadSvg = () => {
-    if (!svgDataUrl) return;
-    const link = document.createElement("a");
-    link.download = `heyjohnry-qrcode-${Date.now()}.svg`;
-    link.href = svgDataUrl;
-    link.click();
-  };
-
-  // Copy PNG to Clipboard
-  const handleCopyImage = async () => {
-    if (!canvasRef.current) return;
+  const rendered = useMemo(() => {
+    if (!engine || !encoded) return null;
     try {
-      canvasRef.current.toBlob(async (blob) => {
-        if (blob) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ "image/png": blob }),
-          ]);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2500);
-        }
-      });
-    } catch {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      return { ok: true as const, ...engine.renderQr({ text: encoded, design, image, idPrefix: "qrp" }) };
+    } catch (err) {
+      return { ok: false as const, error: err instanceof engine.QrContentTooLongError ? err.message : "This code couldn't be drawn. Try different content." };
+    }
+  }, [engine, encoded, design, image]);
+
+  const currentSvg = rendered ? (rendered.ok ? rendered.svg : null) : encoded === INITIAL_TEXT ? initialSvg : null;
+  const report = useMemo(() => contrastReport(design), [design]);
+
+  // ---------------------------------------------------------------- scan check
+  useEffect(() => {
+    if (!awake || !currentSvg || !encoded) return;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      scanSvg(currentSvg, encoded).then(
+        (ok) => !cancelled && setScan({ svg: currentSvg, result: ok ? "ok" : "fail" }),
+        () => !cancelled && setScan({ svg: currentSvg, result: "unavailable" }),
+      );
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [awake, currentSvg, encoded]);
+  const scanState: "waiting" | "checking" | "ok" | "fail" | "unavailable" = !currentSvg ? "waiting" : scan?.svg === currentSvg ? scan.result : "checking";
+
+  useEffect(() => {
+    if (scanState === "fail") qrEventOnce("scan:decode", "qr_scan_check_failed", { reason: "decode" });
+  }, [scanState]);
+  useEffect(() => {
+    if (report.level === "block") qrEventOnce("scan:contrast", "qr_scan_check_failed", { reason: "low_contrast" });
+    if (report.inverted) qrEventOnce("scan:inverted", "qr_scan_check_failed", { reason: "inverted" });
+  }, [report.level, report.inverted]);
+
+  const needsConfirm = report.level === "block" || scanState === "fail";
+  const tested = testedSvg !== null && testedSvg === currentSvg;
+  const gateReason = scanState === "fail" ? "the code didn't scan in our check. Try more contrast, a smaller image or square markers." : "the contrast is too low for most phones.";
+
+  const disabledReason = !currentSvg
+    ? rendered && !rendered.ok
+      ? rendered.error
+      : payload.ok
+        ? "Drawing the code…"
+        : payload.error
+    : needsTrackedLink
+      ? "Create the tracked link on the Content tab first, or switch to Static."
+      : fields !== typedFields
+        ? "Updating the code…"
+        : scanState === "checking" || scanState === "waiting"
+          ? "Checking that the code scans…"
+          : needsConfirm && !tested
+            ? "Tick “I tested this code with my phone” to download it anyway."
+            : null;
+
+  // ---------------------------------------------------------------- changes
+  const change: DesignChange = (setting, value, next) => {
+    wake();
+    setDesign((d) => next(d));
+    qrEventOnce(`style:${setting}`, "qr_style_change", { setting, value: typeof value === "string" && value.startsWith("#") ? "color" : value });
+  };
+  const setField = <K extends keyof ContentFields>(key: K, value: ContentFields[K]) => setFields((f) => ({ ...f, [key]: value }));
+
+  const onTemplate = (id: TemplateId) => {
+    setTemplate(id);
+    change("template", id, (d) => applyTemplate(d, id));
+  };
+
+  const onIcon = (id: IconId) => {
+    setUploadError(null);
+    setImage({ kind: "icon", id });
+    qrEvent("qr_image_added", { source: "icon" });
+  };
+  const onUpload = async (file: File | undefined) => {
+    if (!file) return;
+    wake();
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const up = await readUpload(file);
+      setImage({ kind: "upload", ...up });
+      qrEvent("qr_image_added", { source: "upload" });
+    } catch (err) {
+      setUploadError(err instanceof UploadError ? err.message : "This image couldn't be read. Try another file.");
+    } finally {
+      setUploading(false);
     }
   };
+
+  const createTracked = async () => {
+    // What's typed now, not the debounced copy: a quick paste-and-click must not shorten the old link.
+    const target = buildPayload(type, fields);
+    if (!target.ok) return;
+    setTrackBusy(true);
+    setTrackError(null);
+    try {
+      const res = await fetch("/api/shorten", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: target.text }) });
+      const data = (await res.json().catch(() => ({}))) as { short_url?: string; stats_url?: string; error?: string };
+      if (!res.ok || !data.short_url || !data.stats_url) {
+        setTrackError(data.error ?? "The tracked link couldn't be created. Try again, or switch to Static.");
+        return;
+      }
+      setTracked({ destination: target.text, shortUrl: data.short_url, statsUrl: data.stats_url });
+      qrEvent("qr_generate", { type, mode: "tracked", has_logo: !!image, has_frame: design.frame.style !== "none" });
+    } catch {
+      setTrackError("No connection. Check your internet and try again.");
+    } finally {
+      setTrackBusy(false);
+    }
+  };
+
+  const fileBase = payload.ok ? fileBaseName(type, typedFields, payload) : "qr-code";
+  const afterExport = (format: DownloadFormat | "copy") => {
+    if (format !== "copy") {
+      qrEvent("qr_download", {
+        format,
+        size: format === "png" ? pngSize : 0,
+        has_image: !!image,
+        has_frame: design.frame.style !== "none",
+        dots_style: design.dots,
+        template: template ?? "none",
+      });
+    }
+    if (encoded && !generated.current.has(encoded)) {
+      generated.current.add(encoded);
+      qrEvent("qr_generate", { type, mode: useTracking ? "tracked" : "static", has_logo: !!image, has_frame: design.frame.style !== "none" });
+    }
+  };
+
+  const download = async (format: DownloadFormat) => {
+    if (!currentSvg || disabledReason) return;
+    setBusy(format);
+    setActionError(null);
+    try {
+      if (format === "png") saveBlob(await svgToPng(currentSvg, pngSize), `${fileBase}.png`);
+      else if (format === "svg") saveBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${currentSvg}`], { type: "image/svg+xml" }), `${fileBase}.svg`);
+      else saveBlob(await svgToPdf(currentSvg), `${fileBase}.pdf`);
+      afterExport(format);
+    } catch {
+      setActionError(`The ${format.toUpperCase()} couldn't be made in this browser. Try another format.`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const copy = async () => {
+    if (!currentSvg || disabledReason) return;
+    setBusy("copy");
+    setActionError(null);
+    try {
+      await copyPng(await svgToPng(currentSvg, pngSize));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+      afterExport("copy");
+    } catch {
+      setActionError("This browser blocked copying images. Download the PNG instead.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const saveStyle = () => {
+    try {
+      localStorage.setItem(STYLE_STORAGE_KEY, serializeStyle({ design, image, template }));
+      window.dispatchEvent(new Event(STYLE_EVENT));
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 2500);
+    } catch {
+      setActionError("This browser blocked saving. Your style wasn't saved.");
+    }
+  };
+  const restoreSaved = () => {
+    const saved = restoreStyle(savedJson);
+    if (!saved) return;
+    wake();
+    setDesign(saved.design);
+    setImage(saved.image);
+    setTemplate(saved.template);
+  };
+  const forgetSaved = () => {
+    try {
+      localStorage.removeItem(STYLE_STORAGE_KEY);
+      window.dispatchEvent(new Event(STYLE_EVENT));
+    } catch {
+      // nothing saved
+    }
+  };
+
+  // ---------------------------------------------------------------- preview card
+  const badge =
+    scanState === "ok" ? (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-200">
+        <CircleCheck className="h-4 w-4" aria-hidden="true" /> Scans OK
+      </span>
+    ) : scanState === "fail" ? (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/50 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200 text-left">
+        <CircleX className="h-4 w-4 shrink-0" aria-hidden="true" /> Won&apos;t scan – try more contrast, a smaller image or square markers
+      </span>
+    ) : scanState === "unavailable" ? (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-[#b4b8bb]">
+        <TriangleAlert className="h-4 w-4" aria-hidden="true" /> Scan check unavailable in this browser
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-[#b4b8bb]">
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking that it scans…
+      </span>
+    );
+
+  const gate = <GateNotice needsConfirm={needsConfirm && !!currentSvg} tested={tested} onTested={(v) => setTestedSvg(v ? currentSvg : null)} reason={gateReason} />;
 
   return (
-    <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
+    <div
+      className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden"
+      onPointerDownCapture={wake}
+      onKeyDownCapture={wake}
+      onFocusCapture={wake}
+    >
       <div className="ambient-glow-mesh" />
       <div className="ambient-orb-blue" />
       <div className="ambient-orb-purple" />
@@ -273,419 +370,210 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading }: ToolChromeP
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {breadcrumb}
 
-        {/* Page Header */}
-        <div className="max-w-3xl mb-12">
+        <div className="max-w-3xl mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#f52b47] text-xs font-semibold mb-3">
             <QrCode className="w-3.5 h-3.5" />
-            <span>High-Resolution &amp; Vector Engine</span>
+            <span>Custom Styles, Logos &amp; Frames</span>
           </div>
           {heading}
         </div>
 
-        {/* Main Tool Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Controls Form */}
-          <div className="lg:col-span-7 workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 space-y-6">
-            {/* Type Selector Tabs */}
-            <div>
-              <div id="qr-type-label" className="block text-xs font-bold text-[#b4b8bb] uppercase tracking-wider mb-2.5">
-                Select QR Code Type
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Preview: first on phones, on the right from large screens up. */}
+          <section aria-label="QR code preview" className="lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
+            <div className="workshop-panel p-5 sm:p-7 rounded-2xl border border-white/10 flex flex-col items-center text-center shadow-xl space-y-4">
+              <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider">Live preview</div>
+              <div
+                className="w-full max-w-[300px] rounded-2xl border border-white/12 p-3"
+                style={
+                  design.transparent
+                    ? { backgroundColor: "#ffffff", backgroundImage: "repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%)", backgroundSize: "16px 16px" }
+                    : { backgroundColor: "#ffffff" }
+                }
+              >
+                {currentSvg ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a generated data: SVG, not a site image
+                  <img src={svgDataUrl(currentSvg)} alt={encoded ? `QR code for ${encoded.length > 80 ? `${encoded.slice(0, 80)}…` : encoded}` : "QR code"} className="block h-auto w-full" />
+                ) : (
+                  <div className="flex aspect-square items-center justify-center text-xs text-slate-500">{rendered && !rendered.ok ? rendered.error : payload.ok ? "…" : payload.error}</div>
+                )}
               </div>
-              <div role="group" aria-labelledby="qr-type-label" className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {[
-                  { type: "url" as QRType, label: "URL", icon: Globe },
-                  { type: "text" as QRType, label: "Text", icon: FileText },
-                  { type: "wifi" as QRType, label: "Wi-Fi", icon: Wifi },
-                  { type: "vcard" as QRType, label: "vCard", icon: User },
-                  { type: "email" as QRType, label: "Email", icon: Mail },
-                  { type: "phone" as QRType, label: "Phone", icon: Phone },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const isActive = qrType === item.type;
-                  return (
+              <div aria-live="polite">{badge}</div>
+              <ContrastNote
+                report={report}
+                transparent={design.transparent}
+                onSwap={() => {
+                  wake();
+                  setDesign((d) => swapColors(d));
+                }}
+              />
+              {gate}
+              {needsTrackedLink ? (
+                <div className="w-full space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
-                      key={item.type}
                       type="button"
-                      onClick={() => setQrType(item.type)}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-[#e40a2d] text-white border-[#e40a2d] shadow-md shadow-[#e40a2d]/30"
-                          : "bg-[#191919] text-[#878c8f] border-white/10 hover:text-slate-200 hover:bg-[#222222]"
-                      }`}
+                      disabled={trackBusy || !payload.ok}
+                      onClick={() => void createTracked()}
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#e40a2d] px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-[#e40a2d]/25 hover:bg-[#ff1e42] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${focusRing}`}
                     >
-                      <Icon className="w-4 h-4 mb-1" />
-                      <span>{item.label}</span>
+                      {trackBusy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
+                      {trackBusy ? "Creating…" : "Create tracked link"}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Dynamic Input Fields */}
-            <div className="space-y-4 pt-2">
-              {qrType === "url" && (
-                <div>
-                  <label htmlFor="qr-url" className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
-                    Website URL
-                  </label>
-                  <input
-                    id="qr-url"
-                    type="url"
-                    value={urlInput}
-                    onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://example.com"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none font-mono"
-                  />
-                  <p className="mt-2 text-[11px] text-[#878c8f] leading-relaxed">
-                    Google Form? In the form editor, click <strong className="text-[#b4b8bb]">Send</strong>, pick the
-                    link tab, tick <strong className="text-[#b4b8bb]">Shorten URL</strong>, then copy the
-                    forms.gle link and paste it here.
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("static");
+                        setTrackError(null);
+                      }}
+                      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#222222] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#2b2b2b] cursor-pointer ${focusRing}`}
+                    >
+                      Use Static instead
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#b4b8bb] leading-relaxed">
+                    {tracked ? "The link changed, so it needs a new tracked link." : "Tracked codes count scans through a free heyjohnry.com short link. Static codes hold your link directly."}
                   </p>
-                </div>
-              )}
-
-              {qrType === "text" && (
-                <div>
-                  <label htmlFor="qr-text" className="block text-xs font-semibold text-[#b4b8bb] mb-1.5">
-                    Plain Text Message
-                  </label>
-                  <textarea id="qr-text"
-                    rows={4}
-                    value={textInput}
-                    onChange={(e) => setTextInput(e.target.value)}
-                    placeholder="Enter any text or notes..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white placeholder-slate-500 focus:border-[#e40a2d] focus:outline-none"
-                  />
-                </div>
-              )}
-
-              {qrType === "wifi" && (
-                <div className="space-y-3">
-                  <div>
-                    <label htmlFor="qr-ssid" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Network Name (SSID)
-                    </label>
-                    <input id="qr-ssid"
-                      type="text"
-                      value={wifiSsid}
-                      onChange={(e) => setWifiSsid(e.target.value)}
-                      placeholder="e.g. Studio_WiFi_5G"
-                      className="w-full px-4 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-wifi-password" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Wi-Fi Password
-                    </label>
-                    <input id="qr-wifi-password"
-                      type="text"
-                      value={wifiPassword}
-                      onChange={(e) => setWifiPassword(e.target.value)}
-                      placeholder="Password"
-                      className="w-full px-4 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
-                    />
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <label className="text-xs text-[#878c8f] flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={wifiHidden}
-                        onChange={(e) => setWifiHidden(e.target.checked)}
-                        className="rounded border-white/12 bg-[#191919] text-blue-600 focus:ring-0"
-                      />
-                      <span>Hidden Network</span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {qrType === "vcard" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="qr-vcard-name" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Full Name
-                    </label>
-                    <input id="qr-vcard-name"
-                      type="text"
-                      value={vcardName}
-                      onChange={(e) => setVcardName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-vcard-company" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Company / Organization
-                    </label>
-                    <input id="qr-vcard-company"
-                      type="text"
-                      value={vcardOrg}
-                      onChange={(e) => setVcardOrg(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-vcard-phone" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Phone Number
-                    </label>
-                    <input id="qr-vcard-phone"
-                      type="tel"
-                      value={vcardPhone}
-                      onChange={(e) => setVcardPhone(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-vcard-email" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Email Address
-                    </label>
-                    <input id="qr-vcard-email"
-                      type="email"
-                      value={vcardEmail}
-                      onChange={(e) => setVcardEmail(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none font-mono"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {qrType === "email" && (
-                <div className="space-y-3">
-                  <div>
-                    <label htmlFor="qr-email-to" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Recipient Email
-                    </label>
-                    <input id="qr-email-to"
-                      type="email"
-                      value={emailTo}
-                      onChange={(e) => setEmailTo(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-email-subject" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Subject
-                    </label>
-                    <input id="qr-email-subject"
-                      type="text"
-                      value={emailSubject}
-                      onChange={(e) => setEmailSubject(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="qr-email-body" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                      Body Message
-                    </label>
-                    <textarea id="qr-email-body"
-                      rows={3}
-                      value={emailBody}
-                      onChange={(e) => setEmailBody(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white focus:border-[#e40a2d] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {qrType === "phone" && (
-                <div>
-                  <label htmlFor="qr-phone" className="block text-xs font-semibold text-[#b4b8bb] mb-1">
-                    Phone Number
-                  </label>
-                  <input id="qr-phone"
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder={DEFAULT_PHONE}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Design & Color Customizer */}
-            <div className="pt-4 border-t border-white/10 space-y-4">
-              <div className="text-xs font-bold text-[#b4b8bb] uppercase tracking-wider">
-                Style &amp; Appearance
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div>
-                  <label htmlFor="qr-fg" className="block text-[11px] text-[#878c8f] mb-1">
-                    Foreground Color
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input id="qr-fg"
-                      type="color"
-                      value={fgColor}
-                      onChange={(e) => setFgColor(e.target.value)}
-                      className="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer"
-                    />
-                    <span className="text-xs text-[#b4b8bb] font-mono">{fgColor}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="qr-bg" className="block text-[11px] text-[#878c8f] mb-1">
-                    Background Color
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input id="qr-bg"
-                      type="color"
-                      value={bgColor}
-                      onChange={(e) => setBgColor(e.target.value)}
-                      className="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer"
-                    />
-                    <span className="text-xs text-[#b4b8bb] font-mono">{bgColor}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="qr-size" className="block text-[11px] text-[#878c8f] mb-1">
-                    Resolution Size ({qrSize}px)
-                  </label>
-                  <select id="qr-size"
-                    value={qrSize}
-                    onChange={(e) => setQrSize(Number(e.target.value))}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white"
-                  >
-                    <option value={200}>200 x 200 (Standard)</option>
-                    <option value={300}>300 x 300 (Crisp)</option>
-                    <option value={500}>500 x 500 (HD Print)</option>
-                    <option value={800}>800 x 800 (Ultra HD)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="qr-ecc" className="block text-[11px] text-[#878c8f] mb-1">
-                    Error Correction
-                  </label>
-                  <select id="qr-ecc"
-                    value={errorCorrection}
-                    disabled={!!logo}
-                    onChange={(e) => setErrorCorrection(e.target.value as "L" | "M" | "Q" | "H")}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#191919] border border-white/12 text-xs text-white disabled:opacity-70"
-                  >
-                    <option value="L">Low (7%)</option>
-                    <option value="M">Medium (15%)</option>
-                    <option value="Q">Quartile (25%)</option>
-                    <option value="H">High (30% - Best for logos)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Centre logo */}
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/png, image/jpeg, image/webp, image/svg+xml"
-                    className="hidden"
-                    onChange={(e) => {
-                      handleLogo(e.target.files?.[0]);
-                      e.target.value = "";
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => logoInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#191919] border border-white/12 hover:border-[#e40a2d]/60 text-xs font-semibold text-white transition-colors cursor-pointer"
-                  >
-                    <ImagePlus className="w-4 h-4 text-[#e40a2d]" />
-                    <span>{logo ? "Change logo" : "Add a logo in the centre"}</span>
-                  </button>
-                  {logo && (
-                    <button
-                      type="button"
-                      onClick={() => setLogo(null)}
-                      className="inline-flex items-center gap-1 text-xs text-[#878c8f] hover:text-white cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Remove logo</span>
-                    </button>
+                  {trackError && (
+                    <p role="alert" className="text-[11px] text-rose-300">
+                      {trackError}
+                    </p>
                   )}
                 </div>
-                {logoError && <p className="text-xs text-rose-300">{logoError}</p>}
-                {logo && (
-                  <p className="text-xs text-amber-300 leading-relaxed">
-                    The logo covers part of the code, so error correction is locked to High (H), which can
-                    rebuild up to 30% of it. Keep strong contrast and test-scan with two phones before printing.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* QR Preview & Action Panel */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="workshop-panel p-6 sm:p-8 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center shadow-xl">
-              <div className="text-xs font-bold text-[#878c8f] uppercase tracking-wider mb-4">
-                Real-Time Live Preview
-              </div>
-
-              {/* QR Container */}
-              <div
-                className="p-4 rounded-2xl shadow-xl transition-all duration-300 max-w-[280px] sm:max-w-[320px] aspect-square flex items-center justify-center border border-white/12"
-                style={{ backgroundColor: bgColor }}
-              >
-                <canvas ref={canvasRef} className="max-w-full h-auto rounded-lg" />
-              </div>
-
-              {/* Action Buttons */}
-              <div className="w-full grid grid-cols-2 gap-3 mt-6">
+              ) : (
+              <div className="w-full grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={handleDownloadPng}
-                  disabled={downloading}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-[#e40a2d]/30 transition-all cursor-pointer"
+                  disabled={disabledReason !== null || busy !== null}
+                  onClick={() => void download("png")}
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#e40a2d] px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-[#e40a2d]/25 hover:bg-[#ff1e42] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${focusRing}`}
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download PNG</span>
+                  {busy === "png" ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
+                  Download PNG
                 </button>
-
                 <button
                   type="button"
-                  onClick={handleDownloadSvg}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#222222] hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-2 border border-white/12 transition-all cursor-pointer"
+                  onClick={() => setTab("download")}
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#222222] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#2b2b2b] cursor-pointer ${focusRing}`}
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Vector SVG</span>
+                  SVG, PDF and more
                 </button>
               </div>
+              )}
+              {trackedReady && tracked && (
+                <p className="text-[11px] text-emerald-200 leading-relaxed">
+                  Tracked: opens {tracked.shortUrl.replace(/^https:\/\//, "")}. Your stats link is on the Content tab.
+                </p>
+              )}
+              {disabledReason && !needsTrackedLink && <p className="text-[11px] text-[#b4b8bb]">{disabledReason}</p>}
+              {actionError && (
+                <p role="alert" className="text-[11px] text-rose-300">
+                  {actionError}
+                </p>
+              )}
+              <p className="text-[11px] font-semibold text-amber-200">Test it with your phone camera before printing.</p>
+            </div>
+          </section>
 
-              <button
-                type="button"
-                onClick={handleCopyImage}
-                className="w-full mt-3 py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] text-[#b4b8bb] hover:text-white text-xs font-semibold flex items-center justify-center gap-2 border border-white/10 transition-all cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    <span className="text-emerald-400 font-bold">Copied to Clipboard!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-[#878c8f]" />
-                    <span>Copy to Clipboard</span>
-                  </>
-                )}
-              </button>
+          <div className="lg:col-span-7 lg:order-1 space-y-6">
+            <div className="workshop-panel p-4 sm:p-6 rounded-2xl border border-white/10 space-y-5">
+              <Tabs label="QR code settings" idPrefix="qr" tabs={TABS} value={tab} onChange={setTab} />
+              {TABS.map((t) => (
+                <div key={t.id} role="tabpanel" id={`qr-panel-${t.id}`} aria-labelledby={`qr-tab-${t.id}`} hidden={tab !== t.id} tabIndex={0} className="focus-visible:outline-none">
+                  {tab === t.id && t.id === "content" && (
+                    <ContentPanel
+                      type={type}
+                      onType={setType}
+                      fields={fields}
+                      setField={setField}
+                      payload={payload}
+                      mode={mode}
+                      onMode={(m) => {
+                        setMode(m);
+                        setTrackError(null);
+                      }}
+                      tracked={tracked}
+                      trackedReady={trackedReady}
+                      alreadyShort={alreadyShort}
+                      onCreateTracked={() => void createTracked()}
+                      trackBusy={trackBusy}
+                      trackError={trackError}
+                    />
+                  )}
+                  {tab === t.id && t.id === "style" && (
+                    <StylePanel
+                      design={design}
+                      change={change}
+                      template={template}
+                      onTemplate={onTemplate}
+                      hasImage={!!image}
+                      onReset={() => {
+                        setTemplate(null);
+                        setDesign((d) => resetStyleTab(d));
+                      }}
+                    />
+                  )}
+                  {tab === t.id && t.id === "colors" && (
+                    <ColorsPanel
+                      design={design}
+                      change={change}
+                      report={report}
+                      onSwap={() => change("swap", true, (d) => swapColors(d))}
+                      onReset={() => {
+                        setTemplate(null);
+                        setDesign((d) => resetColorsTab(d));
+                      }}
+                    />
+                  )}
+                  {tab === t.id && t.id === "image" && (
+                    <ImagePanel
+                      design={design}
+                      change={change}
+                      image={image}
+                      onIcon={onIcon}
+                      onUpload={(f) => void onUpload(f)}
+                      onRemove={() => setImage(null)}
+                      uploading={uploading}
+                      uploadError={uploadError}
+                      onReset={() => setDesign((d) => resetImageTab(d))}
+                    />
+                  )}
+                  {tab === t.id && t.id === "frame" && <FramePanel design={design} change={change} />}
+                  {tab === t.id && t.id === "download" && (
+                    <DownloadPanel
+                      pngSize={pngSize}
+                      onPngSize={setPngSize}
+                      onDownload={(f) => void download(f)}
+                      onCopy={() => void copy()}
+                      busy={busy}
+                      copied={copied}
+                      disabledReason={disabledReason}
+                      gate={gate}
+                      savedExists={!!restoreStyle(savedJson)}
+                      justSaved={justSaved}
+                      onSave={saveStyle}
+                      onRestore={restoreSaved}
+                      onForget={forgetSaved}
+                      engine={engine}
+                      design={design}
+                      image={image}
+                      mode={mode}
+                      bulkAllowed={!!engine}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
 
-            {/* Need Custom Web Application? */}
             <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-950/80 via-slate-900 to-blue-950/80 border border-[#e40a2d]/40 text-left space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold text-[#f52b47] uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" /> Need Something Custom?
               </div>
-              <h2 className="text-base font-bold text-white">
-                I build custom web apps, calculators &amp; business tools too.
-              </h2>
+              <h2 className="text-base font-bold text-white">I build custom web apps, calculators &amp; business tools too.</h2>
               <p className="text-xs text-[#878c8f] leading-relaxed">
                 Need automated dynamic QR generation for your SaaS, ticketing platform, or retail catalog? Let&apos;s build a custom solution.
               </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f52b47] hover:text-[#ff4d6a] pt-1"
-              >
+              <Link href="/contact" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f52b47] hover:text-[#ff4d6a] pt-1">
                 <span>Start a Project</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>

@@ -161,6 +161,7 @@ export function ToolJsonLd({ route }: { route: string }) {
           description: seo.description,
           category: (tool && APP_CATEGORY[tool.category]) || "UtilitiesApplication",
           personId: PERSON_ID,
+          featureList: guide?.featureList,
         }),
         breadcrumbJsonLd(toolTrail(route)),
         faqJsonLd(guide?.faqs ?? [], route),

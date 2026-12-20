@@ -57,6 +57,7 @@ export function webApplicationJsonLd(opts: {
   category: string;
   personId: string;
   image?: string;
+  featureList?: string[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -70,6 +71,7 @@ export function webApplicationJsonLd(opts: {
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     ...(opts.image ? { image: absoluteUrl(opts.image) } : {}),
+    ...(opts.featureList?.length ? { featureList: opts.featureList } : {}),
     author: { "@id": opts.personId },
   };
 }
