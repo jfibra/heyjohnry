@@ -1,8 +1,11 @@
 /**
- * HTTP for the website audit. Every request connects through the link
- * shortener's DNS lookup, which refuses private and reserved addresses at
- * connect time, and every redirect is checked with the audit's URL rules
- * (url.ts) before it is followed. Bodies are capped and decompressed here.
+ * HTTP for the website audit. Every hop, the first one and each redirect,
+ * is checked with the audit's URL rules (url.ts: http(s) only, no IP
+ * addresses, no local names, standard ports) and then connects through
+ * guardedLookup, which resolves the name again for that hop and refuses
+ * private and reserved addresses (the link shortener's list). The socket
+ * connects to the address that was checked, so DNS can't change in between.
+ * Bodies are capped and decompressed here.
  *
  * Plain TypeScript with relative imports, so the parsing code that uses its
  * types can be unit tested.
@@ -11,8 +14,9 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import type { TLSSocket } from "node:tls";
 import zlib from "node:zlib";
-import { safeLookup } from "../shortlinks/destination.ts";
-import { allowLocal, checkAuditUrl } from "./url.ts";
+import { lookup as dnsLookup } from "node:dns/promises";
+import { isBlockedAddress } from "../shortlinks/rules.ts";
+import { checkAuditUrl, isLocalTestTarget } from "./url.ts";
 
 export const AUDIT_USER_AGENT = "HeyJohnryAuditBot/1.0 (+https://heyjohnry.com/tools/website-audit)";
 export const MAX_REDIRECTS = 5;
@@ -66,6 +70,41 @@ export interface RequestOptions {
   /** Keep going when the certificate is invalid, and report it. */
   allowInvalidCert?: boolean;
   signal?: AbortSignal;
+  /**
+   * The DNS step, replaced only in unit tests (default: the system resolver).
+   * Its answers still go through the private-address check in guardedLookup.
+   */
+  resolve?: Resolve;
+}
+
+export type Resolve = (host: string) => Promise<{ address: string; family: number }[]>;
+
+const systemResolve: Resolve = (host) => dnsLookup(host, { all: true, verbatim: true });
+
+class BlockedAddressError extends Error {
+  code = "EBLOCKED";
+}
+
+type LookupCallback = (err: NodeJS.ErrnoException | null, address: string | { address: string; family: number }[], family?: number) => void;
+
+/**
+ * The lookup function for http(s).request: resolves the host name, refuses
+ * if any of its addresses is private or reserved, and otherwise hands the
+ * checked addresses to the socket.
+ */
+export function guardedLookup(resolve: Resolve = systemResolve) {
+  return (hostname: string, options: { all?: boolean } | undefined, callback: LookupCallback) => {
+    resolve(hostname).then(
+      (list) => {
+        if (list.length === 0 || list.some((a) => isBlockedAddress(a.address))) {
+          return callback(new BlockedAddressError(`${hostname} resolves to a private address`), "");
+        }
+        if (options?.all) return callback(null, list);
+        callback(null, list[0].address, list[0].family);
+      },
+      (err: NodeJS.ErrnoException) => callback(err, ""),
+    );
+  };
 }
 
 const DEFAULT_HEADERS = {
@@ -151,8 +190,8 @@ function once(url: URL, opts: RequestOptions, signal: AbortSignal, insecure: boo
       {
         method: opts.method ?? "GET",
         signal,
-        // Only end-to-end tests may reach a local server (see allowLocal).
-        ...(allowLocal() && /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? {} : { lookup: safeLookup as never }),
+        // Only end-to-end tests may reach their local server (see isLocalTestTarget).
+        ...(isLocalTestTarget(url) ? {} : { lookup: guardedLookup(opts.resolve) as never }),
         headers: { ...DEFAULT_HEADERS, ...opts.headers },
         ...(url.protocol === "https:" ? { rejectUnauthorized: !insecure, servername: url.hostname } : {}),
       },
@@ -211,6 +250,12 @@ function describeError(error: unknown): string {
   return e?.message ? `The request failed: ${e.message}` : "The request failed.";
 }
 
+/** Where a redirect points, for messages: the host, or the whole address for other schemes. */
+function redirectTarget(url: URL): string {
+  const shown = url.protocol === "http:" || url.protocol === "https:" ? url.host : url.href;
+  return shown.length > 80 ? `${shown.slice(0, 77)}...` : shown;
+}
+
 /** One URL, following redirects (each hop checked) unless follow is false. */
 export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): Promise<FetchResult> {
   const start = performance.now();
@@ -246,7 +291,9 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
 
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
     const shape = checkAuditUrl(current);
-    if (!shape.ok) return fail(shape.error);
+    if (!shape.ok) {
+      return fail(i === 0 ? shape.error : `The page redirects to ${redirectTarget(current)}, which isn't a public website, so the audit stopped there.`);
+    }
     let res: OneResponse;
     try {
       res = await once(current, opts, signal, insecure);
@@ -259,6 +306,9 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
         certificate = { valid: false, error: code };
         i--;
         continue;
+      }
+      if (i > 0 && code === "EBLOCKED") {
+        return fail(`The page redirects to ${redirectTarget(current)}, which points to a private network, so the audit stopped there.`);
       }
       return fail(describeError(error));
     }

@@ -16,6 +16,16 @@ export function allowLocal(env: Record<string, string | undefined> = process.env
   return env.AUDIT_ALLOW_LOCAL === "1" && !env.VERCEL && env.VERCEL_ENV !== "production";
 }
 
+/**
+ * The local test server, in test mode only: localhost or 127.0.0.1 on a
+ * non-standard port (the end-to-end server runs on 3456). Local addresses on
+ * ports 80 and 443 stay refused even in tests, like everything else local.
+ */
+export function isLocalTestTarget(url: URL, env: Record<string, string | undefined> = process.env): boolean {
+  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
+  return allowLocal(env) && (host === "localhost" || host === "127.0.0.1") && url.port !== "" && url.port !== "80" && url.port !== "443";
+}
+
 export type UrlResult = { ok: true; url: URL } | { ok: false; error: string };
 
 /** "example.com", "www.example.com/page" or a full URL → a https:// URL. */
@@ -41,7 +51,7 @@ export function checkAuditUrl(url: URL, env: Record<string, string | undefined> 
   if (url.href.length > AUDIT_URL_MAX) return { ok: false, error: "That address is too long." };
   if (url.username || url.password) return { ok: false, error: "Addresses with a user name or password in them can't be audited." };
   const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
-  if (allowLocal(env) && (host === "localhost" || host === "127.0.0.1")) return { ok: true };
+  if (isLocalTestTarget(url, env)) return { ok: true };
   if (isIP(host)) return { ok: false, error: "Use the website's domain name, not an IP address." };
   if (!host.includes(".") || LOCAL_SUFFIX.test(host)) return { ok: false, error: "Enter the address of a public website, like example.com." };
   if (url.port && url.port !== "80" && url.port !== "443") return { ok: false, error: "Only websites on the standard ports (80 and 443) can be audited." };

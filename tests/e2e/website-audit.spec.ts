@@ -1,6 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import type { Server } from "node:net";
+import { createServer } from "node:http";
+import type { AddressInfo, Server } from "node:net";
 import { header, startSink, type Mail } from "./smtp-sink";
 
 /**
@@ -202,6 +203,83 @@ test("a visitor's sixth fresh audit in an hour is refused", async ({ request }) 
   const sixth = await request.post("/api/audit", { headers, data: { url: `${BASE}/missing-6` } });
   expect(sixth.status()).toBe(429);
   expect((await sixth.json()).error).toMatch(/limit of 5 checks an hour/);
+});
+
+test("the API refuses localhost, private and reserved IPs, IPv6 and other schemes, typed or reached by a redirect", async ({ request }) => {
+  // The test server is in test mode, which allows only itself (localhost on a non-standard port).
+  let n = 1;
+  const post = (url: string) =>
+    request.post("/api/audit", { headers: { "X-Forwarded-For": `192.0.2.${n++}`, "Content-Type": "application/json" }, data: { url } });
+
+  const ip = "Use the website's domain name, not an IP address.";
+  const local = "Enter the address of a public website, like example.com.";
+  const scheme = "Enter a website address that starts with http:// or https://, or just the domain.";
+  const typed: [string, string][] = [
+    ["localhost", local],
+    ["http://localhost/", local],
+    ["https://localhost:443/", local],
+    ["127.0.0.1", ip],
+    ["http://127.0.0.1/", ip],
+    ["10.0.0.1", ip],
+    ["172.16.0.1", ip],
+    ["172.31.255.254", ip],
+    ["192.168.1.1", ip],
+    ["169.254.169.254", ip],
+    ["http://169.254.169.254/latest/meta-data/", ip],
+    ["169.254.1.1", ip],
+    ["http://[::1]/", ip],
+    ["http://[::ffff:127.0.0.1]/", ip],
+    ["http://[fd00::1]/", ip],
+    ["http://[fe80::1]/", ip],
+    ["file:///etc/passwd", scheme],
+    ["ftp://example.com/", scheme],
+    ["metadata.google.internal", local],
+  ];
+  for (const [input, message] of typed) {
+    const res = await post(input);
+    expect(res.status(), input).toBe(400);
+    expect((await res.json()).error, input).toBe(message);
+  }
+
+  // A stand-in for a public site that redirects. The audit must stop at the redirect.
+  const seen: string[] = [];
+  const site = createServer((req, res) => {
+    seen.push(req.url ?? "");
+    const target = new URL(req.url ?? "/", "http://x").searchParams.get("u");
+    if (target) res.writeHead(302, { Location: target }).end();
+    else res.writeHead(404).end();
+  });
+  await new Promise<void>((done) => site.listen(0, "127.0.0.1", done));
+  const origin = `http://127.0.0.1:${(site.address() as AddressInfo).port}`;
+  try {
+    const redirects: [string, string][] = [
+      ["http://localhost/", "localhost"],
+      ["http://127.0.0.1/", "127.0.0.1"],
+      ["http://10.0.0.1/", "10.0.0.1"],
+      ["http://172.16.0.1/", "172.16.0.1"],
+      ["http://192.168.1.1/", "192.168.1.1"],
+      ["http://169.254.169.254/latest/meta-data/", "169.254.169.254"],
+      ["http://[::1]/", "[::1]"],
+      ["http://[fd00::1]/", "[fd00::1]"],
+      ["http://[fe80::1]/", "[fe80::1]"],
+      ["file:///etc/passwd", "file:///etc/passwd"],
+      ["ftp://example.com/x", "ftp://example.com/x"],
+      ["http://metadata.google.internal/", "metadata.google.internal"],
+    ];
+    for (const [target, shown] of redirects) {
+      seen.length = 0;
+      const path = `/go?u=${encodeURIComponent(target)}`;
+      const res = await post(`${origin}${path}`);
+      expect(res.status(), target).toBe(200);
+      const lines = (await res.text()).trim().split("\n").map((line) => JSON.parse(line) as { type: string; error?: string });
+      expect(lines.find((l) => l.type === "error")?.error, target).toBe(`The page redirects to ${shown}, which isn't a public website, so the audit stopped there.`);
+      expect(lines.some((l) => l.type === "result"), target).toBe(false);
+      // robots.txt, then the page; nothing after the redirect.
+      expect(seen, target).toEqual(["/robots.txt", path]);
+    }
+  } finally {
+    await new Promise((done) => site.close(done));
+  }
 });
 
 test("the five pages have their own title, H1, schema and links to each other", async ({ page, context, request }) => {

@@ -20,7 +20,7 @@ import { pagespeedChecks, speedChecks } from "./checks/speed.ts";
 import { detectAnalytics, detectChat, trustChecks, type ScriptCorpus } from "./checks/trust.ts";
 import { runPageSpeed } from "./pagespeed.ts";
 import type { AuditMode, AuditReport, Check, SocialPreview } from "./types.ts";
-import { allowLocal, domainOf } from "./url.ts";
+import { domainOf, isLocalTestTarget } from "./url.ts";
 
 export const BOT_NAME = "HeyJohnryAuditBot";
 
@@ -250,7 +250,7 @@ export async function runAudit(url: URL, opts: RunOptions = {}): Promise<RunOutc
 
   const sameSite = (src: string) => domainOf(src) === domainOf(finalUrl);
   // Tests auditing a local server never reach out to other sites.
-  const localTest = allowLocal() && /^(localhost|127\.0\.0\.1)$/.test(finalUrl.hostname);
+  const localTest = isLocalTestTarget(finalUrl);
   const scriptSrcs = page.scripts.map((s) => s.src).filter((s): s is string => !!s);
   const imageUrls = [...new Set(page.images.map((i) => i.src).filter((s): s is string => !!s && /^https?:/.test(s) && (!localTest || sameSite(s))))].slice(0, MAX_IMAGES);
   const assetUrls = [...page.stylesheetsInHead.slice(0, 3), ...scriptSrcs.filter(sameSite).slice(0, 3)];
