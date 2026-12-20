@@ -4,6 +4,14 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### Image compressor: AVIF, smaller PNGs, metadata removal, 50 files, ZIP and compare
+- Save as JPG, WebP, AVIF or PNG. Browsers can't write AVIF from a canvas, so AVIF uses jSquash's libavif build (`@jsquash/avif`, Apache-2.0; single-threaded WebAssembly, 3.5 MB, loaded the first time AVIF is chosen). The worker's script (Turbopack's worker bootstrap) and the compressor pages get `'wasm-unsafe-eval'` in their Content-Security-Policy; other pages and scripts don't.
+- PNG: "Reduce colors (smaller)" saves a palette PNG with up to 256 colors via UPNG.js (MIT; libimagequant was ruled out because it is GPL-3), keeping transparency; the quality slider sets the number of colors. On five real website screenshots it saved 59–85% at the default setting. "Lossless" keeps every pixel.
+- Transparency: WebP, AVIF and PNG keep it. Saving a transparent image as JPG fills it with a color you pick (white by default) and shows a warning.
+- Metadata: EXIF (camera details, date, GPS location), XMP, IPTC and comments are removed by default, byte for byte without re-encoding, including from originals that are kept; ICC color profiles stay. Photos are decoded upright, and a file that is kept as it is keeps a small EXIF block with only its rotation. "Keep photo metadata" copies the EXIF into a JPG saved as JPG, with the rotation reset (`src/lib/tools/image/meta.ts`).
+- Up to 50 images at a time with a progress bar and the total saving; download one by one or all in a ZIP (names made unique); a before/after view with a draggable divider (arrow keys work too); remove single images.
+- Compression runs in up to two Web Workers on an OffscreenCanvas, so the page stays responsive; browsers whose workers can't draw fall back to the page. A result that would be bigger than the original still keeps the original. AVIF input is accepted. The /100kb, /200kb and /1mb pages work as before, with their copy updated.
+
 ### JSON formatter: Tree view, JSON Schema, YAML and CSV, files up to 10 MB
 - Output tabs: JSON, Tree, YAML, CSV and Schema. Input can be JSON, YAML or CSV. Numbers stay exactly as typed in every direction (`src/lib/tools/json/yaml.ts`, `csv.ts`).
 - Tree view: open and close objects and lists, search keys and values (step through matches), click a row to see and copy its JSONPath (RFC 9535 style: `$.items[1].sku`, `$['first name']`). The parsed data stays in the worker and the page loads 100 rows at a time; lists over 100 items come in groups (`[0 … 99]`, `[0 … 9,999]`), so a 52,000-row file opens without drawing more than 100 rows per list.

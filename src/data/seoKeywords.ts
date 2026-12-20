@@ -189,12 +189,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["compress image to 100kb", "compress image to 200kb", "compress image to 1mb", "compress image without upload"],
     title: "Free Image Compressor Online – Set a Size, No Upload",
     description:
-      "Free image compressor online: shrink JPG, PNG and WebP to a target size such as 100 KB or 1 MB in your browser. No upload, no sign-up, no watermark.",
+      "Free image compressor online: shrink JPG, PNG, WebP and AVIF to a quality or a size like 100 KB, up to 50 at once as a ZIP. No upload, no sign-up, no watermark.",
     h1: "Free Image Compressor Online",
     h1Accent: "Image Compressor",
     intro:
-      "Compress JPG, PNG and WebP images to a quality you choose or to a target file size. Everything runs in your browser, so your photos are never uploaded.",
-    hubLine: "A free image compressor online: shrink JPG, PNG and WebP files to a size you choose, without uploading them.",
+      "Compress up to 50 JPG, PNG, WebP or AVIF images to a quality you choose or to a target file size, and save them as JPG, WebP, AVIF or a smaller PNG. Everything runs in your browser, so your photos are never uploaded.",
+    hubLine: "A free image compressor online: shrink JPG, PNG, WebP and AVIF files to a size you choose, 50 at once, no upload.",
   },
   {
     route: "/tools/image-compressor/100kb",
@@ -207,7 +207,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     h1: "Compress Image to 100KB",
     h1Accent: "100KB",
     intro:
-      "Drop a JPG, PNG or WebP below and download a copy under 100 KB at the best quality that fits. Your photo is processed in your browser and never uploaded.",
+      "Drop a JPG, PNG, WebP or AVIF below and download a copy under 100 KB at the best quality that fits. Your photo is processed in your browser and never uploaded.",
   },
   {
     route: "/tools/image-compressor/200kb",
@@ -216,11 +216,11 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["reduce image size to 200KB", "image under 200KB"],
     title: "Compress Image to 200KB Online – Free, No Upload",
     description:
-      "Compress an image to 200KB for profile photos, forms and fast web pages. Batch JPG or WebP output at the best quality that fits, all in your browser.",
+      "Compress an image to 200KB for profile photos, forms and fast web pages. Batch JPG, WebP or AVIF output at the best quality that fits, all in your browser.",
     h1: "Compress Image to 200KB",
     h1Accent: "200KB",
     intro:
-      "Drop one or more images below to get copies under 200 KB, saved as JPG or WebP at the best quality that fits. Nothing is uploaded.",
+      "Drop up to 50 images below to get copies under 200 KB, saved as JPG, WebP or AVIF at the best quality that fits. Nothing is uploaded.",
   },
   {
     route: "/tools/image-compressor/1mb",

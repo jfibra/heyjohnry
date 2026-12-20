@@ -1,15 +1,37 @@
 /**
  * Browser-only image encoding shared by the image compressor and resizer.
- * Everything runs on a canvas in the visitor's browser; nothing is uploaded.
+ * Everything runs on a canvas in the visitor's browser (an OffscreenCanvas
+ * inside a Web Worker); nothing is uploaded.
  */
 
-export type OutputMime = "image/jpeg" | "image/webp" | "image/png";
+export type OutputMime = "image/jpeg" | "image/webp" | "image/png" | "image/avif";
 
 export const EXTENSION: Record<OutputMime, string> = {
   "image/jpeg": "jpg",
   "image/webp": "webp",
   "image/png": "png",
+  "image/avif": "avif",
 };
+
+export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
+
+/** An OffscreenCanvas in a worker (no document there), a <canvas> on the page. */
+export function makeCanvas(width: number, height: number): AnyCanvas {
+  if (typeof document === "undefined") return new OffscreenCanvas(width, height);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+export function context2d(canvas: AnyCanvas): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
+  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!ctx) throw new Error("Canvas is not supported in this browser.");
+  return ctx;
+}
+
+/** Encodes a whole canvas to a custom format (lossy PNG, AVIF) at a quality from 0 to 1. */
+export type Encoder = (canvas: AnyCanvas, quality: number) => Promise<Blob>;
 
 /** 1 KB = 1,000 bytes here, so a "100 KB" result also passes forms that count 1 KB as 1,024 bytes. */
 export const KB = 1000;
@@ -44,7 +66,8 @@ export function loadImage(file: Blob): Promise<HTMLImageElement> {
   });
 }
 
-function toBlob(canvas: HTMLCanvasElement, mime: OutputMime, quality: number): Promise<Blob> {
+export function toBlob(canvas: AnyCanvas, mime: string, quality: number): Promise<Blob> {
+  if ("convertToBlob" in canvas) return canvas.convertToBlob({ type: mime, quality });
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("Your browser could not encode this image."))),
@@ -54,16 +77,12 @@ function toBlob(canvas: HTMLCanvasElement, mime: OutputMime, quality: number): P
   });
 }
 
-function draw(img: CanvasImageSource, width: number, height: number, mime: OutputMime): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not supported in this browser.");
-  // JPEG has no transparency: paint white first so transparent PNG areas
-  // don't turn black.
-  if (mime === "image/jpeg") {
-    ctx.fillStyle = "#ffffff";
+/** The image at width × height; `background` fills behind it (null keeps transparency). */
+export function draw(img: CanvasImageSource, width: number, height: number, background: string | null): AnyCanvas {
+  const canvas = makeCanvas(width, height);
+  const ctx = context2d(canvas);
+  if (background) {
+    ctx.fillStyle = background;
     ctx.fillRect(0, 0, width, height);
   }
   ctx.imageSmoothingQuality = "high";
@@ -77,9 +96,10 @@ const MIN_SIDE = 32;
 
 /**
  * Encodes an image at the given size. With `maxBytes`, it searches for the
- * highest quality that fits (binary search, 7 steps), and when even the
- * lowest quality is too big it shrinks the dimensions and tries again.
- * PNG has no quality setting, so a PNG with a limit can only shrink.
+ * highest quality that fits (binary search, 7 steps by default), and when
+ * even the lowest quality is too big it shrinks the dimensions and tries
+ * again. Lossless PNG has no quality setting, so it can only shrink; lossy
+ * PNG and AVIF pass their own `encode`.
  */
 export async function encodeImage(
   img: CanvasImageSource,
@@ -90,15 +110,24 @@ export async function encodeImage(
     /** Fixed quality (0–1) when there is no size limit. */
     quality?: number;
     maxBytes?: number;
+    /** Painted behind the image. Default: white for JPEG (no transparency), none otherwise. */
+    background?: string | null;
+    /** A custom encoder with a quality setting (lossy PNG, AVIF). */
+    encode?: Encoder;
+    /** Binary search steps (fewer for slow encoders). */
+    steps?: number;
   }
 ): Promise<EncodeResult> {
   const { mime, maxBytes } = opts;
+  const background = opts.background !== undefined ? opts.background : mime === "image/jpeg" ? "#ffffff" : null;
+  const encode: Encoder = opts.encode ?? ((canvas, q) => toBlob(canvas, mime, q));
+  const lossless = mime === "image/png" && !opts.encode;
   let width = Math.max(1, Math.round(opts.width));
   let height = Math.max(1, Math.round(opts.height));
 
   if (!maxBytes) {
-    const quality = mime === "image/png" ? 1 : opts.quality ?? 0.8;
-    const blob = await toBlob(draw(img, width, height, mime), mime, quality);
+    const quality = lossless ? 1 : opts.quality ?? 0.8;
+    const blob = await encode(draw(img, width, height, background), quality);
     return { blob, width, height, quality, withinLimit: true, downscaled: false };
   }
 
@@ -106,9 +135,9 @@ export async function encodeImage(
   let smallest: EncodeResult | null = null;
 
   for (let round = 0; round < 10; round++) {
-    const canvas = draw(img, width, height, mime);
+    const canvas = draw(img, width, height, background);
 
-    if (mime === "image/png") {
+    if (lossless) {
       const blob = await toBlob(canvas, mime, 1);
       const result = { blob, width, height, quality: 1, withinLimit: blob.size <= maxBytes, downscaled };
       if (result.withinLimit) return result;
@@ -119,13 +148,13 @@ export async function encodeImage(
       let best: Blob | null = null;
       let bestQ = lo;
       // Try the top quality first: many images already fit.
-      const top = await toBlob(canvas, mime, hi);
+      const top = await encode(canvas, hi);
       if (top.size <= maxBytes) {
         return { blob: top, width, height, quality: hi, withinLimit: true, downscaled };
       }
-      for (let step = 0; step < 7; step++) {
+      for (let step = 0; step < (opts.steps ?? 7); step++) {
         const q = (lo + hi) / 2;
-        const blob = await toBlob(canvas, mime, q);
+        const blob = await encode(canvas, q);
         if (blob.size <= maxBytes) {
           best = blob;
           bestQ = q;
@@ -135,7 +164,7 @@ export async function encodeImage(
         }
       }
       if (!best) {
-        const floor = await toBlob(canvas, mime, MIN_QUALITY);
+        const floor = await encode(canvas, MIN_QUALITY);
         if (floor.size <= maxBytes) {
           best = floor;
           bestQ = MIN_QUALITY;

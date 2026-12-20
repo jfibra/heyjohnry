@@ -122,6 +122,20 @@ const securityHeaders = [
     source: "/tools/qr-code-generator",
     headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'self'", CSP_SOURCES.frames, { wasm: true }) }],
   },
+  {
+    // The image compressor saves AVIF with libavif's WebAssembly build (in a
+    // worker; on the page itself only in browsers whose workers can't draw).
+    source: "/tools/image-compressor/:size*",
+    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'self'", CSP_SOURCES.frames, { wasm: true }) }],
+  },
+  {
+    // A worker's policy comes from its own script, Turbopack's worker
+    // bootstrap (one file for every worker; it loads the worker's chunks
+    // from this site with importScripts). Same policy plus WebAssembly, for
+    // the image compressor's AVIF encoder.
+    source: "/_next/static/:path*/:file(turbopack-worker-[a-z0-9_-]+\\.js)",
+    headers: [{ key: CSP_HEADER, value: contentSecurityPolicy("'self'", CSP_SOURCES.frames, { wasm: true }) }],
+  },
 ];
 
 const nextConfig: NextConfig = {

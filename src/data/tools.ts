@@ -68,12 +68,12 @@ export const toolsList: ToolItem[] = [
     slug: "image-compressor",
     name: "Image Compressor",
     description:
-      "Compress JPG, PNG and WebP images in your browser to a quality or a target size such as 100 KB. Nothing is uploaded, and you never get a file bigger than your original.",
+      "Compress up to 50 images at once to a quality or a size like 100 KB, as JPG, WebP, AVIF or a smaller PNG. Download a ZIP; GPS data is removed and nothing is uploaded.",
     category: "Images",
     iconName: "Minimize2",
     popular: true,
     badge: "Client-Side",
-    tags: ["Image Compression", "WebP", "Privacy Safe", "Zero Upload"],
+    tags: ["Image Compression", "AVIF", "WebP", "Batch ZIP", "Zero Upload"],
   },
   {
     id: "image-resizer",

@@ -33,15 +33,16 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/image-compressor",
     title: "About this free image compressor",
     intro: [
-      "This free image compressor online makes JPG, PNG and WebP files smaller without sending them anywhere. Your browser decodes each image, redraws it on a canvas and saves a new copy at the quality or file size you pick. The photos never leave your device, so it is safe to use for ID scans, client work and anything else you would rather not upload to a stranger's server.",
+      "This free image compressor online makes JPG, PNG, WebP and AVIF files smaller without sending them anywhere. Your browser decodes each image and saves a new copy at the quality or file size you pick, in the background, so the page stays responsive even with 50 photos. The photos never leave your device, so it is safe to use for ID scans, client work and anything else you would rather not upload to a stranger's server.",
       "There are two ways to work. Choose a quality, and every image is saved at that setting: the quickest way to slim down photos for a website. Or choose a target size such as 100 KB or 1 MB when a form, job portal or email provider tells you exactly how big a file may be.",
     ],
     howToTitle: "How to compress an image online",
     steps: [
       "Pick a target file size (20 KB, 100 KB, 200 KB, 500 KB or 1 MB), or choose Set quality and move the slider.",
-      "Choose the format to save as: JPG works almost everywhere, while WebP is usually smaller at the same quality.",
-      "Drop your images on the box, or click it to browse. You can add several at once.",
-      "Check the new size and dimensions on each result card, then press its download button.",
+      "Choose the format to save as: JPG works almost everywhere, WebP and AVIF are smaller at the same quality, and PNG with Reduce colors suits screenshots and logos.",
+      "Drop your images on the box, or click it to browse. You can add up to 50 at once.",
+      "Check the new size on each card, and press its compare button to see the original and the compressed copy side by side.",
+      "Download the images one by one, or all of them in a ZIP.",
       "Change the size, quality or format at any time: every image is compressed again with the new settings.",
     ],
     featuresTitle: "Features and when to use it",
@@ -52,15 +53,23 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "No upload, no account",
-        text: "Compression happens in your browser with the Canvas API. Nothing is sent to a server, there is no sign-up, and no watermark is added.",
+        text: "Compression happens in your browser, in a Web Worker, with the Canvas API and, for AVIF, the libavif encoder compiled to WebAssembly. Nothing is sent to a server, there is no sign-up, and no watermark is added.",
       },
       {
         title: "Batch compression",
-        text: "Add a whole set of photos at once. Each image gets its own card with the before and after size, the saving and the final dimensions.",
+        text: "Add up to 50 photos at once. A progress bar counts them off, each card shows the before and after size and the final dimensions, and the total saving is shown above the list. Download them one by one or in a single ZIP.",
       },
       {
-        title: "JPG or WebP output",
-        text: "Save as JPG for the widest support in upload forms and email, or WebP for smaller files on your own website. When a transparent PNG is saved as JPG, the transparent areas become white.",
+        title: "JPG, WebP, AVIF or PNG output",
+        text: "Save as JPG for the widest support in upload forms and email, or as WebP or AVIF for the smallest files on your own website. AVIF is usually the smallest of all, and takes a little longer to make. WebP, AVIF and PNG keep transparency; JPG can't, so transparent areas are filled with a color you choose (white unless you pick another) and the page warns you.",
+      },
+      {
+        title: "Smaller PNGs",
+        text: "Reduce colors saves a PNG with at most 256 colors, picked to match the image, and keeps its transparency. Screenshots, logos and graphics often come out 60–80% smaller and look the same. The quality slider sets how many colors to use. Lossless keeps every pixel exactly.",
+      },
+      {
+        title: "Before and after compare",
+        text: "Drag the divider across an image, or move it with the arrow keys, to compare the original with the compressed copy before you download it.",
       },
       {
         title: "Never bigger than your original",
@@ -68,7 +77,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "Location data removed",
-        text: "A compressed file is drawn from the pixels alone, so camera details and GPS location stored in the original's EXIF data are not copied into it.",
+        text: "Camera details, GPS location, XMP and comments are removed by default, even from an original the tool keeps, and photos stay the right way up. Tick Keep photo metadata to keep them when a JPG is saved as JPG.",
       },
       {
         title: "When to use it",
@@ -94,12 +103,20 @@ export const toolGuides: ToolGuide[] = [
         a: "Very large or detailed images, or tiny targets like 20 KB, sometimes can't fit even at the smallest quality and size the tool allows. The card says so and gives you the smallest version it made. Cropping the image first usually helps.",
       },
       {
-        q: "Should I save as JPG or WebP?",
-        a: "Choose JPG when a form or a person will receive the file, because almost every system accepts it. Choose WebP for images on your own website: all modern browsers support it, and it is usually smaller at the same quality.",
+        q: "Should I save as JPG, WebP or AVIF?",
+        a: "Choose JPG when a form or a person will receive the file, because almost every system accepts it. For images on your own website, WebP and AVIF are smaller at the same quality and work in all current browsers; AVIF is usually the smallest. Choose PNG for screenshots, logos and graphics with sharp edges or transparency.",
+      },
+      {
+        q: "How does it make PNG files smaller?",
+        a: "With Reduce colors, it saves the PNG with at most 256 colors (fewer at a lower quality), chosen to match the image as closely as possible, and keeps the transparency. Screenshots, logos and graphics usually look the same and often shrink by 60–80%. Lossless keeps every pixel, so it can only remove metadata and wasted space.",
+      },
+      {
+        q: "Why did the transparent background turn white?",
+        a: "JPG can't store transparency, so transparent areas are filled with a background color: white unless you pick another next to the format buttons. To keep the transparency, save as WebP, AVIF or PNG instead.",
       },
       {
         q: "Will it remove the location data from my photos?",
-        a: "Yes, for every file it re-saves: the new image is drawn from the pixels only, so EXIF data such as GPS location, camera model and date is left out. The exceptions are an image that was already under your target size in the same format, and one that compressing would have made larger: those are kept unchanged, metadata included.",
+        a: "Yes, by default. GPS location, camera details and date, XMP and comments are removed from every file it gives you, including originals it otherwise keeps as they are. The rotation is kept, so photos still show the right way up. To keep the metadata, tick Keep photo metadata: it is then copied over when a JPG is saved as JPG, and left in originals that are kept.",
       },
       {
         q: "Why does it say Already optimized, original kept?",
@@ -107,7 +124,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Is there a limit on file size or the number of images?",
-        a: "There is no fixed limit. Very large images use more memory, so on an older phone it is best to add a few at a time.",
+        a: "You can add up to 50 images at a time; download them, clear the list, then add more. There is no fixed file size limit, but very large images use more memory, so on an older phone it is best to add a few at a time.",
       },
     ],
     related: [
@@ -1053,7 +1070,7 @@ export const compressorSizes: CompressorSize[] = [
       title: "Why compress an image to 100KB?",
       intro: [
         "Many online forms cap uploads at 100 KB. Job applications, school and exam portals, government services and membership sites often set this limit for photos, signatures and scanned documents. This page opens the free image compressor with the 100 KB target already selected.",
-        "Drop in a JPG, PNG or WebP and the tool finds the highest quality that fits under 100 KB. It all happens in your browser, so personal documents such as ID photos and signatures are never uploaded.",
+        "Drop in a JPG, PNG, WebP or AVIF and the tool finds the highest quality that fits under 100 KB. It all happens in your browser, so personal documents such as ID photos and signatures are never uploaded.",
       ],
       howToTitle: "How to compress an image to 100KB",
       steps: [
@@ -1110,7 +1127,7 @@ export const compressorSizes: CompressorSize[] = [
       howToTitle: "How to reduce an image to 200KB",
       steps: [
         "Check that ≤ 200 KB is selected above the drop zone.",
-        "Choose JPG for forms and email, or WebP for your own website.",
+        "Choose JPG for forms and email, or WebP or AVIF for your own website.",
         "Drop one or more images on the box, or click it to browse.",
         "Download each result once its size shows under 200 KB.",
       ],
@@ -1134,12 +1151,12 @@ export const compressorSizes: CompressorSize[] = [
           a: "For large photos it is a reasonable upper limit. Thumbnails, icons and small photos should be much lighter.",
         },
         {
-          q: "Should I use JPG or WebP at 200 KB?",
-          a: "WebP usually looks better at the same file size and works in all modern browsers, so use it on your own site. Use JPG when uploading to forms or sending to people.",
+          q: "Should I use JPG, WebP or AVIF at 200 KB?",
+          a: "WebP and AVIF usually look better at the same file size and work in all current browsers, so use them on your own site. Use JPG when uploading to forms or sending to people.",
         },
         {
           q: "Can I compress many images to 200 KB at once?",
-          a: "Yes. Select or drop several images; each is compressed to fit under 200 KB and can be downloaded separately.",
+          a: "Yes. Select or drop up to 50 images; each is compressed to fit under 200 KB, and you can download them one by one or all together in a ZIP.",
         },
         {
           q: "Why did the dimensions of my image change?",
@@ -1162,7 +1179,7 @@ export const compressorSizes: CompressorSize[] = [
       howToTitle: "How to compress a photo to 1MB",
       steps: [
         "Check that ≤ 1 MB is selected above the drop zone.",
-        "Choose JPG, or WebP to keep a PNG's transparency.",
+        "Choose JPG, or WebP or AVIF to keep a PNG's transparency.",
         "Drop your photos on the box or click it to browse.",
         "Download each photo once its card shows a size under 1 MB.",
       ],
@@ -1187,7 +1204,7 @@ export const compressorSizes: CompressorSize[] = [
         },
         {
           q: "Can I compress a PNG to 1 MB?",
-          a: "Yes. It is saved as JPG or WebP. Saving as JPG puts transparent areas on a white background, so choose WebP to keep transparency.",
+          a: "Yes. Save it as JPG, WebP or AVIF, or as a PNG with Reduce colors. JPG puts transparent areas on a background color (white unless you pick another), so choose WebP, AVIF or PNG to keep transparency.",
         },
         {
           q: "Is 1 MB 1,000 KB or 1,024 KB?",
