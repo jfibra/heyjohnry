@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   FileJson,
   Copy,
@@ -11,7 +11,20 @@ import {
   CheckCircle2,
   AlertCircle,
   FileCode,
+  Wand2,
+  Info,
 } from "lucide-react";
+import { JsonSyntaxError, analyzeJson, lineAt, parseJson, printJson, type JsonStats } from "@/lib/tools/json/lossless";
+
+/** Inputs up to this size get the error line highlighted behind the textarea. */
+const HIGHLIGHT_LIMIT = 200_000;
+
+type Status =
+  | { kind: "idle" }
+  | { kind: "ok"; stats: JsonStats & { bytes: number; lines: number }; fixes: string[] }
+  | { kind: "error"; error: JsonSyntaxError };
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromeProps) {
   const [inputJson, setInputJson] = useState<string>(
@@ -33,56 +46,46 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
   );
 
   const [outputJson, setOutputJson] = useState<string>("");
-  const [isValid, setIsValid] = useState<boolean | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [stats, setStats] = useState<{ size: number; lines: number; keys: number } | null>(null);
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [sortKeys, setSortKeys] = useState(false);
   const [copied, setCopied] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
 
-  // Format / Validate Action
-  const handleFormat = (indent: number = 2) => {
+  /** Parses the input (lenient for Auto-fix) and prints it; numbers are never changed. */
+  const run = (indent: number, lenient = false) => {
     if (!inputJson.trim()) {
       setOutputJson("");
-      setIsValid(null);
-      setStats(null);
+      setStatus({ kind: "idle" });
       return;
     }
-
     try {
-      const parsed = JSON.parse(inputJson);
-      const formatted = JSON.stringify(parsed, null, indent);
-      setOutputJson(formatted);
-      setIsValid(true);
-      setErrorMessage("");
-
-      // Calculate stats
-      const lineCount = formatted.split("\n").length;
-      const byteSize = new Blob([formatted]).size;
-      const keyCount = typeof parsed === "object" && parsed !== null ? Object.keys(parsed).length : 0;
-      setStats({ size: byteSize, lines: lineCount, keys: keyCount });
-    } catch (err: unknown) {
-      setIsValid(false);
-      const msg = err instanceof Error ? err.message : "Invalid JSON syntax";
-      setErrorMessage(msg);
+      const { node, fixes } = parseJson(inputJson, { lenient });
+      const text = printJson(node, { indent, sortKeys });
+      setOutputJson(text);
+      const stats = analyzeJson(node);
+      setStatus({
+        kind: "ok",
+        stats: { ...stats, bytes: new TextEncoder().encode(text).length, lines: indent ? text.split("\n").length : 1 },
+        fixes,
+      });
+    } catch (err) {
       setOutputJson("");
+      if (err instanceof JsonSyntaxError) setStatus({ kind: "error", error: err });
+      else throw err;
     }
   };
 
-  // Minify Action
-  const handleMinify = () => {
-    if (!inputJson.trim()) return;
-    try {
-      const parsed = JSON.parse(inputJson);
-      const minified = JSON.stringify(parsed);
-      setOutputJson(minified);
-      setIsValid(true);
-      setErrorMessage("");
-      const byteSize = new Blob([minified]).size;
-      setStats({ size: byteSize, lines: 1, keys: typeof parsed === "object" && parsed !== null ? Object.keys(parsed).length : 0 });
-    } catch (err: unknown) {
-      setIsValid(false);
-      const msg = err instanceof Error ? err.message : "Invalid JSON syntax";
-      setErrorMessage(msg);
-    }
+  const handleFormat = (indent: number = 2) => run(indent);
+  const handleMinify = () => run(0);
+  const handleAutoFix = () => run(2, true);
+
+  /** Puts the caret at the error and scrolls the input to it. */
+  const goToError = () => {
+    if (status.kind !== "error" || !inputRef.current) return;
+    const at = Math.min(status.error.offset, inputJson.length);
+    inputRef.current.focus();
+    inputRef.current.setSelectionRange(at, Math.min(at + 1, inputJson.length));
   };
 
   const handleCopy = () => {
@@ -106,10 +109,12 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
   const handleClear = () => {
     setInputJson("");
     setOutputJson("");
-    setIsValid(null);
-    setStats(null);
-    setErrorMessage("");
+    setStatus({ kind: "idle" });
   };
+
+  const error = status.kind === "error" ? status.error : null;
+  const errorLine = error ? lineAt(inputJson, error.line) : null;
+  const highlight = error && errorLine && inputJson.length <= HIGHLIGHT_LIMIT;
 
   return (
     <div className="relative py-12 sm:py-20 bg-[#0d0d0d] min-h-screen overflow-hidden">
@@ -156,6 +161,19 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
               >
                 Minify (1 Line)
               </button>
+              <button
+                type="button"
+                onClick={handleAutoFix}
+                className="py-2 px-4 rounded-xl bg-[#222222] hover:bg-slate-700 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+                title="Removes comments and trailing commas, converts single quotes and quotes property names"
+              >
+                <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
+                Auto-fix
+              </button>
+              <label className="flex items-center gap-2 px-2 text-xs font-semibold text-slate-200 cursor-pointer">
+                <input type="checkbox" checked={sortKeys} onChange={(e) => setSortKeys(e.target.checked)} className="accent-[#e40a2d] w-4 h-4" />
+                Sort keys A–Z
+              </label>
             </div>
 
             <div className="flex items-center gap-2">
@@ -186,33 +204,70 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
             </div>
           </div>
 
-          {/* Status Alert Banner */}
-          {isValid !== null && (
-            <div
-              className={`p-4 rounded-xl border flex items-center gap-3 text-xs font-semibold transition-all ${
-                isValid
-                  ? "bg-emerald-950/60 border-emerald-800 text-emerald-300"
-                  : "bg-rose-950/60 border-rose-800 text-rose-300"
-              }`}
-            >
-              {isValid ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Valid JSON Schema • Clean structure confirmed</span>
-                  {stats && (
-                    <span className="ml-auto text-[11px] font-mono opacity-80">
-                      {stats.lines} lines • {stats.size} bytes
-                    </span>
+          {/* Status */}
+          <div aria-live="polite" className="space-y-3">
+            {status.kind === "ok" && (
+              <div className="p-4 rounded-xl border flex flex-wrap items-center gap-3 text-xs font-semibold bg-emerald-950/60 border-emerald-800 text-emerald-300">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>Valid JSON</span>
+                <span className="ml-auto text-[11px] font-mono opacity-80">
+                  {plural(status.stats.lines, "line")} • {plural(status.stats.bytes, "byte")} • {plural(status.stats.keys, "key")} • depth {status.stats.depth}
+                </span>
+              </div>
+            )}
+            {status.kind === "ok" && status.fixes.length > 0 && (
+              <div className="p-4 rounded-xl border flex items-start gap-3 text-xs bg-sky-950/50 border-sky-800 text-sky-200">
+                <Wand2 className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong className="font-semibold">Auto-fix:</strong> {status.fixes.join("; ")}.
+                </span>
+              </div>
+            )}
+            {status.kind === "ok" && status.stats.lossyCount > 0 && (
+              <div className="p-4 rounded-xl border flex items-start gap-3 text-xs bg-amber-950/50 border-amber-800 text-amber-200" data-testid="lossy-notice">
+                <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {status.stats.lossyCount === 1 ? "1 number" : `${status.stats.lossyCount.toLocaleString()} numbers`} (
+                  <code className="font-mono">{status.stats.lossyNumbers[0]}</code>
+                  {status.stats.lossyCount > 1 ? " and others" : ""}) {status.stats.lossyCount === 1 ? "is" : "are"} too big or too precise for JavaScript.
+                  They&apos;re kept exactly as written here, but <code className="font-mono">JSON.parse</code> in your own code would round{" "}
+                  {status.stats.lossyCount === 1 ? "it" : "them"}.
+                </span>
+              </div>
+            )}
+            {status.kind === "ok" && status.stats.duplicateKeys > 0 && (
+              <div className="p-4 rounded-xl border flex items-start gap-3 text-xs bg-amber-950/50 border-amber-800 text-amber-200">
+                <Info className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {plural(status.stats.duplicateKeys, "duplicate key")} kept as written. Most JSON readers keep only the last value of a repeated key.
+                </span>
+              </div>
+            )}
+            {error && errorLine && (
+              <div role="alert" className="p-4 rounded-xl border text-xs bg-rose-950/60 border-rose-800 text-rose-200 space-y-3">
+                <div className="flex items-start gap-3 font-semibold">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Line {error.line}, column {error.column}: {error.message}
+                  </span>
+                </div>
+                <pre className="font-mono text-[11px] leading-relaxed bg-black/40 rounded-lg p-3 overflow-x-auto text-rose-100" aria-label={`Line ${error.line} with the problem marked`}>
+                  {`${error.line} | ${errorLine.text}\n${" ".repeat(String(error.line).length)} | ${" ".repeat(Math.max(0, error.column - 1))}^`}
+                </pre>
+                <div className="flex flex-wrap items-center gap-2">
+                  {error.hint && <span className="text-rose-300">{error.hint}</span>}
+                  <button type="button" onClick={goToError} className="py-1.5 px-3 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-white font-semibold cursor-pointer">
+                    Go to error
+                  </button>
+                  {error.hint?.startsWith("Auto-fix") && (
+                    <button type="button" onClick={handleAutoFix} className="py-1.5 px-3 rounded-lg bg-[#e40a2d] hover:bg-[#ff1e42] text-white font-semibold cursor-pointer flex items-center gap-1.5">
+                      <Wand2 className="w-3.5 h-3.5" aria-hidden="true" /> Auto-fix
+                    </button>
                   )}
-                </>
-              ) : (
-                <>
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Syntax Error: {errorMessage}</span>
-                </>
-              )}
-            </div>
-          )}
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Split Panes: Input vs Output */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -224,17 +279,39 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
                 </span>
                 <span className="font-mono text-[11px] text-[#878c8f]">Raw Paste</span>
               </div>
-              <textarea
-                value={inputJson}
-                onChange={(e) => {
-                  setInputJson(e.target.value);
-                  setIsValid(null);
-                }}
-                placeholder="Paste your JSON payload here..."
-                rows={18}
-                className="w-full p-4 bg-[#0d0d0d] text-slate-200 font-mono text-xs focus:outline-none resize-none leading-relaxed border-0"
-                spellCheck={false}
-              />
+              <div className="relative bg-[#0d0d0d]">
+                {highlight && (
+                  <div
+                    ref={backdropRef}
+                    aria-hidden="true"
+                    className="absolute inset-0 p-4 font-mono text-xs leading-relaxed whitespace-pre overflow-hidden text-transparent pointer-events-none"
+                  >
+                    {inputJson.slice(0, errorLine.start)}
+                    <mark className="bg-rose-900/70 text-transparent rounded-sm">{errorLine.text || " "}</mark>
+                  </div>
+                )}
+                <textarea
+                  ref={inputRef}
+                  value={inputJson}
+                  onChange={(e) => {
+                    setInputJson(e.target.value);
+                    setStatus({ kind: "idle" });
+                  }}
+                  onScroll={(e) => {
+                    if (backdropRef.current) {
+                      backdropRef.current.scrollTop = e.currentTarget.scrollTop;
+                      backdropRef.current.scrollLeft = e.currentTarget.scrollLeft;
+                    }
+                  }}
+                  aria-label="Input JSON"
+                  aria-invalid={error ? true : undefined}
+                  placeholder="Paste your JSON payload here..."
+                  rows={18}
+                  wrap="off"
+                  className="relative block w-full p-4 bg-transparent text-slate-200 font-mono text-xs focus:outline-none resize-none leading-relaxed border-0 whitespace-pre"
+                  spellCheck={false}
+                />
+              </div>
             </div>
 
             {/* Output Pane */}
@@ -246,9 +323,10 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
                 <span className="font-mono text-[11px] text-[#878c8f]">Beautified Result</span>
               </div>
               <textarea
-                value={outputJson || inputJson}
+                value={outputJson}
                 readOnly
-                placeholder="Formatted output will appear here..."
+                aria-label="Formatted output"
+                placeholder={error ? "Fix the error to see the formatted JSON." : "Formatted output will appear here..."}
                 rows={18}
                 className="w-full p-4 bg-[#0d0d0d] text-emerald-300 font-mono text-xs focus:outline-none resize-none leading-relaxed border-0 select-all"
                 spellCheck={false}

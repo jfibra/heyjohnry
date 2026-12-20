@@ -17,6 +17,7 @@ import {
   encodeImage,
   formatBytes,
   loadImage,
+  pickSmaller,
   type OutputMime,
 } from "@/lib/tools/encode-image";
 
@@ -46,6 +47,10 @@ interface Result {
   withinLimit: boolean;
   downscaled: boolean;
   keptOriginal: boolean;
+  /** Why the original was kept: it already fit the target, or the new file came out bigger. */
+  keptBecause?: "fits" | "larger";
+  /** Size of the converted file when it was bigger than the original (and not offered). */
+  rejectedSize?: number;
   /** Settings the result was made with (see keyOf). */
   key: string;
 }
@@ -120,6 +125,7 @@ export default function ImageCompressorTool({
         withinLimit: true,
         downscaled: false,
         keptOriginal: true,
+        keptBecause: "fits",
         key: keyOf(s),
       };
     }
@@ -131,6 +137,24 @@ export default function ImageCompressorTool({
       quality: s.quality / 100,
       maxBytes: s.target ?? undefined,
     });
+    // Bigger than what the visitor started with: keep the original bytes.
+    if (pickSmaller(file.size, out.blob.size) === "original") {
+      const url = URL.createObjectURL(file);
+      urls.current.add(url);
+      return {
+        url,
+        size: file.size,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        mime: file.type,
+        withinLimit: s.target ? file.size <= s.target : true,
+        downscaled: false,
+        keptOriginal: true,
+        keptBecause: "larger",
+        rejectedSize: out.blob.size,
+        key: keyOf(s),
+      };
+    }
     const url = URL.createObjectURL(out.blob);
     urls.current.add(url);
     return {
@@ -216,7 +240,7 @@ export default function ImageCompressorTool({
       : EXTENSION[item.result.mime as OutputMime];
     const link = document.createElement("a");
     link.href = item.result.url;
-    link.download = `${item.file.name.replace(/\.[^/.]+$/, "")}-compressed.${ext}`;
+    link.download = item.result.keptOriginal ? item.file.name : `${item.file.name.replace(/\.[^/.]+$/, "")}-compressed.${ext}`;
     link.click();
   };
 
@@ -432,8 +456,14 @@ export default function ImageCompressorTool({
                               {r.width}&times;{r.height}
                             </span>
                           </div>
-                          {r.keptOriginal && (
+                          {r.keptOriginal && r.keptBecause === "fits" && (
                             <div className="text-[11px] text-[#878c8f]">Already under {targetLabel}: original file kept.</div>
+                          )}
+                          {r.keptOriginal && r.keptBecause === "larger" && (
+                            <div className="text-[11px] text-sky-300" data-testid="kept-original">
+                              Already optimized, original kept
+                              {r.rejectedSize ? ` (as ${FORMATS.find((f) => f.mime === mime)?.label ?? "the new format"} it would be ${formatBytes(r.rejectedSize)}).` : "."}
+                            </div>
                           )}
                           {r.downscaled && r.withinLimit && (
                             <div className="text-[11px] text-[#878c8f]">Dimensions reduced to fit {targetLabel}.</div>

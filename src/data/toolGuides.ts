@@ -63,6 +63,10 @@ export const toolGuides: ToolGuide[] = [
         text: "Save as JPG for the widest support in upload forms and email, or WebP for smaller files on your own website. When a transparent PNG is saved as JPG, the transparent areas become white.",
       },
       {
+        title: "Never bigger than your original",
+        text: "If a compressed copy would be larger than the file you added, which happens with small or already optimized images and simple graphics, the tool keeps your original and says so instead of offering the bigger file.",
+      },
+      {
         title: "Location data removed",
         text: "A compressed file is drawn from the pixels alone, so camera details and GPS location stored in the original's EXIF data are not copied into it.",
       },
@@ -95,7 +99,11 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Will it remove the location data from my photos?",
-        a: "Yes, for every file it re-saves: the new image is drawn from the pixels only, so EXIF data such as GPS location, camera model and date is left out. The one exception is an image that was already under your target size in the same format, which is kept unchanged.",
+        a: "Yes, for every file it re-saves: the new image is drawn from the pixels only, so EXIF data such as GPS location, camera model and date is left out. The exceptions are an image that was already under your target size in the same format, and one that compressing would have made larger: those are kept unchanged, metadata included.",
+      },
+      {
+        q: "Why does it say Already optimized, original kept?",
+        a: "Compressing that file would have made it bigger, usually because it's small, already compressed, or a simple graphic such as a logo or screenshot that PNG stores very efficiently. Rather than give you a larger file, the tool keeps your original and shows the size the new version would have been.",
       },
       {
         q: "Is there a limit on file size or the number of images?",
@@ -105,7 +113,7 @@ export const toolGuides: ToolGuide[] = [
     related: [
       { href: "/tools/image-resizer", anchor: "Resize an image to exact pixels or KB", text: "Change the width and height, or cap the file size, before you upload." },
       { href: "/tools/og-image-generator", anchor: "Design a 1200×630 OG image", text: "Make the picture shown when your page is shared on social media." },
-      { href: "/tools/favicon-generator", anchor: "Make a favicon and apple touch icon", text: "Create 16×16, 32×32 and 180×180 icons for your website." },
+      { href: "/tools/favicon-generator", anchor: "Make a favicon and apple touch icon", text: "Get favicon.ico, an SVG favicon and the apple touch icon in one ZIP." },
     ],
   },
   {
@@ -118,7 +126,8 @@ export const toolGuides: ToolGuide[] = [
     howToTitle: "How to resize an image in pixels, KB or MB",
     steps: [
       "Click the box and choose an image: JPG, PNG, WebP or another format your browser can open.",
-      "Type a new width or height. With the aspect ratio locked, the other side follows automatically; unlock it to set both freely, or tap a preset such as 1080 × 1080.",
+      "Type a new width or height, or tap a preset such as 1080 × 1080. With the aspect ratio locked, the other side follows automatically.",
+      "If the new size is a different shape from your image, choose Crop and drag the box over the part to keep, Fit to show the whole image with a border in a color you pick (or transparent), or Stretch.",
       "Pick the format to save as: PNG, JPG or WebP.",
       "Optionally, enter a maximum file size and choose KB or MB.",
       "Press Download Resized Image. The note under the button shows the final dimensions and file size.",
@@ -130,8 +139,8 @@ export const toolGuides: ToolGuide[] = [
         text: "Set any width and height from 10 to 10,000 pixels. The live preview shows the result before you save.",
       },
       {
-        title: "Aspect ratio lock",
-        text: "Keep the original proportions so nothing looks stretched. Unlock it when you need an exact shape and don't mind the picture stretching to fill it.",
+        title: "Crop, fit or stretch",
+        text: "When the new size has a different shape, nothing is stretched unless you ask. Crop (the default) lets you drag and zoom the area to keep, Fit shows the whole image with padding in any color or transparent, and Stretch fills the frame exactly. The aspect ratio lock keeps the original proportions.",
       },
       {
         title: "Social and web presets",
@@ -166,6 +175,10 @@ export const toolGuides: ToolGuide[] = [
       {
         q: "Why did my PNG come out smaller than the dimensions I typed?",
         a: "A PNG can't be saved at a lower quality, so with a size limit the only way to shrink it is to reduce its dimensions. Choose JPG or WebP to keep your exact dimensions.",
+      },
+      {
+        q: "How do I resize an image without stretching it?",
+        a: "Keep the aspect ratio locked. When you need an exact shape such as 1080 × 1080, choose Crop to cut the image to that shape (drag the box to pick the part you keep) or Fit to add padding around it. Only Stretch changes the proportions.",
       },
       {
         q: "Will enlarging a small image make it sharper?",
@@ -432,21 +445,29 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/json-formatter",
     title: "About this JSON formatter and validator",
     intro: [
-      "Paste JSON into this JSON formatter and validator to check that it is valid and make it readable. It indents nested objects and arrays, shows the parser's message when there is a syntax error, and can minify JSON back to a single line for production or for pasting into a config value.",
-      "Everything runs in your browser with its built-in JSON parser. Your data is not uploaded, logged or stored, so you can use it with API responses, configuration files and payloads that contain customer details. (If you ever paste a secret key somewhere you don't control, rotate it.)",
+      "Paste JSON into this JSON formatter and validator to check that it is valid and make it readable. It indents nested objects and arrays, points to the line and column of any syntax error, can repair common mistakes such as trailing commas and comments, and can minify JSON back to a single line for production or for pasting into a config value.",
+      "Everything runs in your browser. Your data is not uploaded, logged or stored, so you can use it with API responses, configuration files and payloads that contain customer details. (If you ever paste a secret key somewhere you don't control, rotate it.) Numbers are copied exactly as written, so long IDs keep every digit.",
     ],
     howToTitle: "How to format and validate JSON",
     steps: [
       "Paste or type your JSON into the input box.",
-      "Click Beautify (2 Spaces) or Beautify (4 Spaces) to validate and indent it, or Minify (1 Line) to remove all whitespace.",
-      "If the JSON is invalid, read the syntax error, fix the spot it describes and try again.",
+      "Click Beautify (2 Spaces) or Beautify (4 Spaces) to validate and indent it, or Minify (1 Line) to remove all whitespace. Tick Sort keys A–Z to put every object's keys in order.",
+      "If the JSON is invalid, the error shows the line and column with the spot marked. Fix it (Go to error jumps there), or click Auto-fix to repair trailing commas, comments, single quotes and unquoted keys.",
       "Copy the result or download it as a .json file.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
         title: "Validation with clear errors",
-        text: "Invalid JSON is caught as soon as you format it, with the browser's message describing what went wrong, such as an unexpected token or a missing comma.",
+        text: "Invalid JSON is caught as soon as you format it. The message names the line and column, shows that line with a marker under the problem, and highlights it in the input. Duplicate keys are flagged too.",
+      },
+      {
+        title: "Auto-fix common mistakes",
+        text: "Auto-fix removes comments and trailing commas, turns single quotes into double quotes, quotes bare keys, adds missing commas and replaces NaN and Infinity with null, then lists what it changed.",
+      },
+      {
+        title: "Long numbers kept exactly",
+        text: "Numbers are copied character for character, so an ID like 12345678901234567890 doesn't turn into 12345678901234567000. A notice tells you when your JSON has numbers that JavaScript code would round.",
       },
       {
         title: "Beautify or minify",
@@ -454,7 +475,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "Quick stats",
-        text: "See the size in bytes, the number of lines and the number of keys at a glance.",
+        text: "See the number of lines, the size in bytes, the number of keys and the nesting depth at a glance.",
       },
       {
         title: "Private: nothing is uploaded",
@@ -477,7 +498,7 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         q: "Is my JSON sent to a server?",
-        a: "No. The formatter uses your browser's built-in JSON parser, so the data never leaves your device and nothing is saved.",
+        a: "No. The JSON is parsed in your browser, so the data never leaves your device and nothing is saved.",
       },
       {
         q: "What does a JSON validator check?",
@@ -485,7 +506,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Why does my JSON fail with an unexpected token error?",
-        a: "Usually because of a trailing comma, single quotes, an unquoted key, a comment or a smart quote copied from a document. The error message describes where the parser stopped.",
+        a: "Usually because of a trailing comma, single quotes, an unquoted key, a comment or a smart quote copied from a document. The error shows the line and column where parsing stopped, and Auto-fix can repair most of these.",
       },
       {
         q: "What is the difference between formatting and minifying JSON?",
@@ -497,7 +518,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Can formatting change my data?",
-        a: "Keys, values and their order stay the same; only whitespace changes. One caveat: whole numbers longer than about 15 digits can lose precision in JavaScript, so check very long numeric IDs.",
+        a: "No. Keys, values and their order stay the same (unless you tick Sort keys A–Z), and numbers are copied exactly as written, so long IDs keep every digit. If your JSON has numbers that JavaScript would round, the tool tells you, so you can check the code that reads them.",
       },
     ],
     related: [
@@ -516,7 +537,7 @@ export const toolGuides: ToolGuide[] = [
     howToTitle: "How to create a color palette",
     steps: [
       "Click Generate New Palette, or press the space bar, for a random set of five colors.",
-      "To build around a brand color, enter its hex code under Start from a hex code and click Build.",
+      "To build around a brand color, enter it under Start from a color (a hex code, rgb(), hsl() or a name such as teal) and click Build.",
       "To match a photo, logo or screenshot, click Choose a photo, logo or screenshot under Palette from an image.",
       "Lock the colors you want to keep with the padlock, then generate again to change the others.",
       "Check the contrast badges, copy any hex value, or click Export Code for CSS and Tailwind.",
@@ -551,7 +572,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Can I build a palette from my brand's hex code?",
-        a: "Yes. Enter the hex code, with or without the #, under Start from a hex code and click Build. You get your color plus a dark shade, an analogous color, a complementary color and a light tint.",
+        a: "Yes. Under Start from a color, enter a hex code (with or without the #), an rgb() or hsl() value or a CSS color name, and click Build. If the value isn't a color, the box says why. You get your color plus a dark shade, an analogous color, a complementary color and a light tint.",
       },
       {
         q: "What do the AA and AAA contrast labels mean?",
@@ -581,12 +602,12 @@ export const toolGuides: ToolGuide[] = [
     title: "About this strong password generator",
     intro: [
       "This strong password generator creates random passwords from 8 to 64 characters with your browser's cryptographic random number generator (crypto.getRandomValues), the source browsers use for security features. Each password is made on your device and is never sent, logged or saved.",
-      "Choose which characters to include: uppercase, lowercase, numbers and symbols. Characters that are easy to confuse, such as O and 0 or l and 1, are left out, so a password is easier to read and type when you have to.",
+      "Choose which characters to include: uppercase, lowercase, numbers and symbols. Every password contains at least one character of each type you pick. To make a password easier to read and type, you can also leave out characters that look alike, such as O and 0 or l and 1.",
     ],
     howToTitle: "How to generate a secure password",
     steps: [
       "Set the length with the slider. Sixteen characters or more is a good default for accounts.",
-      "Turn character types on or off to match the site's password rules.",
+      "Turn character types on or off to match the site's password rules (at least one stays on), and tick Leave out look-alike characters if you'll need to read or type it.",
       "Check the Security Rating next to the password.",
       "Click Copy and paste the password into your password manager or the sign-up form.",
       "Want a different one? Click the regenerate button.",
@@ -595,15 +616,19 @@ export const toolGuides: ToolGuide[] = [
     features: [
       {
         title: "Cryptographically secure randomness",
-        text: "Characters are picked with crypto.getRandomValues, not Math.random, which is predictable and unsuitable for passwords.",
+        text: "Characters are picked with crypto.getRandomValues, not Math.random, which is predictable and unsuitable for passwords. Every allowed character is equally likely.",
       },
       {
         title: "Nothing leaves your browser",
         text: "There is no server call and no storage. The password exists only on your screen and wherever you paste it.",
       },
       {
-        title: "Easy-to-read characters",
-        text: "The tool skips I, O, l, 0 and 1, which look alike in many fonts. You lose very little strength and avoid typing mistakes.",
+        title: "Every type you choose",
+        text: "Each password has at least one character from every type you switch on, so it meets rules like 'must contain a number and a symbol'. Their positions are shuffled at random.",
+      },
+      {
+        title: "Optional look-alike filter",
+        text: "Tick Leave out look-alike characters to skip I, l, 1, |, O, 0 and o, which look alike in many fonts. You lose a little strength and avoid typing mistakes.",
       },
       {
         title: "Instant strength rating",
@@ -633,8 +658,12 @@ export const toolGuides: ToolGuide[] = [
         a: "For accounts, 16 characters or more with mixed character types is a sensible default. Go longer wherever a site allows it, especially for email, banking and admin accounts.",
       },
       {
-        q: "Why are some letters and numbers missing?",
-        a: "I, O, l, 0 and 1 are left out because they are easy to mix up when reading or typing a password. The remaining characters still give an enormous number of combinations.",
+        q: "Will every password include a number and a symbol?",
+        a: "Yes, when those types are switched on. Every password has at least one character from each type you choose, which is what most sites' password rules ask for.",
+      },
+      {
+        q: "Can I leave out characters that look alike?",
+        a: "Yes. Tick Leave out look-alike characters and the tool skips I, l, 1, |, O, 0 and o, which are easy to mix up when reading or typing a password. The remaining characters still give an enormous number of combinations.",
       },
       {
         q: "Can I reuse a strong password?",
@@ -664,7 +693,7 @@ export const toolGuides: ToolGuide[] = [
     ],
     howToTitle: "How to create an OG image",
     steps: [
-      "Enter the title people should see; keep it short enough to read on a phone.",
+      "Enter the title people should see; keep it short enough to read on a phone. A long title shrinks to fit, and anything past three lines is cut with an ellipsis.",
       "Add a tagline, a category badge, your brand name and your website's domain.",
       "Choose one of the four color themes and check the live preview.",
       "Click Download 1200x630 PNG.",
@@ -678,7 +707,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "Live preview",
-        text: "Every change shows up instantly, so you can check the text fits before downloading.",
+        text: "Every change shows up instantly. Long titles shrink to fit and stop at three lines, so the tagline and footer always stay visible.",
       },
       {
         title: "Your branding, not ours",
@@ -734,30 +763,34 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/favicon-generator",
     title: "About this favicon generator",
     intro: [
-      "A favicon is the small icon in browser tabs, bookmarks and search results. This favicon generator builds one from an emoji or a letter on a colored background, in a rounded, square or circle shape, and gives you three PNG files: 16 × 16 and 32 × 32 for browsers, plus a 180 × 180 apple touch icon for iPhone and iPad home screens.",
-      "It also gives you the HTML link tags to paste into your site's head. Everything is drawn in your browser, so it's quick, private and free: ideal for side projects, prototypes, internal tools and new sites that need an icon today.",
+      "A favicon is the small icon in browser tabs, bookmarks and search results. This favicon generator builds one from an emoji, 1 to 3 letters or your own logo, on a colored or transparent background in a rounded, square or circle shape, and gives you every file a site needs in one ZIP: favicon.ico with 16, 32 and 48 pixel images, favicon.svg with a dark-mode variant, a 180 × 180 apple touch icon, 192 and 512 pixel app icons, a maskable icon for Android and a site.webmanifest.",
+      "It also gives you the HTML link tags to paste into your site's head. Everything is drawn in your browser and your logo is never uploaded, so it's quick, private and free: ideal for side projects, prototypes, internal tools and new sites that need an icon today.",
     ],
     howToTitle: "How to make a favicon",
     steps: [
-      "Pick one of the suggested emoji, or type your own emoji or letter.",
-      "Choose a background color and a shape: rounded, square or circle.",
-      "Check the previews at each size; the 16-pixel version shows whether the icon is still readable.",
-      "Download the 16 × 16, 32 × 32 and 180 × 180 PNG files.",
-      "Upload them to your site's root folder and copy the HTML tags into the head of your pages.",
+      "Choose Emoji, Letters or Your image, then pick an emoji, type 1 to 3 letters and a font, or choose a PNG, JPG, WebP or SVG logo.",
+      "Choose a background color (or transparent) and a shape: rounded, square or circle. Optionally set different colors for dark mode.",
+      "Check the previews: a light and a dark browser tab, and iPhone and Android home screens.",
+      "Click Download favicon package (.zip).",
+      "Unzip the files into your site's root folder and paste the HTML tags into the head of your pages.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
-        title: "Favicon and apple touch icon together",
-        text: "One design gives you the two browser sizes and the 180 × 180 icon Apple devices use for home-screen shortcuts.",
+        title: "The whole favicon package in one ZIP",
+        text: "favicon.ico (16, 32 and 48 pixels) for older browsers and tools, favicon.svg for current browsers, the 180 × 180 apple touch icon, 192 and 512 pixel icons and a maskable icon for Android, and a site.webmanifest that lists them.",
       },
       {
-        title: "Emoji and letter favicons",
-        text: "Bold emoji and single letters stay recognisable at 16 pixels, where a detailed logo often turns into a smudge.",
+        title: "Dark mode favicon",
+        text: "The SVG favicon can switch colors when the browser uses a dark theme, so the icon stays visible on dark tab bars.",
+      },
+      {
+        title: "Emoji, letters or your logo",
+        text: "Bold emoji and one to three letters stay recognisable at 16 pixels. You can also upload a logo: an SVG logo becomes the SVG favicon as it is.",
       },
       {
         title: "Copy-ready HTML",
-        text: "The link tags for all three files are written for you, with the right sizes and file names.",
+        text: "Four link tags cover the ICO, the SVG, the apple touch icon and the manifest, with the file names in the ZIP.",
       },
       {
         title: "When to use it",
@@ -776,7 +809,7 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         q: "What sizes does a favicon need?",
-        a: "Browsers use 16 × 16 and 32 × 32 pixel icons in tabs and bookmarks, and Apple devices use a 180 × 180 apple touch icon for home-screen shortcuts. This tool creates all three.",
+        a: "Browsers use 16 × 16 and 32 × 32 pixel icons in tabs and bookmarks (Windows also uses 48 × 48), Apple devices use a 180 × 180 apple touch icon, and Android uses 192 and 512 pixel icons from the web manifest. This tool creates all of them, plus a scalable SVG.",
       },
       {
         q: "What is an apple touch icon?",
@@ -784,7 +817,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Do I still need a favicon.ico file?",
-        a: "Modern browsers accept PNG favicons through the link tags. Some older tools and crawlers still request /favicon.ico, so to cover them too, convert the 32 × 32 PNG to .ico with a converter. This tool doesn't create .ico files.",
+        a: "Yes, it's still worth having: some browsers, feed readers and crawlers request /favicon.ico directly. The ZIP includes one with 16, 32 and 48 pixel images, alongside the SVG that current browsers prefer.",
       },
       {
         q: "Why does my emoji look different on another device?",
@@ -792,11 +825,15 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Can I use my logo instead of an emoji?",
-        a: "Not in this tool, which works with emoji and letters. For a logo, export it as square PNGs at 16, 32 and 180 pixels and use the same HTML tags.",
+        a: "Yes. Choose Your image and pick a PNG, JPG, WebP or SVG file up to 5 MB. It's drawn in your browser and never uploaded. A square logo with simple shapes works best, and an SVG logo is also used as favicon.svg.",
+      },
+      {
+        q: "What is a maskable icon?",
+        a: "Android crops home-screen icons into circles or rounded squares. A maskable icon keeps your design inside the central safe area with the background filling the edges, so nothing important is cut off.",
       },
       {
         q: "Where do I put the favicon files?",
-        a: "Upload them to the root of your website and paste the tags into the head of every page. In Next.js you can instead place icon and apple-icon files in the app folder.",
+        a: "Upload them to the root of your website (the public folder in Next.js, Vite and similar) and paste the tags into the head of every page. In Next.js you can instead place favicon.ico, icon.svg and apple-icon.png in the app folder.",
       },
     ],
     related: [
@@ -815,7 +852,7 @@ export const toolGuides: ToolGuide[] = [
     howToTitle: "How to build a campaign URL",
     steps: [
       "Paste the address of the page you want to send people to.",
-      "Fill in Campaign Source (where the link is placed, such as newsletter), Campaign Medium (the type of channel, such as email) and Campaign Name (such as spring_sale).",
+      "Fill in Campaign Source (where the link is placed, such as newsletter), Campaign Medium (the type of channel, such as email) and Campaign Name (such as spring_sale). These three are required: Copy and Shorten stay off until they're filled in.",
       "Optionally add Campaign Term for paid keywords and Campaign Content to tell apart two links in the same campaign.",
       "Copy the full campaign URL and use it in your email, ad, post or QR code.",
       "Optionally shorten it with the link shortener so it looks tidy.",
@@ -828,7 +865,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "Correct encoding",
-        text: "Spaces and special characters are encoded for you, and existing query parameters on your URL are kept, so links don't break.",
+        text: "Spaces and special characters are encoded for you, and existing query parameters on your URL are kept, so links don't break. UTM tags already on the link are replaced, and a note lists what changed.",
       },
       {
         title: "Private",
@@ -853,6 +890,10 @@ export const toolGuides: ToolGuide[] = [
       {
         q: "Which UTM parameters does GA4 need?",
         a: "Always fill in utm_source, utm_medium and utm_campaign. utm_term and utm_content are optional.",
+      },
+      {
+        q: "What happens if my link already has UTM parameters?",
+        a: "The builder replaces them with the values you enter, so a link never carries two utm_source tags, and shows a note listing the old and new values. Other query parameters and the # part of the address are kept as they are.",
       },
       {
         q: "What is the difference between source and medium?",

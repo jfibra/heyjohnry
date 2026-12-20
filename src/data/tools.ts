@@ -57,18 +57,18 @@ export const toolsList: ToolItem[] = [
     slug: "json-formatter",
     name: "JSON Formatter & Validator",
     description:
-      "Beautify, inspect, validate, and minify JSON with real-time syntax checking, tree view parsing, and 1-click clipboard copy.",
+      "Beautify, validate and minify JSON in your browser. Errors show the exact line and column, Auto-fix repairs common mistakes, and long numbers keep every digit.",
     category: "Developer",
     iconName: "FileJson",
     popular: true,
-    tags: ["JSON", "Formatter", "Validator", "Minifier", "Tree View"],
+    tags: ["JSON", "Formatter", "Validator", "Minifier", "Auto-fix"],
   },
   {
     id: "image-compressor",
     slug: "image-compressor",
     name: "Image Compressor",
     description:
-      "Compress JPEG, PNG, and WebP images directly in your browser without uploading to external servers. Save up to 85% in file size.",
+      "Compress JPG, PNG and WebP images in your browser to a quality or a target size such as 100 KB. Nothing is uploaded, and you never get a file bigger than your original.",
     category: "Images",
     iconName: "Minimize2",
     popular: true,
@@ -80,10 +80,10 @@ export const toolsList: ToolItem[] = [
     slug: "image-resizer",
     name: "Image Resizer",
     description:
-      "Resize pictures to exact pixel dimensions or presets for social media (Twitter headers, avatars, OpenGraph) with aspect ratio lock.",
+      "Resize images to exact pixels or social presets. When the shape changes, crop with a draggable box or fit with padding instead of stretching, and cap the file size in KB or MB.",
     category: "Images",
     iconName: "Maximize2",
-    tags: ["Resize", "Dimensions", "Social Presets", "Canvas API"],
+    tags: ["Resize", "Crop", "Social Presets", "Canvas API"],
   },
   {
     id: "color-palette-generator",
@@ -101,20 +101,20 @@ export const toolsList: ToolItem[] = [
     slug: "password-generator",
     name: "Secure Password Generator",
     description:
-      "Generate cryptographically secure passwords and passphrases using hardware-level entropy with custom complexity rules and entropy analysis.",
+      "Generate strong random passwords from 8 to 64 characters with your browser's secure random numbers. Every character type you pick is included, and look-alikes can be left out.",
     category: "Productivity",
     iconName: "ShieldAlert",
-    tags: ["Security", "Entropy", "Random Password", "Crypto API"],
+    tags: ["Security", "Random Password", "Crypto API", "No Upload"],
   },
   {
     id: "favicon-generator",
     slug: "favicon-generator",
     name: "Favicon Generator",
     description:
-      "Convert any image, emoji, or logo into a complete favicon package (16x16, 32x32, 48x48, 180x180 Apple Touch) with ready-to-paste HTML code.",
+      "Turn an emoji, letters or your logo into one ZIP: favicon.ico (16, 32, 48), an SVG favicon with dark mode, the apple touch icon, 192 and 512 app icons and a web manifest.",
     category: "Web",
     iconName: "Globe",
-    tags: ["Favicon", "Apple Touch Icon", "ICO", "HTML Snippet"],
+    tags: ["Favicon", "ICO", "Apple Touch Icon", "Web Manifest"],
   },
   {
     id: "og-image-generator",
@@ -132,7 +132,7 @@ export const toolsList: ToolItem[] = [
     slug: "utm-builder",
     name: "UTM Campaign Builder",
     description:
-      "Build sanitized Google Analytics campaign tracking URLs with standard UTM parameters (source, medium, campaign, content) and instant shortener link.",
+      "Build GA4 campaign URLs with source, medium, campaign, term and content. Required fields are checked, UTM tags already on the link are replaced, and nothing leaves your browser.",
     category: "Marketing",
     iconName: "Target",
     tags: ["Google Analytics", "UTM Parameters", "Campaign URL", "Marketing"],

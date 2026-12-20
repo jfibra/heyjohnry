@@ -6,6 +6,9 @@ import {
   Sparkles,
   Download,
 } from "lucide-react";
+import { layoutCard } from "@/lib/tools/og-layout";
+
+const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
   const [title, setTitle] = useState("Building Modern Web Apps with Next.js & Supabase");
@@ -75,45 +78,37 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
     ctx.fillStyle = glow2;
     ctx.fillRect(0, 0, 1200, 630);
 
-    // Category Badge
-    ctx.fillStyle = "rgba(59, 130, 246, 0.2)";
-    ctx.strokeStyle = "rgba(59, 130, 246, 0.6)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(80, 80, 160, 40, 20);
-    ctx.fill();
-    ctx.stroke();
+    // Category Badge (sized to its text)
+    const badgeText = category.trim().toUpperCase();
+    if (badgeText) {
+      ctx.font = `bold 16px ${SANS}`;
+      const badgeWidth = Math.min(1040, ctx.measureText(badgeText).width + 48);
+      ctx.fillStyle = "rgba(59, 130, 246, 0.2)";
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.6)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(80, 80, badgeWidth, 40, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#60a5fa";
+      ctx.textAlign = "center";
+      ctx.fillText(badgeText, 80 + badgeWidth / 2, 106, badgeWidth - 24);
+    }
 
-    ctx.fillStyle = "#60a5fa";
-    ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(category.toUpperCase(), 160, 105);
-
-    // Main Title (Multi-line wrap)
+    // Title and subtitle: the title shrinks, then is cut at 3 lines with "…";
+    // the subtitle and the footer row always keep their space.
+    const layout = layoutCard(title, tagline, { width: 1200, height: 630, padX: 80, top: 150, footer: 100 }, (text, size) => {
+      ctx.font = `bold ${size}px ${SANS}`;
+      return ctx.measureText(text).width;
+    });
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 52px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.font = `bold ${layout.title.fontSize}px ${SANS}`;
+    layout.title.lines.forEach((line, i) => ctx.fillText(line, 80, layout.title.baselines[i]));
 
-    const words = title.split(" ");
-    let line = "";
-    let y = 220;
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + " ";
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > 1040 && n > 0) {
-        ctx.fillText(line, 80, y);
-        line = words[n] + " ";
-        y += 64;
-      } else {
-        line = testLine;
-      }
-    }
-    ctx.fillText(line, 80, y);
-
-    // Subtitle / Tagline
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "24px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(tagline, 80, y + 54);
+    ctx.font = `${layout.subtitle.fontSize}px ${SANS}`;
+    layout.subtitle.lines.forEach((line, i) => ctx.fillText(line, 80, layout.subtitle.baselines[i]));
 
     // Bottom Footer Row
     ctx.fillStyle = "rgba(255, 255, 255, 0.1)";

@@ -186,3 +186,122 @@ function kMeans(pixels: [number, number, number][], k: number): { rgb: [number, 
     .map((c, j) => ({ rgb: [c[0], c[1], c[2]] as [number, number, number], size: sizes[j] }))
     .filter((c) => c.size > 0);
 }
+
+/** CSS named colors (CSS Color Module Level 4), lowercase → hex. */
+export const CSS_COLOR_NAMES: Record<string, string> = {
+  aliceblue: "#F0F8FF", antiquewhite: "#FAEBD7", aqua: "#00FFFF", aquamarine: "#7FFFD4", azure: "#F0FFFF",
+  beige: "#F5F5DC", bisque: "#FFE4C4", black: "#000000", blanchedalmond: "#FFEBCD", blue: "#0000FF",
+  blueviolet: "#8A2BE2", brown: "#A52A2A", burlywood: "#DEB887", cadetblue: "#5F9EA0", chartreuse: "#7FFF00",
+  chocolate: "#D2691E", coral: "#FF7F50", cornflowerblue: "#6495ED", cornsilk: "#FFF8DC", crimson: "#DC143C",
+  cyan: "#00FFFF", darkblue: "#00008B", darkcyan: "#008B8B", darkgoldenrod: "#B8860B", darkgray: "#A9A9A9",
+  darkgreen: "#006400", darkgrey: "#A9A9A9", darkkhaki: "#BDB76B", darkmagenta: "#8B008B", darkolivegreen: "#556B2F",
+  darkorange: "#FF8C00", darkorchid: "#9932CC", darkred: "#8B0000", darksalmon: "#E9967A", darkseagreen: "#8FBC8F",
+  darkslateblue: "#483D8B", darkslategray: "#2F4F4F", darkslategrey: "#2F4F4F", darkturquoise: "#00CED1", darkviolet: "#9400D3",
+  deeppink: "#FF1493", deepskyblue: "#00BFFF", dimgray: "#696969", dimgrey: "#696969", dodgerblue: "#1E90FF",
+  firebrick: "#B22222", floralwhite: "#FFFAF0", forestgreen: "#228B22", fuchsia: "#FF00FF", gainsboro: "#DCDCDC",
+  ghostwhite: "#F8F8FF", gold: "#FFD700", goldenrod: "#DAA520", gray: "#808080", green: "#008000",
+  greenyellow: "#ADFF2F", grey: "#808080", honeydew: "#F0FFF0", hotpink: "#FF69B4", indianred: "#CD5C5C",
+  indigo: "#4B0082", ivory: "#FFFFF0", khaki: "#F0E68C", lavender: "#E6E6FA", lavenderblush: "#FFF0F5",
+  lawngreen: "#7CFC00", lemonchiffon: "#FFFACD", lightblue: "#ADD8E6", lightcoral: "#F08080", lightcyan: "#E0FFFF",
+  lightgoldenrodyellow: "#FAFAD2", lightgray: "#D3D3D3", lightgreen: "#90EE90", lightgrey: "#D3D3D3", lightpink: "#FFB6C1",
+  lightsalmon: "#FFA07A", lightseagreen: "#20B2AA", lightskyblue: "#87CEFA", lightslategray: "#778899", lightslategrey: "#778899",
+  lightsteelblue: "#B0C4DE", lightyellow: "#FFFFE0", lime: "#00FF00", limegreen: "#32CD32", linen: "#FAF0E6",
+  magenta: "#FF00FF", maroon: "#800000", mediumaquamarine: "#66CDAA", mediumblue: "#0000CD", mediumorchid: "#BA55D3",
+  mediumpurple: "#9370DB", mediumseagreen: "#3CB371", mediumslateblue: "#7B68EE", mediumspringgreen: "#00FA9A", mediumturquoise: "#48D1CC",
+  mediumvioletred: "#C71585", midnightblue: "#191970", mintcream: "#F5FFFA", mistyrose: "#FFE4E1", moccasin: "#FFE4B5",
+  navajowhite: "#FFDEAD", navy: "#000080", oldlace: "#FDF5E6", olive: "#808000", olivedrab: "#6B8E23",
+  orange: "#FFA500", orangered: "#FF4500", orchid: "#DA70D6", palegoldenrod: "#EEE8AA", palegreen: "#98FB98",
+  paleturquoise: "#AFEEEE", palevioletred: "#DB7093", papayawhip: "#FFEFD5", peachpuff: "#FFDAB9", peru: "#CD853F",
+  pink: "#FFC0CB", plum: "#DDA0DD", powderblue: "#B0E0E6", purple: "#800080", rebeccapurple: "#663399",
+  red: "#FF0000", rosybrown: "#BC8F8F", royalblue: "#4169E1", saddlebrown: "#8B4513", salmon: "#FA8072",
+  sandybrown: "#F4A460", seagreen: "#2E8B57", seashell: "#FFF5EE", sienna: "#A0522D", silver: "#C0C0C0",
+  skyblue: "#87CEEB", slateblue: "#6A5ACD", slategray: "#708090", slategrey: "#708090", snow: "#FFFAFA",
+  springgreen: "#00FF7F", steelblue: "#4682B4", tan: "#D2B48C", teal: "#008080", thistle: "#D8BFD8",
+  tomato: "#FF6347", turquoise: "#40E0D0", violet: "#EE82EE", wheat: "#F5DEB3", white: "#FFFFFF",
+  whitesmoke: "#F5F5F5", yellow: "#FFFF00", yellowgreen: "#9ACD32",
+};
+
+export type ParsedColor = { ok: true; hex: string; alpha: number } | { ok: false; error: string };
+
+const NUM = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+
+/** "50%" → 0.5 of `scale`, "128" → 128; null when not a number. */
+function component(value: string, scale: number): number | null {
+  const m = new RegExp(`^(${NUM})(%)?$`, "i").exec(value.trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  return m[2] ? (n / 100) * scale : n;
+}
+
+/** Arguments of rgb()/hsl() in comma or space syntax, with an optional alpha after a comma or slash. */
+function splitArgs(body: string): { values: string[]; alpha: string | null } | null {
+  const trimmed = body.trim();
+  if (trimmed.includes(",")) {
+    const parts = trimmed.split(",").map((p) => p.trim());
+    if (parts.length !== 3 && parts.length !== 4) return null;
+    return { values: parts.slice(0, 3), alpha: parts[3] ?? null };
+  }
+  const [main, alpha, extra] = trimmed.split("/").map((p) => p.trim());
+  if (extra !== undefined) return null;
+  const values = main.split(/\s+/).filter(Boolean);
+  if (values.length !== 3) return null;
+  return { values, alpha: alpha ?? null };
+}
+
+function parseAlpha(value: string | null): number | null {
+  if (value === null) return 1;
+  const a = component(value, 1);
+  return a === null ? null : Math.max(0, Math.min(1, a));
+}
+
+/**
+ * Reads a color the way people type it: hex with 3, 4, 6 or 8 digits (with
+ * or without #), rgb()/rgba(), hsl()/hsla() and CSS color names. The hex
+ * drops the alpha, which is returned separately.
+ */
+export function parseColor(input: string): ParsedColor {
+  const raw = input.trim();
+  if (!raw) return { ok: false, error: "Enter a color, like #E40A2D, rgb(228 10 45), hsl(350 92% 47%) or crimson." };
+  const lower = raw.toLowerCase();
+
+  if (CSS_COLOR_NAMES[lower]) return { ok: true, hex: CSS_COLOR_NAMES[lower], alpha: 1 };
+  if (lower === "transparent") return { ok: true, hex: "#000000", alpha: 0 };
+
+  const hexBody = raw.replace(/^#/, "");
+  if (/^[0-9a-f]+$/i.test(hexBody)) {
+    let full = hexBody;
+    if (full.length === 3 || full.length === 4) full = full.split("").map((c) => c + c).join("");
+    if (full.length === 6 || full.length === 8) {
+      const alpha = full.length === 8 ? parseInt(full.slice(6), 16) / 255 : 1;
+      return { ok: true, hex: `#${full.slice(0, 6).toUpperCase()}`, alpha };
+    }
+    return { ok: false, error: `A hex color has 3, 4, 6 or 8 digits; "${raw}" has ${hexBody.length}.` };
+  }
+  if (raw.startsWith("#")) {
+    return { ok: false, error: `"${raw}" isn't a hex color: use only 0–9 and A–F, like #E40A2D.` };
+  }
+
+  const fn = /^(rgba?|hsla?)\((.*)\)$/i.exec(raw);
+  if (fn) {
+    const name = fn[1].toLowerCase();
+    const args = splitArgs(fn[2]);
+    const alpha = args ? parseAlpha(args.alpha) : null;
+    if (!args || alpha === null) return { ok: false, error: `Check the numbers in ${name}(): it takes three values and an optional alpha.` };
+    if (name.startsWith("rgb")) {
+      const rgb = args.values.map((v) => component(v, 255));
+      if (rgb.some((v) => v === null)) return { ok: false, error: "rgb() values are numbers from 0 to 255 or percentages." };
+      const [r, g, b] = rgb as number[];
+      return { ok: true, hex: rgbToHex(r, g, b), alpha };
+    }
+    const hueMatch = new RegExp(`^(${NUM})(deg)?$`, "i").exec(args.values[0]);
+    const h = hueMatch ? Number(hueMatch[1]) : null;
+    const s = component(args.values[1], 100);
+    const l = component(args.values[2], 100);
+    if (h === null || Number.isNaN(h) || s === null || l === null) {
+      return { ok: false, error: "hsl() takes a hue in degrees and two percentages, like hsl(350 92% 47%)." };
+    }
+    return { ok: true, hex: hslToHex(h, s, l), alpha };
+  }
+
+  return { ok: false, error: `"${raw}" isn't a color this tool knows. Try #E40A2D, rgb(228 10 45), hsl(350 92% 47%) or a CSS name like crimson.` };
+}

@@ -2,6 +2,7 @@
 
 import type { ToolChromeProps } from "../ToolChrome";
 import React, { useEffect, useState } from "react";
+import { generatePassword, type CharSet } from "@/lib/tools/password";
 import {
   ShieldAlert,
   Copy,
@@ -9,38 +10,18 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-function createPassword(
-  len: number,
-  upper: boolean,
-  lower: boolean,
-  nums: boolean,
-  syms: boolean
-) {
-  let chars = "";
-  if (upper) chars += "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  if (lower) chars += "abcdefghijkmnopqrstuvwxyz";
-  if (nums) chars += "23456789";
-  if (syms) chars += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
-  if (!chars) chars = "abcdefghijkmnopqrstuvwxyz";
-
-  const array = new Uint32Array(len);
-  if (typeof window !== "undefined" && window.crypto) {
-    window.crypto.getRandomValues(array);
-  }
-
-  let generated = "";
-  for (let i = 0; i < len; i++) {
-    generated += chars[array[i] % chars.length];
-  }
-  return generated;
-}
+const SET_LABELS: { key: CharSet; label: string }[] = [
+  { key: "upper", label: "Uppercase (A-Z)" },
+  { key: "lower", label: "Lowercase (a-z)" },
+  { key: "digits", label: "Numbers (0-9)" },
+  { key: "symbols", label: "Symbols (!@#$%)" },
+];
 
 export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
   const [length, setLength] = useState(18);
-  const [includeUpper, setIncludeUpper] = useState(true);
-  const [includeLower, setIncludeLower] = useState(true);
-  const [includeNumbers, setIncludeNumbers] = useState(true);
-  const [includeSymbols, setIncludeSymbols] = useState(true);
+  const [sets, setSets] = useState<Record<CharSet, boolean>>({ upper: true, lower: true, digits: true, symbols: true });
+  const [excludeLookAlikes, setExcludeLookAlikes] = useState(false);
+  const [setsNotice, setSetsNotice] = useState("");
   // Empty on the server and the first client render, so the HTML matches and
   // no password is ever baked into the cached page; the browser generates it
   // with Web Crypto right after hydration.
@@ -49,20 +30,31 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
 
   useEffect(() => {
     const frame = requestAnimationFrame(() =>
-      setPassword(createPassword(18, true, true, true, true))
+      setPassword(generatePassword({ length: 18, sets: { upper: true, lower: true, digits: true, symbols: true } }))
     );
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const generateWithParams = (
-    l = length,
-    u = includeUpper,
-    low = includeLower,
-    n = includeNumbers,
-    s = includeSymbols
-  ) => {
-    setPassword(createPassword(l, u, low, n, s));
+  const generateWithParams = (l = length, s = sets, lookAlikes = excludeLookAlikes) => {
+    setPassword(generatePassword({ length: l, sets: s, excludeLookAlikes: lookAlikes }));
   };
+
+  /** Ticks or unticks a character type; the last ticked one can't be removed. */
+  const toggleSet = (key: CharSet, checked: boolean) => {
+    const next = { ...sets, [key]: checked };
+    if (!Object.values(next).some(Boolean)) {
+      setSetsNotice("Pick at least one character type.");
+      return;
+    }
+    setSetsNotice("");
+    setSets(next);
+    generateWithParams(length, next);
+  };
+
+  const includeUpper = sets.upper;
+  const includeLower = sets.lower;
+  const includeNumbers = sets.digits;
+  const includeSymbols = sets.symbols;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(password);
@@ -109,7 +101,7 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
           {/* Password Output Box */}
           <div className="relative">
             <div className="p-4 sm:p-5 rounded-xl bg-[#0d0d0d] border border-white/12 flex items-center justify-between gap-3">
-              <span className="text-base sm:text-xl font-bold font-mono text-white tracking-wider truncate select-all">
+              <span data-testid="password-output" className="text-base sm:text-xl font-bold font-mono text-white tracking-wider truncate select-all">
                 {password || " "}
               </span>
               <div className="flex items-center gap-2 shrink-0">
@@ -173,66 +165,48 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
                 onChange={(e) => {
                   const val = Number(e.target.value);
                   setLength(val);
-                  generateWithParams(val, includeUpper, includeLower, includeNumbers, includeSymbols);
+                  generateWithParams(val);
                 }}
                 className="w-full h-2 bg-[#222222] rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
             </div>
 
             {/* Character Set Toggles */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={includeUpper}
-                  onChange={(e) => {
-                    setIncludeUpper(e.target.checked);
-                    generateWithParams(length, e.target.checked, includeLower, includeNumbers, includeSymbols);
-                  }}
-                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
-                />
-                <span>Uppercase (A-Z)</span>
-              </label>
+            <fieldset aria-describedby="password-sets-notice">
+              <legend className="sr-only">Character types</legend>
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                {SET_LABELS.map(({ key, label }) => (
+                  <label
+                    key={key}
+                    className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={sets[key]}
+                      onChange={(e) => toggleSet(key, e.target.checked)}
+                      className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              <p id="password-sets-notice" aria-live="polite" className="mt-2 min-h-4 text-xs font-semibold text-amber-300">
+                {setsNotice}
+              </p>
+            </fieldset>
 
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={includeLower}
-                  onChange={(e) => {
-                    setIncludeLower(e.target.checked);
-                    generateWithParams(length, includeUpper, e.target.checked, includeNumbers, includeSymbols);
-                  }}
-                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
-                />
-                <span>Lowercase (a-z)</span>
-              </label>
-
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={includeNumbers}
-                  onChange={(e) => {
-                    setIncludeNumbers(e.target.checked);
-                    generateWithParams(length, includeUpper, includeLower, e.target.checked, includeSymbols);
-                  }}
-                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
-                />
-                <span>Numbers (0-9)</span>
-              </label>
-
-              <label className="flex items-center gap-2 p-3 rounded-xl bg-[#191919] border border-white/10 text-xs text-[#b4b8bb] cursor-pointer hover:border-white/12">
-                <input
-                  type="checkbox"
-                  checked={includeSymbols}
-                  onChange={(e) => {
-                    setIncludeSymbols(e.target.checked);
-                    generateWithParams(length, includeUpper, includeLower, includeNumbers, e.target.checked);
-                  }}
-                  className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
-                />
-                <span>Symbols (!@#$%)</span>
-              </label>
-            </div>
+            <label className="flex items-center gap-2 text-xs text-[#b4b8bb] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={excludeLookAlikes}
+                onChange={(e) => {
+                  setExcludeLookAlikes(e.target.checked);
+                  generateWithParams(length, sets, e.target.checked);
+                }}
+                className="rounded border-white/12 bg-[#0d0d0d] text-blue-600"
+              />
+              <span>Leave out look-alike characters (I, l, 1, |, O, 0, o)</span>
+            </label>
           </div>
         </div>
       </div>

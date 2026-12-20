@@ -276,12 +276,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["JSON formatter online free", "JSON formatter no upload"],
     title: "JSON Formatter & Validator Online – Free, No Upload",
     description:
-      "JSON formatter and validator, free and private: paste JSON, beautify or minify it in one click and see why it fails. Nothing is uploaded, no sign-up.",
+      "Free JSON formatter and validator: beautify or minify JSON, see the line and column of any error and auto-fix common mistakes. No upload, no sign-up.",
     h1: "JSON Formatter and Validator",
     h1Accent: "JSON Formatter",
     intro:
-      "Paste JSON to validate it, beautify it with 2 or 4 spaces, or minify it for production. It runs entirely in your browser, so your data stays on your device.",
-    hubLine: "A JSON formatter and validator that beautifies or minifies JSON and shows why invalid JSON fails, in your browser.",
+      "Paste JSON to validate it, beautify it with 2 or 4 spaces, or minify it for production. Errors point to the exact line and column, and your data stays on your device.",
+    hubLine: "A JSON formatter and validator that points to the line and column of errors and fixes common mistakes.",
   },
   {
     route: "/tools/color-palette-generator",
@@ -332,12 +332,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["apple touch icon generator"],
     title: "Favicon Generator & Apple Touch Icon Generator | HeyJohnry",
     description:
-      "Favicon generator: turn an emoji or a letter into 16×16 and 32×32 favicons and a 180×180 apple touch icon, with copy-ready HTML tags. Free, in your browser.",
+      "Favicon generator: turn an emoji, letters or your logo into favicon.ico, an SVG favicon, the apple touch icon and app icons in one ZIP. Free, in your browser.",
     h1: "Favicon Generator",
     h1Accent: "Favicon Generator",
     intro:
-      "Make a favicon from an emoji or a letter on a colored background, download it in 16×16, 32×32 and 180×180 sizes, and copy the HTML tags.",
-    hubLine: "A favicon generator that turns an emoji or a letter into 16, 32 and 180 px icons, with the HTML tags.",
+      "Make a favicon from an emoji, 1 to 3 letters or your logo, download favicon.ico, SVG, apple touch and app icons in one ZIP, and copy the HTML tags.",
+    hubLine: "A favicon generator that turns an emoji, letters or your logo into favicon.ico, SVG and app icons.",
   },
   {
     route: "/tools/utm-builder",

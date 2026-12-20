@@ -17,7 +17,7 @@ import {
   contrastRatio,
   paletteFromHex,
   paletteFromImage,
-  normalizeHex,
+  parseColor,
   wcagLevel,
 } from "@/lib/tools/color";
 
@@ -78,19 +78,17 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
   };
 
   const [baseHex, setBaseHex] = useState("#E40A2D");
-  const [hexError, setHexError] = useState<string | null>(null);
+  // Errors show once the visitor leaves the field or presses Build, then update as they type.
+  const [hexTouched, setHexTouched] = useState(false);
+  const parsedBase = parseColor(baseHex);
+  const hexError = hexTouched && !parsedBase.ok ? parsedBase.error : null;
   const [imageNote, setImageNote] = useState<string | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
 
   const buildFromHex = () => {
-    const hex = normalizeHex(baseHex);
-    if (!hex) {
-      setHexError("Enter a hex color like #E40A2D or E40A2D.");
-      return;
-    }
-    setHexError(null);
-    setBaseHex(hex);
-    fillUnlocked(paletteFromHex(hex));
+    setHexTouched(true);
+    if (!parsedBase.ok) return;
+    fillUnlocked(paletteFromHex(parsedBase.hex));
   };
 
   const buildFromImage = async (file: File | undefined) => {
@@ -193,13 +191,13 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
           <div className="workshop-panel p-5 rounded-2xl border border-white/10 space-y-3">
             <label htmlFor="base-hex" className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-wider">
               <Pipette className="w-4 h-4 text-[#e40a2d]" />
-              <span>Start from a hex code</span>
+              <span>Start from a color</span>
             </label>
             <div className="flex gap-2">
               <input
                 type="color"
                 aria-label="Pick the base color"
-                value={normalizeHex(baseHex) ?? "#E40A2D"}
+                value={(parsedBase.ok ? parsedBase.hex : "#E40A2D").toLowerCase()}
                 onChange={(e) => setBaseHex(e.target.value.toUpperCase())}
                 className="w-11 h-11 shrink-0 rounded-xl bg-transparent border border-white/12 cursor-pointer"
               />
@@ -208,9 +206,13 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
                 type="text"
                 value={baseHex}
                 onChange={(e) => setBaseHex(e.target.value)}
+                onBlur={() => baseHex.trim() && setHexTouched(true)}
                 onKeyDown={(e) => e.key === "Enter" && buildFromHex()}
                 spellCheck={false}
-                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#191919] border border-white/12 text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none"
+                autoComplete="off"
+                aria-invalid={hexError ? true : undefined}
+                aria-describedby="base-hex-help"
+                className={`flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#191919] border text-sm text-white font-mono focus:border-[#e40a2d] focus:outline-none ${hexError ? "border-rose-600" : "border-white/12"}`}
               />
               <button
                 type="button"
@@ -220,8 +222,11 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
                 Build
               </button>
             </div>
-            <p className={`text-[11px] ${hexError ? "text-rose-300" : "text-[#878c8f]"}`}>
-              {hexError ?? "Makes a dark shade, analogous, complementary and light tint around your color."}
+            <p id="base-hex-help" aria-live="polite" className={`text-xs ${hexError ? "text-rose-300 font-semibold" : "text-[#878c8f]"}`}>
+              {hexError ??
+                (parsedBase.ok && parsedBase.alpha < 1
+                  ? `Reads as ${parsedBase.hex}; transparency is ignored for the palette.`
+                  : "Hex (#E40A2D, E40A2D, #E0A), rgb(), hsl() or a CSS name. Makes a dark shade, analogous, complementary and light tint around it.")}
             </p>
           </div>
 

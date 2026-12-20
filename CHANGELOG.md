@@ -4,6 +4,42 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### JSON formatter: long numbers kept exactly, errors with line and column
+- Fixed: 12345678901234567890 came back as 12345678901234567000. A new parser (`src/lib/tools/json/lossless.ts`) keeps every number exactly as written, and a notice lists numbers that JavaScript's JSON.parse would round.
+- Errors give the line and column, show the line with a caret under the problem, highlight it in the input and offer Go to error. Specific messages for trailing commas, comments, single quotes, unquoted keys, leading zeros, True/False/None and JSON that ends early or has extra text after it.
+- The output box is cleared when the input has an error, so stale results are never shown as current.
+- The banner says "Valid JSON" (it used to say "Valid JSON Schema"), with lines, bytes, keys and depth. Duplicate keys are flagged.
+- New Auto-fix button (comments, trailing commas, single quotes, bare keys, missing commas, NaN/Infinity and other non-JSON numbers), listing what it changed, and a Sort keys A–Z option.
+- The /tools card no longer mentions a tree view, which the tool doesn't have yet.
+
+### Password generator: every chosen character type, every time
+- Fixed: in a test, 63 of 300 passwords were missing a selected type. Each password now gets one character from every selected set, fills the rest from all of them and is shuffled with Fisher–Yates; characters are drawn with rejection sampling, so none is more likely than another (`src/lib/tools/password.ts`).
+- Fixed: all four character types could be unticked. The last one can't be turned off, and a note says "Pick at least one character type."
+- Look-alike characters (I, l, 1, |, O, 0, o) were always silently removed; that is now an option, off by default.
+
+### UTM builder: required fields and existing tags
+- Fixed: a URL that already had utm_source=old kept it alongside the new one. Existing utm_ parameters (any case) are replaced, and a note lists each old and new value; other parameters and the #fragment are kept.
+- Fixed: Copy worked with Source, Medium or Campaign empty. They are marked required, and Copy and Shorten stay disabled until all three are filled.
+- Fields have proper labels, and an address that isn't a web URL shows an error.
+
+### Color palette generator: invalid colors are reported
+- Fixed: typing an invalid color such as zzz did nothing, silently. The input accepts 3, 4, 6 or 8-digit hex (with or without #), rgb(), rgba(), hsl(), hsla() and the 148 CSS color names, and explains what's wrong otherwise (for example "A hex color has 3, 4, 6 or 8 digits").
+
+### Image compressor: never a bigger file
+- Fixed: a 235 KB PNG saved as 80% JPG was offered at 436 KB. When the compressed copy would be larger, the original is kept and the card says "Already optimized, original kept", with the size the new version would have been.
+
+### Image resizer: crop, fit or stretch
+- Fixed: resizing 1600 × 900 to 1080 × 1080 stretched the picture. When the shape changes you choose Crop (default; drag or use the arrow keys to move the box, zoom up to 4×), Fit (padding in a chosen color, or transparent for PNG and WebP) or Stretch (`src/lib/tools/resize-geometry.ts`).
+- While a preset is active it replaces the aspect-ratio lock, with a button to clear it; typing a size clears the preset.
+
+### OG image generator: long titles fit
+- Fixed: a 7-line title ran into the footer and the tagline disappeared. The title shrinks to fit and stops at three lines with an ellipsis, and space for a two-line tagline and the footer is reserved first (`src/lib/tools/og-layout.ts`). The category badge is sized to its text.
+
+### Favicon generator: real favicon.ico and a complete package
+- Fixed: the tool advertised an ICO but only made PNGs. One ZIP now has favicon.ico (16, 32 and 48 px), favicon.svg with an optional dark-mode variant, apple-touch-icon.png (180), icon-192.png, icon-512.png, a maskable icon-512, site.webmanifest and a README (`src/lib/tools/favicon.ts`).
+- Make it from an emoji, 1 to 3 letters in four font styles, or an uploaded PNG, JPG, WebP or SVG (up to 5 MB, never uploaded); transparent backgrounds.
+- Previews of a light and a dark browser tab and iPhone and Android home screens, and the modern four-tag HTML snippet.
+
 ### Tools directory: filtered cards always show
 - Fixed: after picking a category on /tools (and /projects), the filtered cards could stay invisible, and cards could stay hidden after a fast scroll. The grid no longer reveals cards on scroll: they render visible, and after a category or search change only newly shown cards fade in, all fully visible within 400 ms.
 - Picking a category while the filter bar is scrolled out of view brings the bar and the first row of results back into view.

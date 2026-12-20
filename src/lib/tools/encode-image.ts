@@ -168,3 +168,40 @@ export function formatBytes(bytes: number): string {
   if (bytes < MB) return `${(bytes / KB).toFixed(1).replace(/\.0$/, "")} KB`;
   return `${(bytes / MB).toFixed(2).replace(/\.?0+$/, "")} MB`;
 }
+
+/**
+ * Which file to offer after compressing: the new one only when it's
+ * actually smaller. A re-encode can grow an already optimized image (a
+ * 235 KB PNG became a 436 KB JPG), and that must never be offered.
+ */
+export function pickSmaller(originalBytes: number, outputBytes: number): "output" | "original" {
+  return outputBytes < originalBytes ? "output" : "original";
+}
+
+/**
+ * The image drawn at the target size following a crop / fit / stretch plan
+ * (see resize-geometry.ts). `background` fills the padding of a fitted
+ * image; null leaves it transparent.
+ */
+export function composeImage(
+  img: CanvasImageSource,
+  plan: { sx: number; sy: number; sw: number; sh: number; dx: number; dy: number; dw: number; dh: number; padded: boolean },
+  width: number,
+  height: number,
+  background: string | null,
+  target?: HTMLCanvasElement,
+): HTMLCanvasElement {
+  const canvas = target ?? document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not supported in this browser.");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (plan.padded && background) {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, plan.sx, plan.sy, plan.sw, plan.sh, plan.dx, plan.dy, plan.dw, plan.dh);
+  return canvas;
+}
