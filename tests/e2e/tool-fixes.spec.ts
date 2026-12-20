@@ -186,7 +186,7 @@ test("image resizer crops, fits or stretches to a new shape instead of always st
   // 1600 × 900: red left of x=350, green in the middle 900 px, blue right of x=1250.
   const source = png(1600, 900, (x) => (x < 350 ? [255, 0, 0, 255] : x < 1250 ? [0, 255, 0, 255] : [0, 0, 255, 255]));
   await page.locator('input[type="file"]').setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: source });
-  await page.getByRole("button", { name: /Square Post/ }).click();
+  await page.getByRole("button", { name: /Instagram square/ }).click();
 
   const canvas = 'canvas[aria-label^="Preview of the resized image, 1080 by 1080"]';
   await expect(page.locator(canvas)).toBeVisible();

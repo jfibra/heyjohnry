@@ -80,10 +80,10 @@ export const toolsList: ToolItem[] = [
     slug: "image-resizer",
     name: "Image Resizer",
     description:
-      "Resize images to exact pixels or social presets. When the shape changes, crop with a draggable box or fit with padding instead of stretching, and cap the file size in KB or MB.",
+      "Resize up to 50 images to exact pixels, a percentage or presets for Instagram, Facebook, LinkedIn, YouTube and X. Crop or fit instead of stretching, cap the size in KB, get a ZIP.",
     category: "Images",
     iconName: "Maximize2",
-    tags: ["Resize", "Crop", "Social Presets", "Canvas API"],
+    tags: ["Resize", "Crop", "Social Presets", "Batch ZIP"],
   },
   {
     id: "color-palette-generator",

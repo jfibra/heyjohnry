@@ -137,31 +137,39 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/image-resizer",
     title: "About this free image resizer",
     intro: [
-      "This free image resizer online changes an image's width and height in pixels, and can also keep the file under a size you set in KB or MB. It runs in your browser: the image is drawn on a canvas on your device and saved from there, so nothing is uploaded and there is nothing to sign up for.",
-      "Use pixel sizes when a website, template or social network asks for exact dimensions. Add a maximum file size when a form also has an upload limit, such as 200 KB for an application photo or 1 MB for an attachment.",
+      "This free image resizer online changes an image's width and height in pixels, by a percentage or to a social media preset, and can also keep the file under a size you set in KB or MB. It runs in your browser: photos are resampled on your device with pica, a high-quality resizing library, and saved from there, so nothing is uploaded and there is nothing to sign up for.",
+      "Use pixel sizes when a website, template or social network asks for exact dimensions, and a percentage to shrink a set of photos evenly. Add a maximum file size when a form also has an upload limit, such as 200 KB for an application photo or 1 MB for an attachment. Add up to 50 images to resize them all at once and download a ZIP.",
     ],
     howToTitle: "How to resize an image in pixels, KB or MB",
     steps: [
-      "Click the box and choose an image: JPG, PNG, WebP or another format your browser can open.",
-      "Type a new width or height, or tap a preset such as 1080 × 1080. With the aspect ratio locked, the other side follows automatically.",
+      "Click the box and choose one or more images (up to 50): JPG, PNG, WebP, AVIF, SVG or another format your browser can open.",
+      "Type a new width or height, scale by a percentage such as 50%, or tap a preset such as Instagram post (1080 × 1350). With the aspect ratio locked, the other side follows automatically, for each image's own shape.",
       "If the new size is a different shape from your image, choose Crop and drag the box over the part to keep, Fit to show the whole image with a border in a color you pick (or transparent), or Stretch.",
       "Pick the format to save as: PNG, JPG or WebP.",
       "Optionally, enter a maximum file size and choose KB or MB.",
-      "Press Download Resized Image. The note under the button shows the final dimensions and file size.",
+      "Press Download Resized Image, or Download all as ZIP when you added several. The note under the button shows the final size.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
-        title: "Exact pixel dimensions",
-        text: "Set any width and height from 10 to 10,000 pixels. The live preview shows the result before you save.",
+        title: "Exact pixels or a percentage",
+        text: "Set any width and height up to 10,000 pixels, or scale by a percentage (25%, 50%, 75%, 150%, 200% or any number you type). The live preview shows the result before you save.",
       },
       {
         title: "Crop, fit or stretch",
-        text: "When the new size has a different shape, nothing is stretched unless you ask. Crop (the default) lets you drag and zoom the area to keep, Fit shows the whole image with padding in any color or transparent, and Stretch fills the frame exactly. The aspect ratio lock keeps the original proportions.",
+        text: "When the new size has a different shape, nothing is stretched unless you ask. Crop (the default) lets you drag and zoom the area to keep, separately for each image in a batch; Fit shows the whole image with padding in any color or transparent; and Stretch fills the frame exactly. The aspect ratio lock keeps the original proportions.",
       },
       {
         title: "Social and web presets",
-        text: "One tap sets 1200 × 630 (link previews), 1080 × 1080 (square posts), 1500 × 500 (X header) or 1280 × 720 (HD).",
+        text: "One tap sets an Instagram post (1080 × 1350), square (1080 × 1080) or story (1080 × 1920), a Facebook cover (1640 × 624), a LinkedIn banner (1584 × 396), a YouTube thumbnail (1280 × 720), an X post (1600 × 900) or header (1500 × 500), a link preview (1200 × 630) or Full HD (1920 × 1080).",
+      },
+      {
+        title: "Batch resize with a ZIP",
+        text: "Add up to 50 images and one setting resizes them all: a percentage or a width keeps each image's own shape, while a preset gives every image the same size. Download them together in one ZIP.",
+      },
+      {
+        title: "Sharp results",
+        text: "Photos are resampled with pica's filter, which resizes and sharpens in one pass and gives the same result in every browser, in a background worker so the page stays responsive. SVG files are drawn at the new size, so logos stay crisp however large you make them.",
       },
       {
         title: "Resize to a file size in KB or MB",
@@ -169,7 +177,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         title: "Private by design",
-        text: "Your image is processed on your device and never uploaded. The saved file contains only the picture, without the original's camera or location data.",
+        text: "Your images are processed on your device and never uploaded. The saved files contain only the picture, without the original's camera or location data.",
       },
       {
         title: "When to use it",
@@ -179,7 +187,15 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         q: "Is my image uploaded when I resize it?",
-        a: "No. Resizing happens in your browser on a canvas. The image stays on your device and nothing is stored.",
+        a: "No. Resizing happens in your browser. The image stays on your device and nothing is stored.",
+      },
+      {
+        q: "Can I resize many images at once?",
+        a: "Yes. Add up to 50 images. The size you set applies to all of them: a percentage or a width keeps each image's shape, and a preset gives them all the same size. Press Download all as ZIP to save them together, or pick one and download it on its own.",
+      },
+      {
+        q: "How do I resize an image by percentage?",
+        a: "Tap 25%, 50%, 75%, 150% or 200%, or type any percentage in the Scale by percentage box. The width and height update to match, and with several images each is scaled from its own size.",
       },
       {
         q: "How do I resize an image to a size in KB?",
@@ -203,7 +219,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "What size should an image be for social media?",
-        a: "Common sizes are 1200 × 630 for link previews, 1080 × 1080 for square posts and 1500 × 500 for an X header. Networks change their recommendations from time to time, so check their help pages for the latest.",
+        a: "The presets cover the common ones: 1080 × 1350 for an Instagram portrait post, 1080 × 1920 for stories, 1640 × 624 for a Facebook cover, 1584 × 396 for a LinkedIn banner, 1280 × 720 for a YouTube thumbnail, 1600 × 900 for an X post and 1200 × 630 for link previews. Networks change their recommendations from time to time, so check their help pages for the latest.",
       },
     ],
     related: [

@@ -4,6 +4,13 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### Image resizer: platform presets, percentages, batches with a ZIP, pica resampling
+- Presets: Instagram post 1080×1350, square 1080×1080 and story 1080×1920, Facebook cover 1640×624, LinkedIn banner 1584×396, YouTube thumbnail 1280×720, X post 1600×900 and header 1500×500, Open Graph 1200×630, Full HD 1920×1080.
+- Scale by percentage: 25/50/75/150/200% or any number typed.
+- Batches of up to 50 images: one setting applies to all (a percentage, width or height keeps each image's shape; a preset or unlocked size gives every image that size; `dimsFor` in `src/lib/tools/resize-geometry.ts`). Each image keeps its own crop position and zoom. Download all as one ZIP, or only the image shown; remove single images or clear all.
+- Raster images are resampled with pica (MIT, `mks2013` filter) in up to two Web Workers on an OffscreenCanvas, with its WebAssembly path allowed by the worker CSP rule; browsers whose workers can't draw fall back to the page (pica in plain JavaScript). SVGs are drawn on the page at the new size so they stay sharp. The compressor and resizer now share one worker pool (`src/lib/tools/image/worker-pool.ts`).
+- The drop zone is keyboard-accessible and takes dropped files; AVIF input is accepted.
+
 ### Image compressor: AVIF, smaller PNGs, metadata removal, 50 files, ZIP and compare
 - Save as JPG, WebP, AVIF or PNG. Browsers can't write AVIF from a canvas, so AVIF uses jSquash's libavif build (`@jsquash/avif`, Apache-2.0; single-threaded WebAssembly, 3.5 MB, loaded the first time AVIF is chosen). The worker's script (Turbopack's worker bootstrap) and the compressor pages get `'wasm-unsafe-eval'` in their Content-Security-Policy; other pages and scripts don't.
 - PNG: "Reduce colors (smaller)" saves a palette PNG with up to 256 colors via UPNG.js (MIT; libimagequant was ruled out because it is GPL-3), keeping transparency; the quality slider sets the number of colors. On five real website screenshots it saved 59–85% at the default setting. "Lossless" keeps every pixel.

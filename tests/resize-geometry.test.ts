@@ -53,3 +53,18 @@ test("the crop box moves, zooms and always stays inside the image", () => {
   close(banner.width / banner.height, 4);
   assert.equal(banner.width, 1080);
 });
+
+test("size rules: a percentage, a width or a height follow each image's shape; exact sizes don't", async () => {
+  const { dimsFor } = await import("../src/lib/tools/resize-geometry.ts");
+  assert.deepEqual(dimsFor({ kind: "percent", percent: 50 }, 1600, 900), { width: 800, height: 450 });
+  assert.deepEqual(dimsFor({ kind: "percent", percent: 50 }, 3000, 4000), { width: 1500, height: 2000 });
+  assert.deepEqual(dimsFor({ kind: "percent", percent: 33 }, 101, 99), { width: 33, height: 33 });
+  assert.deepEqual(dimsFor({ kind: "percent", percent: 0.01 }, 100, 100), { width: 1, height: 1 });
+  assert.deepEqual(dimsFor({ kind: "width", width: 800 }, 1600, 900), { width: 800, height: 450 });
+  assert.deepEqual(dimsFor({ kind: "width", width: 800 }, 900, 1600), { width: 800, height: 1422 });
+  assert.deepEqual(dimsFor({ kind: "height", height: 300 }, 1600, 900), { width: 533, height: 300 });
+  assert.deepEqual(dimsFor({ kind: "exact", width: 1080, height: 1350 }, 1600, 900), { width: 1080, height: 1350 });
+  // A cleared field: no size, so nothing can be saved.
+  assert.deepEqual(dimsFor({ kind: "width", width: 0 }, 1600, 900), { width: 0, height: 0 });
+  assert.deepEqual(dimsFor({ kind: "percent", percent: Number.NaN }, 1600, 900), { width: 0, height: 0 });
+});

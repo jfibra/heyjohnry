@@ -89,3 +89,29 @@ export function drawPlan(mode: FitMode, srcW: number, srcH: number, dstW: number
   const r = crop ? clampRect(crop, srcW, srcH) : cropRect(srcW, srcH, dstW, dstH);
   return { sx: r.x, sy: r.y, sw: r.width, sh: r.height, dx: 0, dy: 0, dw: dstW, dh: dstH, padded: false };
 }
+
+/**
+ * How the new size is chosen, so one setting works for a batch of images
+ * of different sizes: a percentage of each image, a width or height with
+ * the other side following each image's shape, or one exact size for all.
+ */
+export type SizeRule =
+  | { kind: "percent"; percent: number }
+  | { kind: "width"; width: number }
+  | { kind: "height"; height: number }
+  | { kind: "exact"; width: number; height: number };
+
+/** The size a rule gives an image of srcW × srcH (0 when the rule's number is 0 or missing). */
+export function dimsFor(rule: SizeRule, srcW: number, srcH: number): { width: number; height: number } {
+  const r = (v: number) => (Number.isFinite(v) && v > 0 ? Math.max(1, Math.round(v)) : 0);
+  switch (rule.kind) {
+    case "percent":
+      return { width: r((srcW * rule.percent) / 100), height: r((srcH * rule.percent) / 100) };
+    case "width":
+      return { width: r(rule.width), height: r(rule.width) && r((rule.width * srcH) / srcW) };
+    case "height":
+      return { width: r(rule.height) && r((rule.height * srcW) / srcH), height: r(rule.height) };
+    default:
+      return { width: r(rule.width), height: r(rule.height) };
+  }
+}

@@ -242,12 +242,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["resize image in kb", "resize image in mb"],
     title: "Free Image Resizer Online – Resize in Pixels, KB or MB",
     description:
-      "Free image resizer online: resize by pixels or social presets, or set a maximum file size in KB or MB. Runs in your browser, so nothing is uploaded.",
+      "Free image resizer online: resize up to 50 images by pixels, percentage or social presets, cap the size in KB or MB and download a ZIP. Nothing is uploaded.",
     h1: "Free Image Resizer Online",
     h1Accent: "Image Resizer",
     intro:
-      "Resize an image to exact pixel dimensions or a social media preset, and optionally cap the file size in KB or MB. Your image never leaves your device.",
-    hubLine: "A free image resizer online for exact pixel sizes, social media presets or a maximum file size in KB or MB.",
+      "Resize one image or up to 50 at once to exact pixels, a percentage or a social media preset, and optionally cap the file size in KB or MB. Your images never leave your device.",
+    hubLine: "A free image resizer online: pixels, percentages or social presets, a size limit in KB or MB, 50 images at once.",
   },
   {
     route: "/tools/qr-code-generator",
