@@ -34,8 +34,10 @@ export default async function PrivacyPage() {
         <h2 className={H2}>First-party analytics</h2>
         <p>
           To understand which pages and tools are useful, this site records anonymous, first-party usage data on its own
-          servers. {analytics.enabled ? "It is currently enabled." : "It is currently disabled."} It does not use cookies,
-          advertising identifiers or fingerprinting, and it never stores your IP address.
+          servers. {analytics.enabled ? "It is currently enabled." : "It is currently disabled."} It does not use tracking
+          cookies, advertising identifiers or fingerprinting, and it never stores your IP address. Your analytics choice
+          (&ldquo;Allow&rdquo; or &ldquo;Opt out&rdquo;) is kept in your browser and copied into a first-party cookie,
+          hj_analytics, that holds only that choice, so the WhatsApp link below can follow it too.
         </p>
         <ul className="list-disc pl-6 space-y-2 marker:text-[#e40a2d]">
           <li>A random visitor ID and session ID kept in your browser&apos;s local storage (delete them any time by clearing site data).</li>
@@ -84,6 +86,16 @@ export default async function PrivacyPage() {
           your browser{analytics.respect_gpc ? " (including through Global Privacy Control or Do Not Track)" : ""}, nothing
           is sent to Google Analytics, and turning analytics off removes its cookies from this site. You can also block it
           with your browser&apos;s tracking protection or an extension without affecting the site.
+        </p>
+
+        <h2 className={H2}>WhatsApp link</h2>
+        <p>
+          The WhatsApp links on this site go through heyjohnry.com/whatsapp, which forwards you to WhatsApp (wa.me)
+          straight away. When your analytics choice on this site allows it, the server then sends Google Analytics one
+          whatsapp_click event: the page you clicked from, your country, region and city as supplied by the hosting
+          network, your device type and language, and the Google Analytics ID already in your browser&apos;s cookies (or
+          a new random one). The prefilled message isn&apos;t sent to Google Analytics, and link previews and bots
+          aren&apos;t counted.
         </p>
 
         <h2 className={H2}>Link shortener</h2>

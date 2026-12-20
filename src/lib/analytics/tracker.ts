@@ -385,7 +385,8 @@ class Tracker {
         url = null;
       }
       if (!url) return;
-      if (url.hostname === "wa.me" || url.hostname.endsWith("whatsapp.com")) {
+      const ownWhatsApp = url.origin === window.location.origin && /^\/(whatsapp|wa)\/?$/.test(url.pathname);
+      if (ownWhatsApp || url.hostname === "wa.me" || url.hostname.endsWith("whatsapp.com")) {
         return this.event("whatsapp_click", { category: "conversion", label: "whatsapp" });
       }
       if (anchor.hasAttribute("download")) {

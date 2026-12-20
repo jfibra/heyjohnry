@@ -9,6 +9,7 @@ import {
   needsNotice,
   readConsent,
   subscribeConsent,
+  syncConsentCookies,
   writeConsent,
   type ConsentMode,
 } from "@/lib/analytics/consent";
@@ -100,6 +101,11 @@ export function AnalyticsTracker({ enabled, consentMode, respectGpc }: Props) {
   useEffect(() => {
     trackerRef.current?.pageview(pathname);
   }, [pathname]);
+
+  // Choices made before the cookies existed reach the server too (see consent.ts).
+  useEffect(() => {
+    syncConsentCookies();
+  }, []);
 
   useReportWebVitals(reportVital);
 

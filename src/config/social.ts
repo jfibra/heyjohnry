@@ -1,8 +1,8 @@
 /**
- * Single source of truth for HeyJohnry's social profiles and contact details.
- * Everything public reads from here: siteConfig.links, the footer, the
- * Follow & Reach Out grid, headers, the blog author box, /links and the
- * JSON-LD `sameAs` / `contactPoint`.
+ * Single source of truth for HeyJohnry's social profiles. Everything public
+ * reads from here: siteConfig.links, the footer, the Follow & Reach Out grid,
+ * headers, the blog author box, /links and the JSON-LD `sameAs`. Email, phone
+ * and WhatsApp are in src/lib/contact.ts.
  */
 export const SOCIAL_LINKS = [
   {
@@ -59,12 +59,8 @@ export const SOCIAL_LINKS = [
 export type SocialLink = (typeof SOCIAL_LINKS)[number];
 export type SocialId = SocialLink["id"];
 
-export const CONTACT = {
-  email: "build@heyjohnry.com",
-  phoneDisplay: "+63 919 310 3370",
-  phoneHref: "tel:+639193103370",
-  whatsapp: "https://wa.me/639193103370",
-};
+// Email, phone and WhatsApp live in src/lib/contact.ts; re-exported for existing imports.
+export { CONTACT } from "../lib/contact.ts";
 
 /** X / Twitter handle for metadata (twitter:site, twitter:creator). */
 export const X_HANDLE = "@heyjohnry";

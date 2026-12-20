@@ -1,5 +1,6 @@
 // Relative .ts import: scripts/studio/generate-content-seed.mjs loads this file with plain Node.
-import { CONTACT, X_HANDLE, socialLink } from "../config/social.ts";
+import { X_HANDLE, socialLink } from "../config/social.ts";
+import { CONTACT } from "../lib/contact.ts";
 
 export interface SiteConfig {
   name: string;
@@ -19,7 +20,6 @@ export interface SiteConfig {
     linkedin: string;
     email: string;
     phone: string;
-    whatsapp: string;
   };
   stats: {
     label: string;
@@ -53,12 +53,12 @@ export const siteConfig: SiteConfig = {
     "Portfolio, web projects, and technical insights of Johnry Fibra. Full-stack web developer based in Cebu, Philippines crafting high-performance web applications, digital products, and modern platforms.",
   url: "https://heyjohnry.com",
   ogImage: "/og-image.jpg",
-  // From src/config/social.ts (the single source for profiles and contact details).
+  // Profiles from src/config/social.ts; email and phone from src/lib/contact.ts.
+  // WhatsApp links use whatsappHref(page) from src/lib/contact.ts.
   links: {
     linkedin: socialLink("linkedin").url,
     email: `mailto:${CONTACT.email}`,
     phone: CONTACT.phoneHref,
-    whatsapp: CONTACT.whatsapp,
   },
   status: {
     availableForHire: true,

@@ -182,7 +182,7 @@ export function CustomCursorAndUtils() {
                   </span>
                   <div className="min-w-0">
                     <div className="text-[10px] uppercase tracking-wider text-[#878c8f]">
-                      Phone / WhatsApp
+                      Phone (calls &amp; SMS)
                     </div>
                     <div className="text-xs font-semibold text-white truncate">
                       {siteConfig.phone}

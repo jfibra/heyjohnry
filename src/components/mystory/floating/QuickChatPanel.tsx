@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, CheckCircle2, Loader2 } from "lucide-react";
 import { InquiryErrorNotice, useInquiry } from "@/components/contact/useInquiry";
-import { CONTACT, socialLink } from "@/config/social";
+import { socialLink } from "@/config/social";
+import { CONTACT } from "@/lib/contact";
+import { WhatsAppLink } from "@/components/contact/WhatsAppLink";
 
 /**
  * The quick inquiry popup above the Quick Message button. Loaded the first
@@ -140,9 +142,7 @@ export default function QuickChatPanel({ open, onClose }: { open: boolean; onClo
                 Facebook
               </a>{" "}
               or{" "}
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-2 hover:text-[#e40a2d]">
-                WhatsApp
-              </a>
+              <WhatsAppLink className="text-white underline underline-offset-2 hover:text-[#e40a2d]">WhatsApp ({CONTACT.whatsappNumber})</WhatsAppLink>
               .
             </p>
           </div>

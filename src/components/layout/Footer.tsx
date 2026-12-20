@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/data/siteConfig";
 import { SocialIcons } from "@/components/social/SocialIcons";
-import { CONTACT } from "@/config/social";
+import { CONTACT } from "@/lib/contact";
+import { WhatsAppLink } from "@/components/contact/WhatsAppLink";
 import { specializedServices } from "@/data/specializedServices";
 import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 
@@ -105,20 +106,15 @@ export function Footer() {
               </span>
               <div>
                 <div className="font-display text-[11px] uppercase tracking-[0.15em] text-[#f52b47]">
-                  Call / WhatsApp
+                  Phone &amp; WhatsApp
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <a href={CONTACT.phoneHref} className="text-sm font-bold text-white hover:text-[#e40a2d] transition-colors">
+                <div className="flex flex-col items-start">
+                  <a href={CONTACT.phoneHref} className="inline-flex min-h-6 items-center text-sm font-bold text-white hover:text-[#e40a2d] transition-colors">
                     {CONTACT.phoneDisplay}
                   </a>
-                  <a
-                    href={CONTACT.whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-display text-[11px] uppercase tracking-wider text-white/70 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
-                  >
-                    WhatsApp
-                  </a>
+                  <WhatsAppLink className="inline-flex min-h-6 items-center text-xs text-white/75 hover:text-[#e40a2d] underline underline-offset-2 transition-colors">
+                    {CONTACT.whatsappDisplay}
+                  </WhatsAppLink>
                 </div>
               </div>
             </div>
@@ -148,14 +144,12 @@ export function Footer() {
               <a href={`mailto:${CONTACT.email}`} className="hover:text-[#e40a2d] transition-colors">
                 {CONTACT.email}
               </a>
-              <span aria-hidden="true" className="text-white/20">·</span>
+              <span aria-hidden="true" className="hidden sm:inline text-white/20">·</span>
               <a href={CONTACT.phoneHref} className="hover:text-[#e40a2d] transition-colors">
                 {CONTACT.phoneDisplay}
               </a>
-              <span aria-hidden="true" className="text-white/20">·</span>
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-[#e40a2d] transition-colors">
-                WhatsApp
-              </a>
+              <span aria-hidden="true" className="hidden sm:inline text-white/20">·</span>
+              <WhatsAppLink className="hover:text-[#e40a2d] transition-colors">{CONTACT.whatsappDisplay}</WhatsAppLink>
             </p>
           </div>
 

@@ -329,6 +329,8 @@ test("the safety migration's lists match src/config/link-shortener.ts", () => {
   };
   assert.deepEqual(after("SITE_HOSTS"), [...SITE_HOSTS]);
   assert.deepEqual(after("SHORTENER_HOSTS"), [...SHORTENER_HOSTS]);
-  assert.deepEqual(after("RESERVED_SLUGS"), [...RESERVED_SLUGS]);
+  // Names reserved after that one-time clean-up ran are enforced for new links only (rules.ts).
+  const reservedLater = ["whatsapp", "wa"];
+  assert.deepEqual(after("RESERVED_SLUGS"), RESERVED_SLUGS.filter((s) => !reservedLater.includes(s)));
   assert.deepEqual(after("BLOCKED_SLUG_WORDS"), [...BLOCKED_SLUG_WORDS]);
 });

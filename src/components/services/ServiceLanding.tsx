@@ -51,7 +51,7 @@ function landingJsonLd(page: LandingPage) {
           url: page.route,
           description: seo.description,
           personId: PERSON_ID,
-          telephone: CONTACT.phoneHref.replace(/^tel:/, ""),
+          telephone: CONTACT.phoneSchema,
           email: CONTACT.email,
           image: seo.ogImage,
         })

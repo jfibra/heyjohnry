@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
+import { CONTACT } from "@/lib/contact";
+import { WhatsAppLink } from "@/components/contact/WhatsAppLink";
 import { specializedServices } from "@/data/specializedServices";
 import { clientLogo } from "@/data/clientLogos";
 import { formatPostDate, isoDate, wasUpdated } from "@/lib/content/dates";
@@ -1150,20 +1152,15 @@ export default function HomeClient({
                 </span>
                 <div>
                   <div className="font-display text-xs uppercase tracking-[0.18em] text-[#f52b47] mb-1">
-                    CALL / WHATSAPP
+                    PHONE &amp; WHATSAPP
                   </div>
                   <a href={siteConfig.links.phone} className="font-display text-xl font-bold text-white hover:text-[#e40a2d] transition-colors">
                     {siteConfig.phone}
                   </a>
                   <div className="pt-1">
-                    <a
-                      href={siteConfig.links.whatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-display text-xs uppercase tracking-wider text-white/75 hover:text-[#e40a2d] underline underline-offset-2 transition-colors"
-                    >
-                      Message on WhatsApp
-                    </a>
+                    <WhatsAppLink className="text-sm text-white/80 hover:text-[#e40a2d] underline underline-offset-2 transition-colors">
+                      {CONTACT.whatsappDisplay}
+                    </WhatsAppLink>
                   </div>
                 </div>
               </div>

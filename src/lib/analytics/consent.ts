@@ -1,7 +1,12 @@
 /**
  * Browser-side consent state for the site's analytics: the first-party
  * tracker and Google Analytics. Shared by both, the consent notice and the
- * privacy page. Safe to import from client components only (touches `window`).
+ * privacy page. Its functions touch `window`: call them from client
+ * components only (the server imports just the constants).
+ *
+ * The choice lives in localStorage and is mirrored into first-party cookies
+ * with the same names (hj_analytics, hj_studio_exclude) that hold only the
+ * choice, so the /whatsapp redirect can follow it on the server.
  */
 
 import { GA_ID } from "./ga";
@@ -23,6 +28,32 @@ function storage(): Storage | null {
   }
 }
 
+const COOKIE_MAX_AGE = 400 * 24 * 60 * 60; // the longest browsers keep a cookie
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  for (const part of document.cookie.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return rest.join("=");
+  }
+  return null;
+}
+
+function writeCookie(name: string, value: string | null) {
+  if (typeof document === "undefined" || readCookie(name) === value) return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie =
+    value === null
+      ? `${name}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
+      : `${name}=${value}; Max-Age=${COOKIE_MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+}
+
+/** Copies the stored choice (and the Studio exclusion) into the cookies the server reads. */
+export function syncConsentCookies() {
+  writeCookie(CONSENT_KEY, readConsent());
+  writeCookie(STUDIO_EXCLUDE_KEY, isStudioBrowser() ? "1" : null);
+}
+
 export function readConsent(): ConsentChoice | null {
   const value = storage()?.getItem(CONSENT_KEY);
   return value === "granted" || value === "denied" ? value : null;
@@ -38,6 +69,7 @@ export function writeConsent(choice: ConsentChoice) {
     setGoogleAnalyticsDisabled(true);
     clearGoogleAnalyticsCookies();
   }
+  syncConsentCookies();
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
 }
 
@@ -97,6 +129,7 @@ export function setStudioBrowser(excluded: boolean) {
   if (!store) return;
   if (excluded) store.setItem(STUDIO_EXCLUDE_KEY, "1");
   else store.removeItem(STUDIO_EXCLUDE_KEY);
+  syncConsentCookies();
 }
 
 /** Whether analytics may run right now, given the site's consent settings. */

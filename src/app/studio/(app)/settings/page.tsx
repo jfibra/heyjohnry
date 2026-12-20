@@ -7,6 +7,7 @@ import { Checkbox, Field, FormGrid, Input, Textarea } from "@/components/studio/
 import { ImageUpload } from "@/components/studio/ui/media";
 import { SettingsTabs } from "@/components/studio/system/SettingsTabs";
 import { saveBusinessSettings, saveProfileSettings } from "./actions";
+import { PHONE } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -68,7 +69,7 @@ export default async function GeneralSettingsPage() {
                 <Field label="Location" htmlFor="location">
                   <Input id="location" name="location" defaultValue={profile.location} maxLength={120} />
                 </Field>
-                <Field label="Phone (display)" htmlFor="phone" hint="e.g. +63 919 310 3370">
+                <Field label="Phone (display)" htmlFor="phone" hint={`e.g. ${PHONE.display}`}>
                   <Input id="phone" name="phone" type="tel" defaultValue={profile.phone} maxLength={40} />
                   <FieldError name="phone" />
                 </Field>

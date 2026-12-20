@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CalendarClock, FileText, Send, Wrench } from "lucide-react";
-import { CONTACT, SOCIAL_LINKS } from "@/config/social";
+import { SOCIAL_LINKS } from "@/config/social";
+import { CONTACT } from "@/lib/contact";
+import { WhatsAppLink } from "@/components/contact/WhatsAppLink";
 import { siteConfig } from "@/data/siteConfig";
 import { BOOK_CALL_LABEL, bookingUrl } from "@/lib/booking";
 import { getPublishedPosts } from "@/lib/content/public";
@@ -73,11 +75,11 @@ export default async function LinksPage() {
             </a>
           )}
 
-          <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className={secondary} data-track="whatsapp_click" data-track-category="conversion" data-track-label="links: whatsapp">
+          <WhatsAppLink from="/links" className={secondary} data-track="whatsapp_click" data-track-category="conversion" data-track-label="links: whatsapp">
             <SocialIcon id="whatsapp" className="w-5 h-5 shrink-0 text-[#e40a2d]" />
             <span className="flex-1">WhatsApp Me</span>
             <ArrowUpRight className="w-4 h-4 shrink-0 text-[#e40a2d]" aria-hidden="true" />
-          </a>
+          </WhatsAppLink>
 
           {latest && (
             <Link href={`/news/${latest.slug}`} className={secondary} data-track="links_click" data-track-category="links" data-track-label={`latest article: ${latest.slug}`}>

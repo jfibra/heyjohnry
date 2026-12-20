@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
-import { CONTACT, SOCIAL_LINKS } from "@/config/social";
+import { usePathname } from "next/navigation";
+import { SOCIAL_LINKS } from "@/config/social";
+import { CONTACT, whatsappHref } from "@/lib/contact";
 import { SocialIcon } from "@/components/social/SocialIcons";
 import { Mail, Phone, Globe, ArrowUpRight, Wrench } from "lucide-react";
 import Link from "next/link";
@@ -16,6 +18,7 @@ export { PageBanner } from "@/components/ui/PageBanner";
  * (12 equal cards: 2 columns on mobile, 4 on desktop).
  */
 export function FollowUsStrip() {
+  const pathname = usePathname();
   type Channel = { name: string; detail: string; href: string; kind: "external" | "direct" | "internal"; icon: React.ReactNode; ariaLabel?: string };
   const channels: Channel[] = [
     ...SOCIAL_LINKS.map((s) => ({
@@ -28,11 +31,11 @@ export function FollowUsStrip() {
     })),
     {
       name: "WhatsApp",
-      detail: CONTACT.phoneDisplay,
-      href: CONTACT.whatsapp,
+      detail: CONTACT.whatsappNumber,
+      href: whatsappHref(pathname),
       kind: "external",
       icon: <SocialIcon id="whatsapp" className="w-5 h-5" />,
-      ariaLabel: `Message HeyJohnry on WhatsApp (${CONTACT.phoneDisplay})`,
+      ariaLabel: `Message HeyJohnry on WhatsApp (${CONTACT.whatsappNumber})`,
     },
     { name: "Email", detail: CONTACT.email, href: `mailto:${CONTACT.email}`, kind: "direct", icon: <Mail className="w-5 h-5" /> },
     { name: "Phone", detail: CONTACT.phoneDisplay, href: CONTACT.phoneHref, kind: "direct", icon: <Phone className="w-5 h-5" /> },

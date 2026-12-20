@@ -26,6 +26,7 @@ import { RecommendationsSection } from "@/components/conversion/Recommendations"
 import { VerifiedElsewhere } from "@/components/conversion/VerifiedElsewhere";
 import { withProcessFaqs, type FaqItem } from "@/lib/content/process-faqs";
 import { siteConfig } from "@/data/siteConfig";
+import { PHONE } from "@/lib/contact";
 import { introVideo } from "@/data/introVideo";
 import { IntroVideoSection } from "@/components/video/IntroVideoSection";
 import { PERSON_ID } from "@/lib/mydailykit";
@@ -90,9 +91,10 @@ function resolveContent(stored: HomepageSettings): HomepageSettings {
     about_title: text(stored.about_title, d.about_title),
     about_description: text(stored.about_description, d.about_description),
     about_body: text(stored.about_body, d.about_body),
+    // A "Phone" row always shows the number from src/lib/contact.ts, whatever Studio has stored.
     personal_info: list(stored.personal_info, d.personal_info, (i) =>
       typeof i.label === "string" && typeof i.value === "string"
-        ? { label: i.label, value: i.value }
+        ? { label: i.label, value: /^phone$/i.test(i.label.trim()) ? PHONE.display : i.value }
         : null
     ),
     stats: list(stored.stats, d.stats, (i) => {
