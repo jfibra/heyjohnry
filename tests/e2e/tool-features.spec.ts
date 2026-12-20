@@ -173,12 +173,17 @@ test("the password checker runs in the browser and sends nothing", async ({ page
   await expect(result).toContainText("Fast offline attack");
   await page.getByLabel("Password to check").fill("correct-horse-battery-staple-orbit-lantern");
   await expect(result).toContainText(/Strong|Very strong/);
-  // Only same-origin GETs (script chunks, the page's icon), and nothing carried the password.
+  // Nothing carried the password. Apart from analytics (intercepted above: a first
+  // interaction flushes the pageview and loads the Google tag), the only requests are
+  // same-origin GETs: the checker's script chunk and the page's icon.
+  const origin = new URL(page.url()).origin;
+  const analytics = /\/api\/collect|\/_vercel\/|googletagmanager\.com|google-analytics\.com|analytics\.google\.com/;
   expect(requests.some((r) => /zxcvbn|_next\/static/.test(r))).toBe(true);
   for (const r of requests) {
     expect(r).not.toContain(secret);
     expect(r).not.toContain(encodeURIComponent(secret));
-    expect(r).toMatch(/^GET http:\/\/localhost:\d+\//);
+    expect(r).not.toContain("correct-horse");
+    if (!analytics.test(r)) expect(r.startsWith(`GET ${origin}/`)).toBe(true);
   }
   expect(await page.getByLabel("Password to check").getAttribute("spellcheck")).toBe("false");
 });
