@@ -9,7 +9,6 @@ export {
   StaggerGroup,
   StaggerItem,
   CountUp,
-  AnimatedSkillBar,
 } from "@/components/ui/Reveal";
 
 // False during server render and the first client render, so the first page

@@ -8,11 +8,8 @@ import {
   PageBanner,
   SplitPillButton,
 } from "@/components/mystory/MyStoryUI";
-import {
-  Reveal,
-  StaggerGroup,
-  StaggerItem,
-} from "@/components/mystory/MotionPrimitives";
+import { Reveal } from "@/components/mystory/MotionPrimitives";
+import { useFilterGrid } from "@/components/ui/useFilterGrid";
 import { Globe, Search, ArrowUpRight } from "lucide-react";
 import { isOptimizableImage } from "./image-src";
 import { TrustStrip } from "@/components/conversion/TrustStrip";
@@ -41,6 +38,7 @@ export default function ProjectsClient({
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const { barRef, onCategoryClick, onSearchChange, cardProps } = useFilterGrid();
 
   const filteredProjects = projects.filter((p) => {
     const matchesCat =
@@ -64,13 +62,17 @@ export default function ProjectsClient({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
         {/* Filter & Search Bar */}
         <Reveal>
-          <div className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
+          <div ref={barRef} data-filter-bar className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none" role="group" aria-label="Filter projects by category">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  aria-pressed={selectedCategory === cat}
+                  onClick={() => {
+                    onCategoryClick();
+                    setSelectedCategory(cat);
+                  }}
                   className={`px-4 py-2 rounded-full font-display text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat
                       ? "bg-[#e40a2d] text-white"
@@ -88,7 +90,11 @@ export default function ProjectsClient({
                 type="text"
                 placeholder="Search projects or tech..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  onSearchChange();
+                  setSearchQuery(e.target.value);
+                }}
+                aria-label="Search projects"
                 className="mystory-input pl-10 pr-4 py-2.5 text-xs"
               />
             </div>
@@ -96,12 +102,13 @@ export default function ProjectsClient({
         </Reveal>
 
         {/* Projects Grid (MyStory Portfolio Card Style) */}
-        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filteredProjects.map((project) => {
+        {/* No scroll reveal here: cards change with the filter (see useFilterGrid). */}
+        <div key={selectedCategory} data-filter-grid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filteredProjects.map((project, index) => {
             const imageSrc =
               project.image || `/images/projects/${project.slug}.jpg`;
             return (
-              <StaggerItem key={project.id}>
+              <div key={project.id} data-card {...cardProps(index)}>
                 <div className="mystory-card overflow-hidden flex flex-col justify-between h-full group">
                   <div>
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#191919] border-b border-white/8">
@@ -198,10 +205,10 @@ export default function ProjectsClient({
                     </div>
                   </div>
                 </div>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerGroup>
+        </div>
 
         {filteredProjects.length === 0 && (
           <div className="text-center py-16 rounded-[20px] bg-[#141414] border border-white/10">

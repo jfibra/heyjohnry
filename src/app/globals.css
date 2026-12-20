@@ -380,16 +380,16 @@ body {
 }
 
 /*
- * Fade-and-rise entrance for content above the fold (page banners). Plain CSS
- * so it starts with the first paint: with framer-motion the text was sent as
- * opacity 0 and stayed invisible until the JavaScript had loaded, which made
- * it the slowest part of the page. Same curve and timing as before. Set the
- * offset with --rise-from and stagger with animation-delay. The global
- * prefers-reduced-motion rule below shortens it to an instant change.
+ * Fade-and-rise entrance for content above the fold (page banners, the home
+ * hero). Plain CSS so it starts with the first paint, with or without
+ * JavaScript. It starts at 40% opacity, never 0: the text is readable (and
+ * counts as painted) from the first frame, including during an
+ * animation-delay. Set the offset with --rise-from and stagger with
+ * animation-delay. Off for prefers-reduced-motion (below).
  */
 @keyframes rise-in {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: translateY(var(--rise-from, 24px));
   }
   to {
@@ -400,6 +400,64 @@ body {
 
 .rise-in {
   animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/*
+ * Scroll reveals (src/components/ui/Reveal.tsx). Only JavaScript sets
+ * data-reveal, and only on elements that are still below the fold after
+ * hydration, so the server HTML is never hidden.
+ */
+[data-reveal-dir="up"] {
+  --reveal-from: translate3d(0, 32px, 0);
+}
+[data-reveal-dir="down"] {
+  --reveal-from: translate3d(0, -32px, 0);
+}
+[data-reveal-dir="left"] {
+  --reveal-from: translate3d(36px, 0, 0);
+}
+[data-reveal-dir="right"] {
+  --reveal-from: translate3d(-36px, 0, 0);
+}
+[data-reveal-dir="scale"] {
+  --reveal-from: translate3d(0, 12px, 0) scale(0.94);
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: var(--reveal-from, none);
+}
+[data-reveal="shown"] {
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/*
+ * Cards of a filterable grid (/tools, /projects) after the visitor picks a
+ * category or searches: cards that mount fade in, wherever they are on the
+ * page, and every card is fully visible within 400 ms. @starting-style only
+ * applies to a newly inserted card, so cards already on screen don't blink
+ * when the class is added. Set --i to the card's position for a short
+ * stagger. Never on the first render.
+ */
+.card-in {
+  transition:
+    opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: min(calc(var(--i, 0) * 30ms), 150ms);
+}
+
+@starting-style {
+  .card-in {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
 }
 
 /* Keyframes (MyStory Custom Animations) */
@@ -479,5 +537,17 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Everything shown at once: no reveal, no entrance delay. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .rise-in {
+    animation: none !important;
+  }
+  .card-in {
+    transition: none !important;
   }
 }

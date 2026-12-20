@@ -7,11 +7,8 @@ import {
   PageBanner,
   SplitPillButton,
 } from "@/components/mystory/MyStoryUI";
-import {
-  Reveal,
-  StaggerGroup,
-  StaggerItem,
-} from "@/components/mystory/MotionPrimitives";
+import { Reveal } from "@/components/mystory/MotionPrimitives";
+import { useFilterGrid } from "@/components/ui/useFilterGrid";
 import { Search, ArrowUpRight } from "lucide-react";
 
 export interface DirectoryTool {
@@ -41,6 +38,7 @@ export default function ToolsDirectory({
 }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const { barRef, onCategoryClick, onSearchChange, cardProps } = useFilterGrid();
 
   const filteredTools = tools.filter((tool) => {
     const matchesCategory =
@@ -64,13 +62,17 @@ export default function ToolsDirectory({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-12">
         {/* Search & Category Filter */}
         <Reveal>
-          <div className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none">
+          <div ref={barRef} data-filter-bar className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none" role="group" aria-label="Filter tools by category">
               {toolCategories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  aria-pressed={selectedCategory === cat}
+                  onClick={() => {
+                    onCategoryClick();
+                    setSelectedCategory(cat);
+                  }}
                   className={`px-4 py-2 rounded-full font-display text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat
                       ? "bg-[#e40a2d] text-white"
@@ -88,7 +90,11 @@ export default function ToolsDirectory({
                 type="text"
                 placeholder={`Search ${tools.length} tools...`}
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  onSearchChange();
+                  setSearchQuery(e.target.value);
+                }}
+                aria-label="Search tools"
                 className="mystory-input pl-10 pr-4 py-2.5 text-xs"
               />
             </div>
@@ -96,9 +102,10 @@ export default function ToolsDirectory({
         </Reveal>
 
         {/* Tools Grid */}
-        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTools.map((tool) => (
-            <StaggerItem key={tool.id}>
+        {/* No scroll reveal here: cards change with the filter (see useFilterGrid). */}
+        <div key={selectedCategory} data-filter-grid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredTools.map((tool, index) => (
+            <div key={tool.id} data-card {...cardProps(index)}>
               <Link
                 href={tool.href}
                 className="mystory-card p-6 sm:p-7 flex flex-col justify-between h-full group"
@@ -109,7 +116,7 @@ export default function ToolsDirectory({
                       {tool.icon}
                     </div>
                     {tool.badge && (
-                      <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#f52b47] border border-[#e40a2d]/30">
+                      <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#ff4d6a] border border-[#e40a2d]/30">
                         {tool.badge}
                       </span>
                     )}
@@ -144,9 +151,9 @@ export default function ToolsDirectory({
                   <ArrowUpRight className="w-4 h-4 text-[#e40a2d]" />
                 </div>
               </Link>
-            </StaggerItem>
+            </div>
           ))}
-        </StaggerGroup>
+        </div>
 
         {/* Custom Tools CTA */}
         <Reveal>

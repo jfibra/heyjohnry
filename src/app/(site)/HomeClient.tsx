@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { specializedServices } from "@/data/specializedServices";
 import { clientLogo } from "@/data/clientLogos";
@@ -140,6 +140,10 @@ export default function HomeClient({
   const show = (section: HomeSectionKey) => !hiddenSections.includes(section);
   const [stat1, stat2, stat3] = content.stats;
   const [projectOffset, setProjectOffset] = useState(0);
+  // Carousel cards fade in on mount only after the visitor pages: the first
+  // three are in the server HTML at full opacity.
+  const [paged, setPaged] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Home contact form state
@@ -214,23 +218,20 @@ export default function HomeClient({
             {/* Left Column: Editorial Stack */}
             <div className="lg:col-span-7 space-y-6 text-left lg:text-right flex flex-col items-start lg:items-end">
               {/* Skewed Badge */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55 }}
-                className="mystory-skew-badge"
-              >
-                <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
-                  <span className="w-2 h-2 rounded-full bg-[#e40a2d] animate-pulse" />
-                  {content.hero_badge}
-                </span>
-              </motion.div>
+              {/* The entrance is on a wrapper: the badge's own transform is its skew. */}
+              <div className="rise-in" style={{ "--rise-from": "20px" } as React.CSSProperties}>
+                <div className="mystory-skew-badge">
+                  <span className="font-display text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#f52b47]">
+                    <span className="w-2 h-2 rounded-full bg-[#e40a2d] animate-pulse" />
+                    {content.hero_badge}
+                  </span>
+                </div>
+              </div>
 
               {/* Giant Outlined Crimson Name + Solid White Role */}
-              <motion.div
-                initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.08 }}
+              <div
+                className="rise-in"
+                style={{ "--rise-from": "26px", animationDelay: "0.08s" } as React.CSSProperties}
               >
                 {/* One H1 for name + role (keyword), styled exactly like the old h1 + div pair. */}
                 <h1 className="font-bold">
@@ -242,24 +243,20 @@ export default function HomeClient({
                     {heading.role}
                   </span>
                 </h1>
-              </motion.div>
+              </div>
 
               {/* Bio Copy */}
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.16 }}
-                className="text-sm sm:text-base text-[#b4b8bb] max-w-xl leading-relaxed"
+              <p
+                className="rise-in text-sm sm:text-base text-[#b4b8bb] max-w-xl leading-relaxed"
+                style={{ "--rise-from": "20px", animationDelay: "0.16s" } as React.CSSProperties}
               >
                 {content.hero_description}
-              </motion.p>
+              </p>
 
               {/* Inline Contact Metadata (Crimson labels, Muted gray values) */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.22 }}
-                className="flex flex-wrap items-center justify-start lg:justify-end gap-x-6 gap-y-2 text-xs sm:text-sm pt-1"
+              <div
+                className="rise-in flex flex-wrap items-center justify-start lg:justify-end gap-x-6 gap-y-2 text-xs sm:text-sm pt-1"
+                style={{ "--rise-from": "18px", animationDelay: "0.22s" } as React.CSSProperties}
               >
                 <div>
                   <span className="font-display uppercase tracking-wider text-[#f52b47] font-semibold mr-1.5">
@@ -289,24 +286,20 @@ export default function HomeClient({
                   </span>
                   <span className="text-[#b4b8bb]">{siteConfig.location}</span>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Compact social row: the four most useful profiles */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.25 }}
-                className="flex lg:justify-end"
+              <div
+                className="rise-in flex lg:justify-end"
+                style={{ "--rise-from": "18px", animationDelay: "0.25s" } as React.CSSProperties}
               >
                 <SocialIcons variant="compact" only={["linkedin", "instagram", "youtube"]} ariaLabel="HeyJohnry on LinkedIn, Instagram and YouTube" />
-              </motion.div>
+              </div>
 
               {/* CTAs */}
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.28 }}
-                className="flex flex-wrap items-center justify-start lg:justify-end gap-4 pt-2"
+              <div
+                className="rise-in flex flex-wrap items-center justify-start lg:justify-end gap-4 pt-2"
+                style={{ "--rise-from": "18px", animationDelay: "0.28s" } as React.CSSProperties}
               >
                 <SplitPillButton
                   label={content.cta_primary.label}
@@ -325,7 +318,7 @@ export default function HomeClient({
                     late-fading intro paragraph becomes the LCP element; phones
                     see this line next to the other calls to action. */}
                 <RecommendedByLine align="right" className="hidden lg:block basis-full" />
-              </motion.div>
+              </div>
             </div>
 
             {/* Right Column: Dramatic Dark Editorial Portrait */}
@@ -590,7 +583,10 @@ export default function HomeClient({
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => setProjectOffset((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setPaged(true);
+                  setProjectOffset((p) => Math.max(0, p - 1));
+                }}
                 disabled={projectOffset === 0}
                 aria-label="Previous projects"
                 className="w-11 h-11 rounded-full bg-[#191919] border border-white/12 hover:bg-[#e40a2d] hover:border-[#e40a2d] text-white flex items-center justify-center transition-all disabled:opacity-35 cursor-pointer"
@@ -599,9 +595,10 @@ export default function HomeClient({
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setProjectOffset((p) => Math.min(maxOffset, p + 1))
-                }
+                onClick={() => {
+                  setPaged(true);
+                  setProjectOffset((p) => Math.min(maxOffset, p + 1));
+                }}
                 disabled={projectOffset >= maxOffset}
                 aria-label="Next projects"
                 className="w-11 h-11 rounded-full bg-[#191919] border border-white/12 hover:bg-[#e40a2d] hover:border-[#e40a2d] text-white flex items-center justify-center transition-all disabled:opacity-35 cursor-pointer"
@@ -623,10 +620,11 @@ export default function HomeClient({
             {displayedProjects.map((project) => (
               <motion.div
                 key={project.id}
-                layout
-                initial={{ opacity: 0, y: 20 }}
+                layout={!reduceMotion}
+                data-card
+                initial={paged && !reduceMotion ? { opacity: 0, y: 20 } : false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45 }}
+                transition={{ duration: 0.3 }}
                 className="mystory-card overflow-hidden flex flex-col justify-between group"
               >
                 <div>
@@ -802,7 +800,7 @@ export default function HomeClient({
                         {tool.icon}
                       </div>
                       {tool.badge && (
-                        <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#f52b47] border border-[#e40a2d]/30">
+                        <span className="font-display text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#e40a2d]/15 text-[#ff4d6a] border border-[#e40a2d]/30">
                           {tool.badge}
                         </span>
                       )}

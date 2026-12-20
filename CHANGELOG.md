@@ -4,6 +4,13 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### Tools directory: filtered cards always show
+- Fixed: after picking a category on /tools (and /projects), the filtered cards could stay invisible, and cards could stay hidden after a fast scroll. The grid no longer reveals cards on scroll: they render visible, and after a category or search change only newly shown cards fade in, all fully visible within 400 ms.
+- Picking a category while the filter bar is scrolled out of view brings the bar and the first row of results back into view.
+- Site-wide scroll reveals no longer send content at opacity 0 from the server: everything shows without JavaScript, only content below the fold is hidden for its fade-in after the page loads, and reduced-motion visitors get no animation.
+- Tool badges use a lighter red (#ff4d6a, 5.3:1 contrast instead of 4.3:1).
+- Tests: every category on /tools and /projects, fast scrolling, JavaScript off, reduced motion and the scroll-back (`tests/e2e/reveal.spec.ts`).
+
 ### QR code generator: tracked vs static advice
 - A note under the Tracked/Static switch: tracked codes count scans but rely on heyjohnry.com, so business cards, signs and anything printed to last years should be Static.
 - The page title now says static codes never expire ("Free QR Code Generator With Logo – Static Codes Never Expire"), and the "Do these QR codes expire?" answer says tracked codes work only while their short link is active and the site is online.
