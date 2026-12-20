@@ -298,12 +298,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["color palette from image", "color palette from hex", "WCAG contrast checker"],
     title: "Color Palette Generator – From Image or Hex, WCAG Check",
     description:
-      "Color palette generator: build a palette from an image or a hex code, lock the shades you like, check WCAG contrast and export CSS or Tailwind tokens.",
+      "Color palette generator: build from a hex code or image with color harmonies, 50–950 shades and a color-blindness preview, then export CSS or Tailwind.",
     h1: "Color Palette Generator",
     h1Accent: "Color Palette Generator",
     intro:
-      "Generate a five-color palette at random, from a hex code or from the colors of an image, check text contrast against WCAG, and export the result.",
-    hubLine: "A color palette generator that starts from a hex code or an image and checks WCAG text contrast.",
+      "Build a five-color palette from a hex code, an image or at random with a color harmony, get 50–950 shade scales, preview it as people with color blindness see it, check WCAG contrast and export the code.",
+    hubLine: "A color palette generator with color harmonies, 50–950 shades, a color-blindness preview and Tailwind v4 export.",
   },
   {
     route: "/tools/password-generator",

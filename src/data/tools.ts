@@ -90,11 +90,11 @@ export const toolsList: ToolItem[] = [
     slug: "color-palette-generator",
     name: "Color Palette Generator",
     description:
-      "Generate aesthetic, accessible color palettes. Lock favorite shades, analyze WCAG contrast ratios, and export as CSS variables or Tailwind tokens.",
+      "Build palettes from a hex code or image with color harmonies, 50–950 shade scales, a color-blindness preview and WCAG checks. Export CSS, Tailwind v4/v3, SCSS, JSON or PNG.",
     category: "Design",
     iconName: "Palette",
     popular: true,
-    tags: ["Color Palette", "Tailwind CSS", "WCAG Contrast", "HEX / RGB"],
+    tags: ["Color Harmony", "Shade Scales", "Tailwind v4", "WCAG Contrast"],
   },
   {
     id: "password-generator",

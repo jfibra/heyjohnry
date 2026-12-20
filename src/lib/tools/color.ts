@@ -18,19 +18,19 @@ export function normalizeHex(input: string): string | null {
   return null;
 }
 
-function hexToRgb(hex: string): [number, number, number] {
+export function hexToRgb(hex: string): [number, number, number] {
   const v = (normalizeHex(hex) ?? "#000000").slice(1);
   return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16)) as [number, number, number];
 }
 
-function rgbToHex(r: number, g: number, b: number): string {
+export function rgbToHex(r: number, g: number, b: number): string {
   return `#${[r, g, b]
     .map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0"))
     .join("")
     .toUpperCase()}`;
 }
 
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   r /= 255;
   g /= 255;
   b /= 255;
@@ -45,7 +45,7 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   return [h, s * 100, l * 100];
 }
 
-function hslToHex(h: number, s: number, l: number): string {
+export function hslToHex(h: number, s: number, l: number): string {
   h = ((h % 360) + 360) % 360;
   s = Math.max(0, Math.min(100, s)) / 100;
   l = Math.max(0, Math.min(100, l)) / 100;

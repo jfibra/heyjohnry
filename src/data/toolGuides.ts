@@ -602,34 +602,42 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/color-palette-generator",
     title: "About this color palette generator",
     intro: [
-      "This color palette generator gives you five colors that work together, three ways: at random, from a hex code you already use, or from the colors in an image. Lock the swatches you like and generate again to replace the rest.",
-      "Each swatch shows its WCAG contrast ratio against white and black text, so you can see at once which colors are readable as backgrounds. When the palette is ready, export it as CSS custom properties or a Tailwind config snippet. Images you use are read in your browser and never uploaded.",
+      "This color palette generator gives you five colors that work together: at random, around a hex code you already use, or from the colors in an image. Pick a color harmony (complementary, analogous, triadic, tetradic, split-complementary or monochromatic), lock the swatches you like and generate again to replace the rest.",
+      "Every color gets a 50–950 shade scale, a WCAG contrast check against white and black text, and a preview of how it looks with color blindness. Export the palette as CSS variables, a Tailwind v4 @theme block, a Tailwind v3 config, SCSS, JSON design tokens or a PNG, and share it with a link. Everything runs in your browser; images are never uploaded.",
     ],
     howToTitle: "How to create a color palette",
     steps: [
-      "Click Generate New Palette, or press the space bar, for a random set of five colors.",
-      "To build around a brand color, enter it under Start from a color (a hex code, rgb(), hsl() or a name such as teal) and click Build.",
+      "Choose a harmony, such as Complementary or Triadic. Balanced mixes a dark shade, a neighbor, the complement and a light tint.",
+      "Enter your brand color under Start from a color (a hex code, rgb(), hsl() or a name such as teal) and click Build, or click Generate New Palette (or press the space bar) for a random one.",
       "To match a photo, logo or screenshot, click Choose a photo, logo or screenshot under Palette from an image.",
-      "Lock the colors you want to keep with the padlock, then generate again to change the others.",
-      "Check the contrast badges, copy any hex value, or click Export Code for CSS and Tailwind.",
+      "Lock the colors you want to keep with the padlock, then generate again: the rest are rebuilt around your first locked color.",
+      "Rename the colors for your code, check the shade scales and the color-blindness preview, then click Export for CSS, Tailwind, SCSS, JSON or a PNG, or Copy share link.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
-        title: "Color palette from an image",
-        text: "The tool shrinks your image in the browser, groups its pixels into five clusters and lists the dominant colors from most to least common, with the share of the image each one covers.",
+        title: "Color harmonies",
+        text: "Complementary (180°), analogous (30° steps), triadic (120°), tetradic (90°), split-complementary (150° and 210°) and monochromatic palettes, built from your color by turning its hue while keeping its saturation and lightness.",
       },
       {
-        title: "Color palette from a hex code",
-        text: "Starting from your color, it adds a deep shade, an analogous neighbour 30° around the color wheel, the complementary color opposite it, and a soft tint for backgrounds.",
+        title: "50–950 shade scales",
+        text: "Each color gets eleven shades, from near white (50) to near black (950), made in the OKLCH color space so the steps look even. Your color keeps its exact value at the step closest to its lightness, as in Tailwind's own palette.",
+      },
+      {
+        title: "Color-blindness preview",
+        text: "See the palette as people with protanopia, deuteranopia, tritanopia or achromatopsia see it (Machado et al. 2009 model). The tool names any two colors that become hard to tell apart, so you know where to add labels or icons.",
+      },
+      {
+        title: "Color palette from an image or a hex code",
+        text: "The image option shrinks your picture in the browser and finds its five dominant colors. The hex option accepts hex, rgb(), hsl() and CSS color names, and says what is wrong if a value isn't a color.",
       },
       {
         title: "WCAG contrast checker",
         text: "Every swatch is tested against white and black text with the WCAG 2 formula and marked AAA (7:1), AA (4.5:1), AA Large (3:1) or Fail.",
       },
       {
-        title: "Locks and one-click copy",
-        text: "Locked colors stay put when you generate, build from a hex or load an image. Each hex value has its own copy button.",
+        title: "Exports and share links",
+        text: "CSS custom properties, Tailwind v4 @theme, Tailwind v3 config, SCSS variables with a map, W3C design tokens (JSON) and a PNG swatch sheet, with or without the shades. The address bar always holds a link to the current palette.",
       },
       {
         title: "When to use it",
@@ -638,24 +646,28 @@ export const toolGuides: ToolGuide[] = [
     ],
     faqs: [
       {
-        q: "How do I get a color palette from an image?",
-        a: "Under Palette from an image, choose a photo, logo or screenshot. The tool finds its five dominant colors and fills the unlocked swatches, most common first. The image stays on your device.",
+        q: "What is the difference between complementary, analogous and triadic colors?",
+        a: "Complementary colors sit opposite each other on the color wheel (180° apart) and give strong contrast. Analogous colors are neighbors (here 30° apart) and feel calm. Triadic colors are three hues spaced evenly (120° apart). Tetradic uses four hues 90° apart, and split-complementary uses the two colors beside the complement.",
       },
       {
-        q: "Can I build a palette from my brand's hex code?",
-        a: "Yes. Under Start from a color, enter a hex code (with or without the #), an rgb() or hsl() value or a CSS color name, and click Build. If the value isn't a color, the box says why. You get your color plus a dark shade, an analogous color, a complementary color and a light tint.",
+        q: "How do I get Tailwind shades (50–950) for my brand color?",
+        a: "Enter your color under Start from a color and click Build. The Shade scales section shows eleven steps for each color. Click Export, choose Tailwind v4 (an @theme block) or Tailwind v3 (a colors object for tailwind.config.js) and keep Include shades 50–950 ticked.",
+      },
+      {
+        q: "How do I check a palette for color blindness?",
+        a: "Choose a type under Preview as. The swatches and shades change to a simulation, and a message names any colors that look alike. Your exports always keep the real colors.",
+      },
+      {
+        q: "How do I get a color palette from an image?",
+        a: "Under Palette from an image, choose a photo, logo or screenshot. The tool finds its five dominant colors and fills the unlocked swatches, most common first. The image stays on your device.",
       },
       {
         q: "What do the AA and AAA contrast labels mean?",
         a: "They are WCAG 2 levels for text contrast. AA needs at least 4.5:1 for normal text, AAA needs 7:1, and AA Large needs 3:1 for large text (about 18pt, or 14pt bold). Fail means the pair is below 3:1.",
       },
       {
-        q: "Which text color should I use on each swatch?",
-        a: "Use whichever of white or black has the higher ratio and at least an AA badge for body text. If neither passes, keep that color for decoration or large headings.",
-      },
-      {
-        q: "How do I export my palette?",
-        a: "Click Export Code (CSS / Tailwind), then copy the CSS custom properties into your stylesheet or the colors block into your Tailwind config.",
+        q: "How do I share or save a palette?",
+        a: "The page address updates as you work, so bookmark it or click Copy share link. Anyone who opens the link sees the same colors, names and harmony. Nothing is stored on a server.",
       },
       {
         q: "Are my images uploaded?",

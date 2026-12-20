@@ -4,6 +4,13 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### Color palette generator: harmonies, shade scales, color-blindness preview, share links and more exports
+- Harmonies: Balanced (the previous behavior), Complementary, Analogous, Triadic, Tetradic, Split-complementary and Monochromatic. Choosing one rebuilds the unlocked swatches around the base color; Generate builds around the first locked color, or a random one (`src/lib/tools/palette/harmony.ts`).
+- 50–950 shade scale for every color, made in OKLCH; the color keeps its exact value at the nearest step (`shades.ts`, `oklch.ts`). Click a shade to copy it.
+- "Preview as" protanopia, deuteranopia, tritanopia or achromatopsia (Machado et al. 2009 matrices), with a message naming colors that look alike (OKLab distance below 0.08; `vision.ts`). Exports keep the real colors.
+- Each color has an editable name for code (defaults to its hue family, such as blue or red). Exports: CSS variables, Tailwind v4 `@theme`, Tailwind v3 config, SCSS variables and map, W3C design tokens JSON, with or without shades; copy or download, plus a PNG swatch sheet (`export.ts`).
+- Share links: the address holds `?colors=…&names=…&harmony=…` once the palette changes, and Copy share link copies it. Opening a link restores the palette.
+
 ### Image resizer: platform presets, percentages, batches with a ZIP, pica resampling
 - Presets: Instagram post 1080×1350, square 1080×1080 and story 1080×1920, Facebook cover 1640×624, LinkedIn banner 1584×396, YouTube thumbnail 1280×720, X post 1600×900 and header 1500×500, Open Graph 1200×630, Full HD 1920×1080.
 - Scale by percentage: 25/50/75/150/200% or any number typed.
