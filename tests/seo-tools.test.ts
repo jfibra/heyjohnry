@@ -22,7 +22,8 @@ import {
 import { explainRobots, isAllowed, parseRobots } from "../src/lib/audit/robots.ts";
 import { buildSitemapXml, escapeXml, lastmodDate } from "../src/lib/seo-tools/sitemap-xml.ts";
 import { findMetaRefresh, hopChange, redirectKind, redirectNotes, type RedirectResult } from "../src/lib/seo-tools/redirects.ts";
-import { crawlSite, headerRobots, readPage, type CrawledPage } from "../src/lib/seo-tools/crawl.ts";
+import { busyMessage, crawlSite, headerRobots, readPage, type CrawledPage } from "../src/lib/seo-tools/crawl.ts";
+import { createPacer, siteOf } from "../src/lib/seo-tools/pacer.ts";
 import { fetchUrl, type Resolve } from "../src/lib/audit/net.ts";
 
 const robotsOf = (id: string, origin = "https://shop.example") => parseRobots(buildRobots(presetById(id)!.build(origin)));
@@ -221,10 +222,14 @@ test("meta refresh targets are found and resolved", () => {
 test("readPage finds links, canonical and robots meta; headerRobots keeps Googlebot's rules", () => {
   const page = readPage(
     `<base href="/docs/"><link rel="Canonical" href="intro"><meta name="robots" content="NOINDEX, follow"><meta name="otherbot" content="nofollow">
-     <a href="a">A</a><a href="#top">top</a><a href="mailto:x@example.com">mail</a><a href="https://other.example/">o</a><map><area href="/map"></map>`,
+     <a href="a">A <b>link</b></a><a href="#top">top</a><a href="mailto:x@example.com">mail</a><a href="https://other.example/" aria-label="Other site"><img src="o.png"></a><map><area href="/map" alt="Map"></map>`,
     "https://site.example/start",
   );
-  assert.deepEqual(page.links, ["https://site.example/docs/a", "https://other.example/", "https://site.example/map"]);
+  assert.deepEqual(page.links, [
+    { href: "https://site.example/docs/a", text: "A link" },
+    { href: "https://other.example/", text: "Other site" },
+    { href: "https://site.example/map", text: "Map" },
+  ]);
   assert.equal(page.canonical, "https://site.example/docs/intro");
   assert.equal(page.robots, "noindex, follow");
   assert.equal(headerRobots("noindex"), "noindex");
@@ -237,6 +242,10 @@ test("readPage finds links, canonical and robots meta; headerRobots keeps Google
 
 let server: Server;
 let base = "";
+/** Request arrival times by path, for the pacing test. */
+const arrivals: { path: string; at: number }[] = [];
+/** The crawler tests that aren't about pacing don't wait between requests. */
+const noWait = async () => {};
 const previousAllowLocal = process.env.AUDIT_ALLOW_LOCAL;
 const page = (body: string, head = "") => `<!doctype html><html><head><title>t</title>${head}</head><body>${body}</body></html>`;
 
@@ -244,6 +253,7 @@ before(async () => {
   process.env.AUDIT_ALLOW_LOCAL = "1";
   server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://local.test");
+    arrivals.push({ path: url.pathname, at: performance.now() });
     const html = (status: number, body: string, headers: Record<string, string> = {}) => {
       res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", ...headers });
       res.end(body);
@@ -289,6 +299,12 @@ before(async () => {
         return hopTo(301, "/loop2");
       case "/loop2":
         return hopTo(302, "/loop1");
+      case "/busy-home":
+        return html(200, page('<a href="/b">b</a><a href="/busy">busy</a>'));
+      case "/busy":
+        return html(429, page("slow down"), { "Retry-After": "60" });
+      case "/down":
+        return html(503, page("maintenance"));
       default:
         return html(404, page("not found"));
     }
@@ -320,7 +336,7 @@ test("fetchUrl records each hop's headers and time, honors maxRedirects and stop
 test("crawler: follows same-host links, obeys robots.txt and keeps only indexable pages", async () => {
   const pages: CrawledPage[] = [];
   let started = "";
-  const outcome = await crawlSite(new URL(`${base}/`), { onPage: (p) => pages.push(p), onStart: (i) => (started = i.robotsTxt) });
+  const outcome = await crawlSite(new URL(`${base}/`), { pacer: noWait, onPage: (p) => pages.push(p), onStart: (i) => (started = i.robotsTxt) });
   assert.equal(outcome.ok, true);
   if (!outcome.ok) return;
   const by = Object.fromEntries(pages.map((p) => [p.url.replace(base, ""), p]));
@@ -343,15 +359,52 @@ test("crawler: follows same-host links, obeys robots.txt and keeps only indexabl
 });
 
 test("crawler: page limit, query strings when asked, and cancel", async () => {
-  const limited = await crawlSite(new URL(`${base}/`), { maxPages: 3 });
+  const limited = await crawlSite(new URL(`${base}/`), { maxPages: 3, pacer: noWait });
   assert.equal(limited.ok && limited.summary.stopped, "page-limit");
   assert.equal(limited.ok && limited.summary.checked, 3);
   const withQuery: string[] = [];
-  await crawlSite(new URL(`${base}/`), { skipQuery: false, onPage: (p) => withQuery.push(p.url) });
+  await crawlSite(new URL(`${base}/`), { skipQuery: false, pacer: noWait, onPage: (p) => withQuery.push(p.url) });
   assert.ok(withQuery.includes(`${base}/c?sort=1`));
   const abort = new AbortController();
-  const cancelled = await crawlSite(new URL(`${base}/`), { signal: abort.signal, onPage: () => abort.abort() });
+  const cancelled = await crawlSite(new URL(`${base}/`), { signal: abort.signal, pacer: noWait, onPage: () => abort.abort() });
   assert.equal(cancelled.ok && cancelled.summary.stopped, "cancelled");
+});
+
+test("pacer: at most 2 request starts a second per site, www and bare domain together", async () => {
+  let clock = 0;
+  const waits: number[] = [];
+  const pace = createPacer(2, () => clock, async (ms) => {
+    waits.push(ms);
+  });
+  for (const u of ["https://example.com/a", "https://www.example.com/b", "https://EXAMPLE.com/c"]) await pace(new URL(u));
+  await pace(new URL("https://other.example/"));
+  assert.deepEqual(waits, [500, 1000], "the 2nd and 3rd request to example.com wait; other.example doesn't");
+  clock = 5000;
+  await pace(new URL("https://example.com/d"));
+  assert.deepEqual(waits, [500, 1000], "no wait after a pause");
+  assert.equal(siteOf(new URL("https://www.Example.com/")), "example.com");
+});
+
+test("crawler: requests to the site start at least 0.5 s apart by default", async () => {
+  arrivals.length = 0;
+  const outcome = await crawlSite(new URL(`${base}/`), { maxPages: 3 });
+  assert.equal(outcome.ok, true);
+  assert.ok(arrivals.length >= 4, "start page, robots.txt and pages");
+  for (let i = 1; i < arrivals.length; i++) {
+    const gap = arrivals[i].at - arrivals[i - 1].at;
+    assert.ok(gap >= 480, `${arrivals[i - 1].path} then ${arrivals[i].path} only ${Math.round(gap)} ms apart`);
+  }
+});
+
+test("crawler: stops at the first 429 or 503", async () => {
+  const pages: CrawledPage[] = [];
+  const busy = await crawlSite(new URL(`${base}/busy-home`), { pacer: noWait, onPage: (p) => pages.push(p) });
+  assert.equal(busy.ok && busy.summary.stopped, "site-busy");
+  const hit = pages.find((p) => p.url === `${base}/busy`);
+  assert.deepEqual([hit?.verdict, hit?.status, hit?.reason], ["failed", 429, "Status 429: the site asked to slow down, so the crawl stopped"]);
+  const down = await crawlSite(new URL(`${base}/down`), { pacer: noWait });
+  assert.deepEqual(down, { ok: false, error: busyMessage(503, "didn't start") });
+  assert.match(busyMessage(503, "didn't start"), /^The site answered 503 \(service unavailable\), so the crawl didn't start\. /);
 });
 
 test("crawler: refuses private addresses at the start and on redirects", async () => {

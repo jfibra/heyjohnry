@@ -70,8 +70,8 @@ export async function changeOwnPassword(_prev: FormState, formData: FormData): P
   return withAdmin(
     async ({ supabase, userId }) => {
       const h = await headers();
-      const ipLimit = rateLimit(clientKey(h, "password-change"), 10, WINDOW_MS);
-      const userLimit = rateLimit(`password-change:${userId}`, 5, WINDOW_MS);
+      const ipLimit = await rateLimit(clientKey(h, "password-change"), 10, WINDOW_MS);
+      const userLimit = await rateLimit(`password-change:${userId}`, 5, WINDOW_MS);
       if (!ipLimit.ok || !userLimit.ok) {
         const wait = Math.ceil(Math.max(ipLimit.retryAfterSeconds, userLimit.retryAfterSeconds) / 60);
         return { ok: false, error: `Too many attempts. Try again in about ${wait} minute${wait === 1 ? "" : "s"}.` };

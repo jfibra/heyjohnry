@@ -49,7 +49,7 @@ function ndjson(run: (send: (event: object) => void) => Promise<void>): Response
  * answer with plain JSON and a 4xx status.
  */
 export async function POST(request: NextRequest) {
-  const burst = rateLimit(clientKey(request.headers, "audit-requests"), 60, HOUR);
+  const burst = await rateLimit(clientKey(request.headers, "audit-requests"), 60, HOUR);
   if (!burst.ok) return fail(429, "Too many requests. Please wait a few minutes and try again.", { "Retry-After": String(burst.retryAfterSeconds) });
 
   let body: { url?: unknown; mode?: unknown; rerun?: unknown };
@@ -78,8 +78,8 @@ export async function POST(request: NextRequest) {
 
   const limit =
     mode === "meta"
-      ? rateLimit(clientKey(request.headers, "audit-meta"), 20, HOUR)
-      : rateLimit(clientKey(request.headers, "audit"), 5, HOUR);
+      ? await rateLimit(clientKey(request.headers, "audit-meta"), 20, HOUR)
+      : await rateLimit(clientKey(request.headers, "audit"), 5, HOUR);
   if (!limit.ok) {
     const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
     return fail(429, `You've reached the limit of ${mode === "meta" ? 20 : 5} checks an hour. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`, {

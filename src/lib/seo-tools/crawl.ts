@@ -1,9 +1,13 @@
 /**
- * Site crawler for the XML sitemap generator (and later the broken link
- * checker). Starts at one address, follows links on the same host only, obeys
+ * Site crawler for the XML sitemap generator and the broken link checker.
+ * Starts at one address, follows links on the same host only, obeys
  * robots.txt, and fetches every page through the audit's fetchUrl, so each
  * request gets the audit's checks: public http(s) addresses only, DNS checked
  * on every hop, capped sizes and timeouts.
+ *
+ * Polite by design: at most 2 requests a second to the site (redirect hops
+ * included), and the crawl stops as soon as the site answers 429 (too many
+ * requests) or 503 (unavailable).
  *
  * Plain TypeScript with relative imports, so it can be unit tested against a
  * local server.
@@ -11,10 +15,14 @@
 import { parse } from "node-html-parser";
 import { fetchUrl, type Resolve } from "../audit/net.ts";
 import { explainRobots, parseRobots, type Robots } from "../audit/robots.ts";
+import { createPacer, type Pacer } from "./pacer.ts";
 
 export const CRAWL_MAX_PAGES = 500;
 export const CRAWL_CONCURRENCY = 4;
-export const CRAWL_BUDGET_MS = 100_000;
+/** The API routes allow 300 s; this leaves time for requests already under way. */
+export const CRAWL_BUDGET_MS = 270_000;
+/** Statuses that mean "slow down": the crawl stops at the first one. */
+export const BUSY_STATUS = new Set([429, 503]);
 const PAGE_MAX_BYTES = 2_000_000;
 const PAGE_TIMEOUT_MS = 10_000;
 
@@ -35,6 +43,8 @@ export interface CrawledPage {
   /** Clicks from the start page. */
   depth: number;
   ms: number;
+  /** Where a redirect leads. */
+  location?: string;
 }
 
 export interface CrawlSummary {
@@ -43,7 +53,7 @@ export interface CrawlSummary {
   baseUrl: string;
   checked: number;
   included: number;
-  stopped: "finished" | "page-limit" | "time-limit" | "cancelled";
+  stopped: "finished" | "page-limit" | "time-limit" | "cancelled" | "site-busy";
   robotsTxt: "found" | "missing" | "error";
   /** Links with ?parameters that were skipped. */
   skippedQuery: number;
@@ -60,12 +70,29 @@ export interface CrawlOptions {
   signal?: AbortSignal;
   onStart?: (info: { baseUrl: string; robotsTxt: CrawlSummary["robotsTxt"] }) => void;
   onPage?: (page: CrawledPage) => void;
+  /** Every link on each page that was read (for the broken link checker). */
+  onLinks?: (pageUrl: string, links: PageLink[]) => void;
+  /** Paces requests per site (default: 2 a second). Share one between crawls of the same run. */
+  pacer?: Pacer;
   /** DNS for tests (still checked against the private-address list). */
   resolve?: Resolve;
   now?: () => number;
 }
 
-export type CrawlOutcome = { ok: true; summary: CrawlSummary } | { ok: false; error: string };
+export interface PageLink {
+  href: string;
+  /** The link's text, aria-label or title. */
+  text: string;
+}
+
+export type CrawlOutcome =
+  | {
+      ok: true;
+      summary: CrawlSummary;
+      /** True when robots.txt keeps this crawler (or Googlebot) out of the address. Not sent to the browser. */
+      isBlocked: (url: URL) => boolean;
+    }
+  | { ok: false; error: string };
 
 const BOT_TOKEN = "heyjohnryauditbot";
 
@@ -82,7 +109,7 @@ export function normalizePageUrl(href: string): string | null {
 }
 
 export interface PageLinks {
-  links: string[];
+  links: PageLink[];
   canonical: string | null;
   robots: string;
   /** <base href> applied. */
@@ -101,15 +128,18 @@ export function readPage(html: string, pageUrl: string): PageLinks {
       // keep the page address
     }
   }
-  const links: string[] = [];
+  const links: PageLink[] = [];
   for (const a of root.querySelectorAll("a[href], area[href]")) {
     const raw = (a.getAttribute("href") ?? "").trim();
     if (!raw || raw.startsWith("#") || /^(javascript|mailto|tel|data|blob|sms|viber|whatsapp):/i.test(raw)) continue;
+    let href: string;
     try {
-      links.push(new URL(raw, base).href);
+      href = new URL(raw, base).href;
     } catch {
-      // not a valid address
+      continue; // not a valid address
     }
+    const text = `${a.textContent} ${a.getAttribute("aria-label") ?? ""} ${a.getAttribute("alt") ?? ""} ${a.getAttribute("title") ?? ""}`.replace(/\s+/g, " ").trim();
+    links.push({ href, text: text.slice(0, 120) });
   }
   let canonical: string | null = null;
   for (const link of root.querySelectorAll("link[rel]")) {
@@ -158,6 +188,12 @@ export function headerRobots(value: string | undefined): string {
   return kept.join(",").toLowerCase();
 }
 
+/** "The site answered 429 (too many requests), so the crawl didn't start. …" */
+export function busyMessage(status: number, what: string): string {
+  const meaning = status === 429 ? "too many requests" : "service unavailable";
+  return `The site answered ${status} (${meaning}), so the crawl ${what}. It's asking crawlers to slow down; try again later.`;
+}
+
 function shortUrl(url: string): string {
   return url.length > 90 ? `${url.slice(0, 87)}...` : url;
 }
@@ -169,11 +205,13 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
   const skipQuery = options.skipQuery !== false;
   const now = options.now ?? (() => Date.now());
   const started = now();
-  const fetchOpts = { resolve: options.resolve, signal: options.signal };
+  const pace = options.pacer ?? createPacer();
+  const fetchOpts = { resolve: options.resolve, signal: options.signal, beforeRequest: (url: URL) => pace(url, options.signal) };
 
   // The start page decides which host is crawled (after its redirects).
   const first = await fetchUrl(input, { ...fetchOpts, maxBytes: PAGE_MAX_BYTES, timeoutMs: 15_000 });
   if (!first.ok) return { ok: false, error: first.error ?? "The site couldn't be reached." };
+  if (BUSY_STATUS.has(first.status)) return { ok: false, error: busyMessage(first.status, "didn't start") };
   const baseUrl = new URL(first.finalUrl);
   baseUrl.hash = "";
   const host = baseUrl.host;
@@ -181,7 +219,9 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
   let robots: Robots | null = null;
   let robotsTxt: CrawlSummary["robotsTxt"] = "missing";
   const robotsRes = await fetchUrl(new URL("/robots.txt", baseUrl), { ...fetchOpts, maxBytes: 512_000, timeoutMs: 10_000 });
-  if (robotsRes.ok && robotsRes.status === 200) {
+  if (robotsRes.ok && BUSY_STATUS.has(robotsRes.status)) {
+    return { ok: false, error: busyMessage(robotsRes.status, "didn't start") };
+  } else if (robotsRes.ok && robotsRes.status === 200) {
     robots = parseRobots(robotsRes.body);
     robotsTxt = "found";
   } else if (!robotsRes.ok || robotsRes.status >= 500) {
@@ -222,14 +262,22 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
     options.onPage?.(page);
   };
 
+  /** The rule that keeps us or Googlebot out of an address, or null when it's allowed. */
+  const blockedBy = (url: URL) => {
+    if (!robots) return null;
+    const path = `${url.pathname}${url.search}`;
+    const forUs = explainRobots(robots, BOT_TOKEN, path);
+    const forGoogle = explainRobots(robots, "googlebot", path);
+    if (forUs.allowed && forGoogle.allowed) return null;
+    return { rule: (!forGoogle.allowed ? forGoogle : forUs).rule };
+  };
+
   const visit = async (item: { url: string; depth: number }) => {
     const url = new URL(item.url);
-    const path = `${url.pathname}${url.search}`;
-    if (robots) {
-      const forUs = explainRobots(robots, BOT_TOKEN, path);
-      const forGoogle = explainRobots(robots, "googlebot", path);
-      if (!forUs.allowed || !forGoogle.allowed) {
-        const rule = (!forGoogle.allowed ? forGoogle : forUs).rule;
+    {
+      const blocked = blockedBy(url);
+      if (blocked) {
+        const rule = blocked.rule;
         record({ url: item.url, status: 0, verdict: "excluded", reason: `Blocked by robots.txt${rule ? ` (Disallow: ${rule.path})` : ""}`, depth: item.depth, ms: 0 });
         return;
       }
@@ -247,6 +295,11 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
     }
     const lastModified = res.headers["last-modified"] ?? null;
     const status = res.status;
+    if (BUSY_STATUS.has(status)) {
+      record({ url: item.url, status, verdict: "failed", reason: `Status ${status}: the site asked to slow down, so the crawl stopped`, depth: item.depth, ms });
+      stopped = "site-busy";
+      return;
+    }
     if (status >= 300 && status < 400) {
       const location = res.headers.location;
       let target: string | null = null;
@@ -255,7 +308,7 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
       } catch {
         target = null;
       }
-      record({ url: item.url, status, verdict: "excluded", reason: target ? `Redirects to ${shortUrl(target)}` : "Redirects", depth: item.depth, ms });
+      record({ url: item.url, status, verdict: "excluded", reason: target ? `Redirects to ${shortUrl(target)}` : "Redirects", depth: item.depth, ms, ...(target ? { location: target } : {}) });
       if (target) enqueue(target, item.depth);
       return;
     }
@@ -269,9 +322,10 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
       return;
     }
     const page = readPage(res.body, item.url);
+    options.onLinks?.(item.url, page.links);
     const robotsHeader = headerRobots(res.headers["x-robots-tag"]);
     const rules = `${page.robots}, ${robotsHeader}`;
-    if (!nofollow(rules)) for (const link of page.links) enqueue(link, item.depth + 1);
+    if (!nofollow(rules)) for (const link of page.links) enqueue(link.href, item.depth + 1);
     if (noindex(rules)) {
       record({ url: item.url, status, verdict: "excluded", reason: `noindex (${robotsHeader && noindex(robotsHeader) ? "X-Robots-Tag header" : "robots meta tag"})`, lastModified, depth: item.depth, ms });
       return;
@@ -291,7 +345,9 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
   let taken = 0;
   await new Promise<void>((resolve) => {
     const pump = () => {
-      if (options.signal?.aborted) stopped = "cancelled";
+      if (stopped === "site-busy") {
+        // keep the reason
+      } else if (options.signal?.aborted) stopped = "cancelled";
       else if (now() - started > budgetMs) stopped = "time-limit";
       const halted = stopped !== "finished";
       while (!halted && active < concurrency && queue.length > 0) {
@@ -316,5 +372,6 @@ export async function crawlSite(input: URL, options: CrawlOptions = {}): Promise
   return {
     ok: true,
     summary: { startUrl: input.href, baseUrl: baseUrl.href, checked, included, stopped, robotsTxt, skippedQuery, otherHosts },
+    isBlocked: (url) => url.host === host && blockedBy(url) !== null,
   };
 }

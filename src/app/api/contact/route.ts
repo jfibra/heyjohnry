@@ -86,7 +86,7 @@ function cleanUrl(value: string | null): string | null {
 }
 
 export async function POST(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "contact"), 5, 10 * 60 * 1000);
+  const limit = await rateLimit(clientKey(request.headers, "contact"), 5, 10 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many submissions. Please wait a few minutes or email me directly." },
@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
   }
 
   const emailHash = createHash("sha256").update(data.email).digest("hex").slice(0, 32);
-  const perEmail = rateLimit(`contact-email:${emailHash}`, EMAIL_LIMIT, EMAIL_WINDOW_MS);
+  const perEmail = await rateLimit(`contact-email:${emailHash}`, EMAIL_LIMIT, EMAIL_WINDOW_MS);
   if (!perEmail.ok) {
     return NextResponse.json(
       { error: `You've already sent a few messages. Please wait a bit, or email ${siteConfig.email} directly.` },

@@ -13,7 +13,7 @@ const MAX_BYTES = 512 * 1024;
  * The testing itself runs in the browser.
  */
 export async function POST(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "tools-robots"), 30, HOUR);
+  const limit = await rateLimit(clientKey(request.headers, "tools-robots"), 30, HOUR);
   if (!limit.ok) return limited("You've fetched 30 robots.txt files this hour.", limit.retryAfterSeconds);
   const body = await readJson(request);
   const parsed = normalizeAuditUrl(body?.url);

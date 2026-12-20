@@ -85,9 +85,9 @@ export async function POST(request: NextRequest, context: { params: Promise<{ sl
     return refuse(request, link, 400, "Choose what's wrong with the link.");
   }
 
-  const overall = rateLimit(clientKey(request.headers, "link-report"), 10, 60 * 60 * 1000);
+  const overall = await rateLimit(clientKey(request.headers, "link-report"), 10, 60 * 60 * 1000);
   if (!overall.ok) return refuse(request, link, 429, "Too many reports from your connection. Please try again later.");
-  const once = rateLimit(clientKey(request.headers, `link-report:${link.id}`), 1, 24 * 60 * 60 * 1000);
+  const once = await rateLimit(clientKey(request.headers, `link-report:${link.id}`), 1, 24 * 60 * 60 * 1000);
   if (!once.ok) return refuse(request, link, 409, "You've already reported this link. Thank you.");
 
   try {

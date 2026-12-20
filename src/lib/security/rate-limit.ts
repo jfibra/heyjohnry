@@ -1,55 +1,68 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabase/admin";
+import { createRateLimiter, type RateLimitResult, type RateLimitStore } from "./rate-limit-core";
+
+export type { RateLimitResult };
 
 /**
- * Small fixed-window rate limiter kept in process memory. It is a first line
- * of defence against bursts from a single client; on multi-instance hosting
- * each instance keeps its own counters, which is acceptable for the low
- * volumes involved (login attempts, contact form, analytics beacons).
+ * Rate limits for logins, forms and the free tools, counted in Postgres so
+ * they hold across every server instance (see rate-limit-core.ts; migration
+ * 20261221120000_rate_limits.sql). Falls back to this instance's memory for a
+ * minute when the database can't be reached.
  */
 
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
+const salt = () => process.env.RATE_LIMIT_SALT || process.env.SUPABASE_SECRET_KEY || "heyjohnry";
+/** A slow database mustn't hold up a login or a form: after this, count in memory. */
+const TIMEOUT_MS = 2000;
 
-const buckets = new Map<string, Bucket>();
-let lastSweep = Date.now();
+const postgres: RateLimitStore = {
+  async hit(bucket, limit, windowSeconds) {
+    const { data, error } = await getSupabaseAdmin()
+      .rpc("rate_limit_hit", { p_bucket: bucket, p_limit: limit, p_window_seconds: windowSeconds })
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw error;
+    const row = data as { ok?: unknown; remaining?: unknown; retry_after?: unknown } | null;
+    if (!row || typeof row.ok !== "boolean") throw new Error("rate_limit_hit returned no result");
+    return { ok: row.ok, remaining: Number(row.remaining) || 0, retryAfterSeconds: Number(row.retry_after) || 0 };
+  },
+  async reset(bucket) {
+    const { error } = await getSupabaseAdmin().rpc("rate_limit_reset", { p_bucket: bucket }).abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw error;
+  },
+  async lease(bucket, seconds) {
+    const { data, error } = await getSupabaseAdmin()
+      .rpc("rate_limit_lease", { p_bucket: bucket, p_seconds: seconds })
+      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+    if (error) throw error;
+    if (typeof data !== "boolean") throw new Error("rate_limit_lease returned no result");
+    return data;
+  },
+};
 
-function sweep(now: number) {
-  if (now - lastSweep < 60_000) return;
-  lastSweep = now;
-  for (const [key, bucket] of buckets) {
-    if (bucket.resetAt <= now) buckets.delete(key);
-  }
-}
+let limiter: ReturnType<typeof createRateLimiter> | null = null;
+const get = () => (limiter ??= createRateLimiter({ remote: hasSupabaseAdmin() ? postgres : null, salt: salt() }));
 
-export interface RateLimitResult {
-  ok: boolean;
-  remaining: number;
-  retryAfterSeconds: number;
-}
-
-export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
-  const now = Date.now();
-  sweep(now);
-  const bucket = buckets.get(key);
-  if (!bucket || bucket.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { ok: true, remaining: limit - 1, retryAfterSeconds: 0 };
-  }
-  bucket.count += 1;
-  const ok = bucket.count <= limit;
-  return {
-    ok,
-    remaining: Math.max(0, limit - bucket.count),
-    retryAfterSeconds: ok ? 0 : Math.ceil((bucket.resetAt - now) / 1000),
-  };
+/** Counts one request against `limit` per `windowMs`. Windows are aligned to the clock (an hour limit resets on the hour). */
+export function rateLimit(key: string, limit: number, windowMs: number): Promise<RateLimitResult> {
+  return get().rateLimit(key, limit, windowMs);
 }
 
 /** Clears a key, e.g. after a successful sign-in. */
-export function resetRateLimit(key: string) {
-  buckets.delete(key);
+export function resetRateLimit(key: string): Promise<void> {
+  return get().resetRateLimit(key);
+}
+
+/**
+ * Holds `key` for up to `seconds` across all server instances, e.g. one crawl
+ * of a site at a time. False when someone else holds it. Release when done.
+ */
+export function acquireLease(key: string, seconds: number): Promise<boolean> {
+  return get().acquireLease(key, seconds);
+}
+
+export function releaseLease(key: string): Promise<void> {
+  return get().releaseLease(key);
 }
 
 /** First client address from the proxy headers. Never stored or logged. */
@@ -60,10 +73,9 @@ export function clientAddress(headers: Headers): string {
 }
 
 /**
- * One-way, salted digest of the client address, used only as an in-memory
- * rate-limit key so raw IP addresses never leave the request.
+ * One-way, salted digest of the client address, used as a rate-limit key so
+ * raw IP addresses never leave the request (the stored bucket is hashed again).
  */
 export function clientKey(headers: Headers, scope: string): string {
-  const salt = process.env.RATE_LIMIT_SALT || process.env.SUPABASE_SECRET_KEY || "heyjohnry";
-  return `${scope}:${createHash("sha256").update(`${salt}:${clientAddress(headers)}`).digest("hex").slice(0, 32)}`;
+  return `${scope}:${createHash("sha256").update(`${salt()}:${clientAddress(headers)}`).digest("hex").slice(0, 32)}`;
 }

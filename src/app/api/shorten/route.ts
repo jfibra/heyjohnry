@@ -22,7 +22,7 @@ const fail = (status: number, error: string, headers: Record<string, string> = {
  * date are returned.
  */
 export async function GET(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "shorten-stats"), 60, 10 * 60 * 1000);
+  const limit = await rateLimit(clientKey(request.headers, "shorten-stats"), 60, 10 * 60 * 1000);
   if (!limit.ok) {
     return fail(429, "Too many lookups. Please wait a few minutes and try again.", {
       "Retry-After": String(limit.retryAfterSeconds),
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
  * redirects, flagged by Google Web Risk) · 429 too many links · 503 not saved.
  */
 export async function POST(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "shorten"), 20, 10 * 60 * 1000);
+  const limit = await rateLimit(clientKey(request.headers, "shorten"), 20, 10 * 60 * 1000);
   if (!limit.ok) {
     return fail(429, "Too many links created. Please wait a few minutes and try again.", {
       "Retry-After": String(limit.retryAfterSeconds),

@@ -15,7 +15,7 @@ const MAX_HOPS = 10;
  * check. Answers a RedirectResult or { error }.
  */
 export async function POST(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "tools-redirects"), 60, HOUR);
+  const limit = await rateLimit(clientKey(request.headers, "tools-redirects"), 60, HOUR);
   if (!limit.ok) return limited("You've checked 60 addresses this hour.", limit.retryAfterSeconds);
   const body = await readJson(request);
   const parsed = normalizeAuditUrl(body?.url);

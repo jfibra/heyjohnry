@@ -37,8 +37,8 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const h = await headers();
   const ipKey = clientKey(h, "login");
   const emailKey = `login-email:${email}`;
-  const ipLimit = rateLimit(ipKey, 10, WINDOW_MS);
-  const emailLimit = rateLimit(emailKey, 5, WINDOW_MS);
+  const ipLimit = await rateLimit(ipKey, 10, WINDOW_MS);
+  const emailLimit = await rateLimit(emailKey, 5, WINDOW_MS);
   if (!ipLimit.ok || !emailLimit.ok) {
     const wait = Math.ceil(Math.max(ipLimit.retryAfterSeconds, emailLimit.retryAfterSeconds) / 60);
     return { ok: false, error: `Too many sign-in attempts. Try again in about ${wait} minute${wait === 1 ? "" : "s"}.` };
@@ -59,7 +59,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
     return { ok: false, error: GENERIC_LOGIN_ERROR };
   }
 
-  resetRateLimit(emailKey);
+  await resetRateLimit(emailKey);
 
   if (hasSupabaseAdmin()) {
     await getSupabaseAdmin()
@@ -86,7 +86,7 @@ export async function requestPasswordResetAction(_prev: FormState, formData: For
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid email address." };
 
   const h = await headers();
-  const limit = rateLimit(clientKey(h, "password-reset"), 5, WINDOW_MS);
+  const limit = await rateLimit(clientKey(h, "password-reset"), 5, WINDOW_MS);
   const generic: FormState = {
     ok: true,
     message: "If that email belongs to a Studio administrator, a reset link is on its way. Check your inbox.",

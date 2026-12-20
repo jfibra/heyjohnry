@@ -54,7 +54,7 @@ async function saveLead(report: AuditReport, email: string, name: string | null,
  * POST { id, email, name?, consent, action: "pdf" | "email" }.
  */
 export async function POST(request: NextRequest) {
-  const limit = rateLimit(clientKey(request.headers, "audit-report"), 10, 3_600_000);
+  const limit = await rateLimit(clientKey(request.headers, "audit-report"), 10, 3_600_000);
   if (!limit.ok) return fail(429, "Too many requests. Please wait a few minutes and try again.");
 
   let body: { id?: unknown; email?: unknown; name?: unknown; consent?: unknown; action?: unknown };

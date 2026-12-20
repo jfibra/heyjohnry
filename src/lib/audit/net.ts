@@ -77,6 +77,11 @@ export interface RequestOptions {
   allowInvalidCert?: boolean;
   signal?: AbortSignal;
   /**
+   * Runs before every request, redirect hops included; the crawlers use it to
+   * pace requests to each site. It may wait, or throw to stop.
+   */
+  beforeRequest?: (url: URL) => Promise<void>;
+  /**
    * The DNS step, replaced only in unit tests (default: the system resolver).
    * Its answers still go through the private-address check in guardedLookup.
    */
@@ -302,8 +307,13 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
       return fail(i === 0 ? shape.error : `The page redirects to ${redirectTarget(current)}, which isn't a public website, so the check stopped there.`);
     }
     let res: OneResponse;
-    const hopStart = performance.now();
+    let hopStart = performance.now();
     try {
+      if (opts.beforeRequest) {
+        await opts.beforeRequest(current);
+        signal.throwIfAborted();
+        hopStart = performance.now();
+      }
       res = await once(current, opts, signal, insecure);
     } catch (error) {
       const code = (error as { code?: string }).code ?? "";

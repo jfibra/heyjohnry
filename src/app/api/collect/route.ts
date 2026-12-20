@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
   const userAgent = request.headers.get("user-agent");
   if (isBotUserAgent(userAgent)) return noContent();
 
-  const limit = rateLimit(clientKey(request.headers, "collect"), 240, 60_000);
+  const limit = await rateLimit(clientKey(request.headers, "collect"), 240, 60_000);
   if (!limit.ok) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
   }
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
     });
 
   for (const err of errors.slice(0, 3)) {
-    const errLimit = rateLimit(clientKey(request.headers, "client-error"), 20, 60_000);
+    const errLimit = await rateLimit(clientKey(request.headers, "client-error"), 20, 60_000);
     if (!errLimit.ok) break;
     const error = new Error(err.message);
     error.name = err.name || "ClientError";

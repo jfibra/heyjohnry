@@ -26,8 +26,9 @@ interface RunState {
 const STOPPED: Record<CrawlSummary["stopped"], string | null> = {
   finished: null,
   "page-limit": "The crawl stopped at 500 addresses, so a larger site has pages this sitemap doesn't list.",
-  "time-limit": "The crawl stopped after 100 seconds, so some pages may be missing. A slow server makes each page take longer.",
+  "time-limit": "The crawl stopped after 4½ minutes, so some pages may be missing. A slow server makes each page take longer.",
   cancelled: "You stopped the crawl, so the sitemap lists only the pages found so far.",
+  "site-busy": "The site answered 429 or 503, which asks crawlers to slow down, so the crawl stopped there. The sitemap lists only the pages found so far; try again later.",
 };
 
 const FILTER_LABEL: Record<Filter, string> = { included: "In the sitemap", excluded: "Left out", failed: "Errors" };
@@ -152,7 +153,7 @@ export default function SitemapGeneratorTool({ breadcrumb, heading }: ToolChrome
           <span>Skip addresses with ?parameters (sorting, filters, tracking). Usually the same pages under another address.</span>
         </label>
         <p id="sitemap-hint" className={hint}>
-          Crawls up to 500 pages on the same domain, following links from the address you enter. Free, no sign-up. Up to 5 crawls an hour.
+          Crawls up to 500 pages on the same domain, following links from the address you enter, at most 2 pages a second so your server isn&apos;t strained. Free, no sign-up. Up to 5 crawls an hour.
         </p>
       </form>
 

@@ -1759,7 +1759,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         "title": "Polite and limited",
-        "text": "It crawls one site at a time, at most four pages at once, follows robots.txt, and stops at 500 pages or 100 seconds, whichever comes first."
+        "text": "It crawls one site at a time, at most 2 requests a second, follows robots.txt, and stops at 500 pages or 4½ minutes, whichever comes first. If the site answers 429 (too many requests) or 503 (unavailable), the crawl stops straight away."
       }
     ],
     sections: [
@@ -1780,7 +1780,7 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         "q": "How many pages can it crawl?",
-        "a": "Up to 500 addresses per crawl, within 100 seconds, on the domain you enter. A sitemap file can hold up to 50,000 addresses, so for a bigger site use your platform's built-in sitemap."
+        "a": "Up to 500 addresses per crawl, within 4½ minutes, on the domain you enter. A sitemap file can hold up to 50,000 addresses, so for a bigger site use your platform's built-in sitemap."
       },
       {
         "q": "Why is a page missing from my sitemap?",
