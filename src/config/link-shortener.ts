@@ -85,6 +85,10 @@ export const REDIRECT_SECONDS = 3;
 
 /** A link's destination is checked with Google Web Risk again when its last check is older than this. */
 export const RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;
+/** How long a visitor waits, at most, for that click-time check. */
+export const CLICK_CHECK_TIMEOUT_MS = 1500;
+/** A click-time check that couldn't complete (quota, timeout, no key) is tried again after this long, not on every click. */
+export const RETRY_FAILED_CHECK_MS = 10 * 60 * 1000;
 
 /** Reports that turn a link off until it is reviewed. */
 export const REPORT_THRESHOLD = 3;

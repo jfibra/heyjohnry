@@ -236,6 +236,13 @@ test("visitors can report a link; three reports turn it off", async ({ context, 
 
   const off = await page.goto(`/s/${name}`);
   expect(off?.status()).toBe(404);
+  // A faked link-preview user agent doesn't get past it either.
+  for (const ua of ["facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)", ""]) {
+    const preview = await request.get(`/s/${name}`, { headers: { "User-Agent": ua }, maxRedirects: 0 });
+    expect(preview.status(), ua || "(no user agent)").toBe(404);
+    expect(preview.headers()["location"]).toBeUndefined();
+    expect(await preview.text()).not.toContain("example.org");
+  }
 });
 
 test("the tool adds utm_source only when asked, and Make QR tags the code", async ({ context, page }) => {

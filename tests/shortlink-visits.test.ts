@@ -13,9 +13,10 @@ import {
   type ClickRow,
 } from "../src/lib/shortlinks/clicks.ts";
 import { describeHost, escapeHtml, notFoundPage, redirectPage, reportPage, scriptsIn, unsafePage, SHORTENER_FOOTER_URL } from "../src/lib/shortlinks/pages.ts";
-import { planVisit } from "../src/lib/shortlinks/visit.ts";
+import { planVisit, resolveVisit, type VisitContext } from "../src/lib/shortlinks/visit.ts";
+import { checkWebRisk, type RiskResult } from "../src/lib/shortlinks/web-risk.ts";
 import { withUtmSource } from "../src/lib/shortlinks/rules.ts";
-import { REPORT_REASONS, REDIRECT_SECONDS } from "../src/config/link-shortener.ts";
+import { REPORT_REASONS, REDIRECT_SECONDS, RETRY_FAILED_CHECK_MS } from "../src/config/link-shortener.ts";
 
 const UA = {
   iphoneSafari: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
@@ -152,6 +153,115 @@ test("each visit gets the right page, and the safety check is repeated after a d
   assert.equal(go({ ...base, risk_status: "unchecked", last_checked_at: null }), true, "never checked");
   const beforeMigration = { destination_url: base.destination_url, active: true };
   assert.equal(go(beforeMigration), false, "nowhere to save the result before the migration");
+});
+
+// What the route does for each visit: resolveVisit is the code /s/<name> runs.
+function visitContext(overrides: Partial<VisitContext> & { risk?: RiskResult } = {}) {
+  const lookups: string[] = [];
+  const saved: string[] = [];
+  const ctx: VisitContext = {
+    now: new Date("2026-12-20T12:00:00Z"),
+    automated: false,
+    checkWebRisk: async (url) => {
+      lookups.push(url);
+      return overrides.risk ?? { status: "safe", threats: [] };
+    },
+    saveCheck: async (status) => {
+      saved.push(status);
+    },
+    failedChecks: new Map(),
+    ...overrides,
+  };
+  return { ctx, lookups, saved };
+}
+
+const PREVIEW_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+
+test("a faked link-preview user agent can't get past a turned-off, expired or flagged link", async () => {
+  assert.equal(isAutomated(PREVIEW_UA), true);
+  const live = { id: "l1", destination_url: "https://example.com/a", active: true, risk_status: "safe", last_checked_at: "2026-12-20T00:00:00Z" };
+  const blocked: [string, Parameters<typeof resolveVisit>[0], string][] = [
+    ["unknown", null, "not-found"],
+    ["turned off", { ...live, active: false }, "not-found"],
+    ["turned off after reports", { ...live, active: false, risk_status: "safe" }, "not-found"],
+    ["expired", { ...live, expires_at: "2026-12-19T00:00:00Z" }, "not-found"],
+    ["against today's rules", { ...live, destination_url: "http://192.168.1.1/" }, "not-found"],
+    ["flagged unsafe", { ...live, active: false, risk_status: "unsafe" }, "unsafe"],
+    ["flagged unsafe, still marked active", { ...live, risk_status: "unsafe" }, "unsafe"],
+  ];
+  for (const [name, link, expected] of blocked) {
+    for (const automated of [true, false]) {
+      const { ctx, lookups, saved } = visitContext({ automated });
+      const outcome = await resolveVisit(link, ctx);
+      assert.equal(outcome.kind, expected, `${name}, automated=${automated}`);
+      assert.deepEqual([lookups, saved], [[], []], `${name}: nothing looked up or saved`);
+    }
+  }
+  const unsafe = await resolveVisit({ ...live, active: false, risk_status: "unsafe" }, visitContext({ automated: true }).ctx);
+  assert.deepEqual(unsafe, { kind: "unsafe", destination: "https://example.com/a" });
+
+  // Only a live link sends a preview fetcher straight on (uncounted, so no check is spent on it).
+  const { ctx, lookups } = visitContext({ automated: true });
+  const preview = await resolveVisit({ ...live, last_checked_at: null }, ctx);
+  assert.equal(preview.kind, "preview");
+  assert.deepEqual(lookups, []);
+});
+
+test("if the click-time Web Risk check hits its quota or times out, the visitor goes on and the link stays unchecked", async () => {
+  const link = { id: "l2", destination_url: "https://example.com/a?b=1", active: true, risk_status: "unchecked", last_checked_at: null };
+  // Google's reply when a quota is used up.
+  const quota: typeof fetch = async () =>
+    new Response(JSON.stringify({ error: { code: 429, message: "Quota exceeded for quota metric 'Lookup API requests'", status: "RESOURCE_EXHAUSTED" } }), {
+      status: 429,
+      headers: { "Content-Type": "application/json" },
+    });
+  // A lookup that never answers: only the timeout ends it.
+  const hang: typeof fetch = (_input, init) =>
+    new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
+
+  for (const [name, fakeFetch] of [["quota (429)", quota], ["timeout", hang]] as const) {
+    let calls = 0;
+    const counted: typeof fetch = (input, init) => {
+      calls++;
+      return fakeFetch(input, init);
+    };
+    const { ctx, saved } = visitContext({
+      checkWebRisk: (url) => checkWebRisk([url], { key: "test-key", fetch: counted, timeoutMs: 50 }),
+    });
+    const started = Date.now();
+    const outcome = await resolveVisit(link, ctx);
+    assert.equal(outcome.kind, "redirect-page", `${name}: the visitor gets the normal redirect page`);
+    assert.equal(outcome.kind === "redirect-page" && outcome.destination.href, "https://example.com/a?b=1");
+    assert.ok(Date.now() - started < 1000, `${name}: the wait is bounded by the timeout`);
+    assert.deepEqual(saved, [], `${name}: nothing saved, so risk_status stays "unchecked" and last_checked_at stays empty`);
+    assert.equal(calls, 1);
+
+    // Clicks in the next few minutes don't spend quota on the same link again…
+    ctx.now = new Date(ctx.now.getTime() + RETRY_FAILED_CHECK_MS - 1000);
+    assert.equal((await resolveVisit(link, ctx)).kind, "redirect-page");
+    assert.equal(calls, 1, `${name}: no second lookup within ${RETRY_FAILED_CHECK_MS / 60000} minutes`);
+    // …and then it's tried again.
+    ctx.now = new Date(ctx.now.getTime() + 2000);
+    assert.equal((await resolveVisit(link, ctx)).kind, "redirect-page");
+    assert.equal(calls, 2, `${name}: tried again after ${RETRY_FAILED_CHECK_MS / 60000} minutes`);
+    assert.deepEqual(saved, []);
+  }
+});
+
+test("a completed click-time check is saved: safe goes on, unsafe gets the warning and is turned off", async () => {
+  const stale = { id: "l3", destination_url: "https://example.com/a", active: true, risk_status: "safe", last_checked_at: "2026-12-19T11:00:00Z" };
+  const safe = visitContext();
+  assert.equal((await resolveVisit(stale, safe.ctx)).kind, "redirect-page");
+  assert.deepEqual([safe.lookups, safe.saved], [["https://example.com/a"], ["safe"]]);
+
+  const unsafe = visitContext({ risk: { status: "unsafe", threats: ["SOCIAL_ENGINEERING"] } });
+  assert.deepEqual(await resolveVisit(stale, unsafe.ctx), { kind: "unsafe", destination: "https://example.com/a" });
+  assert.deepEqual(unsafe.saved, ["unsafe"]);
+
+  // Checked within the day: no lookup.
+  const fresh = visitContext();
+  assert.equal((await resolveVisit({ ...stale, last_checked_at: "2026-12-20T11:00:00Z" }, fresh.ctx)).kind, "redirect-page");
+  assert.deepEqual([fresh.lookups, fresh.saved], [[], []]);
 });
 
 test("the redirect page escapes everything, works without JavaScript and stays light", () => {
