@@ -8,7 +8,8 @@ import { isAllowed, parseRobots } from "../src/lib/audit/robots.ts";
 import { parsePage, textOf, topPhrases } from "../src/lib/audit/parse.ts";
 import { parse } from "node-html-parser";
 import { mainPhrase, seoChecks } from "../src/lib/audit/checks/seo.ts";
-import { longCache, pagespeedChecks, speedChecks } from "../src/lib/audit/checks/speed.ts";
+import { longCache, pagespeedChecks, speedChecks, vitalsOf } from "../src/lib/audit/checks/speed.ts";
+import { vitalTiles } from "../src/lib/audit/vitals.ts";
 import { mobileChecks, zoomBlocked } from "../src/lib/audit/checks/mobile.ts";
 import { securityChecks } from "../src/lib/audit/checks/security.ts";
 import { copyrightYear, detectAnalytics, detectChat, findAddress, findContactLink, findMaps, findPrivacyLink, findTestimonials, socialProfiles, trustChecks } from "../src/lib/audit/checks/trust.ts";
@@ -200,7 +201,16 @@ test("SEO checks: lengths, alt text, structured data, redirects and keyword focu
   assert.equal(byId(checks, "seo.h1").status, "pass");
   assert.equal(byId(checks, "seo.heading_order").status, "warning", "H2 to H4 skips a level");
   assert.equal(byId(checks, "seo.alt").status, "warning");
-  assert.match(byId(checks, "seo.alt").found, /^2 of 4 images/);
+  assert.equal(byId(checks, "seo.alt").found, '1 of 4 images have no alt attribute (1 marked decorative with alt="").');
+  // An empty alt="" is a decorative image on purpose; only a page where every image is empty warns.
+  const alt = (html: string) => byId(seoChecks(facts({ page: parsePage(html, "https://coolpro.example/") }), "full"), "seo.alt");
+  const decorativeBg = alt('<img src="/bg.jpg" alt="" aria-hidden="true"><img src="/a.jpg" alt="Team photo"><img src="/b.jpg" alt="Office">');
+  assert.equal(decorativeBg.status, "pass");
+  assert.equal(decorativeBg.found, 'All 3 images have alt text (1 marked decorative with alt="").');
+  const allEmpty = alt('<img src="/a.jpg" alt=""><img src="/b.jpg" alt=""><img src="/c.jpg" alt="">');
+  assert.equal(allEmpty.status, "warning");
+  assert.match(allEmpty.found, /^All 3 images have an empty alt=""/);
+  assert.equal(alt('<img src="/a.jpg"><img src="/b.jpg"><img src="/c.jpg" alt="x">').status, "critical");
   assert.equal(byId(checks, "seo.structured_data").status, "critical", "a broken JSON-LD block");
   assert.equal(byId(checks, "seo.redirects").status, "warning", "www takes two hops");
   assert.equal(byId(checks, "seo.keyword_focus").status, "pass");
@@ -278,6 +288,28 @@ test("PageSpeed results become speed and mobile checks", () => {
   const mobile = mobileChecks(f);
   assert.equal(byId(mobile, "mobile.horizontal_scroll").status, "critical");
   assert.equal(byId(mobile, "mobile.tap_targets").status, "warning");
+
+  // The Core Web Vitals panel shows the same numbers and ratings as the checks.
+  const agree = (pagespeed: NonNullable<AuditFacts["pagespeed"]>) => {
+    const v = vitalsOf(pagespeed);
+    const checks = pagespeedChecks(facts({ pagespeed }));
+    const status = (id: string) => checks.find((c) => c.id === id)?.status;
+    assert.equal(v.mobile?.status, status("speed.psi_mobile"));
+    assert.equal(v.desktop?.status, status("speed.psi_desktop"));
+    assert.equal(v.lcpMs?.status, status("speed.lcp"));
+    assert.equal(v.responsiveness?.status, status("speed.inp"));
+    assert.equal(v.cls?.status, status("speed.cls"));
+    return v;
+  };
+  const withField = agree({ mobile: m, desktop: { ...m, score: 97 }, field });
+  assert.deepEqual(withField.lcpMs, { value: 2100, status: "pass", source: "site" });
+  assert.deepEqual(withField.responsiveness, { value: 250, status: "warning", source: "site", metric: "inp" });
+  assert.deepEqual(vitalTiles(withField).map((t) => `${t.short} ${t.value}`), ["Mobile 82", "Desktop 97", "LCP 2.1 s", "INP 250 ms", "CLS 0.05"]);
+  const labOnly = agree({ mobile: m, desktop: null, field: null });
+  assert.deepEqual(labOnly.lcpMs, { value: 3100, status: "warning", source: "lab" });
+  assert.deepEqual(labOnly.responsiveness, { value: 350, status: "warning", source: "lab", metric: "tbt" });
+  assert.equal(labOnly.desktop, null);
+  assert.deepEqual(vitalTiles(labOnly).map((t) => t.short), ["Mobile", "LCP", "TBT", "CLS"]);
 });
 
 test("trust detectors find analytics, chat, profiles, contact, privacy, maps, reviews and the copyright year", () => {

@@ -164,13 +164,24 @@ export function seoChecks(f: AuditFacts, mode: "full" | "meta"): Check[] {
     );
 
     // Alt text
+    // No alt attribute is the problem. An empty alt="" marks an image as decorative on purpose,
+    // unless every image on the page has one, which usually means none were written.
     const imgs = p.images.filter((i) => i.src);
-    const noAlt = imgs.filter((i) => i.alt === null || i.alt === "");
     const missing = imgs.filter((i) => i.alt === null).length;
+    const empty = imgs.filter((i) => i.alt === "").length;
+    const allEmpty = imgs.length >= 3 && empty === imgs.length;
+    const decorative = empty > 0 ? ` (${empty} marked decorative with alt="")` : "";
     add(
       make("seo.alt", "seo", 2, "Image alt text", {
-        status: imgs.length === 0 || noAlt.length === 0 ? "pass" : missing > imgs.length / 2 ? "critical" : "warning",
-        found: imgs.length === 0 ? "No images." : noAlt.length === 0 ? `All ${plural(imgs.length, "image")} have alt text.` : `${noAlt.length} of ${plural(imgs.length, "image")} have no alt text${missing < noAlt.length ? ` (${noAlt.length - missing} with an empty alt="")` : ""}.`,
+        status: imgs.length === 0 || (missing === 0 && !allEmpty) ? "pass" : missing > imgs.length / 2 ? "critical" : "warning",
+        found:
+          imgs.length === 0
+            ? "No images."
+            : allEmpty
+              ? `All ${plural(imgs.length, "image")} have an empty alt="", so none of them is described.`
+              : missing === 0
+                ? `All ${plural(imgs.length, "image")} have alt text${decorative}.`
+                : `${missing} of ${plural(imgs.length, "image")} have no alt attribute${decorative}.`,
         why: "Alt text describes images to blind visitors and to Google Images.",
         fix: ["Describe each meaningful image in a few words, e.g. alt=\"Grilled liempo platter\".", "Leave alt=\"\" only on purely decorative images."],
         platforms: {

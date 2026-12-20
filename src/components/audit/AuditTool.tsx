@@ -7,7 +7,7 @@ import { CATEGORIES, CATEGORY_LABELS } from "@/lib/audit/types";
 import { topFixes } from "@/lib/audit/score";
 import { auditCallUrl, contactFallback } from "@/lib/audit/cta";
 import { auditEvent, scoreBucket } from "@/lib/audit/analytics";
-import { CategoryCards, CheckList, LinkPreviews, ScoreDial, scoreColor } from "./ReportParts";
+import { CategoryCards, CheckList, LinkPreviews, ScoreDial, scoreColor, VitalsPanel } from "./ReportParts";
 
 export type AuditVariant = "full" | "seo" | "speed" | "ph" | "meta";
 
@@ -339,6 +339,15 @@ export function AuditReportView({
         )}
         {!meta && report.pagespeed === "unavailable" && <p className="mt-4 text-xs text-[#878c8f]">Google PageSpeed results aren&apos;t included: {report.pagespeedNote ?? "they weren't available for this run."}</p>}
       </section>
+
+      {!meta && report.vitals && (
+        <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-vitals-heading">
+          <h2 id="audit-vitals-heading" className="text-lg font-extrabold text-white mb-4">
+            PageSpeed and Core Web Vitals
+          </h2>
+          <VitalsPanel vitals={report.vitals} />
+        </section>
+      )}
 
       {top.length > 0 && (
         <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-top-heading">

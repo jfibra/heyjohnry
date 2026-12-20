@@ -1,5 +1,5 @@
-import type { AuditFacts, StrategyFacts } from "../facts.ts";
-import type { Check, Status } from "../types.ts";
+import type { AuditFacts, PageSpeedFacts, StrategyFacts } from "../facts.ts";
+import type { Check, Status, Vital, Vitals } from "../types.ts";
 import { kb, list, make, mb, ms, plural, shortUrl } from "./shared.ts";
 
 const band = (value: number, warn: number, critical: number): Status => (value > critical ? "critical" : value > warn ? "warning" : "pass");
@@ -151,6 +151,35 @@ export function longCache(value: string | null): boolean {
 
 const sec = (msValue: number) => `${(msValue / 1000).toFixed(1)} s`;
 
+const scoreStatus = (score: number): Status => (score >= 90 ? "pass" : score >= 50 ? "warning" : "critical");
+const clsStatus = (cls: number): Status => (cls > 0.25 ? "critical" : cls > 0.1 ? "warning" : "pass");
+
+/**
+ * The summary numbers, from the same sources and thresholds as the checks
+ * below: real-user (field) data when Google has it, else the mobile lab test.
+ */
+export function vitalsOf(ps: PageSpeedFacts): Vitals {
+  const m = ps.mobile;
+  const field = ps.field;
+  const fieldSource: Vital["source"] = field?.origin ? "site" : "page";
+  const vital = (value: number, status: Status, source: Vital["source"]): Vital => ({ value, status, source });
+  const lcp = field?.lcpMs != null ? vital(field.lcpMs, band(field.lcpMs, 2500, 4000), fieldSource) : m?.lcpMs != null ? vital(m.lcpMs, band(m.lcpMs, 2500, 4000), "lab") : null;
+  const responsiveness =
+    field?.inpMs != null
+      ? { ...vital(field.inpMs, band(field.inpMs, 200, 500), fieldSource), metric: "inp" as const }
+      : m?.tbtMs != null
+        ? { ...vital(m.tbtMs, band(m.tbtMs, 200, 600), "lab"), metric: "tbt" as const }
+        : null;
+  const cls = field?.cls != null ? vital(field.cls, clsStatus(field.cls), fieldSource) : m?.cls != null ? vital(m.cls, clsStatus(m.cls), "lab") : null;
+  return {
+    mobile: m ? vital(m.score, scoreStatus(m.score), "lab") : null,
+    desktop: ps.desktop ? vital(ps.desktop.score, scoreStatus(ps.desktop.score), "lab") : null,
+    lcpMs: lcp,
+    responsiveness,
+    cls,
+  };
+}
+
 /** Checks from Google PageSpeed Insights (Lighthouse lab test plus Chrome field data). */
 export function pagespeedChecks(f: AuditFacts): Check[] {
   const ps = f.pagespeed;
@@ -163,7 +192,7 @@ export function pagespeedChecks(f: AuditFacts): Check[] {
     if (!s) return;
     out.push(
       make(id, "speed", weight, `PageSpeed score on ${label}`, {
-        status: s.score >= 90 ? "pass" : s.score >= 50 ? "warning" : "critical",
+        status: scoreStatus(s.score),
         found: `${s.score} out of 100 on ${label} (Google PageSpeed Insights).`,
         why: `Google's lab test of how fast the page loads on ${label === "mobile" ? "a mid-range phone on a 4G connection" : "a desktop computer"}.`,
         fix: [
@@ -221,7 +250,7 @@ export function pagespeedChecks(f: AuditFacts): Check[] {
   if (cls !== null) {
     out.push(
       make("speed.cls", "speed", 2, "Cumulative Layout Shift (good: under 0.1)", {
-        status: cls > 0.25 ? "critical" : cls > 0.1 ? "warning" : "pass",
+        status: clsStatus(cls),
         found: `${cls.toFixed(2)} (${field?.cls != null ? source : "Google's mobile lab test"}).`,
         why: "CLS measures how much the page jumps while it loads; jumping pages cause mis-taps.",
         fix: ["Give images, videos, ads and embeds a fixed width and height.", "Don't insert banners above content after the page loads."],

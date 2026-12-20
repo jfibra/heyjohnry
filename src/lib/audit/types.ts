@@ -64,6 +64,25 @@ export interface AuditScores {
   categories: CategoryScore[];
 }
 
+/** One PageSpeed score or Core Web Vital for the summary panel. */
+export interface Vital {
+  value: number;
+  /** pass = good, warning = needs work, critical = poor (Google's thresholds). */
+  status: Status;
+  /** Real Chrome users of this page or of the whole site (last 28 days), or Google's mobile lab test. */
+  source: "page" | "site" | "lab";
+}
+
+/** The numbers the speed checks use, kept together so the page can show them at a glance. */
+export interface Vitals {
+  mobile: Vital | null;
+  desktop: Vital | null;
+  lcpMs: Vital | null;
+  /** INP from real users, or Total Blocking Time from the lab test when there's no INP yet. */
+  responsiveness: (Vital & { metric: "inp" | "tbt" }) | null;
+  cls: Vital | null;
+}
+
 /** What a finished audit looks like to the page and the API. */
 export interface AuditReport {
   id: string;
@@ -82,6 +101,8 @@ export interface AuditReport {
   /** PageSpeed Insights status: still running, done, or not available (no key, error). */
   pagespeed: "pending" | "done" | "unavailable";
   pagespeedNote?: string;
+  /** Core Web Vitals and PageSpeed scores, once PageSpeed is done. */
+  vitals?: Vitals;
   /** True when this result came from the 24-hour cache. */
   cached?: boolean;
 }

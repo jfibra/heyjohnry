@@ -16,7 +16,7 @@ import { computeScores, sortChecks } from "./score.ts";
 import { mobileChecks } from "./checks/mobile.ts";
 import { securityChecks } from "./checks/security.ts";
 import { seoChecks } from "./checks/seo.ts";
-import { pagespeedChecks, speedChecks } from "./checks/speed.ts";
+import { pagespeedChecks, speedChecks, vitalsOf } from "./checks/speed.ts";
 import { detectAnalytics, detectChat, trustChecks, type ScriptCorpus } from "./checks/trust.ts";
 import { runPageSpeed } from "./pagespeed.ts";
 import type { AuditMode, AuditReport, Check, SocialPreview } from "./types.ts";
@@ -197,10 +197,10 @@ export function allChecks(facts: AuditFacts, corpus: ScriptCorpus, mode: AuditMo
   ]);
 }
 
-export function buildReport(base: Omit<AuditReport, "scores" | "checks">, facts: AuditFacts, corpus: ScriptCorpus): AuditReport {
+export function buildReport(base: Omit<AuditReport, "scores" | "checks" | "vitals">, facts: AuditFacts, corpus: ScriptCorpus): AuditReport {
   const checks = allChecks(facts, corpus, base.mode);
   const scores = computeScores(checks, base.mode === "meta" ? ["seo"] : undefined);
-  return { ...base, scores, checks };
+  return { ...base, scores, checks, ...(facts.pagespeed && base.mode === "full" ? { vitals: vitalsOf(facts.pagespeed) } : {}) };
 }
 
 export async function runAudit(url: URL, opts: RunOptions = {}): Promise<RunOutcome> {
@@ -342,9 +342,10 @@ export async function addPageSpeed(report: AuditReport, facts: AuditFacts, corpu
   const outcome = await runPageSpeed(report.finalUrl);
   if (!outcome.facts) return { ...report, pagespeed: "unavailable", pagespeedNote: outcome.note };
   facts.pagespeed = outcome.facts;
-  const { scores, checks, ...base } = report;
+  const { scores, checks, vitals, ...base } = report;
   void scores;
   void checks;
+  void vitals;
   return buildReport({ ...base, pagespeed: "done", pagespeedNote: undefined }, facts, corpus);
 }
 

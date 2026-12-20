@@ -2,7 +2,8 @@
 
 import React, { useId, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, Info, XCircle } from "lucide-react";
-import type { CategoryScore, Check, Grade, SocialPreview, Status } from "@/lib/audit/types";
+import type { CategoryScore, Check, Grade, SocialPreview, Status, Vitals } from "@/lib/audit/types";
+import { RATING_LABEL, SOURCE_LABEL, VITALS_NOTE, vitalTiles } from "@/lib/audit/vitals";
 
 export const GRADE_COLOR: Record<Grade, string> = {
   A: "#34d399",
@@ -66,6 +67,38 @@ export function CategoryCards({ categories, active, onPick }: { categories: Cate
         </li>
       ))}
     </ul>
+  );
+}
+
+const RATING_STYLE: Record<Status, { className: string; Icon: typeof XCircle }> = {
+  pass: { className: "text-emerald-400", Icon: CheckCircle2 },
+  warning: { className: "text-amber-300", Icon: AlertTriangle },
+  critical: { className: "text-rose-400", Icon: XCircle },
+  info: { className: "text-slate-400", Icon: Info },
+};
+
+/** PageSpeed scores and Core Web Vitals at a glance, with Google's rating for each. */
+export function VitalsPanel({ vitals }: { vitals: Vitals }) {
+  return (
+    <div data-testid="audit-vitals">
+      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        {vitalTiles(vitals).map(({ key, label, value, vital }) => {
+          const { className, Icon } = RATING_STYLE[vital.status];
+          return (
+            <li key={key} className="rounded-xl border border-white/10 bg-white/[0.03] p-3" data-vital={key}>
+              <span className="block text-xs font-semibold text-[#b4b8bb] leading-snug lg:min-h-[2.75em]">{label}</span>
+              <span className="block text-2xl font-extrabold text-white mt-1">{value}</span>
+              <span className={`flex items-center gap-1 text-xs font-semibold ${className}`}>
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                {RATING_LABEL[vital.status]}
+              </span>
+              <span className="block text-[11px] text-[#878c8f] mt-0.5">{SOURCE_LABEL[vital.source]}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-[#878c8f] max-w-3xl">{VITALS_NOTE}</p>
+    </div>
   );
 }
 

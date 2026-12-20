@@ -3,6 +3,7 @@ import { Document, Font, Image, Link, Page, StyleSheet, Text, View, renderToBuff
 import { CATEGORY_LABELS, type AuditReport, type Check } from "./types";
 import { sortChecks, topFixes } from "./score";
 import { LOGO_PNG } from "./pdf-logo";
+import { RATING_LABEL, SOURCE_LABEL, VITALS_NOTE, vitalTiles } from "./vitals";
 
 const RED = "#e40a2d";
 const INK = "#111111";
@@ -128,6 +129,23 @@ function AuditPdf({ report, opts }: { report: AuditReport; opts: PdfOptions }) {
 
         {report.mode === "full" && report.pagespeed !== "done" ? (
           <Text style={styles.small}>{pdfText(`Google PageSpeed results aren't included: ${report.pagespeedNote ?? "they weren't available for this run."}`)}</Text>
+        ) : null}
+
+        {report.vitals ? (
+          <View wrap={false}>
+            <Text style={styles.h2}>PageSpeed and Core Web Vitals</Text>
+            <View style={styles.cats}>
+              {vitalTiles(report.vitals).map((t) => (
+                <View key={t.key} style={styles.cat}>
+                  <Text style={styles.catLabel}>{t.short}</Text>
+                  <Text style={styles.catScore}>{t.value}</Text>
+                  <Text style={styles.small}>{RATING_LABEL[t.vital.status]}</Text>
+                  <Text style={styles.small}>{SOURCE_LABEL[t.vital.source]}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={styles.small}>{pdfText(VITALS_NOTE)}</Text>
+          </View>
         ) : null}
 
         {top.length ? (
