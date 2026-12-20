@@ -61,7 +61,7 @@ function LeadForm({
 }) {
   const uid = useId();
   const f = (name: string) => `${uid}-${name}`;
-  const sources = mode === "create" ? LEAD_SOURCES.filter((s) => s !== "website_form") : LEAD_SOURCES;
+  const sources = mode === "create" ? LEAD_SOURCES.filter((s) => s !== "website_form" && s !== "audit_tool") : LEAD_SOURCES;
 
   return (
     <ActionForm action={action} onSuccess={onDone} className="space-y-4">

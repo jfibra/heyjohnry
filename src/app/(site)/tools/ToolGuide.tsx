@@ -140,6 +140,7 @@ const APP_CATEGORY: Record<string, string> = {
   Images: "MultimediaApplication",
   Marketing: "BusinessApplication",
   Productivity: "UtilitiesApplication",
+  SEO: "BusinessApplication",
   Web: "DeveloperApplication",
 };
 

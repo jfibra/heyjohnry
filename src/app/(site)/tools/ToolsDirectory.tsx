@@ -39,6 +39,8 @@ export default function ToolsDirectory({
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const { barRef, onCategoryClick, onSearchChange, cardProps } = useFilterGrid();
+  // Only categories that have a published tool, so no chip leads to an empty grid.
+  const categories = toolCategories.filter((cat) => cat === "All" || tools.some((tool) => tool.category === cat));
 
   const filteredTools = tools.filter((tool) => {
     const matchesCategory =
@@ -64,7 +66,7 @@ export default function ToolsDirectory({
         <Reveal>
           <div ref={barRef} data-filter-bar className="p-4 sm:p-5 rounded-[20px] bg-[#141414] border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0 scrollbar-none" role="group" aria-label="Filter tools by category">
-              {toolCategories.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"

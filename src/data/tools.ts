@@ -3,7 +3,7 @@ export interface ToolItem {
   slug: string;
   name: string;
   description: string;
-  category: "Developer" | "Design" | "Images" | "Marketing" | "Productivity" | "Web";
+  category: "Developer" | "Design" | "Images" | "Marketing" | "Productivity" | "SEO" | "Web";
   iconName: string;
   popular?: boolean;
   newTool?: boolean;
@@ -22,12 +22,26 @@ export const toolCategories = [
   "Images",
   "Marketing",
   "Productivity",
+  "SEO",
   "Web",
 ] as const;
 
 export type ToolCategory = typeof toolCategories[number];
 
 export const toolsList: ToolItem[] = [
+  {
+    id: "website-audit",
+    slug: "website-audit",
+    name: "Free Website Audit",
+    description:
+      "Check any website's SEO, speed, mobile, security and lead-readiness in one free report: a 0–100 score, the top 3 fixes and plain-language steps for every issue. No sign-up.",
+    category: "SEO",
+    iconName: "CheckCircle2",
+    popular: true,
+    newTool: true,
+    badge: "New",
+    tags: ["SEO Audit", "Website Checker", "Core Web Vitals", "Security Headers"],
+  },
   {
     id: "qr-code-generator",
     slug: "qr-code-generator",
@@ -136,5 +150,49 @@ export const toolsList: ToolItem[] = [
     category: "Marketing",
     iconName: "Target",
     tags: ["GA4", "UTM Parameters", "Campaign URL", "Bulk CSV"],
+  },
+  {
+    id: "seo-checker",
+    slug: "seo-checker",
+    name: "SEO Checker",
+    description:
+      "Check a page's title, meta description, headings, canonical, robots.txt, sitemap, structured data and broken links, with a plain-language fix for each problem.",
+    category: "SEO",
+    iconName: "Search",
+    newTool: true,
+    tags: ["SEO", "Meta Tags", "Sitemap", "Schema"],
+  },
+  {
+    id: "seo-audit-philippines",
+    slug: "seo-audit-philippines",
+    name: "SEO Audit Philippines",
+    description:
+      "A free SEO audit for Philippine businesses: see how your site does on Google, on phones and on Messenger or Viber leads, with fixes you can do yourself.",
+    category: "SEO",
+    iconName: "Compass",
+    newTool: true,
+    tags: ["SEO Philippines", "Local SEO", "Website Audit"],
+  },
+  {
+    id: "website-speed-test",
+    slug: "website-speed-test",
+    name: "Website Speed Test",
+    description:
+      "Test a page's speed with Google PageSpeed data: Core Web Vitals (LCP, INP, CLS), server response time, page weight, images and caching, with fixes.",
+    category: "SEO",
+    iconName: "Gauge",
+    newTool: true,
+    tags: ["Page Speed", "Core Web Vitals", "PageSpeed Insights"],
+  },
+  {
+    id: "meta-tag-checker",
+    slug: "meta-tag-checker",
+    name: "Meta Tag Checker",
+    description:
+      "Check a page's title, meta description and Open Graph and X (Twitter) tags, and preview how the link looks on Google, Facebook, LinkedIn and X.",
+    category: "SEO",
+    iconName: "FileCode",
+    newTool: true,
+    tags: ["Meta Tags", "Open Graph", "Twitter Card", "SERP Preview"],
   },
 ];

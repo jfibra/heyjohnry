@@ -1077,6 +1077,551 @@ export const toolGuides: ToolGuide[] = [
       { href: "/tools/qr-code-generator", anchor: "Put a tagged link in a QR code", text: "Track visits from flyers, posters and packaging in GA4." },
       { href: "/tools/og-image-generator", anchor: "Design the preview image for shared links", text: "Make a 1200×630 card for social posts and chats." },
     ],
+  },  {
+    route: "/tools/website-audit",
+    title: "About this free website audit",
+    intro: [
+      "This free website audit checks a page the way a careful consultant would on a first visit. Can Google find and understand it? Does it load quickly? Does it work on a phone? Is it safe? And does it make it easy for a visitor to become a customer? It runs over 50 checks in five groups (SEO, Speed, Mobile, Security, and Trust & leads) and gives the page an overall score out of 100 with a grade from A to F.",
+      "Every issue comes with what the audit actually found (the real title, the real file size, the missing header), why it matters in one sentence, and how to fix it in one to three steps. Where WordPress, Shopify or Wix do things differently, there's a note for those too. The whole report is free to read on the page. You only give an email address if you want a PDF copy or want the report sent to your inbox."
+    ],
+    howToTitle: "How to audit a website",
+    steps: [
+      "Type the address in the box. example.com, www.example.com or a full link to any page all work; the audit adds https:// for you.",
+      "Press Audit my site. Each stage shows as it happens: checking the address, fetching the page, checking SEO and measuring speed. Most sites take 10 to 20 seconds.",
+      "Read the score, the grade and the five category scores. Tap a category to see only its checks.",
+      "Start with the Top 3 fixes, then work through the critical issues and the warnings. Passed checks are folded away at the bottom.",
+      "Google PageSpeed results (Core Web Vitals) arrive a little later and update the speed score when they do.",
+      "Copy the share link, download the PDF or email the report to yourself or to whoever runs your website."
+    ],
+    featuresTitle: "What the audit checks",
+    features: [
+      {
+        "title": "SEO",
+        "text": "Title and meta description length, one H1 and heading order, the canonical tag, noindex tags and headers, robots.txt, the XML sitemap, image alt text, internal and external links, up to 50 links tested for errors, JSON-LD structured data, Open Graph and X tags, favicon, language, word count, keyword focus, URL readability, and whether the http:// and www versions redirect in one step."
+      },
+      {
+        "title": "Speed",
+        "text": "Server response time, HTML size, compression, render-blocking scripts and stylesheets, image formats and sizes, image dimensions and caching of static files. From Google PageSpeed Insights: mobile and desktop performance scores, Largest Contentful Paint, Interaction to Next Paint (from real Chrome users when Google has enough data), Cumulative Layout Shift, total page weight and the number of requests."
+      },
+      {
+        "title": "Mobile",
+        "text": "The viewport tag, whether people can zoom, a home-screen icon and web app manifest, sideways scrolling on a phone-sized screen, and whether buttons and links are big enough to tap."
+      },
+      {
+        "title": "Security",
+        "text": "HTTPS, the SSL certificate and the days it has left, HSTS, Content Security Policy, clickjacking protection, X-Content-Type-Options, Referrer-Policy, insecure http:// files on secure pages, and Google's Web Risk list of unsafe sites."
+      },
+      {
+        "title": "Trust & leads",
+        "text": "A tap-to-call number, an email link or contact form, a linked contact page, an address or LocalBusiness structured data, a map, Messenger, WhatsApp or Viber links, analytics (and which tool: GA4, Tag Manager, Meta Pixel and others), a privacy policy, social profiles, testimonials and an up-to-date copyright year."
+      }
+    ],
+    sections: [
+      {
+        "title": "How the score works",
+        "paragraphs": [
+          "Each check counts for a set amount inside its category. A pass earns full points, a warning half and a critical issue none; notes are shown but not scored. The category scores then combine into the overall score: SEO counts for 30%, Speed for 25%, and Mobile, Security and Trust & leads for 15% each.",
+          "Grades follow the score: A is 90 or more, B is 80 to 89, C is 70 to 79, D is 60 to 69 and F is below 60. The score shows where to start; it isn't a ranking promise, because Google also weighs things that aren't on your page, such as links from other sites."
+        ]
+      },
+      {
+        "title": "What the audit does and doesn't do",
+        "paragraphs": [
+          "The audit reads one page (usually your homepage) plus your robots.txt, your sitemap, a sample of the links, images and files on the page. It doesn't crawl the whole site, log in, fill in forms or try your checkout. It visits as HeyJohnryAuditBot and follows robots.txt: if robots.txt asks bots like it to stay away from a page, the audit stops and says so.",
+          "Results are saved for 24 hours, so checking the same address again shows the saved report; the Re-run button runs a fresh audit, once an hour. Each person can run 5 audits an hour and each site can be audited 30 times a day. Share links work for 30 days. Want a second opinion? Run the [SEO checker](/tools/seo-checker) on your other important pages, or the [meta tag checker](/tools/meta-tag-checker) before you share a link."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Is the website audit really free?",
+        "a": "Yes. The full report is shown on the page with no sign-up and no email address. Only the optional PDF download and email copy ask for an email."
+      },
+      {
+        "q": "How long does an audit take?",
+        "a": "Most sites finish in 10 to 20 seconds. Google PageSpeed results can take up to another minute; the report appears first and the speed score updates when they arrive."
+      },
+      {
+        "q": "Why is my score different from other SEO tools?",
+        "a": "Every tool picks its own checks and weights. This one weighs SEO at 30%, speed at 25%, and mobile, security and lead basics at 15% each, and explains every point it takes off, so you can see exactly why."
+      },
+      {
+        "q": "Why does the server response time look slow?",
+        "a": "It's measured from the audit server in Sydney, Australia, on an open connection, so it mostly shows how long your server takes to build the page. A page that isn't cached or a slow host shows up here. Visitors elsewhere may see a different number depending on where your site is hosted."
+      },
+      {
+        "q": "Can I audit a competitor's site?",
+        "a": "Yes. Under your report, use Compare with a competitor to run the same checks on another site and see the scores side by side."
+      },
+      {
+        "q": "What happens to my email if I download the PDF?",
+        "a": "It's saved with the report, along with whether you ticked the box allowing Johnry to contact you about the results. The privacy policy explains how it's used."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/seo-checker",
+        "anchor": "Check a single page's SEO",
+        "text": "Titles, headings, sitemap, schema and broken links, SEO tab first."
+      },
+      {
+        "href": "/tools/website-speed-test",
+        "anchor": "Test page speed and Core Web Vitals",
+        "text": "Google PageSpeed data with a fix for every slow spot."
+      },
+      {
+        "href": "/tools/meta-tag-checker",
+        "anchor": "Preview a link on Google, Facebook and X",
+        "text": "See the title, description and image people will see."
+      }
+    ],
+    featureList: [
+      "Over 50 checks in five categories",
+      "Score out of 100 with an A to F grade",
+      "Top 3 fixes",
+      "Plain-language fix for every issue",
+      "WordPress, Shopify and Wix notes",
+      "Google PageSpeed Insights and Core Web Vitals",
+      "Google, Facebook, LinkedIn and X previews",
+      "Share link, PDF and email report",
+      "Compare with a competitor"
+    ],
+  },
+  {
+    route: "/tools/seo-checker",
+    title: "About this SEO checker",
+    intro: [
+      "This SEO checker looks at a page the way a search engine does before deciding whether to rank it. It reads the HTML your server sends, plus robots.txt and the XML sitemap, and checks the on-page basics: the title Google shows, the description under it, the headings, whether the page may be indexed, which address it says is the real one, and whether its links work.",
+      "It runs the same engine as the [free website audit](/tools/website-audit), opened on the SEO tab, so the speed, mobile, security and lead checks are one tap away. Each problem lists what was found, why it matters and how to fix it, with notes for WordPress, Shopify and Wix."
+    ],
+    howToTitle: "How to check a page's SEO",
+    steps: [
+      "Paste the address of the page you want to check: your homepage, a service page or a blog post.",
+      "Press Check SEO and wait 10 to 20 seconds while the page, robots.txt, sitemap and links are fetched.",
+      "Read the SEO score and the issues under the SEO tab, critical ones first.",
+      "Fix the title and meta description first, because they decide how your result looks in Google. Then fix headings, indexing and broken links.",
+      "Check again after you publish your changes. Results are saved for 24 hours, so press Re-run for a fresh check (once an hour)."
+    ],
+    featuresTitle: "SEO checks, in plain words",
+    features: [
+      {
+        "title": "Title and description",
+        "text": "The title should be 30 to 60 characters and the meta description 70 to 160, so neither gets cut off. You'll see the exact text and its length, plus a preview of the Google result."
+      },
+      {
+        "title": "Headings and keyword focus",
+        "text": "One H1, headings that don't skip levels, and whether the main phrase from your title also appears in the H1 and the first 100 words. The most used phrases on the page are listed, so you can see what the page is really about."
+      },
+      {
+        "title": "Indexing",
+        "text": "Noindex in the robots meta tag or the X-Robots-Tag header, the canonical tag, whether robots.txt lets Googlebot in, and whether your sitemap lists the page."
+      },
+      {
+        "title": "Links",
+        "text": "How many internal and external links the page has, and up to 50 of them tested for errors. Sites that refuse automated checks are counted as couldn't check, not as broken."
+      },
+      {
+        "title": "Structured data",
+        "text": "Every JSON-LD block is read and its types are listed (Organization, LocalBusiness, Product, FAQPage and so on), and broken JSON is flagged."
+      },
+      {
+        "title": "Sharing and the rest",
+        "text": "Open Graph and X card tags, favicon, page language, word count, URL readability, and whether the http:// and www versions redirect to your main address in a single step."
+      }
+    ],
+    sections: [
+      {
+        "title": "Reading the results",
+        "paragraphs": [
+          "Each check is marked passed, warning or critical. A warning usually costs a little; a critical issue can stop a page from ranking at all. The SEO score at the top counts every SEO check, weighted by how much it matters: the status code and indexing count most, then the title, description, H1 and robots.txt, then the rest."
+        ]
+      },
+      {
+        "title": "A fix order that makes sense",
+        "paragraphs": [
+          "Start with anything critical under indexing. A noindex tag or a robots.txt block hides the page from Google entirely, and nothing else matters until it's gone.",
+          "Next, write a clear title and description for each important page, and make sure each page has one H1 that says what it offers and where. After that, fix broken links, add alt text to meaningful images and add structured data for your business."
+        ]
+      },
+      {
+        "title": "What an SEO checker can't tell you",
+        "paragraphs": [
+          "On-page checks cover the part of SEO you control directly. Rankings also depend on links from other sites, your Google Business Profile, reviews, competition for the search and how well the page answers it. Google Search Console shows the searches you already appear for; use this report as the checklist for the page itself, and the [meta tag checker](/tools/meta-tag-checker) to see how the page looks when it's shared."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What's the ideal title length?",
+        "a": "Aim for 30 to 60 characters. Google cuts titles by pixel width rather than by characters, so about 60 characters is a safe limit on most screens. Put the most important words first."
+      },
+      {
+        "q": "Does the SEO checker crawl my whole site?",
+        "a": "No. It checks one page at a time, plus your robots.txt, your sitemap and up to 50 of the page's links. Run it on each page you care about."
+      },
+      {
+        "q": "My page passed but doesn't rank. Why?",
+        "a": "Passing the on-page basics makes a page easy for Google to understand; it doesn't guarantee a ranking. Links from other sites, competition, depth of content and your Google Business Profile matter too."
+      },
+      {
+        "q": "Why does it say my sitemap doesn't list this page?",
+        "a": "The checker looked in the sitemaps named in robots.txt (or at /sitemap.xml) and didn't find this exact address, ignoring a trailing slash and www. Add the page to your sitemap, or make sure the address there matches the one you use."
+      },
+      {
+        "q": "Is the SEO checker free?",
+        "a": "Yes, with no sign-up. You can run 5 checks an hour."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run the full website audit",
+        "text": "SEO plus speed, mobile, security and lead checks in one report."
+      },
+      {
+        "href": "/tools/meta-tag-checker",
+        "anchor": "Check meta tags and link previews",
+        "text": "Title, description, Open Graph and X cards at a glance."
+      },
+      {
+        "href": "/tools/seo-audit-philippines",
+        "anchor": "SEO audit for Philippine businesses",
+        "text": "The same checks, explained for customers who browse on phones."
+      }
+    ],
+    featureList: [
+      "Title and meta description length",
+      "H1 and heading order",
+      "Canonical, noindex and robots.txt",
+      "XML sitemap lookup",
+      "Broken link check of up to 50 links",
+      "JSON-LD structured data",
+      "Open Graph and X tags",
+      "Keyword focus and top phrases",
+      "Plain-language fixes with WordPress, Shopify and Wix notes"
+    ],
+  },
+  {
+    route: "/tools/seo-audit-philippines",
+    title: "About this SEO audit for the Philippines",
+    intro: [
+      "This SEO audit Philippines business owners can run on their own site checks what matters when customers find you on a phone, often on mobile data, and would rather send a message than call. A site that loads slowly on a phone, hides its number or has no chat link can lose those people before they ever ask a question.",
+      "The audit runs over 50 checks in five groups (SEO, Speed, Mobile, Security, and Trust & leads) and gives your site a score out of 100 with a grade from A to F. Every issue comes with plain steps to fix it, with notes for WordPress, Shopify and Wix."
+    ],
+    howToTitle: "How to audit your business website",
+    steps: [
+      "Type your website address, for example yourbusiness.ph, yourbusiness.com.ph or a full link to a page.",
+      "Press Audit my site and wait 10 to 20 seconds.",
+      "Look at Trust & leads first: it shows whether visitors can tap to call, find a chat link and see where you are.",
+      "Then work through the Top 3 fixes and the critical issues. If someone else manages your website, download the PDF and send it to them.",
+      "Compare your site with a competitor's to see where you're ahead and where they are."
+    ],
+    featuresTitle: "What it checks for Philippine business sites",
+    features: [
+      {
+        "title": "Phone-first speed",
+        "text": "Google's mobile test simulates a mid-range phone on a slow 4G connection. You'll see the mobile score, Core Web Vitals and what slows the page down, from heavy photos to slow hosting."
+      },
+      {
+        "title": "Messenger, Viber and WhatsApp",
+        "text": "The audit looks for m.me, Viber and wa.me links and for chat widgets, and flags a site that gives visitors no way to message you."
+      },
+      {
+        "title": "Tap to call and a contact page",
+        "text": "A tel: link so phones can dial your number with one tap, an email link or contact form, and a contact page linked from the menu or footer."
+      },
+      {
+        "title": "Local trust",
+        "text": "An address or LocalBusiness structured data, a Google Maps link or embed, links to your Facebook page and other profiles, testimonials, and a current copyright year."
+      },
+      {
+        "title": "Privacy policy",
+        "text": "Whether a privacy policy is linked. The Data Privacy Act of 2012 (Republic Act No. 10173) gives people the right to be told how their personal data is used, and a visible policy is the usual way to do that."
+      },
+      {
+        "title": "Google basics",
+        "text": "Title, description, headings, sitemap, structured data and broken links: the same checks as the [SEO checker](/tools/seo-checker)."
+      }
+    ],
+    sections: [
+      {
+        "title": "Why phones come first",
+        "paragraphs": [
+          "Google ranks pages by their mobile version, so what a visitor on a phone sees is what Google judges. A layout that scrolls sideways, buttons that are hard to tap and photos that take ages to load all count against you, and they're the first things a customer on a phone notices.",
+          "The audit checks the page at the width of Google's test phone, flags anything wider than the screen and tests whether links and buttons are big enough to tap. Speed comes from Google PageSpeed Insights, the same test you can run on Google's own site."
+        ]
+      },
+      {
+        "title": "Quick wins worth checking first",
+        "paragraphs": [
+          "Put your mobile number in the header as a tap-to-call link. Show it the way people dial it (for example 0917 XXX XXXX) and use the +63 format inside the link itself.",
+          "Add a Messenger or Viber link next to the number, so visitors who would rather message can reach you at any hour.",
+          "Shrink photos before uploading them. Photos straight from a phone are often several megabytes each, and a gallery of them is slow on mobile data. The free [image compressor](/tools/image-compressor) makes them WebP or AVIF in your browser.",
+          "Make sure your SSL certificate renews by itself. An expired certificate shows visitors a full-page warning instead of your site."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Does this work for .ph and .com.ph domains?",
+        "a": "Yes. Any public website works, whatever its domain ending."
+      },
+      {
+        "q": "Is my site checked from the Philippines?",
+        "a": "The page is fetched from the audit server in Sydney, Australia, and the speed test uses Google PageSpeed Insights, which simulates a mid-range phone on a slow 4G connection. Real visitors in the Philippines may see different times depending on where your site is hosted."
+      },
+      {
+        "q": "What does my score mean?",
+        "a": "90 and above is an A, with only polish left. 80 to 89 is a B, 70 to 79 a C, 60 to 69 a D and below 60 an F. Start with the Top 3 fixes; they're picked to make the biggest difference first."
+      },
+      {
+        "q": "Can you fix the problems for me?",
+        "a": "If you'd like help, book a free 30-minute call from the report and we'll go through it together."
+      },
+      {
+        "q": "Is the audit free?",
+        "a": "Yes. The full report is free and needs no sign-up; only the PDF and email copies ask for your email address."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Free website audit",
+        "text": "The same over 50 checks, with the full category breakdown."
+      },
+      {
+        "href": "/tools/website-speed-test",
+        "anchor": "Test your site's speed on phones",
+        "text": "Core Web Vitals from Google PageSpeed, with fixes."
+      },
+      {
+        "href": "/tools/seo-checker",
+        "anchor": "Check a page's SEO",
+        "text": "Titles, headings, sitemap, schema and broken links."
+      }
+    ],
+    featureList: [
+      "Over 50 checks in five categories",
+      "Messenger, Viber and WhatsApp link detection",
+      "Tap-to-call and contact page checks",
+      "Mobile speed from Google PageSpeed Insights",
+      "Privacy policy and local trust signals",
+      "Plain-language fixes",
+      "PDF and email report",
+      "Compare with a competitor"
+    ],
+  },
+  {
+    route: "/tools/website-speed-test",
+    title: "About this website speed test",
+    intro: [
+      "This website speed test combines two views of the same page. First the audit server fetches the page and measures what it can see directly: how long your server takes to answer, how big the HTML is, whether it's compressed, which scripts block the page, how heavy the images are and how long files are cached. Then Google PageSpeed Insights loads the page in a real browser, as a phone and as a desktop, and reports the Core Web Vitals.",
+      "When enough Chrome users have visited the page, Google also has field data: how fast the page really was for them over the last 28 days. The speed test shows field data when it exists and says when the numbers come from Google's lab test instead. Every slow spot comes with a fix."
+    ],
+    howToTitle: "How to test your website speed",
+    steps: [
+      "Enter the address of the page to test. Start with your homepage and your most visited pages.",
+      "Press Test speed. The first results appear in 10 to 20 seconds.",
+      "Wait for the Google PageSpeed results. They take up to another minute and update the Speed score and Core Web Vitals when they arrive.",
+      "Work through the Speed tab from the top: critical items first, usually the largest images and the server response.",
+      "Test again after each change. Results are saved for 24 hours; press Re-run for a fresh test (once an hour)."
+    ],
+    featuresTitle: "What the speed test measures",
+    features: [
+      {
+        "title": "Core Web Vitals",
+        "text": "Largest Contentful Paint (when the main content appears; good is 2.5 seconds or less), Interaction to Next Paint (how quickly the page reacts to taps; good is 200 ms or less) and Cumulative Layout Shift (how much the page jumps; good is 0.1 or less). INP comes only from real Chrome users; without enough data, Total Blocking Time from the lab test stands in."
+      },
+      {
+        "title": "PageSpeed scores",
+        "text": "Google's performance score out of 100 for mobile and desktop. 90 and up is good, 50 to 89 needs improvement and below 50 is poor."
+      },
+      {
+        "title": "Server response",
+        "text": "The time from sending the request to the first byte back, measured from Sydney, Australia, on an open connection. A slow first answer is measured again and the faster of the two counts. Over 600 ms is a warning and over 1.5 seconds is critical."
+      },
+      {
+        "title": "Page weight",
+        "text": "HTML size (a warning over 100 KB), total page weight and the number of requests on mobile, and images that are over 200 KB or not WebP, AVIF or SVG (up to 20 images checked)."
+      },
+      {
+        "title": "Loading and caching",
+        "text": "Render-blocking scripts and stylesheets in the head, Brotli or gzip compression, image width and height (which stop the page jumping) and how long static files are cached."
+      }
+    ],
+    sections: [
+      {
+        "title": "Lab data and field data",
+        "paragraphs": [
+          "Lab data comes from one test load under fixed conditions, so it's repeatable and good for finding problems. Field data comes from real Chrome users over 28 days, and it's what Google looks at for page experience. A page can do well in one and badly in the other: a fast lab result with slow field data often means real visitors use slower phones or networks than the test assumes."
+        ]
+      },
+      {
+        "title": "Where to start",
+        "paragraphs": [
+          "If the server response is the slow part, look at hosting and caching before anything else: every other number waits for it.",
+          "Resize and compress images before uploading them, and use WebP or AVIF. The free [image compressor](/tools/image-compressor) does both in your browser. Chat widgets, trackers and sliders are often the heaviest scripts on a phone; load them after the page, or only on the pages that need them.",
+          "Turn on page caching or a CDN so the server doesn't rebuild every page for every visitor, and remove plugins, widgets and fonts you don't need. Then run the [free website audit](/tools/website-audit) to see how speed fits with your SEO, mobile and security results."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Why do my PageSpeed results change each time?",
+        "a": "Lab tests vary with network conditions and server load at the moment of the test, so a few points either way is normal. Field data, when there is some, changes slowly because it covers 28 days of visits."
+      },
+      {
+        "q": "What is a good LCP?",
+        "a": "2.5 seconds or less for at least 75% of visits is good. Over 4 seconds is poor."
+      },
+      {
+        "q": "Why is there no INP number?",
+        "a": "INP comes only from real Chrome users. If Google doesn't have enough visits for the page or the site, the test shows Total Blocking Time from the lab test instead, which points at the same problem: scripts keeping the browser busy."
+      },
+      {
+        "q": "Why does the speed test take up to a minute?",
+        "a": "Google PageSpeed Insights loads the page in a real browser twice, as a phone and as a desktop, which can take 20 to 60 seconds. The rest of the report appears first."
+      },
+      {
+        "q": "Is the speed test free?",
+        "a": "Yes. No sign-up, and up to 5 tests an hour."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run the full website audit",
+        "text": "Speed plus SEO, mobile, security and lead checks."
+      },
+      {
+        "href": "/tools/image-compressor",
+        "anchor": "Compress images for a faster site",
+        "text": "JPG, PNG, WebP and AVIF, right in your browser."
+      },
+      {
+        "href": "/tools/seo-checker",
+        "anchor": "Check a page's SEO",
+        "text": "Titles, headings, sitemap, schema and broken links."
+      }
+    ],
+    featureList: [
+      "Google PageSpeed Insights for mobile and desktop",
+      "Core Web Vitals: LCP, INP and CLS",
+      "Chrome UX Report field data",
+      "Server response time",
+      "HTML size, page weight and request count",
+      "Image format and size check",
+      "Render-blocking resources, compression and caching",
+      "A fix for every slow spot"
+    ],
+  },
+  {
+    route: "/tools/meta-tag-checker",
+    title: "About this meta tag checker",
+    intro: [
+      "Meta tags are the hidden lines in a page's head that tell Google and social apps what to show: the title and description in search results, and the picture, headline and text when someone shares the link on Facebook, LinkedIn, Messenger or X. This meta tag checker fetches the page, reads those tags the way the platforms do, and shows the previews side by side.",
+      "It's the quick, light version of the [free website audit](/tools/website-audit). It checks only the title, meta description, canonical, robots tags, Open Graph, X card, favicon and language, which makes it handy right before you post a link or launch a campaign."
+    ],
+    howToTitle: "How to check a page's meta tags",
+    steps: [
+      "Paste the full address of the page you're about to share.",
+      "Press Check meta tags. Results usually appear within a few seconds.",
+      "Compare the Google, Facebook, LinkedIn and X previews with what you want people to see.",
+      "Fix anything marked critical or warning, publish the change, then check again.",
+      "Facebook and LinkedIn keep their own copy of a link's preview, so refresh it in Facebook's Sharing Debugger and LinkedIn's Post Inspector after a change."
+    ],
+    featuresTitle: "What the checker reads",
+    features: [
+      {
+        "title": "Search tags",
+        "text": "The title (30 to 60 characters), the meta description (70 to 160 characters), the canonical link, and any noindex in the robots meta tag or the X-Robots-Tag header. It also checks the favicon Google shows next to your result on phones, and the page's language."
+      },
+      {
+        "title": "A score for the tags",
+        "text": "Every tag check is marked passed, warning or critical and adds up to a score out of 100, so you can see at a glance whether a page is ready to share."
+      },
+      {
+        "title": "Open Graph",
+        "text": "og:title, og:description and og:image, which Facebook, LinkedIn, Messenger, WhatsApp and Slack use for link previews. Without og:image a preview has no picture, or one the platform picks from the page."
+      },
+      {
+        "title": "X (Twitter) cards",
+        "text": "twitter:card decides between a large image and a small thumbnail. X falls back to the Open Graph title, description and image when its own tags are missing."
+      },
+      {
+        "title": "Previews",
+        "text": "Approximate Google, Facebook, LinkedIn and X previews built from the tags themselves. Platforms crop and restyle from time to time, so treat them as a close guide."
+      },
+      {
+        "title": "Make the image",
+        "text": "No og:image yet? Design a 1200 × 630 card in the free [OG image generator](/tools/og-image-generator), then tag your links with the [UTM builder](/tools/utm-builder) before you share them."
+      }
+    ],
+    sections: [
+      {
+        "title": "What good meta tags look like",
+        "paragraphs": [
+          "A good title puts the page's topic first and the brand last, for example “Aircon Cleaning in Cebu City | CoolPro”. A good description says what the visitor gets and why to click: prices, a free quote, opening hours or delivery areas.",
+          "For sharing, og:image works best as a real picture of the product, place or people rather than only a logo, with any text large enough to read on a phone. Set og:title and og:description separately when the social version should read differently from the search one, for example shorter and more conversational.",
+          "The canonical tag should point to the page itself. If it points to another address, Google may show that address in results instead."
+        ]
+      },
+      {
+        "title": "Why link previews matter",
+        "paragraphs": [
+          "A shared link is often the first thing people see of your business. A clear picture and headline tell them what they'll get before they click; a wrong title or an old picture can put them off.",
+          "Each page should have its own title, description and image. If every page shares the homepage's tags, every shared link looks the same, and people can't tell a blog post from a price list."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "Why does Facebook still show my old image?",
+        "a": "Facebook keeps a copy of each link's preview. After you change og:image, open Facebook's Sharing Debugger, paste the link and press Scrape Again. LinkedIn's Post Inspector does the same for LinkedIn."
+      },
+      {
+        "q": "What size should og:image be?",
+        "a": "1200 × 630 pixels works for Facebook, LinkedIn and X large cards. Keep important text away from the edges, because some apps crop the image."
+      },
+      {
+        "q": "Does it check every page on my site?",
+        "a": "No, one page at a time. Each page should have its own title, description and image."
+      },
+      {
+        "q": "How is this different from the website audit?",
+        "a": "This checker reads only the meta tags and builds the previews. The free website audit adds over 40 more checks for SEO, speed, mobile, security and leads."
+      },
+      {
+        "q": "Is the meta tag checker free?",
+        "a": "Yes, with no sign-up. You can run 20 checks an hour."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/og-image-generator",
+        "anchor": "Design an Open Graph image",
+        "text": "Make a 1200×630 card for social posts and chats."
+      },
+      {
+        "href": "/tools/website-audit",
+        "anchor": "Run the full website audit",
+        "text": "Over 50 checks for SEO, speed, mobile, security and leads."
+      },
+      {
+        "href": "/tools/utm-builder",
+        "anchor": "Tag the link before you share it",
+        "text": "See which post or ad sent each visitor in GA4."
+      }
+    ],
+    featureList: [
+      "Title and meta description length",
+      "Canonical and noindex check",
+      "Open Graph tags",
+      "X (Twitter) card tags",
+      "Google search result preview",
+      "Facebook, LinkedIn and X card previews",
+      "Favicon and language"
+    ],
   },
 ];
 

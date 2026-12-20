@@ -358,6 +358,75 @@ export const seoKeywords: SeoKeywordEntry[] = [
     intro:
       "Add UTM parameters to any link so Google Analytics 4 shows exactly which campaign, channel and ad sent each visitor. Free, and nothing leaves your browser.",
     hubLine: "A UTM builder for GA4 that tags campaign links, so you see which channel sent each visitor.",
+  },  {
+    route: "/tools/website-audit",
+    label: "Website Audit",
+    primary: "free website audit",
+    secondary: ["website checker",  "SEO audit tool"],
+    title: "Free Website Audit: SEO, Speed & Security Checker",
+    description:
+      "Free website audit: check SEO, speed, mobile, security and lead basics in one report, with a 0–100 score, your top 3 fixes and plain steps. No sign-up.",
+    h1: "Free Website Audit",
+    h1Accent: "Website Audit",
+    intro:
+      "Check any website's SEO, speed, mobile, security and lead basics in one go. You get a score out of 100, the top 3 fixes and plain-language steps for every issue, free and without signing up.",
+    hubLine: "A free website audit that scores SEO, speed, mobile, security and leads, with a fix for every issue.",
+  },
+  {
+    route: "/tools/seo-checker",
+    label: "SEO Checker",
+    primary: "SEO checker",
+    secondary: ["on-page SEO check",  "SEO analyzer"],
+    title: "SEO Checker: Free On-Page SEO Check for Any URL",
+    description:
+      "Free SEO checker: test a page's title, meta description, headings, canonical, robots.txt, sitemap, schema and broken links, with a plain fix for each issue.",
+    h1: "Free SEO Checker",
+    h1Accent: "SEO Checker",
+    intro:
+      "Test any page against the on-page SEO basics Google looks for: title, description, headings, indexing, sitemap, structured data and links. Every problem comes with what we found and how to fix it.",
+    hubLine: "An SEO checker that tests titles, headings, sitemaps, schema and links, with a plain-language fix for each.",
+  },
+  {
+    route: "/tools/seo-audit-philippines",
+    label: "SEO Audit Philippines",
+    primary: "SEO audit Philippines",
+    secondary: ["website audit Philippines",  "local SEO Philippines"],
+    title: "SEO Audit Philippines: Free Check for PH Business Sites",
+    description:
+      "Free SEO audit for the Philippines: see how your business site does on Google, on phones and with Messenger, Viber or WhatsApp leads, plus fixes you can do.",
+    h1: "Free SEO Audit for Businesses in the Philippines",
+    h1Accent: "SEO Audit",
+    intro:
+      "Most of your customers find you on a phone, on mobile data, and would rather message than call. This audit checks your site for exactly that: Google basics, phone speed, chat links and trust signals, with fixes in plain English.",
+    hubLine: "SEO audit Philippines edition: Google basics, phone speed and Messenger or Viber leads, checked free.",
+  },
+  {
+    route: "/tools/website-speed-test",
+    label: "Website Speed Test",
+    primary: "website speed test",
+    secondary: ["page speed test",  "Core Web Vitals checker"],
+    title: "Website Speed Test: Free Core Web Vitals Checker",
+    description:
+      "Free website speed test with Google PageSpeed data: Core Web Vitals (LCP, INP, CLS), server response, page weight, images and caching, plus how to fix each.",
+    h1: "Free Website Speed Test",
+    h1Accent: "Speed Test",
+    intro:
+      "See how fast a page loads on phones and desktops, using Google's own PageSpeed data, then find out exactly what slows it down: the server, heavy images, blocking scripts or missing caching.",
+    hubLine: "A website speed test with Google PageSpeed data, Core Web Vitals and a fix for every slow spot.",
+  },
+  {
+    route: "/tools/meta-tag-checker",
+    label: "Meta Tag Checker",
+    primary: "meta tag checker",
+    secondary: ["Open Graph checker",  "Twitter card validator"],
+    title: "Meta Tag Checker: Preview Google, Facebook & X Cards",
+    description:
+      "Free meta tag checker: see a page's title, meta description, Open Graph and X (Twitter) tags, and preview it on Google, Facebook, LinkedIn and X before sharing.",
+    h1: "Meta Tag Checker",
+    h1Accent: "Meta Tag",
+    intro:
+      "Paste a link to see the title, description and social tags the page really sends, and how it will look on Google, Facebook, LinkedIn and X, before you share it or pay to promote it.",
+    hubLine: "A meta tag checker that previews your page on Google, Facebook, LinkedIn and X, and flags missing tags.",
   },
 ];
 

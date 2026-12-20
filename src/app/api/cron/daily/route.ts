@@ -5,6 +5,7 @@ import { readSetting } from "@/lib/settings/server";
 import { runLinkScan } from "@/lib/monitoring/checks";
 import { reportError } from "@/lib/monitoring/errors";
 import { DEFAULT_TZ, localDateString } from "@/lib/studio/date-range";
+import { purgeOldAudits } from "@/lib/audit/store";
 import { noStore, rejectUnauthorizedCron, step } from "../_lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +71,7 @@ async function recordDayMilestone(day: string) {
  *   5. monitoring retention (checks 90 days, resolved errors 180 days)
  *   6. broken-link scan of the public site
  *   7. short link click details older than CLICK_RETENTION_DAYS
+ *   8. website audit results older than 30 days (their share links expire)
  * Auth: Authorization: Bearer ${CRON_SECRET}. Steps run independently; a
  * failing step is logged to Error Logs and does not stop the others.
  */
@@ -115,6 +117,15 @@ export async function GET(request: Request) {
       const { error, count } = await supabase.from("link_clicks").delete({ count: "exact" }).lt("clicked_at", cutoff);
       if (error) throw new Error(`delete old link clicks: ${error.message}`);
       return { deleted: count ?? 0, before: cutoff };
+    }),
+    await step("audit_retention", async () => {
+      // Before the website audit migration runs the table doesn't exist yet.
+      try {
+        return { deleted: await purgeOldAudits() };
+      } catch (error) {
+        if (/relation .*audits.* does not exist|Could not find the table/i.test(String((error as Error).message))) return { skipped: "audits table not created yet" };
+        throw error;
+      }
     }),
   ];
 

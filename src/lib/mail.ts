@@ -64,3 +64,26 @@ export async function sendVisitorConfirmation(data: LeadEmailData) {
 }
 
 export const sendContactNotification = sendInquiryEmail;
+
+export interface AuditReportEmail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  pdf: Buffer;
+  filename: string;
+}
+
+/** The website audit report, with its PDF attached, to the address the visitor typed. */
+export async function sendAuditReportEmail(email: AuditReportEmail) {
+  const { from, address } = sender();
+  return transport().sendMail({
+    from,
+    to: headerSafe(email.to),
+    replyTo: address,
+    subject: headerSafe(email.subject).slice(0, 200),
+    text: email.text,
+    html: email.html,
+    attachments: [{ filename: headerSafe(email.filename), content: email.pdf, contentType: "application/pdf" }],
+  });
+}

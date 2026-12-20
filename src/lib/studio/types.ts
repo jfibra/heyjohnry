@@ -196,7 +196,7 @@ export type SettingsKey = keyof SettingsMap;
 // ---------------------------------------------------------------------------
 export const LEAD_STATUSES = ["new", "contacted", "qualified", "proposal_sent", "negotiation", "won", "lost", "archived"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
-export const LEAD_SOURCES = ["website_form", "manual", "referral", "email", "social", "other"] as const;
+export const LEAD_SOURCES = ["website_form", "manual", "referral", "email", "social", "audit_tool", "other"] as const;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 
 export interface Lead {
@@ -212,6 +212,9 @@ export interface Lead {
   currency: string;
   timeline: string | null;
   reference_url: string | null;
+  /** Audit tool leads (20261220150000_website_audit.sql); absent before that migration. */
+  audit_id?: UUID | null;
+  follow_up_consent?: boolean | null;
   status: LeadStatus;
   is_priority: boolean;
   source: LeadSource;
@@ -575,7 +578,7 @@ export interface Faq {
   updated_at: Timestamp;
 }
 
-export const TOOL_CATEGORIES = ["Developer", "Design", "Images", "Marketing", "Productivity", "Web"] as const;
+export const TOOL_CATEGORIES = ["Developer", "Design", "Images", "Marketing", "Productivity", "SEO", "Web"] as const;
 export type DeveloperToolCategory = (typeof TOOL_CATEGORIES)[number];
 
 export interface DeveloperTool {

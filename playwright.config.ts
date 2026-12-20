@@ -46,6 +46,11 @@ export default defineConfig({
           SMTP_PASSWORD: "e2e-sink-password",
           MAIL_FROM: "sender@example.test",
           MAIL_FROM_NAME: "HeyJohnry E2E",
+          // The website audit may fetch this local server (tests/e2e/website-audit.spec.ts),
+          // without asking Google Web Risk or PageSpeed about it.
+          AUDIT_ALLOW_LOCAL: "1",
+          WEB_RISK_API_KEY: "",
+          PAGESPEED_API_KEY: "",
         },
         reuseExistingServer: false,
         timeout: 60_000,

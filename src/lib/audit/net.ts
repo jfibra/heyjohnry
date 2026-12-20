@@ -1,0 +1,312 @@
+/**
+ * HTTP for the website audit. Every request connects through the link
+ * shortener's DNS lookup, which refuses private and reserved addresses at
+ * connect time, and every redirect is checked with the audit's URL rules
+ * (url.ts) before it is followed. Bodies are capped and decompressed here.
+ *
+ * Plain TypeScript with relative imports, so the parsing code that uses its
+ * types can be unit tested.
+ */
+import { request as httpRequest, type IncomingMessage } from "node:http";
+import { request as httpsRequest } from "node:https";
+import type { TLSSocket } from "node:tls";
+import zlib from "node:zlib";
+import { safeLookup } from "../shortlinks/destination.ts";
+import { allowLocal, checkAuditUrl } from "./url.ts";
+
+export const AUDIT_USER_AGENT = "HeyJohnryAuditBot/1.0 (+https://heyjohnry.com/tools/website-audit)";
+export const MAX_REDIRECTS = 5;
+
+export interface Hop {
+  url: string;
+  status: number;
+  location: string | null;
+}
+
+export interface Certificate {
+  valid: boolean;
+  error?: string;
+  validTo?: string;
+  daysLeft?: number;
+  issuer?: string;
+}
+
+export interface FetchResult {
+  ok: boolean;
+  /** Set when the request failed outright (DNS, timeout, refused address…). */
+  error?: string;
+  url: string;
+  finalUrl: string;
+  status: number;
+  headers: Record<string, string>;
+  hops: Hop[];
+  /** Body as text (decompressed), possibly cut at maxBytes. */
+  body: string;
+  /** Bytes on the wire (compressed). */
+  transferBytes: number;
+  /** Bytes after decompression. */
+  bodyBytes: number;
+  truncated: boolean;
+  /** Time from sending the request on an open connection to the first byte back, for the last hop. */
+  serverMs: number | null;
+  /** Whole request, redirects included. */
+  totalMs: number;
+  certificate: Certificate | null;
+}
+
+export interface RequestOptions {
+  method?: "GET" | "HEAD";
+  headers?: Record<string, string>;
+  /** Follow up to 5 redirects (default true). */
+  follow?: boolean;
+  maxBytes?: number;
+  timeoutMs?: number;
+  /** Don't read the body (only status and headers). */
+  headersOnly?: boolean;
+  /** Keep going when the certificate is invalid, and report it. */
+  allowInvalidCert?: boolean;
+  signal?: AbortSignal;
+}
+
+const DEFAULT_HEADERS = {
+  "User-Agent": AUDIT_USER_AGENT,
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "Accept-Encoding": "br, gzip, deflate",
+  "Accept-Language": "en,fil;q=0.8,*;q=0.5",
+};
+
+const CERT_ERRORS = /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ERR_TLS|HOSTNAME|ALTNAME|EPROTO/i;
+
+function headerMap(res: IncomingMessage): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(res.headers)) {
+    if (value === undefined) continue;
+    out[key.toLowerCase()] = Array.isArray(value) ? value.join(", ") : String(value);
+  }
+  return out;
+}
+
+function certificateOf(res: IncomingMessage, now = Date.now()): Certificate | null {
+  const socket = res.socket as TLSSocket | null;
+  if (!socket || typeof socket.getPeerCertificate !== "function") return null;
+  const cert = socket.getPeerCertificate();
+  if (!cert || !cert.valid_to) return { valid: socket.authorized === true };
+  const validTo = new Date(cert.valid_to);
+  const daysLeft = Math.floor((validTo.getTime() - now) / 86_400_000);
+  const issuer = cert.issuer ? String(cert.issuer.O || cert.issuer.CN || "") : undefined;
+  return {
+    valid: socket.authorized === true && daysLeft >= 0,
+    error: socket.authorized ? undefined : String(socket.authorizationError || "not trusted"),
+    validTo: validTo.toISOString(),
+    daysLeft,
+    issuer: issuer || undefined,
+  };
+}
+
+function decode(buffer: Buffer, encoding: string | undefined): Buffer {
+  const enc = (encoding || "").toLowerCase().trim();
+  try {
+    if (enc === "br") return zlib.brotliDecompressSync(buffer);
+    if (enc === "gzip" || enc === "x-gzip") return zlib.gunzipSync(buffer);
+    if (enc === "deflate") {
+      try {
+        return zlib.inflateSync(buffer);
+      } catch {
+        return zlib.inflateRawSync(buffer);
+      }
+    }
+    // zstd: in Node's zlib since 22.15, not yet in @types/node here.
+    const zstd = (zlib as unknown as { zstdDecompressSync?: (b: Buffer) => Buffer }).zstdDecompressSync;
+    if (enc === "zstd" && zstd) return zstd(buffer);
+  } catch {
+    // A cut-off body can't be fully decompressed; fall through to the raw bytes.
+  }
+  return buffer;
+}
+
+function charsetOf(contentType: string | undefined): BufferEncoding {
+  const m = /charset=["']?([\w-]+)/i.exec(contentType || "");
+  const cs = (m?.[1] || "utf-8").toLowerCase();
+  return cs === "iso-8859-1" || cs === "latin1" || cs === "windows-1252" ? "latin1" : "utf8";
+}
+
+interface OneResponse {
+  status: number;
+  headers: Record<string, string>;
+  location: string | null;
+  raw: Buffer;
+  transferBytes: number;
+  truncated: boolean;
+  serverMs: number | null;
+  certificate: Certificate | null;
+}
+
+function once(url: URL, opts: RequestOptions, signal: AbortSignal, insecure: boolean): Promise<OneResponse> {
+  const send = url.protocol === "http:" ? httpRequest : httpsRequest;
+  const maxBytes = opts.maxBytes ?? 5_000_000;
+  return new Promise((resolve, reject) => {
+    let sentAt = 0;
+    const req = send(
+      url,
+      {
+        method: opts.method ?? "GET",
+        signal,
+        // Only end-to-end tests may reach a local server (see allowLocal).
+        ...(allowLocal() && /^(localhost|127\.0\.0\.1)$/.test(url.hostname) ? {} : { lookup: safeLookup as never }),
+        headers: { ...DEFAULT_HEADERS, ...opts.headers },
+        ...(url.protocol === "https:" ? { rejectUnauthorized: !insecure, servername: url.hostname } : {}),
+      },
+      (res) => {
+        const serverMs = sentAt ? Math.round(performance.now() - sentAt) : null;
+        const headers = headerMap(res);
+        const location = typeof res.headers.location === "string" ? res.headers.location : null;
+        const certificate = url.protocol === "https:" ? certificateOf(res) : null;
+        const status = res.statusCode ?? 0;
+        const isRedirect = status >= 300 && status < 400 && !!location;
+        if (opts.headersOnly || opts.method === "HEAD" || isRedirect) {
+          res.destroy();
+          resolve({ status, headers, location, raw: Buffer.alloc(0), transferBytes: 0, truncated: false, serverMs, certificate });
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        let truncated = false;
+        res.on("data", (chunk: Buffer) => {
+          if (truncated) return;
+          size += chunk.length;
+          if (size > maxBytes) {
+            truncated = true;
+            chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
+            res.destroy();
+            resolve({ status, headers, location, raw: Buffer.concat(chunks), transferBytes: size, truncated, serverMs, certificate });
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on("end", () => resolve({ status, headers, location, raw: Buffer.concat(chunks), transferBytes: size, truncated, serverMs, certificate }));
+        res.on("error", reject);
+      }
+    );
+    // The server's time starts once the request is on an open (TLS) connection.
+    req.on("socket", (socket) => {
+      const mark = () => (sentAt = performance.now());
+      // A kept-alive socket is already open: the server's time starts now.
+      if (!socket.connecting && (url.protocol !== "https:" || (socket as TLSSocket).encrypted)) mark();
+      else if (url.protocol === "https:") socket.once("secureConnect", mark);
+      else socket.once("connect", mark);
+    });
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+function describeError(error: unknown): string {
+  const e = error as { code?: string; message?: string; name?: string };
+  if (e?.name === "AbortError" || e?.name === "TimeoutError") return "The site took too long to answer.";
+  if (e?.code === "EBLOCKED") return "This address points to a private network, so it can't be checked.";
+  if (e?.code === "ENOTFOUND" || e?.code === "EAI_AGAIN") return "That domain doesn't exist or has no DNS records.";
+  if (e?.code === "ECONNREFUSED") return "The server refused the connection.";
+  if (e?.code === "ECONNRESET") return "The server closed the connection.";
+  if (e?.code && CERT_ERRORS.test(e.code)) return `The site's security certificate isn't valid (${e.code}).`;
+  return e?.message ? `The request failed: ${e.message}` : "The request failed.";
+}
+
+/** One URL, following redirects (each hop checked) unless follow is false. */
+export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): Promise<FetchResult> {
+  const start = performance.now();
+  const timeout = AbortSignal.timeout(opts.timeoutMs ?? 15_000);
+  const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
+  let first: URL;
+  try {
+    first = new URL(input);
+  } catch {
+    first = new URL("about:blank");
+  }
+  const hops: Hop[] = [];
+  let current = first;
+  let insecure = false;
+  let certError: string | undefined;
+  let certificate: Certificate | null = null;
+  const fail = (error: string, status = 0): FetchResult => ({
+    ok: false,
+    error,
+    url: first.href,
+    finalUrl: current.href,
+    status,
+    headers: {},
+    hops,
+    body: "",
+    transferBytes: 0,
+    bodyBytes: 0,
+    truncated: false,
+    serverMs: null,
+    totalMs: Math.round(performance.now() - start),
+    certificate,
+  });
+
+  for (let i = 0; i <= MAX_REDIRECTS; i++) {
+    const shape = checkAuditUrl(current);
+    if (!shape.ok) return fail(shape.error);
+    let res: OneResponse;
+    try {
+      res = await once(current, opts, signal, insecure);
+    } catch (error) {
+      const code = (error as { code?: string }).code ?? "";
+      // Report a bad certificate, then keep auditing the page if asked to.
+      if (opts.allowInvalidCert && !insecure && current.protocol === "https:" && CERT_ERRORS.test(code)) {
+        insecure = true;
+        certError = code;
+        certificate = { valid: false, error: code };
+        i--;
+        continue;
+      }
+      return fail(describeError(error));
+    }
+    // The certificate that counts is the last HTTPS hop's (the final host).
+    if (res.certificate) {
+      certificate = insecure ? { ...res.certificate, valid: false, error: certError ?? res.certificate.error } : res.certificate;
+    }
+    hops.push({ url: current.href, status: res.status, location: res.location });
+    const redirect = res.status >= 300 && res.status < 400 && res.location;
+    if (redirect && opts.follow !== false) {
+      if (i === MAX_REDIRECTS) return fail(`The page redirects more than ${MAX_REDIRECTS} times.`, res.status);
+      try {
+        current = new URL(res.location!, current);
+      } catch {
+        return fail("The page redirects to an address that isn't valid.", res.status);
+      }
+      continue;
+    }
+    const decoded = decode(res.raw, res.headers["content-encoding"]);
+    return {
+      ok: true,
+      url: first.href,
+      finalUrl: current.href,
+      status: res.status,
+      headers: res.headers,
+      hops,
+      body: decoded.toString(charsetOf(res.headers["content-type"])),
+      transferBytes: res.transferBytes,
+      bodyBytes: decoded.length,
+      truncated: res.truncated,
+      serverMs: res.serverMs,
+      totalMs: Math.round(performance.now() - start),
+      certificate,
+    };
+  }
+  return fail("The page redirects too many times.");
+}
+
+/** Runs tasks with at most `limit` at a time. */
+export async function pool<T, R>(items: readonly T[], limit: number, task: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await task(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}

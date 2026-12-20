@@ -56,7 +56,7 @@ function resolveAll(host: string): Promise<string[]> {
 }
 
 /** dns.lookup for http(s).request that refuses to connect to a private address. */
-function safeLookup(
+export function safeLookup(
   hostname: string,
   options: { all?: boolean } & Record<string, unknown>,
   callback: (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void

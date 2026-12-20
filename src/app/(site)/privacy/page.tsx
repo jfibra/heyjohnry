@@ -114,6 +114,23 @@ export default async function PrivacyPage() {
           nothing about you. Reporting a link stores only the reason and the date.
         </p>
 
+        <h2 className={H2}>Website audit</h2>
+        <p>
+          When you audit a website, the address you typed, the address it ended up at, its domain, the scores and the
+          full report are stored so the result can be reused for 24 hours and its share link works. They are deleted
+          after 30 days. Nothing about you is stored with an audit: your IP address is used only in the server&apos;s
+          memory to limit audits to 5 an hour. To run the audit, the server fetches the page, its robots.txt, its
+          sitemap and some of its links and files as HeyJohnryAuditBot, and sends the address to Google Web Risk and,
+          for the speed results, to Google PageSpeed Insights; Google receives the address being checked, nothing about
+          you.
+        </p>
+        <p>
+          If you ask for the report as a PDF or by email, your email address, the name you give (if any), the audited
+          page, its score and whether you ticked the box allowing follow-up are stored as an inquiry, so I can see who
+          asked for it. When your analytics choice on this site allows it, the tool also sends events such as
+          audit_start and audit_complete with the score range and grade, never the address you checked or your email.
+        </p>
+
         <h2 className={H2}>Your requests</h2>
         <p>
           To access or delete inquiry data you submitted, email{" "}

@@ -46,6 +46,7 @@ export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
   referral: "Referral",
   email: "Email",
   social: "Social media",
+  audit_tool: "Website audit tool",
   other: "Other",
 };
 

@@ -189,8 +189,11 @@ export default async function LeadDetailPage({ params }: StudioPageProps<{ id: s
                   { label: "Project type", value: lead.project_type },
                   { label: "Budget range", value: lead.budget_range },
                   { label: "Timeline", value: lead.timeline },
+                  ...(lead.source === "audit_tool"
+                    ? [{ label: "May follow up", value: lead.follow_up_consent ? "Yes, ticked the consent box" : "No, report only" }]
+                    : []),
                   {
-                    label: "Reference",
+                    label: lead.source === "audit_tool" ? "Audited page" : "Reference",
                     value: reference ? (
                       <a href={reference} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 break-all text-studio hover:underline">
                         {reference}
