@@ -4,6 +4,10 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### QR code generator: tracked vs static advice
+- A note under the Tracked/Static switch: tracked codes count scans but rely on heyjohnry.com, so business cards, signs and anything printed to last years should be Static.
+- The page title now says static codes never expire ("Free QR Code Generator With Logo – Static Codes Never Expire"), and the "Do these QR codes expire?" answer says tracked codes work only while their short link is active and the site is online.
+
 ### QR code generator: custom styles, center image, frames, tracked codes and bulk (phase 3)
 - New SVG renderer (`src/lib/qr/`), drawn in the browser from the `qrcode` package's matrix: six dot styles, four corner marker borders and three marker centers, a quiet zone from 0 to 10 modules (warning below 2), and eight templates (Classic, Soft, Bubbles, Elegant, Brand red, Night, Ocean, Minimal) that stay editable. PNG is drawn from the same SVG.
 - Settings moved into tabs beside the live preview (under it on phones): Content, Style, Colors, Center image, Frame, Download. Every picker is a radio group with drawn samples, arrow-key navigation, a visible focus ring and names such as "Dots: rounded"; Style, Colors and Center image each have a reset link.

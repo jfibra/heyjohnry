@@ -246,7 +246,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "QR Code Generator",
     primary: "free QR code generator",
     secondary: ["QR code generator no expiration", "QR code generator with logo", "QR code for Google Forms"],
-    title: "Free QR Code Generator – No Expiration, With Logo",
+    title: "Free QR Code Generator With Logo – Static Codes Never Expire",
     description:
       "Free QR code generator for links, Wi-Fi, vCards and Google Forms. Add your logo, pick colors, download PNG or SVG. Static codes never expire. No sign-up.",
     h1: "Free QR Code Generator",

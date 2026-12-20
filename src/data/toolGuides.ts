@@ -261,7 +261,7 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         q: "Do these QR codes expire?",
-        a: "Static codes don't: the content is stored in the code itself, so it works for as long as the link or details inside it are valid. Tracked codes open a heyjohnry.com short link, so they work while that link is active. A short link is turned off if Google Web Risk flags its destination or it's reported as harmful three times.",
+        a: "Static codes don't: the content is stored in the code itself, so it works for as long as the link or details inside it are valid. Tracked codes rely on heyjohnry.com: they open a short link, so they work only while that link is active and the site is online. A short link is turned off if Google Web Risk flags its destination or it's reported as harmful three times. For business cards, signs or anything printed to last years, choose Static.",
       },
       {
         q: "Can I track how many people scan my code?",

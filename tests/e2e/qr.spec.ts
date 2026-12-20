@@ -141,6 +141,9 @@ test("light grey on white is flagged and blocks downloads until the code is test
 test("tracked mode creates a short link, encodes it with src=qr and shows the stats link once", async ({ context, page }) => {
   await guard(context);
   await open(page);
+  await expect(page.getByRole("radiogroup", { name: "Tracked or static" })).toHaveAccessibleDescription(
+    "Tracked codes count scans but rely on heyjohnry.com. For business cards, signs or anything printed to last years, choose Static.",
+  );
   await page.locator("#qr-url").fill("https://example.com/tracked-poster");
   await expect(preview(page).getByRole("button", { name: "Download PNG" })).toHaveCount(0);
   // Clicked straight after typing: the link must be made for what was just typed.

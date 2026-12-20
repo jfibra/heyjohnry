@@ -429,7 +429,7 @@ export function ContentPanel({
           <div id={modeId} className={groupTitle}>
             Tracked or static
           </div>
-          <div role="radiogroup" aria-labelledby={modeId} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div role="radiogroup" aria-labelledby={modeId} aria-describedby={`${modeId}-note`} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {(
               [
                 { id: "tracked", title: "Tracked (recommended)", text: "Opens through a heyjohnry.com short link that counts scans and checks the link's safety, with a 3-second redirect page." },
@@ -467,6 +467,9 @@ export function ContentPanel({
               );
             })}
           </div>
+          <p id={`${modeId}-note`} className="text-[11px] text-[#b4b8bb] leading-relaxed">
+            Tracked codes count scans but rely on heyjohnry.com. For business cards, signs or anything printed to last years, choose Static.
+          </p>
 
           {mode === "tracked" && (
             <div className="rounded-xl border border-white/10 bg-[#111111] p-4 space-y-3" aria-live="polite">
