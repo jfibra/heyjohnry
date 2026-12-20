@@ -4,6 +4,21 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### Link shortener: redirect page, click stats and reports (phase 2)
+- `/s/<name>` now shows a 3-second redirect page instead of redirecting instantly: the destination's domain in large type with the full address below, a countdown, Go now and Cancel, and a footer link to the shortener and a "Report this link" link. Plain HTML with a ~2 KB inline script; a `<noscript>` refresh covers browsers without JavaScript. `noindex` in both the page and the `X-Robots-Tag` header, never cached.
+- Non-Latin (punycode) and mixed-alphabet domains are shown decoded with a yellow "check the address" warning.
+- Unknown, turned-off and expired links get a friendly 404 page; links flagged by Google Web Risk get a red warning page (410) with the destination as plain text, Back to safety and Report.
+- Click-time safety: a link whose last Web Risk check is over 24 hours old is checked again when clicked; if it's now listed, the visitor sees the warning, the link is turned off and admins get a Studio notification.
+- Link-preview fetchers and crawlers are redirected straight to the destination (so chat apps show its preview) and aren't counted.
+- `?src=qr` marks QR scans. The redirect page sends one GA4 event, `short_link_redirect` (slug, source, destination_domain), only when the visitor's analytics choice allows it, without loading gtag.js.
+- New `link_clicks` table: date, link or QR, referring site's host, country (from Vercel), device type. No IP addresses or user agents; rows older than 90 days are deleted by the daily cron.
+- Reports (`link_reports`: reason and date only) from a form that works without JavaScript; one per visitor per link per day, same-site only. The third report turns the link off pending review and notifies admins.
+- The private stats page now shows clicks per day for 30 days, link vs QR, top countries, devices and referring sites.
+- The tool: optional "Add utm_source=heyjohnry to my link" (off by default; an existing utm_source is kept, the rest of the link is untouched), and a Make QR button that opens the QR code generator with the short link plus `?src=qr`.
+- Copy, FAQ and the privacy policy describe the redirect page and what each click records.
+- Playwright end-to-end tests (`npm run build && npm run test:e2e`) replace the earlier API-only script.
+- Migration `20261220120000_short_link_clicks_reports.sql`.
+
 ### Link shortener
 - Google Web Risk checking is on in production (`WEB_RISK_API_KEY` set in Vercel); the tool's guide and FAQ now say links on Google's malware, phishing and unwanted-software lists are refused.
 - Migration `20261220090000_short_links_safety.sql` applied to production: 6 of 21 existing links turned off (3 pointing to other heyjohnry.com short links, 2 with reserved names, 1 to a private IP address). A copy of the table taken just before is kept in `backups.short_links_20261220`.

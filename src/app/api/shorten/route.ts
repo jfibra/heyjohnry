@@ -7,7 +7,7 @@ import {
   slugExists,
 } from "@/lib/shortLinks";
 import { clientKey, rateLimit } from "@/lib/security/rate-limit";
-import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug } from "@/lib/shortlinks/rules";
+import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug, withUtmSource } from "@/lib/shortlinks/rules";
 import { vetDestination } from "@/lib/shortlinks/destination";
 import { checkWebRisk } from "@/lib/shortlinks/web-risk";
 import { siteConfig } from "@/data/siteConfig";
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  let body: { url?: unknown; customSlug?: unknown };
+  let body: { url?: unknown; customSlug?: unknown; addUtmSource?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -65,6 +65,11 @@ export async function POST(request: NextRequest) {
 
   const parsed = parseDestination(body.url);
   if (!parsed.ok) return fail(parsed.status, parsed.error);
+  if (body.addUtmSource !== undefined && typeof body.addUtmSource !== "boolean") {
+    return fail(400, "addUtmSource must be true or false.");
+  }
+  // Opt-in only. The destination is otherwise saved exactly as entered.
+  const destination = body.addUtmSource === true ? withUtmSource(parsed.url) : parsed.url;
 
   // Custom name: validated as typed, never silently changed.
   let slug: string | null = null;
@@ -77,7 +82,7 @@ export async function POST(request: NextRequest) {
     slug = custom.slug;
   }
 
-  const vetted = await vetDestination(parsed.url);
+  const vetted = await vetDestination(destination);
   if (!vetted.ok) return fail(vetted.status, vetted.error);
 
   const risk = await checkWebRisk([vetted.url.href, vetted.finalUrl.href]);

@@ -172,3 +172,16 @@ export function randomSlug(length = 6): string {
   for (let i = 0; i < length; i++) out += ALPHABET[randomInt(ALPHABET.length)];
   return validateCustomSlug(out).ok ? out : randomSlug(length);
 }
+
+/**
+ * Adds utm_source=heyjohnry when the visitor ticks the option at creation.
+ * A link that already has a utm_source keeps it: the owner's own tags win.
+ */
+export function withUtmSource(url: URL): URL {
+  const tagged = new URL(url.href);
+  if (url.searchParams.has("utm_source")) return tagged;
+  // Appended to the query as written; searchParams.set would re-encode the
+  // rest of it (%20 to +), changing parts of the link nobody asked to change.
+  tagged.search = `${url.search ? `${url.search}&` : "?"}utm_source=heyjohnry`;
+  return tagged;
+}

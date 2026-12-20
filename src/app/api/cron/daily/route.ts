@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CLICK_RETENTION_DAYS } from "@/config/link-shortener";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { readSetting } from "@/lib/settings/server";
 import { runLinkScan } from "@/lib/monitoring/checks";
@@ -68,6 +69,7 @@ async function recordDayMilestone(day: string) {
  *   4. record-day analytics milestone (when enabled)
  *   5. monitoring retention (checks 90 days, resolved errors 180 days)
  *   6. broken-link scan of the public site
+ *   7. short link click details older than CLICK_RETENTION_DAYS
  * Auth: Authorization: Bearer ${CRON_SECRET}. Steps run independently; a
  * failing step is logged to Error Logs and does not stop the others.
  */
@@ -107,6 +109,12 @@ export async function GET(request: Request) {
     await step("link_scan", async () => {
       if (!monitoring.target_url) return { skipped: "No monitoring target URL configured." };
       return runLinkScan(supabase, { targetUrl: monitoring.target_url, maxPages: 50, budgetMs: 35_000 });
+    }),
+    await step("short_link_click_retention", async () => {
+      const cutoff = new Date(Date.now() - CLICK_RETENTION_DAYS * 86_400_000).toISOString();
+      const { error, count } = await supabase.from("link_clicks").delete({ count: "exact" }).lt("clicked_at", cutoff);
+      if (error) throw new Error(`delete old link clicks: ${error.message}`);
+      return { deleted: count ?? 0, before: cutoff };
     }),
   ];
 

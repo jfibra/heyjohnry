@@ -224,7 +224,7 @@ export const toolGuides: ToolGuide[] = [
         paragraphs: [
           "Say you want people at an event to fill in a feedback form. Open the form in Google Forms and click Send. Choose the link tab, tick Shorten URL and copy the forms.gle link.",
           "Paste the link into the Website URL field above. Add your logo if you like, download the PNG, and put it on a slide or a printed card next to a line such as \"Scan to give feedback\". Because the code holds the form's address directly, it works for as long as the form accepts responses.",
-          "Want to know how many people opened it? A static code can't count scans, so first make a short link with the [free link shortener](/tools/link-shortener), which counts every click, then turn that short link into a QR code here.",
+          "Want to know how many people opened it? A static code can't count scans, so first make a short link with the [free link shortener](/tools/link-shortener), which counts every click, then press its Make QR button: the code it opens here counts scans separately from link clicks.",
         ],
       },
     ],
@@ -269,15 +269,15 @@ export const toolGuides: ToolGuide[] = [
     title: "About this custom name URL shortener",
     intro: [
       "This custom name URL shortener turns a long address into a short heyjohnry.com/s/ link. It works as a free custom link maker: give the link a name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
-      "Unlike the other tools here, a short link has to be stored so it can send people on. Only these are saved: the name, the destination URL, a running count of clicks, the date the link was created, the result of its safety check and a private key for its stats page. Clicks are counted, not logged: no IP addresses, locations or referrers are recorded. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
+      "Unlike the other tools here, a short link has to be stored so it can send people on. Saved with each link: the name, the destination URL, the date it was created, the total number of clicks, the result of its safety check, the number of reports and a private key for its stats page. Each click is recorded with only its date and time, whether it came from the link or its QR code, the referring website's name, the country (from the hosting network) and the device type (phone, tablet or computer). No IP addresses or browser details are kept, and click details are deleted after 90 days; the total stays with the link. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
     ],
     howToTitle: "How to make a custom short link",
     steps: [
       "Paste the long URL you want to share into Destination URL.",
       "Type a custom name if you want one. Use letters, numbers, hyphens and underscores, with no spaces; the preview shows your final link.",
       "Click Shorten URL. If the name is taken or reserved, try another.",
-      "Copy the short link, test it, or turn it into a QR code.",
-      "Save the private stats link shown with your new link, or enter the link under How many clicks? at any time to see its total.",
+      "Copy the short link, test it, or press Make QR to turn it into a QR code whose scans are counted separately.",
+      "Save the private stats link shown with your new link: it shows clicks per day for 30 days, link versus QR code, countries and devices. You can also enter the link under How many clicks? at any time to see its total.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
@@ -286,16 +286,16 @@ export const toolGuides: ToolGuide[] = [
         text: "A readable name tells people where a link goes and is easy to say out loud, print on a flyer or type from a slide. Names are lowercase and 2 to 50 characters long.",
       },
       {
-        title: "Click tracking you can check",
-        text: "Every visit to a short link adds one to its counter. Look it up whenever you like; there's no dashboard or login.",
+        title: "Click stats you can check",
+        text: "Every click adds one to the link's counter, and its private stats page shows the last 30 days: clicks per day, link versus QR code, top countries and devices. There's no dashboard or login.",
       },
       {
         title: "A QR code in one click",
-        text: "Send a short link straight to the [QR code generator](/tools/qr-code-generator). Shorter links make simpler QR codes that scan more easily.",
+        text: "Make QR sends the short link to the [QR code generator](/tools/qr-code-generator), tagged so its scans show up separately in your stats. Shorter links make simpler QR codes that scan more easily.",
       },
       {
-        title: "No ads or waiting pages",
-        text: "Visitors go straight to your destination with a standard redirect: no countdowns, no adverts.",
+        title: "A short, safe redirect page",
+        text: "Clicks pass through a short heyjohnry.com redirect page that checks the link for safety and counts the click, shows where it goes, then opens it after 3 seconds. No adverts.",
       },
       {
         title: "When to use it",
@@ -308,6 +308,14 @@ export const toolGuides: ToolGuide[] = [
         paragraphs: [
           "Short links are a favourite way to hide where a link really goes, so some destinations are refused: anything that isn't an http or https address, IP addresses and private or local networks, other link shorteners and other heyjohnry.com short links, links with a user name or password in them, and links that redirect more than five times.",
           "Before a link is saved, this site requests the address once from its server, without loading the page, to see where any redirects lead, and checks each of those addresses the same way. The address you enter and the one it finally lands on are also checked against Google Web Risk, Google's lists of known malware, phishing and unwanted-software sites, and links on those lists are refused. Short links that break these rules are turned off.",
+          "Links are checked against Google Web Risk again when they're clicked, at most once a day. If a destination has been listed since, visitors see a warning instead of being sent there, and the link is turned off. Anyone can report a link from its redirect page; a link reported three times is turned off until it has been reviewed.",
+        ],
+      },
+      {
+        title: "What people see when they click",
+        paragraphs: [
+          "Clicks pass through a short heyjohnry.com redirect page that checks the link for safety and counts the click. It shows the destination's domain in large type with the full address below, counts down 3 seconds and then opens the page. Visitors can go straight away, cancel, or report the link. If the address uses non-Latin or look-alike characters, a yellow warning asks them to check it's the site they expect.",
+          "Because visitors pass through heyjohnry.com, the site you link to sees them as coming from heyjohnry.com. To label these visits in your own analytics, tick Add utm_source=heyjohnry when you make the link (a link that already has a utm_source keeps its own), or tag the long address with the [UTM builder](/tools/utm-builder) first. Link previews in most chat apps and social networks still show your page's own title and image.",
         ],
       },
       {
@@ -329,7 +337,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "What does this link shortener store?",
-        a: "The short name, the destination URL, the number of clicks, the date the link was created, the result of its safety check and a private key for its stats page. No account, IP address or per-click details are stored.",
+        a: "With each link: the short name, the destination URL, the date it was created, the total clicks, the result of its safety check, the number of reports and a private key for its stats page. With each click: the date and time, link or QR code, the referring website's name, the country and the device type. No accounts, IP addresses or browser details are stored, and click details are deleted after 90 days.",
       },
       {
         q: "Can I choose my own short link name?",
@@ -341,7 +349,11 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "What is the private stats link?",
-        a: "A page that shows your short link's total clicks, when it was created and where it goes. It's shown once, when you create the link, and only people with its address can open it, so save it somewhere safe.",
+        a: "A page that shows your short link's clicks per day for the last 30 days, how many came from its QR code, the top countries, devices and referring sites, and its total since it was created. It's shown once, when you create the link, and only people with its address can open it, so save it somewhere safe.",
+      },
+      {
+        q: "Why is there a 3-second page before my link opens?",
+        a: "Clicks pass through a short heyjohnry.com redirect page that checks the link for safety and counts the click. It shows people where the link goes before they get there, so a short link can't hide a dangerous destination, and it lets them cancel or report it. There are no adverts on it.",
       },
       {
         q: "How do I see how many clicks my link got?",
@@ -357,7 +369,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Can other people see where my link goes?",
-        a: "Yes. Anyone who opens a short link is taken to its destination, so don't shorten private links such as password reset or document sharing links.",
+        a: "Yes. The redirect page shows the destination's full address before sending anyone there, so don't shorten private links such as password reset or document sharing links.",
       },
     ],
     related: [

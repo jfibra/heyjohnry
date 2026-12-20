@@ -2,6 +2,8 @@ import "server-only";
 import { randomInt, timingSafeEqual } from "node:crypto";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabase/admin";
 import type { RiskStatus } from "@/lib/shortlinks/web-risk";
+import { buildStats, summarizeRows, windowStart, type ClickInfo, type ClickRow, type ClickSummary, type LinkStats } from "@/lib/shortlinks/clicks";
+import { REPORT_THRESHOLD, type ReportReason } from "@/config/link-shortener";
 
 export interface ShortLink {
   id: string;
@@ -16,6 +18,7 @@ export interface ShortLink {
   last_checked_at?: string | null;
   stats_key?: string | null;
   report_count?: number | null;
+  deactivated_reason?: string | null;
 }
 
 /** The slug is already used by another link (including deactivated ones). */
@@ -30,7 +33,10 @@ export class SaveFailedError extends Error {}
 // bundles; a module-level Map would not be shared between them.
 const memoryLinks: Map<string, ShortLink> = ((globalThis as { __heyjohnryShortLinks?: Map<string, ShortLink> })
   .__heyjohnryShortLinks ??= new Map());
+const memoryClicks: (ClickRow & { link_id: string })[] = ((globalThis as { __heyjohnryLinkClicks?: (ClickRow & { link_id: string })[] })
+  .__heyjohnryLinkClicks ??= []);
 const memoryAllowed = () => process.env.VERCEL_ENV !== "production";
+const isMemory = (link: ShortLink) => link.id.startsWith("memory-");
 
 const isLive = (link: ShortLink) =>
   link.active !== false && (!link.expires_at || new Date(link.expires_at).getTime() > Date.now());
@@ -43,6 +49,10 @@ function newStatsKey(): string {
 }
 
 /** The row for a slug, live or not (server-side, service role). */
+export async function findShortLink(slug: string): Promise<ShortLink | null> {
+  return findBySlug(slug);
+}
+
 async function findBySlug(slug: string): Promise<ShortLink | null> {
   const normalized = slug.toLowerCase().trim();
   if (hasSupabaseAdmin()) {
@@ -132,22 +142,140 @@ export async function createShortLink(input: {
   return link;
 }
 
-/**
- * Increment a short link's click count.
- */
-export async function incrementShortLinkClick(slug: string): Promise<void> {
-  const normalizedSlug = slug.toLowerCase().trim();
+/** Error codes for a database function that doesn't exist yet (migration not applied). */
+const MISSING_FUNCTION = new Set(["PGRST202", "42883"]);
 
-  const existing = memoryLinks.get(normalizedSlug);
-  if (existing) {
-    existing.click_count += 1;
+/**
+ * Counts a click and keeps its details (date, link or QR, referring site,
+ * country, device type). Best-effort: it never delays or blocks a visit.
+ */
+export async function recordShortLinkClick(link: ShortLink, info: ClickInfo): Promise<void> {
+  if (isMemory(link)) {
+    link.click_count += 1;
+    memoryClicks.push({
+      link_id: link.id,
+      clicked_at: new Date().toISOString(),
+      source: info.source,
+      country: info.country,
+      device_type: info.deviceType,
+      referrer_host: info.referrerHost,
+    });
     return;
   }
-
   if (!hasSupabaseAdmin()) return;
   try {
-    await getSupabaseAdmin().rpc("increment_short_link_click", { link_slug: normalizedSlug });
-  } catch {
-    // Click counting is best-effort; never block the redirect.
+    const admin = getSupabaseAdmin();
+    const { error } = await admin.rpc("record_short_link_click", {
+      p_link_id: link.id,
+      p_source: info.source,
+      p_referrer_host: info.referrerHost,
+      p_country: info.country,
+      p_device_type: info.deviceType,
+    });
+    if (error && MISSING_FUNCTION.has(error.code)) {
+      // Before 20261220120000_short_link_clicks_reports.sql: just count it.
+      await admin.rpc("increment_short_link_click", { link_slug: link.slug });
+    } else if (error) {
+      console.warn("Short link click not recorded:", error.message);
+    }
+  } catch (err) {
+    console.warn("Short link click not recorded:", err);
   }
+}
+
+const UNSAFE_REASON = "flagged unsafe by Google Web Risk";
+
+/**
+ * Saves a click-time Web Risk result. "unsafe" also turns the link off and
+ * tells the site's admins in Studio.
+ */
+export async function saveRiskCheck(link: ShortLink, status: "safe" | "unsafe"): Promise<void> {
+  const now = new Date().toISOString();
+  const changes =
+    status === "safe"
+      ? { risk_status: "safe" as const, last_checked_at: now }
+      : { risk_status: "unsafe" as const, last_checked_at: now, active: false, deactivated_reason: UNSAFE_REASON };
+  if (isMemory(link)) {
+    Object.assign(link, changes);
+    return;
+  }
+  if (!hasSupabaseAdmin()) return;
+  try {
+    const admin = getSupabaseAdmin();
+    const { error } = await admin.from("short_links").update(changes).eq("id", link.id);
+    if (error) {
+      console.warn("Short link check not saved:", error.message);
+      return;
+    }
+    if (status === "unsafe") {
+      let host = link.destination_url;
+      try {
+        host = new URL(link.destination_url).hostname;
+      } catch {
+        // keep the raw value
+      }
+      await admin.rpc("notify_admins", {
+        p_type: "short_link_flagged",
+        p_title: `Short link /s/${link.slug} turned off: flagged unsafe`,
+        p_body: `Google Web Risk lists ${host} as dangerous, so visitors now see a warning instead of being sent there.`,
+        p_severity: "warning",
+        p_entity_type: "short_link",
+        p_entity_id: link.id,
+        p_dedupe_key: `short_link_unsafe:${link.id}`,
+      });
+    }
+  } catch (err) {
+    console.warn("Short link check not saved:", err);
+  }
+}
+
+/**
+ * Stores a visitor's report. The REPORT_THRESHOLD-th report turns the link
+ * off until it's reviewed, and tells the site's admins in Studio. Throws
+ * SaveFailedError if the report couldn't be stored.
+ */
+export async function reportShortLink(link: ShortLink, reason: ReportReason): Promise<{ deactivated: boolean }> {
+  if (isMemory(link)) {
+    link.report_count = (link.report_count ?? 0) + 1;
+    const deactivated = link.active && link.report_count >= REPORT_THRESHOLD;
+    if (deactivated) {
+      link.active = false;
+      link.deactivated_reason = `reported ${link.report_count} times, pending review`;
+    }
+    return { deactivated };
+  }
+  if (!hasSupabaseAdmin()) throw new SaveFailedError("Reports can't be saved right now.");
+  const { data, error } = await getSupabaseAdmin().rpc("record_short_link_report", {
+    p_link_id: link.id,
+    p_reason: reason,
+    p_threshold: REPORT_THRESHOLD,
+  });
+  if (error) {
+    console.warn("Short link report not saved:", error.message);
+    throw new SaveFailedError("Reports can't be saved right now.");
+  }
+  return { deactivated: Boolean((data as { deactivated?: boolean } | null)?.deactivated) };
+}
+
+const EMPTY_SUMMARY: ClickSummary = { days: [], sources: [], countries: [], devices: [], referrers: [] };
+
+/** Clicks per day for the last `days` days (UTC), link vs QR, countries, devices and referring sites. */
+export async function getShortLinkStats(link: ShortLink, days: number, now = new Date()): Promise<LinkStats> {
+  if (isMemory(link)) {
+    return buildStats(summarizeRows(memoryClicks.filter((c) => c.link_id === link.id), now, days), now, days);
+  }
+  let summary = EMPTY_SUMMARY;
+  if (hasSupabaseAdmin()) {
+    try {
+      const { data, error } = await getSupabaseAdmin().rpc("short_link_click_summary", {
+        p_link_id: link.id,
+        p_since: windowStart(now, days).toISOString(),
+      });
+      if (error) console.warn("Short link stats unavailable:", error.message);
+      else if (data) summary = { ...EMPTY_SUMMARY, ...(data as Partial<ClickSummary>) };
+    } catch (err) {
+      console.warn("Short link stats unavailable:", err);
+    }
+  }
+  return buildStats(summary, now, days);
 }

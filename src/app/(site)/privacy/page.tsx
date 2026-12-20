@@ -3,6 +3,7 @@ import { PageBanner } from "@/components/ui/PageBanner";
 import { getPublicSettings } from "@/lib/content/public";
 import { buildNextMetadata } from "@/lib/mydailykit";
 import { siteConfig } from "@/data/siteConfig";
+import { CLICK_RETENTION_DAYS } from "@/config/link-shortener";
 import { AnalyticsPreference } from "./AnalyticsPreference";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -83,6 +84,22 @@ export default async function PrivacyPage() {
           your browser{analytics.respect_gpc ? " (including through Global Privacy Control or Do Not Track)" : ""}, nothing
           is sent to Google Analytics, and turning analytics off removes its cookies from this site. You can also block it
           with your browser&apos;s tracking protection or an extension without affecting the site.
+        </p>
+
+        <h2 className={H2}>Link shortener</h2>
+        <p>
+          A short link is stored so it can send people on: its name, destination address, creation date, total clicks,
+          safety-check result, number of reports and a private key for its stats page. When someone opens a short link,
+          the click is recorded with its date and time, whether it came from the link or its QR code, the referring
+          website&apos;s name, the country supplied by the hosting network and the device type (phone, tablet or
+          computer). IP addresses and browser details are not stored, click details are deleted after{" "}
+          {CLICK_RETENTION_DAYS} days, and link previews and bots aren&apos;t counted.
+        </p>
+        <p>
+          The short link&apos;s redirect page sends one Google Analytics event (the link&apos;s name, whether it came
+          from the link or its QR code, and the destination&apos;s domain) only when your analytics choice on this site
+          allows it. Destination addresses are checked with Google Web Risk; Google receives the address being checked,
+          nothing about you. Reporting a link stores only the reason and the date.
         </p>
 
         <h2 className={H2}>Your requests</h2>

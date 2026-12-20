@@ -45,3 +45,8 @@ next-env.d.ts
 
 # IndexNow post-deploy fingerprints (kept in the GitHub Actions cache)
 /.indexnow-state/
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/

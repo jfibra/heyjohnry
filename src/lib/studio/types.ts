@@ -74,6 +74,7 @@ export const NOTIFICATION_TYPES = {
   site_down: "Website monitoring alerts",
   app_error: "New application errors",
   analytics_milestone: "Analytics milestones",
+  short_link_flagged: "Short links turned off (reports or safety checks)",
 } as const;
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;
 

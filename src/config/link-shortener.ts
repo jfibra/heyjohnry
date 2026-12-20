@@ -75,3 +75,32 @@ export const BLOCKED_SLUG_WORDS = [
   "putangina", "tangina", "puta", "gago", "gaga", "bobo", "tanga", "ulol", "tarantado", "kupal", "pokpok",
   "kantot", "jakol", "titi", "puke", "pekpek",
 ] as const;
+
+// ---------------------------------------------------------------------------
+// Redirect page, clicks and reports
+// ---------------------------------------------------------------------------
+
+/** Seconds the redirect page waits before sending the visitor on. */
+export const REDIRECT_SECONDS = 3;
+
+/** A link's destination is checked with Google Web Risk again when its last check is older than this. */
+export const RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/** Reports that turn a link off until it is reviewed. */
+export const REPORT_THRESHOLD = 3;
+
+/** What a visitor can report a link for. The keys are stored; the labels are shown. */
+export const REPORT_REASONS = {
+  phishing: "Phishing or a scam",
+  malware: "Malware or a virus",
+  spam: "Spam",
+  offensive: "Adult or offensive content",
+  other: "Something else",
+} as const;
+export type ReportReason = keyof typeof REPORT_REASONS;
+
+/** Per-click records (date, link or QR, country, device type, referring site) are deleted after this many days. */
+export const CLICK_RETENTION_DAYS = 90;
+
+/** Days shown on a link's private stats page. */
+export const STATS_DAYS = 30;

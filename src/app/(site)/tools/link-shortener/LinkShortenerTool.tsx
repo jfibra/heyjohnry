@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolChromeProps } from "../ToolChrome";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Link2,
@@ -67,17 +67,8 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const hint = slugHint(customSlug);
-  // Set when /s/<name> sent the visitor here because the link doesn't exist or was turned off.
-  const [arrivalNotice, setArrivalNotice] = useState<string | null>(null);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const slug = (params.get("slug") ?? "").slice(0, 60);
-    const error = params.get("error");
-    // Read once from the address the visitor arrived on (no client router state involved).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (error === "not_found") setArrivalNotice(`The short link /s/${slug} doesn't exist or is no longer active.`);
-    else if (error === "blocked") setArrivalNotice(`The short link /s/${slug} was turned off because its destination isn't allowed.`);
-  }, []);
+  // Off by default: the destination is saved exactly as entered unless ticked.
+  const [addUtmSource, setAddUtmSource] = useState(false);
 
   // Click lookup ("How many clicks?")
   const [lookupSlug, setLookupSlug] = useState("");
@@ -127,7 +118,6 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
 
     setIsLoading(true);
     setErrorMessage(null);
-    setArrivalNotice(null);
 
     try {
       const response = await fetch("/api/shorten", {
@@ -136,6 +126,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
         body: JSON.stringify({
           url: destinationUrl.trim(),
           customSlug: customSlug.trim() || undefined,
+          addUtmSource,
         }),
       });
 
@@ -175,7 +166,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
         <div className="max-w-3xl mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e40a2d]/15 border border-[#e40a2d]/40 text-[#f52b47] text-xs font-semibold mb-3">
             <Link2 className="w-3.5 h-3.5" />
-            <span>Database-Backed High-Speed Redirection</span>
+            <span>Safety-Checked Short Links</span>
           </div>
           {heading}
         </div>
@@ -243,12 +234,18 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                 </p>
               </div>
 
-              {arrivalNotice && !errorMessage && (
-                <div role="status" className="p-4 rounded-xl bg-amber-950/40 border border-amber-700/60 text-xs text-amber-200 flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                  <span>{arrivalNotice}</span>
-                </div>
-              )}
+              <label className="flex items-start gap-3 text-xs text-[#b4b8bb] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={addUtmSource}
+                  onChange={(e) => setAddUtmSource(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#e40a2d]"
+                />
+                <span>
+                  Add <code className="font-mono text-[#d5d8da]">utm_source=heyjohnry</code> to my link{" "}
+                  <span className="text-[#878c8f]">(optional; a link that already has a utm_source keeps its own)</span>
+                </span>
+              </label>
 
               {/* Error Notification */}
               {errorMessage && (
@@ -390,11 +387,11 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <Link
-                    href={`/tools/qr-code-generator?url=${encodeURIComponent(shortResult.short_url)}`}
+                    href={`/tools/qr-code-generator?url=${encodeURIComponent(`${shortResult.short_url}?src=qr`)}`}
                     className="py-2 px-3 rounded-xl bg-[#191919] hover:bg-[#222222] text-[#b4b8bb] text-xs font-semibold flex items-center gap-1.5 border border-white/10 transition-colors"
                   >
                     <QrCode className="w-3.5 h-3.5 text-[#e40a2d]" />
-                    <span>Get QR</span>
+                    <span>Make QR</span>
                   </Link>
                 </div>
               </div>
