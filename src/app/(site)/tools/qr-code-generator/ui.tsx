@@ -126,12 +126,14 @@ export function Tabs<T extends string>({
   value,
   onChange,
   idPrefix,
+  columns = "grid-cols-3 sm:grid-cols-6",
 }: {
   label: string;
   tabs: readonly TabItem<T>[];
   value: T;
   onChange: (v: T) => void;
   idPrefix: string;
+  columns?: string;
 }) {
   const roving = useRoving(
     tabs.map((t) => t.id),
@@ -139,7 +141,7 @@ export function Tabs<T extends string>({
     onChange,
   );
   return (
-    <div role="tablist" aria-label={label} className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 rounded-2xl bg-[#111111] p-1.5 border border-white/10">
+    <div role="tablist" aria-label={label} className={`grid ${columns} gap-1.5 rounded-2xl bg-[#111111] p-1.5 border border-white/10`}>
       {tabs.map((t) => {
         const selected = t.id === value;
         return (

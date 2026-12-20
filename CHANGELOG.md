@@ -4,6 +4,15 @@ Changes to the free tools on heyjohnry.com, newest first.
 
 ## 2026-12-20
 
+### OG image generator: templates, uploads, Google Fonts, four sizes, link previews and meta tags
+- 10 templates (Glow, the previous design, plus Minimal, Bold, Split, Photo, Centered, Editorial, Terminal, Quote and Frame), each laid out for wide and tall images; thumbnails in the picker. Choosing one sets its colors and fonts; background, second color, text and accent can be changed, with a warning below 4.5:1 text contrast (`src/lib/tools/og/render.ts`).
+- Background photo (cover fit, adjustable tint) and logo upload (PNG, JPG, WebP, SVG, GIF, AVIF), read in the browser.
+- 13 Google Fonts self-hosted with next/font (`preload: false`), downloaded only when chosen; no requests go to Google.
+- Sizes: Open Graph / Facebook 1200×630, X 1200×675, LinkedIn 1200×627, Pinterest 1000×1500; PNG or JPG, or all four in a ZIP. Tall images get larger text and margins.
+- Approximate link previews for Facebook, X, LinkedIn, Slack and WhatsApp, made from the current image.
+- Meta tags (Open Graph and X card, with width, height and alt) as HTML or a Next.js metadata export, from page title, description, page URL, image URL and X username (`meta-tags.ts`).
+- Titles now use the largest size that fits the space for the number of lines they need (`layoutCard`), so a short title isn't shrunk for lines it doesn't use; the 3-line, 30–68px default is unchanged.
+
 ### Color palette generator: harmonies, shade scales, color-blindness preview, share links and more exports
 - Harmonies: Balanced (the previous behavior), Complementary, Analogous, Triadic, Tetradic, Split-complementary and Monochromatic. Choosing one rebuilds the unlocked swatches around the base color; Generate builds around the first locked color, or a random one (`src/lib/tools/palette/harmony.ts`).
 - 50–950 shade scale for every color, made in OKLCH; the color keeps its exact value at the nearest step (`shades.ts`, `oklch.ts`). Click a shade to copy it.

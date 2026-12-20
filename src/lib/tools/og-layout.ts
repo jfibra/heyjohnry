@@ -5,7 +5,7 @@
  * font size (a canvas measureText in the browser, an estimate in tests).
  */
 
-export type Measure = (text: string, fontSize: number) => number;
+export type Measure = (text: string, fontSize: number, role?: "title" | "subtitle") => number;
 
 export interface FitOptions {
   maxWidth: number;
@@ -102,34 +102,51 @@ export interface CardBox {
   footer: number;
 }
 
+/** Limits for a template's text, before `scale`. Defaults: a 3-line title of 30–68px and a 2-line subtitle of 20–26px. */
+export interface CardText {
+  titleLines?: number;
+  titleMax?: number;
+  titleMin?: number;
+  subLines?: number;
+  subMax?: number;
+  subMin?: number;
+}
+
 export const LINE_HEIGHT = 1.16;
 const SUBTITLE_LINE_HEIGHT = 1.3;
 const GAP = 22;
 
 /**
  * Lays out the title and subtitle between the badge and the footer row.
- * The subtitle (up to 2 lines) is fitted first and its space reserved; the
- * title gets the rest, up to 3 lines.
+ * The subtitle (up to 2 lines by default) is fitted first and its space
+ * reserved; the title gets the rest (up to 3 lines by default).
  */
-export function layoutCard(title: string, subtitle: string, box: CardBox, measure: Measure, scale = 1): CardLayout {
+export function layoutCard(title: string, subtitle: string, box: CardBox, measure: Measure, scale = 1, text: CardText = {}): CardLayout {
   const maxWidth = box.width - box.padX * 2;
   const footerTop = box.height - box.footer;
   const s = (n: number) => Math.round(n * scale);
+  const { titleLines = 3, titleMax = 68, titleMin = 30, subLines = 2, subMax = 26, subMin = 20 } = text;
+  const measureTitle: Measure = (t, size) => measure(t, size, "title");
+  const measureSub: Measure = (t, size) => measure(t, size, "subtitle");
 
   const sub = subtitle.trim()
-    ? fitText(subtitle, { maxWidth, maxLines: 2, maxSize: s(26), minSize: s(20), step: 1 }, measure)
+    ? fitText(subtitle, { maxWidth, maxLines: subLines, maxSize: s(subMax), minSize: s(subMin), step: 1 }, measureSub)
     : { fontSize: s(24), lines: [], truncated: false };
   const subLineHeight = sub.fontSize * SUBTITLE_LINE_HEIGHT;
   const subHeight = sub.lines.length * subLineHeight;
 
   // Title space: from `top` to above the subtitle and its gap, with a gap above the footer.
   const titleSpace = footerTop - GAP - (subHeight ? subHeight + GAP : 0) - box.top;
-  const maxByHeight = Math.floor(titleSpace / (3 * LINE_HEIGHT));
-  const fit = fitText(
-    title,
-    { maxWidth, maxLines: 3, maxSize: Math.max(s(30), Math.min(s(68), maxByHeight)), minSize: Math.min(s(30), maxByHeight) },
-    measure,
-  );
+  // How many lines of a size fit in the space (at most titleLines): a short
+  // title can be large on fewer lines; a long one gets more, smaller lines.
+  const linesAt = (size: number) => Math.max(1, Math.min(titleLines, Math.floor(titleSpace / (size * LINE_HEIGHT))));
+  const minSize = Math.max(8, Math.min(s(titleMin), Math.floor(titleSpace / LINE_HEIGHT)));
+  let fit: FitResult | null = null;
+  for (let size = Math.max(minSize, s(titleMax)); size >= minSize && !fit; size -= 2) {
+    const lines = wrapText(title, maxWidth, size, measureTitle);
+    if (lines.length <= linesAt(size)) fit = { fontSize: size, lines, truncated: false };
+  }
+  fit ??= fitText(title, { maxWidth, maxLines: linesAt(minSize), maxSize: minSize, minSize }, measureTitle);
   const lineHeight = fit.fontSize * LINE_HEIGHT;
   // Baseline sits about 0.8 em below the top of a line box.
   const titleBaselines = fit.lines.map((_, i) => box.top + i * lineHeight + fit.fontSize * 0.86);

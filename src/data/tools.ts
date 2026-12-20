@@ -121,11 +121,11 @@ export const toolsList: ToolItem[] = [
     slug: "og-image-generator",
     name: "OG Social Image Generator",
     description:
-      "Design custom 1200x630 OpenGraph social share cards for blog posts and websites with live gradient themes and instant PNG download.",
+      "Design share images with 10 templates, Google Fonts, your photo and logo, sized for Facebook, X, LinkedIn and Pinterest. Preview the shared link and copy the meta tags.",
     category: "Marketing",
     iconName: "Sparkles",
     newTool: true,
-    tags: ["OpenGraph", "Social Card", "Twitter Card", "Canvas Render"],
+    tags: ["OpenGraph", "Social Card", "Pinterest Pin", "Meta Tags"],
   },
   {
     id: "utm-builder",

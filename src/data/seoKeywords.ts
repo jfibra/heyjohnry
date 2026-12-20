@@ -324,14 +324,14 @@ export const seoKeywords: SeoKeywordEntry[] = [
     label: "OG Image Generator",
     primary: "OG image generator",
     secondary: ["free OG image generator", "1200×630 social card"],
-    title: "OG Image Generator – Free 1200×630 Social Cards",
+    title: "OG Image Generator – 1200×630 Social Cards & Meta Tags",
     description:
-      "OG image generator: design a 1200×630 social card for Facebook, LinkedIn and X with your title, tagline and theme, then download a PNG. Free, no sign-up.",
+      "OG image generator: design share images for Facebook, X, LinkedIn and Pinterest with 10 templates, your logo and Google Fonts, then copy the meta tags.",
     h1: "OG Image Generator",
     h1Accent: "OG Image Generator",
     intro:
-      "Design the 1200×630 image that shows when your page is shared on social media or in chat apps, then download it as a PNG. Runs in your browser.",
-    hubLine: "An OG image generator for the 1200×630 picture shown when your page is shared, downloaded as a PNG.",
+      "Design the image people see when your page is shared on social media or in chat apps, in sizes for Facebook, X, LinkedIn and Pinterest. Preview the shared link and copy the meta tags. Runs in your browser.",
+    hubLine: "An OG image generator with 10 templates, your photo and logo, four social sizes, link previews and meta tags.",
   },
   {
     route: "/tools/favicon-generator",

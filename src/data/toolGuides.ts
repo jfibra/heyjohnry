@@ -796,41 +796,49 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/og-image-generator",
     title: "About this OG image generator",
     intro: [
-      "An OG image (Open Graph image) is the picture that appears when someone shares your page on Facebook, LinkedIn, X, Slack, WhatsApp or iMessage. This OG image generator makes one at the standard 1200 × 630 pixels: type a title and tagline, add a category, your brand name and your domain, pick a theme, and download a PNG.",
-      "The card is drawn on a canvas in your browser, so there is no account, no upload and no watermark. Use it for blog posts, landing pages, product launches and event pages that would otherwise be shared with no image, or a badly cropped one.",
+      "An OG image (Open Graph image) is the picture that appears when someone shares your page on Facebook, LinkedIn, X, Slack, WhatsApp or iMessage. This OG image generator makes one from your headline, subtitle, brand name and domain: pick one of 10 templates, add your own background photo and logo, choose Google Fonts and colors, and download a PNG or JPG.",
+      "Make it in four sizes: 1200 × 630 for Open Graph and Facebook, 1200 × 675 for X, 1200 × 627 for LinkedIn and 1000 × 1500 for Pinterest pins, one at a time or all four in a ZIP. Previews show roughly how the link will look on Facebook, X, LinkedIn, Slack and WhatsApp, and the tool writes the meta tags for your page. Everything is drawn in your browser: no account, no upload and no watermark.",
     ],
     howToTitle: "How to create an OG image",
     steps: [
-      "Enter the title people should see; keep it short enough to read on a phone. A long title shrinks to fit, and anything past three lines is cut with an ellipsis.",
-      "Add a tagline, a category badge, your brand name and your website's domain.",
-      "Choose one of the four color themes and check the live preview.",
-      "Click Download 1200x630 PNG.",
-      "Upload the image to your site and point the page's og:image tag at it.",
+      "Under Text, enter the headline people should see, a subtitle, a category label, your brand name and your domain. Long headlines shrink to fit and end with an ellipsis instead of overlapping the rest.",
+      "Under Design, pick a template, then change its fonts and colors if you like. A warning appears if the text color is hard to read on the background.",
+      "Under Images, add a background photo (and set how much it is tinted) and your logo.",
+      "Choose a size (Open Graph / Facebook, X, LinkedIn or Pinterest) and PNG or JPG, then download it, or download all four sizes as a ZIP.",
+      "Check the link previews, fill in your page and image addresses under Meta tags, and copy the HTML or Next.js code into your page.",
     ],
     featuresTitle: "Features and when to use it",
     features: [
       {
-        title: "The right size",
-        text: "1200 × 630 pixels (1.91:1) is the size the major networks use for large link previews, so your card isn't cropped awkwardly.",
+        title: "10 templates",
+        text: "Glow, Minimal, Bold, Split, Photo, Centered, Editorial, Terminal, Quote and Frame. Each is laid out for wide images and for tall Pinterest pins, so text and logos never collide.",
       },
       {
-        title: "Live preview",
-        text: "Every change shows up instantly. Long titles shrink to fit and stop at three lines, so the tagline and footer always stay visible.",
+        title: "Your photo, logo and Google Fonts",
+        text: "Use any image as the background, with a tint to keep the text readable, and add a PNG, SVG or JPG logo. Thirteen Google Fonts are served from this site and downloaded only when you choose one; your images never leave your browser.",
       },
       {
-        title: "Your branding, not ours",
-        text: "Set the brand name and domain shown along the bottom of the card. Nothing else is added.",
+        title: "Sizes for each network",
+        text: "1200 × 630 (1.91:1) for og:image on Facebook, WhatsApp, Slack and most sites; 1200 × 675 (16:9) for images posted on X; 1200 × 627 for LinkedIn; and 1000 × 1500 (2:3) for Pinterest pins.",
+      },
+      {
+        title: "Link previews",
+        text: "See approximately how the shared link looks on Facebook, X, LinkedIn, Slack and WhatsApp, including how a tall or wide image is cropped.",
+      },
+      {
+        title: "Meta tags",
+        text: "Open Graph and X card tags with the image's width, height and alt text, as HTML or as a Next.js metadata export, ready to copy.",
       },
       {
         title: "When to use it",
-        text: "Blog posts, landing pages, product and event announcements, documentation pages and any link you expect to be shared in chats or on social media.",
+        text: "Blog posts, landing pages, product and event announcements, documentation pages, Pinterest pins and any link you expect to be shared in chats or on social media.",
       },
     ],
     sections: [
       {
         title: "Adding the image to your page",
         paragraphs: [
-          "Upload the PNG to your website, then add Open Graph tags to the page's head: og:image with the full https URL of the image, og:image:width set to 1200 and og:image:height set to 630. Add twitter:card set to summary_large_image so X shows the large version. Frameworks such as Next.js can set these for you through their metadata settings.",
+          "Upload the image to your website, put its full https address under Image URL, and copy the meta tags into the page's head. They include og:image with the image's width and height, and twitter:card set to summary_large_image so X shows the large version. In Next.js, copy the metadata export instead.",
           "Social networks cache previews. After changing an image, refresh it with the platform's tool, such as Facebook's Sharing Debugger or LinkedIn's Post Inspector.",
         ],
       },
@@ -838,11 +846,23 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         q: "What size should an OG image be?",
-        a: "1200 × 630 pixels is the standard. It suits large previews on Facebook, LinkedIn and X, and other apps scale it down. Keep important text away from the edges, since some apps crop slightly.",
+        a: "1200 × 630 pixels is the standard for og:image. It suits large previews on Facebook, LinkedIn, X, Slack and WhatsApp, and other apps scale it down. Keep important text away from the edges, since some apps crop slightly.",
+      },
+      {
+        q: "Do I need a separate image for X (Twitter) or LinkedIn?",
+        a: "Usually not. With twitter:card set to summary_large_image, X uses your Open Graph image for link cards, and LinkedIn reads the same tags. LinkedIn recommends 1200 × 627 for link images, which is nearly the same shape as 1200 × 630. The 1200 × 675 (16:9) size is for images you post directly on X.",
+      },
+      {
+        q: "What size is a Pinterest pin?",
+        a: "1000 × 1500 pixels (2:3). When someone saves your page to Pinterest, they choose from the images on the page, so add the pin image to the page itself. The templates use larger text on pins so they read well in the feed.",
       },
       {
         q: "Is this OG image generator free?",
-        a: "Yes. No sign-up, no watermark and no limits. The image is created in your browser.",
+        a: "Yes. No sign-up, no watermark and no limits. The image is created in your browser, and your photos and logo are not uploaded.",
+      },
+      {
+        q: "Is PNG or JPG better for OG images?",
+        a: "PNG keeps text and flat colors crisp. With a photo background, JPG is much smaller: on four real photos, the JPG was 13–16% of the PNG's size. Both work on every major network.",
       },
       {
         q: "Can it make an OG image from a URL?",
@@ -850,15 +870,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Why doesn't my new image show when I share the link?",
-        a: "Networks cache previews for a while. Check that the og:image tag uses a full https URL, refresh the cache with the platform's debugging tool and share again.",
-      },
-      {
-        q: "Is PNG or JPG better for OG images?",
-        a: "This tool saves PNG, which keeps text crisp. If the file is large, convert it to JPG or compress it with the image compressor before uploading.",
-      },
-      {
-        q: "Do I need a separate image for X (Twitter)?",
-        a: "No. With twitter:card set to summary_large_image, X uses the same 1200 × 630 Open Graph image.",
+        a: "Networks cache previews for a while. Check that the og:image tag uses a full https address, refresh the cache with the platform's debugging tool and share again.",
       },
     ],
     related: [
