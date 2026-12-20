@@ -7,8 +7,10 @@ import { defineConfig } from "@playwright/test";
  *
  * Starts `next start` on port 3456 with an invalid database key, so short
  * links, clicks and reports stay in the server's memory and nothing is
- * written to the real database. Analytics requests are intercepted in the
- * tests. Never point this at the live site: it creates links.
+ * written to the real database, and with SMTP settings that point at a local
+ * sink (tests/e2e/contact.spec.ts), so no email leaves this machine.
+ * Analytics requests are intercepted in the tests. Never point this at the
+ * live site: it creates links.
  */
 const baseURL = (process.env.E2E_BASE_URL ?? "http://localhost:3456").replace(/\/$/, "");
 if (/heyjohnry\.com/i.test(baseURL)) throw new Error("Refusing to run end-to-end tests against the live site.");
@@ -35,7 +37,16 @@ export default defineConfig({
     : {
         command: "npx next start -p 3456",
         url: `${baseURL}/tools/link-shortener`,
-        env: { SUPABASE_SECRET_KEY: "invalid-local-test-key" },
+        env: {
+          SUPABASE_SECRET_KEY: "invalid-local-test-key",
+          // Mail goes to the SMTP sink in tests/e2e/contact.spec.ts, never the real account.
+          SMTP_HOST: "127.0.0.1",
+          SMTP_PORT: "2526",
+          SMTP_USERNAME: "e2e-sink",
+          SMTP_PASSWORD: "e2e-sink-password",
+          MAIL_FROM: "sender@example.test",
+          MAIL_FROM_NAME: "HeyJohnry E2E",
+        },
         reuseExistingServer: false,
         timeout: 60_000,
       },
