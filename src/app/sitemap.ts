@@ -10,6 +10,7 @@ import {
 } from "@/lib/content/public";
 import type { SeoPage } from "@/lib/studio/types";
 import { compressorSizes } from "@/data/toolGuides";
+import { NEWS_TEMPLATE_DATE, PAGE_CONTENT_DATES, PROJECT_TEMPLATE_DATE } from "@/data/contentDates";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -137,15 +138,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...initialNewsPosts.map((n) => `/news/${n.slug}`),
   ]);
 
-  // lastmod = when the content shown on the page last changed. Pages with no
-  // such date (the tool pages and /privacy are code) get no lastmod rather
-  // than the time the sitemap was generated.
+  // lastmod = when the content shown on the page last changed: its Studio
+  // date, or the date its code-defined content last changed
+  // (src/data/contentDates.ts), whichever is newer. A page with neither gets
+  // no lastmod, never the time the sitemap was generated.
   const contentLastMod = new Map<string, Date>();
   const setLastMod = (path: string, date: Date | undefined) => {
     if (date) contentLastMod.set(path, date);
   };
-  for (const p of initialProjects) setLastMod(`/projects/${p.slug}`, toDate(p.updatedAt));
-  for (const n of initialNewsPosts) setLastMod(`/news/${n.slug}`, toDate(n.updatedAt || n.publishedAtIso || n.publishedAt));
+  for (const p of initialProjects) setLastMod(`/projects/${p.slug}`, newest(toDate(p.updatedAt), toDate(PROJECT_TEMPLATE_DATE)));
+  for (const n of initialNewsPosts)
+    setLastMod(`/news/${n.slug}`, newest(toDate(n.updatedAt || n.publishedAtIso || n.publishedAt), toDate(NEWS_TEMPLATE_DATE)));
   const newestPost = newest(...initialNewsPosts.map((n) => contentLastMod.get(`/news/${n.slug}`)));
   const newestProject = newest(...initialProjects.map((p) => toDate(p.updatedAt)));
   const newestTool = newest(...allTools.map((t) => toDate(t.updatedAt)));
@@ -158,6 +161,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   setLastMod("/contact", newest(setting("business"), setting("profile")));
   // The homepage shows the hero/profile plus the latest posts, projects and tools.
   setLastMod("/", newest(setting("homepage"), setting("profile"), newestPost, newestProject, newestTool));
+  for (const [path, day] of Object.entries(PAGE_CONTENT_DATES)) setLastMod(path, newest(contentLastMod.get(path), toDate(day)));
 
   if (remote && Array.isArray(remote.urls) && remote.urls.length > 0) {
     const base = remote.baseUrl.replace(/\/$/, "");
@@ -205,7 +209,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const path of toolSubPaths) {
       if (byPath.has(path)) continue;
-      byPath.set(path, { url: `${base}${path}`, changeFrequency: "monthly", priority: 0.7 });
+      byPath.set(path, { url: `${base}${path}`, lastModified: contentLastMod.get(path), changeFrequency: "monthly", priority: 0.7 });
     }
 
     return applySeoOverrides(
@@ -228,12 +232,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const toolRoutes = toolsList.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
+    lastModified: contentLastMod.get(`/tools/${tool.slug}`),
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
 
   const toolSubRoutes = toolSubPaths.map((path) => ({
     url: `${baseUrl}${path}`,
+    lastModified: contentLastMod.get(path),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

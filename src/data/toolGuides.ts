@@ -9,6 +9,13 @@
  * src/app/(site)/tools/<slug>/*Tool.tsx). Server-only: no client component
  * imports this file.
  */
+export interface GuideTable {
+  /** Shown above the table and read out as its caption. */
+  caption: string;
+  head: string[];
+  rows: string[][];
+}
+
 export interface ToolGuide {
   route: string;
   /** Heading of the intro block. */
@@ -18,7 +25,8 @@ export interface ToolGuide {
   steps: string[];
   featuresTitle?: string;
   features?: { title: string; text: string }[];
-  sections?: { title: string; paragraphs: string[] }[];
+  /** Extra sections; a table (plain text cells) renders after the paragraphs, then `after`. */
+  sections?: { title: string; paragraphs: string[]; table?: GuideTable; after?: string[] }[];
   faqs: { q: string; a: string }[];
   related: { href: string; anchor: string; text: string }[];
   /** The WebApplication JSON-LD featureList. */
@@ -2826,6 +2834,49 @@ export const compressorSizes: CompressorSize[] = [
             "If the form also asks for exact dimensions, set them first with the [image resizer](/tools/image-resizer), then bring the file back here.",
           ],
         },
+        {
+          title: "What fits in 100 KB: measured results",
+          paragraphs: [
+            "To show what a 100 KB limit does to real images, we ran three through this page with the 100 KB target, saving each one as JPG, WebP and AVIF. Every file came out under 100 KB."
+          ],
+          table: {
+            "caption": "Results from this compressor at ≤ 100 KB, measured in Chrome on 21 December 2026. 1 KB = 1,000 bytes.",
+            "head": [
+              "Image",
+              "Original",
+              "JPG",
+              "WebP",
+              "AVIF"
+            ],
+            "rows": [
+              [
+                "Photo-style desk scene, 1,376 × 768 px",
+                "576.6 KB JPG",
+                "98.5 KB",
+                "91.9 KB",
+                "48.9 KB"
+              ],
+              [
+                "Detailed digital illustration, 1,376 × 768 px",
+                "1.08 MB JPG",
+                "99.7 KB",
+                "99.7 KB",
+                "91 KB"
+              ],
+              [
+                "Desktop screenshot, 2,940 × 1,602 px",
+                "2.45 MB PNG",
+                "95.9 KB, resized to 2,646 × 1,442",
+                "99.6 KB",
+                "84.5 KB"
+              ]
+            ]
+          },
+          after: [
+            "The illustration was the hardest to fit: its fine lines and points of light used almost the whole 100 KB in every format. The screenshot was the only image that had to be made smaller in pixels, and only as a JPG, from 2,940 to 2,646 pixels wide. WebP and AVIF kept it at full size.",
+            "AVIF fitted the desk scene into less than half the limit. Before you upload a WebP or AVIF file, check that the form accepts it; if it only lists JPG and PNG, stay with JPG."
+          ],
+        },
       ],
       faqs: [
         {
@@ -2847,6 +2898,10 @@ export const compressorSizes: CompressorSize[] = [
         {
           q: "Is my photo uploaded anywhere?",
           a: "No. Compression runs in your browser, and the file never leaves your device.",
+        },
+        {
+          q: "Which format is best at 100 KB?",
+          a: "In our test, AVIF needed the fewest bytes for all three images: a photo-style image fitted in 48.9 KB as AVIF, against 98.5 KB as JPG. Many forms only accept JPG or PNG, though, so check what the form allows before you upload anything else.",
         },
       ],
       related: sizeRelated("/tools/image-compressor/100kb"),
@@ -2878,6 +2933,49 @@ export const compressorSizes: CompressorSize[] = [
             "For portals and forms, keep JPG, which is accepted almost everywhere. If a form also sets a minimum size, check the dimensions shown on the result card.",
           ],
         },
+        {
+          title: "What fits in 200 KB: measured results",
+          paragraphs: [
+            "We ran the same three images through this page with the 200 KB target, as JPG, WebP and AVIF. None of them had to be made smaller in pixels."
+          ],
+          table: {
+            "caption": "Results from this compressor at ≤ 200 KB, measured in Chrome on 21 December 2026. 1 KB = 1,000 bytes.",
+            "head": [
+              "Image",
+              "Original",
+              "JPG",
+              "WebP",
+              "AVIF"
+            ],
+            "rows": [
+              [
+                "Photo-style desk scene, 1,376 × 768 px",
+                "576.6 KB JPG",
+                "151.8 KB",
+                "91.9 KB",
+                "48.9 KB"
+              ],
+              [
+                "Detailed digital illustration, 1,376 × 768 px",
+                "1.08 MB JPG",
+                "197.4 KB",
+                "197.1 KB",
+                "193.3 KB"
+              ],
+              [
+                "Desktop screenshot, 2,940 × 1,602 px",
+                "2.45 MB PNG",
+                "198.5 KB",
+                "199.8 KB",
+                "188.3 KB"
+              ]
+            ]
+          },
+          after: [
+            "The desk scene stopped well short of 200 KB in every format: it already fitted at the compressor's top quality setting, 92%, and the tool doesn't add bytes just to reach a limit. The illustration and the screenshot were still too big at that setting, so the tool lowered the quality just enough to fit, ending within a few kilobytes of 200 KB.",
+            "The screenshot kept its full 2,940-pixel width in all three formats, which is why 200 KB works well as a budget for a large image on a website."
+          ],
+        },
       ],
       faqs: [
         {
@@ -2899,6 +2997,10 @@ export const compressorSizes: CompressorSize[] = [
         {
           q: "Why did the dimensions of my image change?",
           a: "If an image can't fit under 200 KB even at the lowest quality the tool uses, it reduces the width and height until it does. The new dimensions are shown on the card.",
+        },
+        {
+          q: "How close to 200 KB will my file be?",
+          a: "It depends on the image. Detailed images and screenshots usually end within a few kilobytes of the limit, because the tool picks the highest quality that fits. Simpler images can stop well below it: in our test a photo-style image already fitted at the top quality setting, at 151.8 KB as a JPG, and the tool doesn't add bytes just to reach 200 KB.",
         },
       ],
       related: sizeRelated("/tools/image-compressor/200kb"),
@@ -2930,6 +3032,49 @@ export const compressorSizes: CompressorSize[] = [
             "For a website, 1 MB is heavy for a single image. Aim lower with the [200 KB preset](/tools/image-compressor/200kb) instead.",
           ],
         },
+        {
+          title: "What fits in 1 MB: measured results",
+          paragraphs: [
+            "We ran the same three images through this page with the 1 MB target, as JPG, WebP and AVIF. Nothing came close to the limit."
+          ],
+          table: {
+            "caption": "Results from this compressor at ≤ 1 MB, measured in Chrome on 21 December 2026. 1 KB = 1,000 bytes.",
+            "head": [
+              "Image",
+              "Original",
+              "JPG",
+              "WebP",
+              "AVIF"
+            ],
+            "rows": [
+              [
+                "Photo-style desk scene, 1,376 × 768 px",
+                "576.6 KB JPG",
+                "570.6 KB (original kept)",
+                "91.9 KB",
+                "48.9 KB"
+              ],
+              [
+                "Detailed digital illustration, 1,376 × 768 px",
+                "1.08 MB JPG",
+                "414.3 KB",
+                "341.4 KB",
+                "237.5 KB"
+              ],
+              [
+                "Desktop screenshot, 2,940 × 1,602 px",
+                "2.45 MB PNG",
+                "609.2 KB",
+                "406 KB",
+                "308.2 KB"
+              ]
+            ]
+          },
+          after: [
+            "All three images fitted at the compressor's top quality setting, 92%, so these are the best results it produces at any size limit. The desk scene was already under 1 MB, so as a JPG the tool kept the original image and only removed its metadata, 6 KB of it.",
+            "The AVIF files were 43% to 91% smaller than the JPGs. That matters when 1 MB is the limit for several files together: as AVIF, the illustration and the screenshot come to 545.7 KB, while as JPG they need 1,023.5 KB, just over the limit."
+          ],
+        },
       ],
       faqs: [
         {
@@ -2951,6 +3096,10 @@ export const compressorSizes: CompressorSize[] = [
         {
           q: "Is it safe for personal photos?",
           a: "Yes. Your photos are compressed in your browser and never uploaded or stored.",
+        },
+        {
+          q: "What if my image is already under 1 MB?",
+          a: "If it's already under 1 MB in the format you chose, the tool keeps the original image and only removes metadata such as camera details, unless you choose to keep it. In our test, a 576.6 KB JPG came back at 570.6 KB with the picture unchanged.",
         },
       ],
       related: sizeRelated("/tools/image-compressor/1mb"),

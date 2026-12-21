@@ -5,6 +5,7 @@ import { SUPABASE_URL } from "@/lib/supabase/env";
 import { CONTENT_TAGS } from "./tags";
 import { SETTINGS_DEFAULTS, withDefaults } from "./defaults";
 import { projects as staticProjects, type Project } from "@/data/projects";
+import { caseStudyBodies } from "@/data/caseStudyBodies";
 import { initialNewsPosts, type NewsPost } from "@/data/news";
 import { toolsList, type ToolItem } from "@/data/tools";
 import { experiences as staticExperiences, type ExperienceItem } from "@/data/experience";
@@ -179,8 +180,16 @@ function mapProject(row: PortfolioProject & { project_images?: ProjectImage[] })
 
 const staticProjectList = (): PublicProject[] => staticProjects.map((p) => ({ ...p, gallery: [] }));
 
+/**
+ * Studio text wins; until a case study is written there, the long-form copy
+ * in src/data/caseStudyBodies.ts is shown. Applied after the cache, so a
+ * deploy changes it at once.
+ */
+const withCaseStudy = (p: PublicProject): PublicProject =>
+  p.caseStudy?.trim() || !caseStudyBodies[p.slug] ? p : { ...p, caseStudy: caseStudyBodies[p.slug] };
+
 export async function getPublishedProjects(): Promise<PublicProject[]> {
-  return cached(
+  const list = await cached(
     ["projects"],
     [CONTENT_TAGS.projects],
     async () => {
@@ -200,6 +209,7 @@ export async function getPublishedProjects(): Promise<PublicProject[]> {
     },
     staticProjectList
   );
+  return list.map(withCaseStudy);
 }
 
 export async function getProjectBySlug(slug: string): Promise<PublicProject | null> {

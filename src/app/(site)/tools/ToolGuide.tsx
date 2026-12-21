@@ -72,11 +72,59 @@ export function ToolGuide({ route }: { route: string }) {
           </div>
         )}
 
-        {guide.sections?.map((section) => (
+        {guide.sections?.map((section, si) => (
           <div key={section.title} className="space-y-4">
             <h2 className={h2}>{section.title}</h2>
             {section.paragraphs.map((p, i) => (
               <p key={i} className={body}>
+                <InlineLinks text={p} />
+              </p>
+            ))}
+            {section.table && (
+              // The caption sits outside the scrolling area so it stays readable on phones.
+              <figure className="rounded-xl border border-white/10">
+                <figcaption id={`guide-table-${si}`} className="px-4 pt-3 pb-2 text-xs text-[#878c8f]">
+                  {section.table.caption}
+                </figcaption>
+                <div
+                  role="region"
+                  aria-labelledby={`guide-table-${si}`}
+                  tabIndex={0}
+                  className="overflow-x-auto rounded-b-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f52b47]"
+                >
+                  <table aria-labelledby={`guide-table-${si}`} className="w-full min-w-[560px] text-sm text-left">
+                    <thead>
+                      <tr className="border-b border-white/10 text-white">
+                        {section.table.head.map((h, i) => (
+                          <th key={i} scope="col" className="px-4 py-2 font-semibold">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row, r) => (
+                        <tr key={r} className="border-b border-white/5 last:border-0 align-top">
+                          {row.map((cell, c) =>
+                            c === 0 ? (
+                              <th key={c} scope="row" className="px-4 py-2 font-semibold text-white">
+                                {cell}
+                              </th>
+                            ) : (
+                              <td key={c} className="px-4 py-2 text-[#b4b8bb] tabular-nums">
+                                {cell}
+                              </td>
+                            )
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </figure>
+            )}
+            {section.after?.map((p, i) => (
+              <p key={`after-${i}`} className={body}>
                 <InlineLinks text={p} />
               </p>
             ))}
