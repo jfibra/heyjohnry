@@ -2455,6 +2455,326 @@ export const toolGuides: ToolGuide[] = [
       "HTTP/2 check",
       "Visit as our checker, a desktop or a phone browser"
     ],
+  },  {
+    route: "/tools/base64-encode-decode",
+    title: "About this Base64 encoder and decoder",
+    intro: [
+      "Base64 writes any data, such as text, an image or a PDF, using only 64 characters that are safe to put in text: A to Z, a to z, 0 to 9, + and /, with = as padding at the end. It's how email attachments travel, how small images are embedded in HTML and CSS as data URIs, and how JSON APIs and JSON Web Tokens carry binary data.",
+      "This tool encodes text or a file to Base64 and decodes Base64 back. When the decoded data is a file rather than text, it tells you what kind of file it is, previews images and lets you download the file. Everything runs in your browser."
+    ],
+    howToTitle: "How to encode or decode Base64",
+    steps: [
+      "Choose Encode to Base64 or Decode Base64.",
+      "To encode, type or paste text, or press Or encode a file and pick a file up to 5 MB.",
+      "Tick URL-safe Base64 or a line break every 76 characters if the place you're pasting into needs them. For a file, tick As a data URI to get a link you can use in HTML or CSS.",
+      "To decode, paste the Base64 or a whole data: URI. Line breaks and spaces are ignored.",
+      "Copy the result, or press Download file when the Base64 holds an image, a PDF or another file.",
+      "Press Decode this or Encode this to send the result back the other way."
+    ],
+    featuresTitle: "What it does",
+    features: [
+      {
+        "title": "Text in any language",
+        "text": "Text is converted to bytes as UTF-8 before encoding, so accents, ñ, emoji and other scripts decode back exactly as typed."
+      },
+      {
+        "title": "Files and data URIs",
+        "text": "Encode any file up to 5 MB, as plain Base64 or as a data: URI with its file type, ready for an img tag or a CSS background."
+      },
+      {
+        "title": "Decoded files recognized",
+        "text": "PNG, JPEG, GIF, WebP and AVIF images get a preview. PDFs, ZIP and Office files, MP3, MP4, fonts and more are named and can be downloaded."
+      },
+      {
+        "title": "Clear errors",
+        "text": "When Base64 won't decode, the message says why and where: a character Base64 doesn't use, padding in the middle, or text cut off when it was copied."
+      }
+    ],
+    sections: [
+      {
+        "title": "Base64 isn't encryption",
+        "paragraphs": [
+          "Anyone can decode Base64, with this tool or one line of code, so it doesn't hide anything. Don't use it to protect passwords, API keys or personal data. It exists to move data safely through systems built for text, not to keep it secret.",
+          "Base64 also makes data bigger: every 3 bytes become 4 characters, so the encoded version is about a third larger than the original, plus any line breaks."
+        ]
+      },
+      {
+        "title": "Standard and URL-safe Base64",
+        "paragraphs": [
+          "Standard Base64 uses + and /, which have special meanings in web addresses and file names. URL-safe Base64, called base64url in RFC 4648, uses - and _ instead and usually leaves out the = padding. JSON Web Tokens use it; the [JWT decoder](/tools/jwt-decoder) reads them part by part.",
+          "When you decode, you don't need to say which kind you have: the tool accepts both, with or without padding."
+        ]
+      },
+      {
+        "title": "When to use a data URI",
+        "paragraphs": [
+          "A data URI puts a file straight into your HTML or CSS, so the browser doesn't make a separate request for it. That suits small icons and simple graphics. For photos and larger images it usually costs more than it saves, because the page itself gets about a third bigger and the image can't be cached on its own. [Compress the image](/tools/image-compressor) first if you do embed one."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What is Base64 used for?",
+        "a": "Sending binary data, such as images, PDFs or keys, through systems that only handle text: email attachments, data URIs in HTML and CSS, JSON APIs, JSON Web Tokens and configuration files."
+      },
+      {
+        "q": "Is Base64 encryption?",
+        "a": "No. Base64 is an encoding, and anyone can decode it without a key. Never use it to protect passwords or private data."
+      },
+      {
+        "q": "How do I convert an image to Base64?",
+        "a": "Choose Encode to Base64, press Or encode a file and pick the image. Tick As a data URI if you want to use it in an img tag or a CSS url(), then copy the result."
+      },
+      {
+        "q": "How do I convert Base64 to an image?",
+        "a": "Choose Decode Base64 and paste the Base64 or the whole data:image URI. If it's an image, you'll see a preview, and Download file saves it with the right file extension."
+      },
+      {
+        "q": "Why won't my Base64 decode?",
+        "a": "Usually because part of it was lost when it was copied, or it contains a character Base64 doesn't use. The error message gives the position of the problem. Spaces and line breaks are fine; they're ignored."
+      },
+      {
+        "q": "Is my text or file uploaded?",
+        "a": "No. Encoding and decoding happen in your browser, and nothing you paste or pick is sent anywhere or stored. If you accept analytics, we only record which mode was used."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/jwt-decoder",
+        "anchor": "Decode a JWT",
+        "text": "Read the header, payload and expiry of a JSON Web Token."
+      },
+      {
+        "href": "/tools/url-encode-decode",
+        "anchor": "Encode or decode a URL",
+        "text": "Percent-encode text for links and query strings, or decode it."
+      },
+      {
+        "href": "/tools/image-compressor",
+        "anchor": "Compress an image",
+        "text": "Make an image smaller before you embed it as a data URI."
+      }
+    ],
+    featureList: [
+      "Encode text or files to Base64",
+      "Decode Base64 to text or a file",
+      "URL-safe Base64 (base64url)",
+      "Data URIs for HTML and CSS",
+      "Image preview and file type detection",
+      "Download decoded files",
+      "76-character line breaks for email",
+      "Runs in your browser"
+    ],
+  },
+  {
+    route: "/tools/url-encode-decode",
+    title: "About this URL encoder and decoder",
+    intro: [
+      "A web address can only contain certain characters. Spaces, accented letters, emoji and symbols such as & and # have to be written as a % sign followed by two hexadecimal digits for each byte, so a space becomes %20 and é becomes %C3%A9. This is called URL encoding or percent-encoding.",
+      "This tool encodes text for a link or a query string and decodes encoded text back into something you can read. Paste a whole address to see each query parameter decoded in a table, which is handy for checking tracking links and redirects."
+    ],
+    howToTitle: "How to URL encode or decode text",
+    steps: [
+      "Choose Encode or Decode.",
+      "Type or paste your text. The result updates as you type.",
+      "When encoding, choose A value for a query string if you're encoding one part of a link, or A whole URL if you're encoding a complete address.",
+      "Tick Spaces as + if the system you're sending to expects HTML form encoding.",
+      "When decoding, leave Read + as a space on for query strings, and turn it off if a + in your text means a real plus sign.",
+      "Copy the result, or check the URL breakdown for each decoded query parameter."
+    ],
+    featuresTitle: "What it does",
+    features: [
+      {
+        "title": "Values or whole addresses",
+        "text": "Encode a single value, which also encodes / ? & = and #, or a whole address, which keeps them so the link still works."
+      },
+      {
+        "title": "Any language",
+        "text": "Text is encoded as UTF-8, the standard for web addresses, so Filipino, Chinese or emoji characters survive the round trip."
+      },
+      {
+        "title": "Spots double encoding",
+        "text": "If decoded text still contains codes such as %20, it was probably encoded twice. One click decodes it again."
+      },
+      {
+        "title": "Query parameters decoded",
+        "text": "Paste a link with UTM tags or other parameters to see each name and value decoded in a table."
+      }
+    ],
+    sections: [
+      {
+        "title": "%20 or +?",
+        "paragraphs": [
+          "Both can mean a space, but not everywhere. In the query string of a link built by an HTML form, + means a space. In the path of an address, + is a plus sign and only %20 means a space. %20 is safe in both places, so it's the better default; use + only when the system you're sending to asks for it.",
+          "When decoding, the same rule applies in reverse. If a + in your text is a real plus sign, such as in a phone number like +63, turn off Read + as a space."
+        ]
+      },
+      {
+        "title": "Which characters get encoded",
+        "paragraphs": [
+          "RFC 3986, the standard for web addresses, never needs letters, digits and the four symbols - _ . ~ to be encoded. Encoding a value also encodes the characters that give a URL its structure, such as / ? & = and #, so a value containing them can't break the link. Encoding a whole address leaves those alone.",
+          "If you're building links with campaign tags, the [UTM builder](/tools/utm-builder) encodes each value for you."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What is URL encoding?",
+        "a": "Writing characters that aren't allowed in a web address as a % sign and two hexadecimal digits for each byte of their UTF-8 form. A space becomes %20, & becomes %26 and é becomes %C3%A9. It's also called percent-encoding."
+      },
+      {
+        "q": "What does %20 mean in a URL?",
+        "a": "A space. 20 is the hexadecimal code for the space character, so %20 stands for one space. In query strings from forms you may also see + used for a space."
+      },
+      {
+        "q": "What's the difference between encoding a value and a whole URL?",
+        "a": "A value, such as a search term or a UTM tag, has / ? & = and # encoded so it can't be mistaken for part of the address. A whole URL keeps those characters, because they're what make the link work. JavaScript's encodeURIComponent and encodeURI do the same two jobs."
+      },
+      {
+        "q": "Why does my decoded URL still have % codes in it?",
+        "a": "It was probably encoded twice: the % of %20 became %25, giving %2520. Press Decode again to decode the result a second time."
+      },
+      {
+        "q": "Why does decoding fail?",
+        "a": "Either a % isn't followed by two hexadecimal digits, which happens when a literal % sign wasn't encoded as %25, or the bytes aren't UTF-8 text, which happens with addresses made by some older systems. The error gives the position."
+      },
+      {
+        "q": "Is my text sent anywhere?",
+        "a": "No. Encoding and decoding happen in your browser, and nothing you type is uploaded or stored. If you accept analytics, we only record which mode was used."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/utm-builder",
+        "anchor": "Build a UTM link",
+        "text": "Add campaign tags to a link, with each value encoded for you."
+      },
+      {
+        "href": "/tools/redirect-checker",
+        "anchor": "Check a redirect",
+        "text": "See every hop a link takes before it reaches the final page."
+      },
+      {
+        "href": "/tools/base64-encode-decode",
+        "anchor": "Encode or decode Base64",
+        "text": "Convert text and files to Base64 and back."
+      }
+    ],
+    featureList: [
+      "Percent-encode text, values or whole URLs",
+      "Decode %XX codes and + back to text",
+      "UTF-8 for any language and emoji",
+      "Spaces as %20 or +",
+      "Double-encoding detection",
+      "Query parameters decoded in a table",
+      "Error position for broken codes",
+      "Runs in your browser"
+    ],
+  },
+  {
+    route: "/tools/jwt-decoder",
+    title: "About this JWT decoder",
+    intro: [
+      "A JSON Web Token, or JWT, is a compact way for one system to pass facts, called claims, to another: who a user is, what they may do and when that access ends. Sign-in systems and APIs use them as access tokens and ID tokens. A JWT is three parts separated by dots, a header, a payload and a signature, each written in URL-safe Base64.",
+      "This decoder splits a token into its parts, shows the header and payload as formatted JSON, explains each standard claim and tells you whether the token has expired. It runs in your browser, so the token isn't sent anywhere."
+    ],
+    howToTitle: "How to decode a JWT",
+    steps: [
+      "Paste the token into the box. A leading Bearer and surrounding quotes are removed for you.",
+      "See the token split into its colored parts: header, payload and signature.",
+      "Read the status line to see whether the token has expired, isn't valid yet or has no expiry.",
+      "Check the Header for the signing algorithm, and the Payload for every claim the token carries.",
+      "Use Standard claims to see what iss, sub, aud, exp, nbf and iat mean, with dates in your local time.",
+      "Copy the header or payload JSON if you need it elsewhere. Press Try an example to see a sample token."
+    ],
+    featuresTitle: "What it shows",
+    features: [
+      {
+        "title": "Header and payload",
+        "text": "Both decoded and formatted as JSON, with copy buttons. A payload that isn't JSON is shown as plain text."
+      },
+      {
+        "title": "Claims explained",
+        "text": "The registered claims from RFC 7519, such as issuer, subject, audience and token ID, plus common sign-in claims, each with a plain-English meaning."
+      },
+      {
+        "title": "Expiry check",
+        "text": "exp, nbf, iat and auth_time shown as dates in your time zone, with how long ago or from now, and a clear expired, not-yet-valid or valid status."
+      },
+      {
+        "title": "Algorithm notes",
+        "text": "What HS256, RS256, ES256, PS256 and EdDSA mean, a warning for unsigned tokens, and support for encrypted tokens, whose header can still be read."
+      }
+    ],
+    sections: [
+      {
+        "title": "Decoding isn't verifying",
+        "paragraphs": [
+          "Anyone can decode a JWT; the payload is only Base64url-encoded, not encrypted. The signature proves the token came from whoever holds the key and hasn't been changed, but checking it needs the secret or public key and should happen on your server, with a maintained JWT library. This tool doesn't check signatures, so a decoded token shows what it claims, not that it's genuine.",
+          "Because the payload is readable by anyone who has the token, don't put passwords or private data in it. If the contents must stay secret, the token needs to be encrypted (a JWE), which has five parts instead of three."
+        ]
+      },
+      {
+        "title": "How JWT times work",
+        "paragraphs": [
+          "exp, nbf and iat are written as the number of seconds since 1 January 1970 UTC, also called Unix time. exp is when the token stops being accepted, nbf is when it starts, and iat is when it was made. The expiry status uses your device's clock, so if it's wrong, the status will be too.",
+          "Each part of a token is URL-safe Base64. The [Base64 decoder](/tools/base64-encode-decode) decodes any one of them on its own, and the [JSON formatter](/tools/json-formatter) can explore a large payload as a tree."
+        ]
+      }
+    ],
+    faqs: [
+      {
+        "q": "What is a JWT?",
+        "a": "A JSON Web Token, defined in RFC 7519: a header, a payload of claims and a signature, each URL-safe Base64 and joined by dots. Sign-in systems and APIs use JWTs to say who a user is and what they're allowed to do."
+      },
+      {
+        "q": "Is it safe to paste a token here?",
+        "a": "The token is decoded in your browser and never sent to this site or anyone else. If you accept analytics, we only record the token's algorithm, such as HS256. A live token still works like a password until it expires, so use test or expired tokens where you can, on any site."
+      },
+      {
+        "q": "Does this verify the signature?",
+        "a": "No. Verifying needs the secret or public key and belongs on your server. The decoder shows what a token says; it can't tell you whether the token is genuine."
+      },
+      {
+        "q": "Can anyone read what's inside a JWT?",
+        "a": "Yes. A signed JWT is encoded, not encrypted, so anyone with the token can read its payload. The signature only stops people changing it. Keep passwords and private data out of tokens."
+      },
+      {
+        "q": "What do exp, iat and nbf mean?",
+        "a": "exp is the expiry time, iat is when the token was issued and nbf is the time before which it must not be accepted. All three are seconds since 1 January 1970 UTC, and the decoder shows them as dates in your time zone."
+      },
+      {
+        "q": "What does alg none mean?",
+        "a": "The token has no signature, so anyone could have made it or changed it. Servers should reject unsigned tokens unless they were deliberately set up to accept them."
+      }
+    ],
+    related: [
+      {
+        "href": "/tools/base64-encode-decode",
+        "anchor": "Decode Base64",
+        "text": "Decode any Base64 or base64url text, or a file."
+      },
+      {
+        "href": "/tools/json-formatter",
+        "anchor": "Format JSON",
+        "text": "Beautify, validate and explore JSON as a searchable tree."
+      },
+      {
+        "href": "/tools/url-encode-decode",
+        "anchor": "Decode a URL",
+        "text": "Turn percent-encoded links and query strings back into text."
+      }
+    ],
+    featureList: [
+      "Decode JWT header and payload",
+      "Token split into colored parts",
+      "Standard claims explained",
+      "Expiry and not-before status",
+      "Dates in your local time zone",
+      "Algorithm explained, unsigned tokens flagged",
+      "Encrypted (JWE) header support",
+      "Runs in your browser; the token is never sent"
+    ],
   },
 ];
 

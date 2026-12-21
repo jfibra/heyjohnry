@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import JsonFormatterTool from "./JsonFormatterTool";
+import DevToolsNav from "@/components/tools/DevToolsNav";
 import { toolChrome } from "../ToolChrome";
 import { ToolGuide, ToolJsonLd } from "../ToolGuide";
 import { buildNextMetadata } from "@/lib/mydailykit";
@@ -20,6 +21,7 @@ export default function Page() {
     <>
       <ToolJsonLd route={ROUTE} />
       <JsonFormatterTool {...toolChrome(ROUTE)} />
+      <DevToolsNav current={ROUTE} />
       <ToolGuide route={ROUTE} />
     </>
   );

@@ -283,4 +283,37 @@ export const toolsList: ToolItem[] = [
     newTool: true,
     tags: ["HTTP Headers", "SSL Certificate", "Security Headers"],
   },
+  {
+    id: "base64-encode-decode",
+    slug: "base64-encode-decode",
+    name: "Base64 Encode and Decode",
+    description:
+      "Encode text or files to Base64 and decode Base64 back, with URL-safe Base64, data URIs for images and a preview of decoded images and files.",
+    category: "Developer",
+    iconName: "Binary",
+    newTool: true,
+    tags: ["Base64", "Data URI", "Encoding"],
+  },
+  {
+    id: "url-encode-decode",
+    slug: "url-encode-decode",
+    name: "URL Encode and Decode",
+    description:
+      "Percent-encode text, query values or whole links, decode %20 and + back to text, and see every query parameter of a URL decoded.",
+    category: "Developer",
+    iconName: "Percent",
+    newTool: true,
+    tags: ["URL Encoding", "Percent-Encoding", "Query String"],
+  },
+  {
+    id: "jwt-decoder",
+    slug: "jwt-decoder",
+    name: "JWT Decoder",
+    description:
+      "Read a JSON Web Token's header, payload and claims, see when it expires and what its algorithm means. The token never leaves your browser.",
+    category: "Developer",
+    iconName: "KeyRound",
+    newTool: true,
+    tags: ["JWT", "JSON Web Token", "Claims"],
+  },
 ];

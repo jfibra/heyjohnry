@@ -2,6 +2,7 @@ import type { LucideIcon, LucideProps } from "lucide-react";
 import {
   Award,
   BarChart3,
+  Binary,
   Braces,
   Bot,
   Boxes,
@@ -34,6 +35,7 @@ import {
   Monitor,
   Network,
   Palette,
+  Percent,
   PenTool,
   QrCode,
   Rocket,
@@ -66,6 +68,7 @@ import {
 export const CONTENT_ICONS = {
   Award,
   BarChart3,
+  Binary,
   Braces,
   Bot,
   Boxes,
@@ -98,6 +101,7 @@ export const CONTENT_ICONS = {
   Monitor,
   Network,
   Palette,
+  Percent,
   PenTool,
   QrCode,
   Rocket,

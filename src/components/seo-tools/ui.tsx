@@ -17,6 +17,8 @@ export const segment = (on: boolean) =>
   `px-3 min-h-11 rounded-lg text-sm font-semibold border transition-colors whitespace-nowrap ${on ? "border-[#e40a2d] bg-[#e40a2d]/15 text-white" : "border-white/10 text-[#b4b8bb] hover:text-white hover:border-white/25"}`;
 export const label = "block text-sm font-semibold text-white mb-2";
 export const hint = "mt-2 text-xs text-[#878c8f]";
+export const textarea =
+  "w-full min-h-48 rounded-xl bg-black/40 border border-white/15 p-4 font-mono text-sm leading-relaxed text-white placeholder:text-[#6b7073] focus:border-[#e40a2d] focus:outline-none resize-y";
 
 /** Page frame: background, breadcrumb and H1 from the keyword map, then the tool. */
 export function ToolFrame({ breadcrumb, heading, children }: { breadcrumb: React.ReactNode; heading: React.ReactNode; children: React.ReactNode }) {

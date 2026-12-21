@@ -539,6 +539,48 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Enter an address to see every response header the server sends, how well its security headers are set, and the SSL certificate behind it: who issued it, which names it covers, when it expires and whether the chain is complete.",
     hubLine: "An HTTP header checker with security header grades and SSL certificate details: issuer, names, expiry and chain.",
   },
+  {
+    route: "/tools/base64-encode-decode",
+    label: "Base64 Encode and Decode",
+    primary: "base64 decode",
+    secondary: ["base64 encode", "base64 to image", "image to base64", "base64 converter"],
+    title: "Base64 Decode and Encode: Text, Files and Images",
+    description:
+      "Free Base64 decode and encode tool: convert text or files, make data URIs for images, use URL-safe Base64 and preview decoded files. Runs in your browser.",
+    h1: "Base64 Encode and Decode",
+    h1Accent: "Base64",
+    intro:
+      "Paste text or Base64 to convert it as you type, or pick a file to encode it. Decoded images show a preview, other files can be downloaded, and URL-safe Base64 and data URIs work both ways. Nothing is uploaded.",
+    hubLine: "A Base64 decode and encode tool for text and files, with URL-safe Base64, data URIs and image previews.",
+  },
+  {
+    route: "/tools/url-encode-decode",
+    label: "URL Encode and Decode",
+    primary: "url encode",
+    secondary: ["url decode", "url encoder", "percent encoding", "decode url online"],
+    title: "URL Encode and Decode: Percent-Encoding Converter",
+    description:
+      "Free URL encode and decode tool: percent-encode text, query values or whole links, turn %20 and + back into text, and see every query parameter decoded.",
+    h1: "URL Encode and Decode",
+    h1Accent: "URL",
+    intro:
+      "Paste text to percent-encode it for a link or a query string, or paste an encoded URL to read it. Choose whether you're encoding one value or a whole address, and see every query parameter decoded in a table.",
+    hubLine: "A URL encode and decode tool for query strings and links, with a breakdown of every query parameter.",
+  },
+  {
+    route: "/tools/jwt-decoder",
+    label: "JWT Decoder",
+    primary: "jwt decoder",
+    secondary: ["decode jwt", "jwt parser", "jwt token decoder", "jwt expiry checker"],
+    title: "JWT Decoder: Read Token Header, Payload and Expiry",
+    description:
+      "Free JWT decoder: paste a JSON Web Token to read its header, payload and claims, see when it expires and what its algorithm means. Nothing leaves your browser.",
+    h1: "JWT Decoder",
+    h1Accent: "JWT",
+    intro:
+      "Paste a JSON Web Token to see its header and payload as formatted JSON, what each standard claim means, and whether it has expired. The token is decoded in your browser and never sent anywhere.",
+    hubLine: "A JWT decoder that shows a token's header, payload, claims and expiry, without sending the token anywhere.",
+  },
 ];
 
 const BY_ROUTE = new Map(seoKeywords.map((entry) => [entry.route, entry]));

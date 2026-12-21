@@ -237,7 +237,7 @@ export default function WordCounterTool({ breadcrumb, heading }: ToolChromeProps
           ))}
         </div>
         <label className="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-[#d2d5d7] cursor-pointer">
-          <input type="checkbox" checked={ignoreCommon} onChange={(e) => setIgnoreCommon(e.target.checked)} className="w-5 h-5 accent-[#e40a2d]" />
+          <input type="checkbox" checked={ignoreCommon} onChange={(e) => setIgnoreCommon(e.target.checked)} className="w-5 h-5 shrink-0 accent-[#e40a2d]" />
           Ignore common words (English and Filipino), such as &ldquo;the&rdquo; and &ldquo;ang&rdquo;
         </label>
         {rows.length === 0 ? (
