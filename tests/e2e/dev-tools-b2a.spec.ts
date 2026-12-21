@@ -58,7 +58,8 @@ test("each page has its title, H1, structured data, guide, related tools and the
     await expect(page.getByRole("navigation", { name: "Related free tools" }).getByRole("link")).toHaveCount(3);
     const nav = page.getByRole("navigation", { name: "Developer tools" });
     await expect(nav.getByRole("link", { name: "JSON formatter" })).toBeVisible();
-    await expect(nav.getByRole("link")).toHaveCount(3);
+    // Every other developer tool (see DEV_PAGES).
+    await expect(nav.getByRole("link")).toHaveCount(6);
   }
   await page.goto("/tools/json-formatter");
   await expect(page.getByRole("navigation", { name: "Developer tools" }).getByRole("link", { name: "JWT decoder" })).toBeVisible();

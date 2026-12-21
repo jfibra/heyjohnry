@@ -2725,7 +2725,7 @@ export const toolGuides: ToolGuide[] = [
       {
         "title": "How JWT times work",
         "paragraphs": [
-          "exp, nbf and iat are written as the number of seconds since 1 January 1970 UTC, also called Unix time. exp is when the token stops being accepted, nbf is when it starts, and iat is when it was made. The expiry status uses your device's clock, so if it's wrong, the status will be too.",
+          "exp, nbf and iat are written as the number of seconds since 1 January 1970 UTC, also called Unix time; the [Unix timestamp converter](/tools/unix-timestamp-converter) turns any of them into a date. exp is when the token stops being accepted, nbf is when it starts, and iat is when it was made. The expiry status uses your device's clock, so if it's wrong, the status will be too.",
           "Each part of a token is URL-safe Base64. The [Base64 decoder](/tools/base64-encode-decode) decodes any one of them on its own, and the [JSON formatter](/tools/json-formatter) can explore a large payload as a tree."
         ]
       }
@@ -2782,6 +2782,235 @@ export const toolGuides: ToolGuide[] = [
       "Algorithm explained, unsigned tokens flagged",
       "Encrypted (JWE) header support",
       "Runs in your browser; the token is never sent"
+    ],
+  },
+  {
+    route: "/tools/regex-tester",
+    title: "About this regex tester",
+    intro: [
+      "A regular expression, or regex, is a pattern that describes text: a four-digit year, an email address, any word that starts with a capital letter. Programmers use them to search, check and change text in code, form validation, log searches and find-and-replace.",
+      "This regex tester runs your pattern on JavaScript's own regex engine, the one built into your browser. Every match is highlighted as you type, with what each group captured, and each part of the pattern is explained in plain English. Nothing you type leaves your browser.",
+    ],
+    howToTitle: "How to test a regex",
+    steps: [
+      "Type your pattern in the Regular expression box, without the slashes. If you paste /pattern/flags, press Remove the slashes.",
+      "Turn on the flags you need: g finds every match instead of only the first, i ignores case and m makes ^ and $ work on each line.",
+      "Type or paste the text to test in the Test text box. Matches are highlighted as you type.",
+      "Read the Matches table for where each match is and what every group captured.",
+      "To try a find-and-replace, tick Replace matches and type the replacement. $1 or $<name> puts a group back in.",
+      "Read What this pattern means to see each part of the pattern explained, one line at a time.",
+    ],
+    featuresTitle: "What it does",
+    features: [
+      { title: "Live highlighting", text: "Matches are highlighted in your text as you type, in alternating colors so matches next to each other are easy to tell apart." },
+      { title: "Groups and named groups", text: "Each match lists what every capturing group took, including named groups such as (?<year>…), and which groups took no part." },
+      { title: "Plain-English explanation", text: "Character classes, quantifiers, anchors, groups, lookarounds and backreferences, each on its own line and indented inside groups." },
+      { title: "Safe with slow patterns", text: "Patterns run in a background worker and stop after one second, so a pattern that backtracks badly can't freeze the page." },
+    ],
+    sections: [
+      {
+        title: "Regex syntax at a glance",
+        paragraphs: [
+          "These basics work the same way in JavaScript and most other languages. The extras differ: Python's re module, for example, writes named groups as (?P<name>…). Try any of them in the tester above.",
+        ],
+        table: {
+          caption: "Common regex syntax, with examples you can paste into the tester.",
+          head: ["Syntax", "Means", "Example"],
+          rows: [
+            [".", "Any character except a line break", "c.t matches cat, cot and c-t"],
+            ["\\d  \\w  \\s", "A digit, a letter, digit or underscore, a whitespace character", "\\d\\d matches 42"],
+            ["[abc]  [^abc]", "One of these characters, or any character except these", "gr[ae]y matches gray and grey"],
+            ["*  +  ?", "Zero or more times, one or more times, optional", "colou?r matches color and colour"],
+            ["{4}  {2,5}", "Exactly 4 times, from 2 to 5 times", "\\d{4} matches 2026"],
+            ["^  $", "The start and end of the text, or of each line with the m flag", "^Hello matches Hello only at the start"],
+            ["\\b", "A word boundary", "\\bcat\\b matches cat, but not the cat in concatenate"],
+            ["(…)  (?<name>…)", "A capturing group, a named group", "(\\d+)-(\\d+) captures both numbers in 10-20"],
+            ["a|b", "Either a or b", "cat|dog matches cat or dog"],
+            ["(?=…)  (?!…)", "Followed by, not followed by", "\\d+(?=%) matches the 50 in 50%"],
+          ],
+        },
+      },
+      {
+        title: "Why a regex can hang",
+        paragraphs: [
+          "JavaScript's regex engine tries the options in a pattern one at a time, and when a match fails it goes back to try the others. Nested repeats such as (a+)+ give it a huge number of ways to split the same text, and on text that almost matches it tries them all, so each extra character can double the work. This is called catastrophic backtracking. On a server, a pattern like that can be used to slow a whole site down, an attack known as ReDoS.",
+          "To avoid it, don't repeat a group that can itself repeat, make sure the alternatives in a group can't match the same text, and anchor patterns with ^ and $ where you can. This tester stops any run after one second and tells you, instead of freezing your browser.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is a regex tester?", a: "A tool for trying a regular expression on sample text before you put it in your code. You see what it matches, what its groups capture and what a replacement would produce." },
+      { q: "Which regex flavor does this use?", a: "JavaScript's, run by your browser's own engine, so patterns that work here work the same way in JavaScript and TypeScript code. Other languages share most of the syntax but differ in the details, so test there as well." },
+      { q: "What do the g, i and m flags do?", a: "g (global) finds every match instead of stopping at the first. i ignores the difference between upper and lower case. m (multiline) makes ^ and $ match at the start and end of each line. s lets the dot match line breaks, u turns on full Unicode support and y makes each match start where the last one ended." },
+      { q: "How do I use a group in the replacement?", a: "$1, $2 and so on put back what the numbered groups captured, $<name> a named group, $& the whole match and $$ a dollar sign. For example, (\\d{4})-(\\d{2})-(\\d{2}) with $3/$2/$1 turns 2026-12-21 into 21/12/2026." },
+      { q: "Why does my regex only find one match?", a: "Turn on the g flag. Without it, JavaScript stops at the first match, and a replacement only changes the first one." },
+      { q: "Is my text sent anywhere?", a: "No. The pattern and the text stay in your browser, and the matching runs in a background worker on your device. If you accept analytics, we only record whether you matched, replaced or loaded an example, never the pattern or the text." },
+    ],
+    related: [
+      { href: "/tools/word-counter", anchor: "Count words", text: "Count words, characters and reading time as you type." },
+      { href: "/tools/json-formatter", anchor: "Format JSON", text: "Beautify, validate and explore JSON as a searchable tree." },
+      { href: "/tools/url-encode-decode", anchor: "Decode a URL", text: "Turn percent-encoded links and query strings back into text." },
+    ],
+    featureList: [
+      "Test JavaScript regular expressions live",
+      "Matches highlighted in your text",
+      "Capture groups and named groups listed",
+      "Find and replace with $1 and $<name>",
+      "Each part of the pattern explained in plain English",
+      "Flags g, i, m, s, u and y",
+      "Example patterns, including Philippine mobile numbers",
+      "Runs in your browser; slow patterns stop after 1 second",
+    ],
+  },
+  {
+    route: "/tools/unix-timestamp-converter",
+    title: "About this Unix timestamp converter",
+    intro: [
+      "A Unix timestamp, also called epoch time or POSIX time, is the number of seconds since 1 January 1970 at 00:00:00 UTC. Computers use it to store a moment as one number that means the same thing everywhere: 1767225600 is midnight UTC on 1 January 2026, which is 8:00 AM in Manila.",
+      "This converter turns a timestamp into a readable date in UTC, your own time zone or any other, and turns a date and time back into a timestamp. It reads seconds, milliseconds, microseconds and nanoseconds, and works out which one you pasted from the number of digits.",
+    ],
+    howToTitle: "How to convert a Unix timestamp",
+    steps: [
+      "Paste the timestamp into the Unix timestamp box, or press Use now for the current time.",
+      "Check the line under it: 10 digits are read as seconds and 13 as milliseconds. Pick the unit yourself if the guess is wrong.",
+      "Read the date in UTC and in your time zone, and pick another zone, such as Philippine time, from the list.",
+      "Copy the form you need: ISO 8601, seconds, milliseconds or the HTTP date.",
+      "To go the other way, pick a date, a time and a time zone under Date to timestamp.",
+      "Copy the Unix timestamp in seconds or milliseconds.",
+    ],
+    featuresTitle: "What it does",
+    features: [
+      { title: "Any unit", text: "Seconds, milliseconds, microseconds and nanoseconds, detected from the number of digits, plus decimals and negative timestamps for dates before 1970." },
+      { title: "The time zones you need", text: "UTC, your own zone and a list of others, including the Philippines, Singapore, Australia, India, the UK, Europe and the US." },
+      { title: "Both directions", text: "Turn a date and time in any zone into a timestamp, with a note for times skipped or repeated when daylight saving time starts or ends." },
+      { title: "Ready to copy", text: "ISO 8601 with the zone's offset, the HTTP date used in headers, seconds, milliseconds and how long ago or from now it is." },
+    ],
+    sections: [
+      {
+        title: "Seconds or milliseconds?",
+        paragraphs: [
+          "Unix time is counted in seconds, and most systems store it that way, including PHP's time(), MySQL's UNIX_TIMESTAMP() and the exp and iat claims in a JWT. JavaScript is the main exception: Date.now() gives milliseconds, so its timestamps have 13 digits instead of 10.",
+          "Mixing the two up is the most common timestamp bug. A timestamp in seconds read as milliseconds lands in January 1970, and one in milliseconds read as seconds lands tens of thousands of years in the future. Here's how to get the current timestamp in common languages:",
+        ],
+        table: {
+          caption: "The current Unix timestamp in common languages.",
+          head: ["Language", "Code", "Gives"],
+          rows: [
+            ["JavaScript", "Math.floor(Date.now() / 1000)", "Seconds; Date.now() alone gives milliseconds"],
+            ["Python", "int(time.time())", "Seconds, after import time"],
+            ["PHP", "time()", "Seconds"],
+            ["Java", "Instant.now().getEpochSecond()", "Seconds"],
+            ["Go", "time.Now().Unix()", "Seconds; UnixMilli() for milliseconds"],
+            ["C#", "DateTimeOffset.UtcNow.ToUnixTimeSeconds()", "Seconds"],
+            ["MySQL", "SELECT UNIX_TIMESTAMP();", "Seconds"],
+            ["PostgreSQL", "SELECT floor(extract(epoch FROM now()));", "Seconds"],
+            ["Linux or macOS shell", "date +%s", "Seconds"],
+          ],
+        },
+      },
+      {
+        title: "The year 2038 problem",
+        paragraphs: [
+          "Systems that store Unix time in a signed 32-bit integer run out of room at 2147483647, which is 03:14:07 UTC on 19 January 2038. One second later the number wraps around to a negative value that reads as December 1901. Most modern systems use 64-bit time, which lasts for billions of years, but old embedded devices, 32-bit database columns and some file formats still need checking. MySQL's TIMESTAMP column, for example, ends at 2038-01-19 03:14:07 UTC.",
+          "Unix time also leaves out leap seconds: every day counts as exactly 86,400 seconds. That keeps converting between timestamps and dates simple, and it's why timestamps in a [JWT](/tools/jwt-decoder) or an HTTP header can be compared with plain arithmetic.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is a Unix timestamp?", a: "The number of seconds since 00:00:00 UTC on 1 January 1970, the Unix epoch, not counting leap seconds. It's the same number at the same moment everywhere in the world." },
+      { q: "How do I convert a Unix timestamp to Philippine time?", a: "Paste it above and pick Philippines (Manila) in the time zone list. Philippine time is UTC+8 all year, as the Philippines doesn't use daylight saving time, so you can also add 8 hours (28,800 seconds) to the UTC time." },
+      { q: "Is a Unix timestamp in seconds or milliseconds?", a: "Seconds by definition, but JavaScript and many APIs use milliseconds. A current timestamp has 10 digits in seconds and 13 in milliseconds, and this converter detects which one you pasted." },
+      { q: "What is the 2038 problem?", a: "A signed 32-bit integer can't hold Unix times after 03:14:07 UTC on 19 January 2038, which is 2147483647. Software that still stores time that way will overflow then; 64-bit timestamps don't have the problem." },
+      { q: "Can a Unix timestamp be negative?", a: "Yes. Negative timestamps are dates before 1970: -86400 is 00:00:00 UTC on 31 December 1969." },
+      { q: "Does Unix time count leap seconds?", a: "No. Unix time treats every day as exactly 86,400 seconds, so it skips the leap seconds that have been added to UTC since 1972." },
+    ],
+    related: [
+      { href: "/tools/jwt-decoder", anchor: "Decode a JWT", text: "Read a token's claims and see when it expires, in your time zone." },
+      { href: "/tools/http-header-checker", anchor: "Check HTTP headers", text: "See a site's response headers, including Date and Expires." },
+      { href: "/tools/uuid-generator", anchor: "Generate UUIDs", text: "Make version 4 or time-ordered version 7 UUIDs in bulk." },
+    ],
+    featureList: [
+      "Unix timestamp to date and date to timestamp",
+      "Seconds, milliseconds, microseconds and nanoseconds",
+      "Unit detected from the number of digits",
+      "UTC, your time zone and Philippine time",
+      "ISO 8601, HTTP date and relative time",
+      "Daylight saving time handled",
+      "Live current Unix time",
+      "Runs in your browser",
+    ],
+  },
+  {
+    route: "/tools/uuid-generator",
+    title: "About this UUID generator",
+    intro: [
+      "A UUID (universally unique identifier), called a GUID in Microsoft's tools, is a 128-bit ID written as 32 hexadecimal digits in five groups, like 3f2b8c1e-5d4a-4e6f-9b7c-2a1d0e8f6c5b. Systems use UUIDs for database keys, file names, request IDs and anything else that needs an ID nobody else will make, without asking a central server for the next number.",
+      "This generator makes random version 4 and time-ordered version 7 UUIDs, up to 1,000 at a time, and name-based version 5 UUIDs, all following RFC 9562. It can also check any UUID and tell you its version and, for time-based ones, when it was made. Everything runs in your browser.",
+    ],
+    howToTitle: "How to generate a UUID",
+    steps: [
+      "Pick a version: 4 for a random UUID, 7 for IDs that sort by when they were made, or 5 to get the same UUID from the same name every time.",
+      "For versions 4 and 7, choose how many you need, up to 1,000, and press Generate for a new set.",
+      "For version 5, pick a namespace, such as DNS for domain names, and type the name.",
+      "Choose a format: uppercase, without hyphens, or in braces like a Microsoft GUID.",
+      "Press Copy or Download .txt.",
+      "To check a UUID, paste it under Check a UUID to see its version, its variant and, for versions 1, 6 and 7, when it was made.",
+    ],
+    featuresTitle: "What it does",
+    features: [
+      { title: "Versions 4 and 7 in bulk", text: "Up to 1,000 at a time from your browser's secure random number generator. Version 7 UUIDs made together stay in order." },
+      { title: "Name-based version 5", text: "The standard DNS, URL, OID and X.500 namespaces or your own, hashed with SHA-1 as RFC 9562 describes." },
+      { title: "GUID formats", text: "Uppercase, without hyphens or in {braces}, ready to paste into C# code, SQL Server or a config file." },
+      { title: "UUID checker", text: "Paste any UUID or GUID to see whether it's valid, its version and variant, and the time inside version 1, 6 and 7 UUIDs." },
+    ],
+    sections: [
+      {
+        title: "Which UUID version should I use?",
+        paragraphs: [
+          "For most new work it's version 4 or version 7. RFC 9562 recommends version 7 over the older time-based versions 1 and 6, and because version 7 UUIDs start with the time, new IDs sort after older ones, which suits database keys and logs.",
+        ],
+        table: {
+          caption: "The UUID versions in RFC 9562 you're most likely to meet.",
+          head: ["Version", "Made from", "Use it for"],
+          rows: [
+            ["4", "122 random bits", "General-purpose IDs; the most widely supported"],
+            ["7", "Unix time in milliseconds, then 74 random bits", "Database keys and anything you want to sort by creation time"],
+            ["5", "A SHA-1 hash of a namespace and a name", "The same ID for the same thing every time, such as one per URL"],
+            ["3", "An MD5 hash of a namespace and a name", "Older systems; RFC 9562 prefers version 5"],
+            ["1", "The time and a node ID, often a MAC address", "Older systems; it can reveal which machine made it and when"],
+          ],
+        },
+      },
+      {
+        title: "Are UUIDs really unique?",
+        paragraphs: [
+          "A version 4 UUID has 122 random bits, about 5.3 × 10³⁶ possible values. You'd need to make about 2.7 × 10¹⁸ of them before there's even a 50% chance that two are the same, so in practice they don't collide, as long as the random numbers are good. This generator uses your browser's crypto.getRandomValues, which is built for exactly this.",
+          "UUIDs aren't secrets, though. Don't use one on its own as a password, a session token or a private link, and remember that a version 7 UUID shows when it was made. For secrets, use the [password generator](/tools/password-generator).",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "What is the difference between a UUID and a GUID?", a: "Nothing that matters: GUID (globally unique identifier) is Microsoft's name for the same 128-bit ID. Microsoft tools often show GUIDs in uppercase and in braces, such as {3F2B8C1E-5D4A-4E6F-9B7C-2A1D0E8F6C5B}, which the Format options here can produce." },
+      { q: "Should I use UUID v4 or v7?", a: "Use version 7 for database keys and anything you'd like to sort by creation time, and version 4 when an ID shouldn't reveal when it was made. Both have enough random bits to be unique." },
+      { q: "How many UUIDs can I generate at once?", a: "Up to 1,000 at a time. Press Generate again for a new set, or download them as a text file." },
+      { q: "Are these UUIDs safe to use in production?", a: "Yes. They follow RFC 9562 and come from your browser's cryptographically secure random number generator. They're made on your device and never sent to this site." },
+      { q: "What is a version 5 UUID?", a: "A UUID made by hashing a namespace UUID and a name with SHA-1. The same namespace and name always give the same UUID, so two systems can agree on an ID without talking to each other: the DNS namespace and python.org always give 886313e1-3b8a-5372-9b90-0c9aee199e5d." },
+      { q: "What is the nil UUID?", a: "00000000-0000-0000-0000-000000000000, all zeros. It's a valid UUID that means “no value”. RFC 9562 also defines the max UUID, with every digit f." },
+    ],
+    related: [
+      { href: "/tools/password-generator", anchor: "Generate a password", text: "Strong random passwords and passphrases, made in your browser." },
+      { href: "/tools/unix-timestamp-converter", anchor: "Convert a timestamp", text: "Turn the time inside a version 7 UUID, or any Unix time, into a date." },
+      { href: "/tools/json-formatter", anchor: "Format JSON", text: "Beautify, validate and explore JSON as a searchable tree." },
+    ],
+    featureList: [
+      "UUID v4 and v7 generator",
+      "Up to 1,000 UUIDs at once",
+      "Name-based UUID v5 with the standard namespaces",
+      "Uppercase, no-hyphen and {GUID} formats",
+      "Copy all or download as .txt",
+      "UUID and GUID checker with version and time",
+      "Follows RFC 9562",
+      "Runs in your browser",
     ],
   },
 ];

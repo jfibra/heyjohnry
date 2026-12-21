@@ -581,6 +581,48 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Paste a JSON Web Token to see its header and payload as formatted JSON, what each standard claim means, and whether it has expired. The token is decoded in your browser and never sent anywhere.",
     hubLine: "A JWT decoder that shows a token's header, payload, claims and expiry, without sending the token anywhere.",
   },
+  {
+    route: "/tools/regex-tester",
+    label: "Regex Tester",
+    primary: "regex tester",
+    secondary: ["regex checker", "regular expression tester", "javascript regex tester", "regex explainer"],
+    title: "Regex Tester: Test and Explain Regular Expressions",
+    description:
+      "Free regex tester: try a regular expression on your text, see every match and group highlighted, test a replacement and read each part of the pattern explained.",
+    h1: "Regex Tester and Explainer",
+    h1Accent: "Regex",
+    intro:
+      "Type a regular expression and some text to see every match highlighted as you type, with what each group captured. Each part of the pattern is explained in plain English, and you can try a find-and-replace. It runs on JavaScript's regex engine, in your browser.",
+    hubLine: "A regex tester that highlights matches and groups, tries replacements and explains each part of the pattern.",
+  },
+  {
+    route: "/tools/unix-timestamp-converter",
+    label: "Unix Timestamp Converter",
+    primary: "unix timestamp converter",
+    secondary: ["epoch converter", "timestamp to date", "date to timestamp", "current unix time"],
+    title: "Unix Timestamp Converter: Epoch to Date and Back",
+    description:
+      "Free Unix timestamp converter: turn epoch seconds or milliseconds into a date in UTC, your time zone or Philippine time, and turn a date back into a timestamp.",
+    h1: "Unix Timestamp Converter",
+    h1Accent: "Unix Timestamp",
+    intro:
+      "Paste a Unix timestamp in seconds or milliseconds to see the date in UTC, in your time zone and in any other, or pick a date and time to get its timestamp. The current Unix time ticks along at the top.",
+    hubLine: "A Unix timestamp converter for seconds and milliseconds, both ways, in UTC, your time zone or Philippine time.",
+  },
+  {
+    route: "/tools/uuid-generator",
+    label: "UUID Generator",
+    primary: "uuid generator",
+    secondary: ["guid generator", "uuid v4 generator", "uuid v7 generator", "uuid validator"],
+    title: "UUID Generator: Version 4, 7 and 5 UUIDs in Bulk",
+    description:
+      "Free UUID generator: make random version 4 or time-ordered version 7 UUIDs, up to 1,000 at once, create name-based v5 UUIDs and check any UUID or GUID.",
+    h1: "UUID Generator",
+    h1Accent: "UUID",
+    intro:
+      "Generate random version 4 or time-ordered version 7 UUIDs, one or up to 1,000 at a time, or a name-based version 5 UUID. Copy them as standard UUIDs or Microsoft-style GUIDs, and check any UUID's version and time.",
+    hubLine: "A UUID generator for v4, v7 and v5 UUIDs, up to 1,000 at once, with GUID formats and a UUID checker.",
+  },
 ];
 
 const BY_ROUTE = new Map(seoKeywords.map((entry) => [entry.route, entry]));

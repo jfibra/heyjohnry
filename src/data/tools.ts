@@ -316,4 +316,37 @@ export const toolsList: ToolItem[] = [
     newTool: true,
     tags: ["JWT", "JSON Web Token", "Claims"],
   },
+  {
+    id: "regex-tester",
+    slug: "regex-tester",
+    name: "Regex Tester",
+    description:
+      "Test a regular expression on your text with every match and group highlighted, try a replacement, and read each part of the pattern explained.",
+    category: "Developer",
+    iconName: "Regex",
+    newTool: true,
+    tags: ["Regex", "Regular Expressions", "JavaScript"],
+  },
+  {
+    id: "unix-timestamp-converter",
+    slug: "unix-timestamp-converter",
+    name: "Unix Timestamp Converter",
+    description:
+      "Turn Unix timestamps in seconds or milliseconds into dates in UTC, your time zone or Philippine time, and turn any date back into a timestamp.",
+    category: "Developer",
+    iconName: "CalendarClock",
+    newTool: true,
+    tags: ["Unix Time", "Epoch", "Time Zones"],
+  },
+  {
+    id: "uuid-generator",
+    slug: "uuid-generator",
+    name: "UUID Generator",
+    description:
+      "Generate random v4 or time-ordered v7 UUIDs in bulk, make name-based v5 UUIDs, and check any UUID or GUID's version and time.",
+    category: "Developer",
+    iconName: "FingerprintPattern",
+    newTool: true,
+    tags: ["UUID", "GUID", "RFC 9562"],
+  },
 ];
