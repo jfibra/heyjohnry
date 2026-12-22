@@ -197,7 +197,7 @@ test("tool calls work through the SDK and every call is audited", async () => {
   assert.equal(logged.ctx.userId, ADMIN);
   assert.equal(logged.ctx.email, "owner@example.com");
   assert.equal(logged.entry.entityId, out.id);
-  assert.match(logged.entry.summary, /Claude drafted “Why your business needs a website”/);
+  assert.match(logged.entry.summary, /^Claude drafted “Why your business needs a website”/, "named after the connected app");
   const args = (logged.entry.metadata as { args: Record<string, unknown> }).args;
   assert.equal(args.content, undefined, "the post body isn't copied into the log");
   assert.equal(args.content_chars, draft.content.length);

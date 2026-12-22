@@ -187,7 +187,7 @@ export function createBlogMcpServer(ctx: AgentContext, deps: ServerDeps, tracker
       return {
         result,
         entityId: result.id,
-        summary: `Claude ${result.status === "scheduled" ? `scheduled “${result.title}” for ${result.publish_at}` : `drafted “${result.title}”`} through the Studio connector`,
+        summary: `${ctx.clientName} ${result.status === "scheduled" ? `scheduled “${result.title}” for ${result.publish_at}` : `drafted “${result.title}”`} through the Studio connector`,
       };
     })
   );
@@ -204,7 +204,7 @@ export function createBlogMcpServer(ctx: AgentContext, deps: ServerDeps, tracker
     wrap("update_post", "write", async (args) => {
       const result = await updatePost(blog, ctx, args);
       const title = "title" in result ? result.title : String(args.id);
-      return { result, entityId: String(args.id), summary: `Claude updated “${title}” (${result.updated.join(", ")}) through the Studio connector` };
+      return { result, entityId: String(args.id), summary: `${ctx.clientName} updated “${title}” (${result.updated.join(", ")}) through the Studio connector` };
     })
   );
 
@@ -219,7 +219,7 @@ export function createBlogMcpServer(ctx: AgentContext, deps: ServerDeps, tracker
     },
     wrap("upload_cover_image", "write", async (args) => {
       const result = await uploadCoverImage(blog, ctx, args);
-      return { result, summary: `Claude uploaded a cover image (${result.type}, ${Math.round(result.bytes / 1024)} KB) through the Studio connector` };
+      return { result, summary: `${ctx.clientName} uploaded a cover image (${result.type}, ${Math.round(result.bytes / 1024)} KB) through the Studio connector` };
     })
   );
 
