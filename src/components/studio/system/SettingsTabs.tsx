@@ -9,6 +9,7 @@ export function SettingsTabs({ isOwner }: { isOwner: boolean }) {
     { label: "Monitoring", href: "/studio/settings/monitoring" },
     ...(isOwner ? [{ label: "Administrators", href: "/studio/settings/administrators" }] : []),
     { label: "Security", href: "/studio/settings/security" },
+    { label: "Connected apps", href: "/studio/settings/connected-apps" },
   ];
   return <LinkTabs tabs={tabs} />;
 }

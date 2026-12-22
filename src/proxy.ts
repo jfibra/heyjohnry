@@ -91,7 +91,9 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/studio/login";
       url.search = "";
-      if (pathname !== "/studio") url.searchParams.set("next", pathname);
+      // The connector's consent screen needs its OAuth query back after sign-in.
+      const keepQuery = pathname === "/studio/connect/authorize";
+      if (pathname !== "/studio") url.searchParams.set("next", keepQuery ? `${pathname}${request.nextUrl.search}` : pathname);
       const redirect = NextResponse.redirect(url);
       // carry refreshed/cleared auth cookies over to the redirect
       for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
