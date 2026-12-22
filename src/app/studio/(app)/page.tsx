@@ -237,7 +237,14 @@ type ActivityRow = Pick<ActivityLog, "id" | "actor_email" | "action" | "entity_t
 
 async function loadActivity(supabase: SupabaseClient) {
   const { data } = await must(
-    supabase.from("admin_activity_logs").select("id, actor_email, action, entity_type, summary, created_at").order("created_at", { ascending: false }).limit(8).returns<ActivityRow[]>(),
+    supabase
+      .from("admin_activity_logs")
+      .select("id, actor_email, action, entity_type, summary, created_at")
+      // The Claude connector's read-only calls (mcp.read.*) stay in Developer -> Activity only.
+      .not("action", "like", "mcp.read.%")
+      .order("created_at", { ascending: false })
+      .limit(8)
+      .returns<ActivityRow[]>(),
     "recent activity"
   );
   return data ?? [];

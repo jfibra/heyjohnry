@@ -122,6 +122,9 @@ harness recreates them and checks they're unchanged after all migrations.
   - `src/proxy.ts`
   - `lib/monitoring`, `lib/security/rate-limit`, `lib/settings/server`,
     `lib/shortLinks`, `lib/studio/queries/system`
+  - The Claude connector: `api/mcp`, `api/oauth/*` and `lib/mcp`. Its access
+    is limited to the blog tables, its own `mcp_oauth_*` tables and the activity
+    log; a test checks the table list.
 - No `"use client"` file imports a server-only module (checked). The production
   build would also fail if one did.
 - Only four `NEXT_PUBLIC_*` variables are referenced, none of them secret:
@@ -168,6 +171,11 @@ harness recreates them and checks they're unchanged after all migrations.
   case-insensitive duplicates are rejected.
 
 ## 7. Known limitations
+
+- The Claude connector's OAuth callback `https://claude.com/api/mcp/auth_callback`
+  is accepted, but Anthropic's documentation names only the claude.ai one.
+  Remove it from `CLAUDE_REDIRECT_URIS` (`src/lib/mcp/config.ts`) if it's never
+  used.
 
 - Rate limits are kept in memory for each server instance. On serverless they
   slow abuse down but are not a hard limit. Use a shared store (for example

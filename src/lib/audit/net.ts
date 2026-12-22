@@ -55,6 +55,8 @@ export interface FetchResult {
   /** Bytes after decompression. */
   bodyBytes: number;
   truncated: boolean;
+  /** The decompressed body, only when the request asked for binary. */
+  bytes?: Uint8Array;
   /** Time from sending the request on an open connection to the first byte back, for the last hop. */
   serverMs: number | null;
   /** Whole request, redirects included. */
@@ -73,6 +75,8 @@ export interface RequestOptions {
   timeoutMs?: number;
   /** Don't read the body (only status and headers). */
   headersOnly?: boolean;
+  /** Return the body as bytes (FetchResult.bytes) instead of text, e.g. for images. */
+  binary?: boolean;
   /** Keep going when the certificate is invalid, and report it. */
   allowInvalidCert?: boolean;
   signal?: AbortSignal;
@@ -153,16 +157,18 @@ function certificateOf(res: IncomingMessage, now = Date.now()): Certificate | nu
   };
 }
 
-function decode(buffer: Buffer, encoding: string | undefined): Buffer {
+function decode(buffer: Buffer, encoding: string | undefined, maxOutputLength?: number): Buffer {
   const enc = (encoding || "").toLowerCase().trim();
+  // Binary downloads cap the decompressed size too, so a small compressed body can't expand without limit.
+  const limit = maxOutputLength ? { maxOutputLength } : {};
   try {
-    if (enc === "br") return zlib.brotliDecompressSync(buffer);
-    if (enc === "gzip" || enc === "x-gzip") return zlib.gunzipSync(buffer);
+    if (enc === "br") return zlib.brotliDecompressSync(buffer, limit);
+    if (enc === "gzip" || enc === "x-gzip") return zlib.gunzipSync(buffer, limit);
     if (enc === "deflate") {
       try {
-        return zlib.inflateSync(buffer);
+        return zlib.inflateSync(buffer, limit);
       } catch {
-        return zlib.inflateRawSync(buffer);
+        return zlib.inflateRawSync(buffer, limit);
       }
     }
     // zstd: in Node's zlib since 22.15, not yet in @types/node here.
@@ -351,7 +357,7 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
       current = next;
       continue;
     }
-    const decoded = decode(res.raw, res.headers["content-encoding"]);
+    const decoded = decode(res.raw, res.headers["content-encoding"], opts.binary ? (opts.maxBytes ?? 5_000_000) + 1 : undefined);
     return {
       ok: true,
       url: first.href,
@@ -359,7 +365,8 @@ export async function fetchUrl(input: string | URL, opts: RequestOptions = {}): 
       status: res.status,
       headers: res.headers,
       hops,
-      body: decoded.toString(charsetOf(res.headers["content-type"])),
+      body: opts.binary ? "" : decoded.toString(charsetOf(res.headers["content-type"])),
+      ...(opts.binary ? { bytes: new Uint8Array(decoded) } : {}),
       transferBytes: res.transferBytes,
       bodyBytes: decoded.length,
       truncated: res.truncated,

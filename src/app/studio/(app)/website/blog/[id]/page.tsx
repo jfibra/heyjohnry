@@ -21,7 +21,7 @@ export default async function EditPostPage({ params, searchParams }: StudioPageP
 
   const [record, categories] = await Promise.all([getBlogPost(supabase, id), listBlogCategories(supabase)]);
   if (!record) notFound();
-  const { post, tags, state } = record;
+  const { post, tags, state, agent } = record;
 
   return (
     <>
@@ -52,6 +52,15 @@ export default async function EditPostPage({ params, searchParams }: StudioPageP
       {param(sp, "created") === "1" && (
         <Notice tone="success" title="Post created" className="mb-6">
           {state === "published" ? "It is live on the blog." : state === "scheduled" ? "It will go live at the scheduled time." : "It is saved as a draft."}
+        </Notice>
+      )}
+
+      {agent && (
+        <Notice tone="info" title="AI draft" className="mb-6">
+          Created by {agent.client_name ?? "a Claude agent"} through the Studio connector on {formatDateTime(agent.created_at)}.{" "}
+          {agent.locked_at
+            ? "It has been saved in Studio, so the agent can no longer change it."
+            : "Saving it here locks it, so the agent can no longer change it."}
         </Notice>
       )}
 

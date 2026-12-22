@@ -289,10 +289,27 @@ export async function listProjectCategories(supabase: SupabaseClient): Promise<s
 export const POST_TABS = ["all", "published", "scheduled", "drafts"] as const;
 export type PostTab = (typeof POST_TABS)[number];
 
+/** Set when a Claude agent created the post through the MCP connector (blog_post_origins). */
+export interface PostAgentInfo {
+  created_by: string | null;
+  client_name: string | null;
+  created_at: string;
+  /** An administrator saved or unpublished it in Studio, so the agent can't edit it any more. */
+  locked_at: string | null;
+}
+
+const AGENT_EMBED = "blog_post_origins(created_by, client_name, created_at, locked_at)";
+
+function agentInfo(value: unknown): PostAgentInfo | null {
+  const row = Array.isArray(value) ? value[0] : value;
+  return row && typeof row === "object" ? (row as PostAgentInfo) : null;
+}
+
 export interface PostListRow
   extends Pick<BlogPost, "id" | "slug" | "title" | "status" | "published_at" | "reading_time_minutes" | "is_featured" | "updated_at" | "category_id"> {
   category_name: string | null;
   state: PostState;
+  agent: PostAgentInfo | null;
 }
 
 export interface PostListResult {
@@ -301,11 +318,12 @@ export interface PostListResult {
   counts: Record<PostTab, number>;
 }
 
-type PostFilters = { q?: string; category?: string };
+/** agentOnly: only posts created through the Claude connector (an inner join on blog_post_origins). */
+type PostFilters = { q?: string; category?: string; agentOnly?: boolean };
 
 export async function listBlogPosts(
   supabase: SupabaseClient,
-  { tab, q, category, page, pageSize }: PostFilters & { tab: PostTab; page: number; pageSize: number }
+  { tab, q, category, agentOnly, page, pageSize }: PostFilters & { tab: PostTab; page: number; pageSize: number }
 ): Promise<PostListResult> {
   const nowIso = new Date().toISOString();
   const now = Date.parse(nowIso);
@@ -321,8 +339,9 @@ export async function listBlogPosts(
     return query;
   };
 
+  const agentEmbed = agentOnly ? AGENT_EMBED.replace("blog_post_origins(", "blog_post_origins!inner(") : AGENT_EMBED;
   let pageQuery = filtered(
-    "id, slug, title, status, published_at, reading_time_minutes, is_featured, updated_at, category_id, blog_categories(name)",
+    `id, slug, title, status, published_at, reading_time_minutes, is_featured, updated_at, category_id, blog_categories(name), ${agentEmbed}`,
     { count: "exact" }
   );
   if (tab === "published") {
@@ -336,7 +355,7 @@ export async function listBlogPosts(
   }
   pageQuery = pageQuery.range((page - 1) * pageSize, page * pageSize - 1);
 
-  const [pageResult, statesResult] = await Promise.all([pageQuery, filtered("status, published_at")]);
+  const [pageResult, statesResult] = await Promise.all([pageQuery, filtered(agentOnly ? "status, published_at, blog_post_origins!inner(post_id)" : "status, published_at")]);
   if (pageResult.error) throw new Error(`Posts could not be loaded: ${pageResult.error.message}`);
   if (statesResult.error) throw new Error(`Posts could not be counted: ${statesResult.error.message}`);
 
@@ -347,10 +366,13 @@ export async function listBlogPosts(
     counts[state === "draft" ? "drafts" : state]++;
   }
 
-  type Raw = Omit<PostListRow, "category_name" | "state"> & { blog_categories: { name: string } | { name: string }[] | null };
-  const rows = ((pageResult.data ?? []) as unknown as Raw[]).map(({ blog_categories, ...row }) => {
+  type Raw = Omit<PostListRow, "category_name" | "state" | "agent"> & {
+    blog_categories: { name: string } | { name: string }[] | null;
+    blog_post_origins: unknown;
+  };
+  const rows = ((pageResult.data ?? []) as unknown as Raw[]).map(({ blog_categories, blog_post_origins, ...row }) => {
     const cat = Array.isArray(blog_categories) ? blog_categories[0] : blog_categories;
-    return { ...row, category_name: cat?.name ?? null, state: postState(row.status, row.published_at, now) };
+    return { ...row, category_name: cat?.name ?? null, state: postState(row.status, row.published_at, now), agent: agentInfo(blog_post_origins) };
   });
 
   return { rows, total: pageResult.count ?? rows.length, counts };
@@ -359,17 +381,17 @@ export async function listBlogPosts(
 export async function getBlogPost(
   supabase: SupabaseClient,
   id: string
-): Promise<{ post: BlogPost; tags: string[]; state: PostState } | null> {
-  const { data, error } = await supabase.from("blog_posts").select("*, blog_post_tags(blog_tags(name))").eq("id", id).maybeSingle();
+): Promise<{ post: BlogPost; tags: string[]; state: PostState; agent: PostAgentInfo | null } | null> {
+  const { data, error } = await supabase.from("blog_posts").select(`*, blog_post_tags(blog_tags(name)), ${AGENT_EMBED}`).eq("id", id).maybeSingle();
   if (error) throw new Error(`Post could not be loaded: ${error.message}`);
   if (!data) return null;
   type TagRef = { blog_tags: { name: string } | { name: string }[] | null };
-  const { blog_post_tags, ...post } = data as BlogPost & { blog_post_tags: TagRef[] | null };
+  const { blog_post_tags, blog_post_origins, ...post } = data as BlogPost & { blog_post_tags: TagRef[] | null; blog_post_origins: unknown };
   const tags = (blog_post_tags ?? [])
     .flatMap((ref) => (Array.isArray(ref.blog_tags) ? ref.blog_tags : ref.blog_tags ? [ref.blog_tags] : []))
     .map((t) => t.name)
     .sort((a, b) => a.localeCompare(b));
-  return { post: post as BlogPost, tags, state: postState(post.status, post.published_at, Date.now()) };
+  return { post: post as BlogPost, tags, state: postState(post.status, post.published_at, Date.now()), agent: agentInfo(blog_post_origins) };
 }
 
 export type CategoryWithCount = BlogCategory & { post_count: number };

@@ -70,3 +70,31 @@ test("other Studio pages still return to the bare path after sign-in", async ({ 
   await expect(page).toHaveURL(/\/studio\/login\?/);
   expect(new URL(page.url()).searchParams.get("next")).toBe("/studio/website/blog");
 });
+
+test("/api/mcp asks for sign-in with a pointer to the metadata, and refuses foreign origins", async ({ request }) => {
+  const prm = `${SITE}/.well-known/oauth-protected-resource/api/mcp`;
+  const rpc = { jsonrpc: "2.0", id: 1, method: "tools/list" };
+  const headers = { accept: "application/json, text/event-stream" };
+
+  const anon = await request.post("/api/mcp", { data: rpc, headers });
+  expect(anon.status()).toBe(401);
+  expect(anon.headers()["www-authenticate"]).toBe(`Bearer resource_metadata="${prm}", scope="blog:write"`);
+  expect(anon.headers()["cache-control"]).toBe("no-store");
+
+  // Not one of the connector's tokens: refused before any database lookup.
+  const bad = await request.post("/api/mcp", { data: rpc, headers: { ...headers, authorization: "Bearer not-a-token" } });
+  expect(bad.status()).toBe(401);
+  expect(bad.headers()["www-authenticate"]).toContain('error="invalid_token"');
+
+  const fromClaude = await request.post("/api/mcp", { data: rpc, headers: { ...headers, origin: "https://claude.ai" } });
+  expect(fromClaude.status()).toBe(401);
+  expect(fromClaude.headers()["access-control-allow-origin"]).toBe("https://claude.ai");
+  expect(fromClaude.headers()["access-control-expose-headers"]).toContain("WWW-Authenticate");
+
+  const evil = await request.post("/api/mcp", { data: rpc, headers: { ...headers, origin: "https://evil.example" } });
+  expect(evil.status()).toBe(403);
+
+  const preflight = await request.fetch("/api/mcp", { method: "OPTIONS", headers: { origin: "http://localhost:6274", "access-control-request-method": "POST" } });
+  expect(preflight.status()).toBe(204);
+  expect(preflight.headers()["access-control-allow-origin"]).toBe("http://localhost:6274");
+});

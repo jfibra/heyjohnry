@@ -22,6 +22,7 @@ and uses Supabase for authentication, data and file storage.
 | `RATE_LIMIT_SALT` | server (optional) | Salt for hashing client addresses in the in-memory rate limiter. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME` | **server only** | Outgoing mail for new-lead notifications. If `SMTP_PASSWORD` is unset, leads are still saved and marked "notification skipped". |
 | `MYDAILYKIT_*` | server | Existing SEO metadata service (unchanged). |
+| `MCP_PUBLIC_ORIGIN` | server (optional) | Origin the Claude connector puts in its OAuth metadata. Production uses `https://heyjohnry.com`; set this only to test the connector through a tunnel. |
 
 Studio image uploads go to the **`heyjohnry`** storage bucket
 (`src/lib/studio/storage.ts`) through the Supabase client. The bucket is public
@@ -164,3 +165,102 @@ Published CMS content is read with the publishable key through
 so changes go live straight away. Scheduled blog posts appear within about five
 minutes of their publish time. Redirects managed in **SEO → Redirects** are
 applied by `src/proxy.ts`, which caches them for 60 seconds and fails open.
+
+## 7. Claude connector (MCP)
+
+A remote MCP server lets a Claude agent write blog posts through Studio. It
+can save drafts and schedule posts. It can't publish immediately, unpublish
+or delete anything: a person reviews and publishes in Studio.
+
+**Connector URL:** `https://heyjohnry.com/api/mcp`
+
+### Adding it in Claude
+
+1. In Claude, open **Settings → Connectors** and choose **Add custom connector**.
+2. Name it (for example "HeyJohnry Studio"), paste the connector URL, and
+   choose **Add**. Leave the advanced OAuth fields empty: Claude registers
+   itself.
+3. Choose **Connect**. Claude opens Studio's sign-in. Sign in as an active
+   Studio administrator, check the request, and choose **Allow**.
+
+The connection belongs to the administrator who allowed it. Their email is on
+every activity log entry, and the 5-a-day limit is counted per administrator.
+
+For **MCP Inspector**, run `npx @modelcontextprotocol/inspector`, choose the
+Streamable HTTP transport, enter the connector URL (or
+`http://localhost:3000/api/mcp` against `npm run dev`) and connect. Inspector
+registers itself and runs the same sign-in; its localhost callback is
+accepted.
+
+### Revoking access
+
+Go to **Settings → Connected apps** in Studio and choose **Disconnect** next to
+the app. Its access and refresh tokens stop working at once, and Claude has to
+be connected again. Deactivating an administrator in **Settings →
+Administrators** also stops their connections: tokens are checked against an
+active administrator on every request. Removing the connector in Claude may not
+revoke its tokens, so disconnect it in Studio as well.
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_posts` | Posts with status (draft, scheduled, published), category, tags, publish date, and whether the agent may still edit them. Filters: status, category, `created_by_agent`; paginated. |
+| `get_post` | One post by id or slug, with its Markdown and SEO fields. |
+| `list_categories` | The four blog categories. |
+| `list_tags` | Existing tags with post counts. |
+| `list_site_pages` | Service pages, free tools and published posts, for internal links. |
+| `create_post` | Creates a draft, or a scheduled post with `publish_at` 1 hour to 90 days ahead. |
+| `update_post` | Changes an agent-created post while it is a draft or more than an hour from going live. Only the fields passed change. |
+| `upload_cover_image` | Stores a PNG, JPEG or WebP (5 MB max; 3 MB as base64) from a URL or base64 in the `heyjohnry` bucket under `blog/<year>/`, and returns the URL for `cover_image_url`. |
+
+### Guardrails
+
+- **Status:** posts are only drafts or scheduled (published with a future
+  date, as in Studio). `publish_at` needs a time zone and must be 1 hour to 90
+  days ahead. Scheduled posts go live through the health job, as Studio's do.
+- **Creates:** at most 5 new posts per administrator in any 24 hours. Titles
+  (ignoring case and spacing) and slugs must be unique.
+- **Editing:** `update_post` only works on posts the connector created. Once
+  anyone saves the post in Studio (or unpublishes it), it is locked and the
+  agent can't change it again. It also can't change a post that is live or
+  goes live within the hour.
+- **Content:** Markdown only. Raw HTML and links other than http(s), mailto,
+  tel or site paths are refused. `<!-- comments -->` are allowed, for
+  `TODO-JOHNRY` notes, and the site hides them. Covers must come from
+  `upload_cover_image` or a site path.
+- **Marking:** agent posts get an **AI draft** badge in **Website → Blog**
+  (**AI-written** once live) and a notice on the edit page. The origin is
+  stored in `blog_post_origins`. `/news` renders exactly as before.
+- **Audit:** every call is logged in `admin_activity_logs` as the connecting
+  administrator. Changes are logged as `mcp.<tool>` and reads as
+  `mcp.read.<tool>` (reads appear only in **Developer → Activity**). The log
+  stores the app, grant and arguments, but not post bodies or images. Refused
+  calls are logged too.
+- **Images by URL** go through the same fetcher as the website audit. It
+  blocks private and loopback addresses (checked after every redirect) and
+  limits size and time. 20 uploads per administrator a day.
+
+### How it works
+
+- `src/app/api/mcp/route.ts`: Streamable HTTP via the official SDK
+  (`@modelcontextprotocol/sdk`), stateless, with JSON responses.
+  `src/lib/mcp/http.ts` checks the Origin header, then the bearer token, then
+  runs the tools in `src/lib/mcp/server.ts`. The rules are in
+  `src/lib/mcp/blog/service.ts` and `rules.ts`.
+- OAuth 2.1 authorization server (`src/lib/mcp/oauth/`):
+  - Discovery: `/.well-known/oauth-protected-resource` (RFC 9728) and
+    `/.well-known/oauth-authorization-server` (RFC 8414).
+  - Dynamic client registration at `/api/oauth/register`. Only Claude's
+    callbacks (`https://claude.ai/api/mcp/auth_callback`,
+    `https://claude.com/api/mcp/auth_callback`) and localhost are accepted.
+  - Consent at `/studio/connect/authorize`.
+  - `/api/oauth/token` and `/api/oauth/revoke`.
+  - PKCE S256 is required.
+  - Access tokens last 1 hour. Refresh tokens last 30 days and rotate on use;
+    reusing an old one ends the connection.
+  - Tokens are stored only as SHA-256 hashes, in `mcp_oauth_*` tables that
+    only the service role can read.
+- Migration: `supabase/migrations/20261222090000_mcp_connector.sql`.
+- Tests: `tests/mcp-oauth.test.ts`, `tests/mcp-blog.test.ts`,
+  `tests/mcp-server.test.ts` and `tests/e2e/mcp-oauth.spec.ts`.

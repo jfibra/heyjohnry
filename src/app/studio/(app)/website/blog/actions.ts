@@ -3,14 +3,15 @@
 import { z } from "zod";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { withAdmin, parse, assertNoDbError, formToObject, ActionError } from "@/lib/studio/action";
+import { withAdmin, parse, assertNoDbError, formToObject } from "@/lib/studio/action";
 import type { ActionResult, FormState } from "@/lib/studio/form-state";
 import { fromLocalDateTime } from "@/lib/studio/date-range";
 import { formatDateTime } from "@/lib/studio/format";
 import { CONTENT_TAGS } from "@/lib/content/tags";
 import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { readingMinutes } from "@/components/content/Markdown";
+import { lockAgentPost, syncPostTags } from "@/lib/studio/blog/shared";
+import { POST_LIMITS } from "@/lib/studio/blog/limits";
 import { slugify } from "@/components/studio/cms/portfolio/slug";
 import {
   slugTaken,
@@ -31,18 +32,18 @@ const POST_INTENTS = ["draft", "publish", "schedule"] as const;
 
 const postSchema = z.object({
   id: zOptionalId,
-  title: zRequired("Title", 220),
+  title: zRequired("Title", POST_LIMITS.title),
   slug: zSlug,
-  excerpt: zText(600),
-  content: zText(200_000),
+  excerpt: zText(POST_LIMITS.excerpt),
+  content: zText(POST_LIMITS.content),
   cover_image_url: zNullableUrl(),
   category_id: zNullableUuid("Choose a category from the list"),
-  tags: zList(20, 60, { label: "tag", unique: true }),
-  author_name: zRequired("Author", 120),
+  tags: zList(POST_LIMITS.tags, POST_LIMITS.tagLength, { label: "tag", unique: true }),
+  author_name: zRequired("Author", POST_LIMITS.author),
   is_featured: zBool,
   reading_time_minutes: zNullableInt(1, 240, "Reading time"),
-  seo_title: zNullableText(120),
-  seo_description: zNullableText(320),
+  seo_title: zNullableText(POST_LIMITS.seoTitle),
+  seo_description: zNullableText(POST_LIMITS.seoDescription),
   intent: z.enum(POST_INTENTS, { error: "Unknown action" }),
   scheduled_at: zNullableText(40),
 });
@@ -66,7 +67,7 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
       const { id, tags, intent, scheduled_at, reading_time_minutes, ...fields } = parsed.data;
       const now = new Date();
 
-      const badTag = tags.find((name) => !slugify(name, 60));
+      const badTag = tags.find((name) => !slugify(name, POST_LIMITS.tagLength));
       if (badTag) return { ok: false, error: `The tag “${badTag}” needs at least one letter or number.`, fieldErrors: { tags: ["Invalid tag"] } };
       if (await slugTaken(supabase, "blog_posts", fields.slug, id)) {
         return { ok: false, error: "Another post already uses that slug.", fieldErrors: { slug: ["Already used by another post"] } };
@@ -121,6 +122,7 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
 
       let postId: string;
       if (id) {
+        await lockAgentPost(supabase, id);
         const { error } = await supabase.from("blog_posts").update(values).eq("id", id);
         assertNoDbError(error, "update post");
         postId = id;
@@ -151,66 +153,6 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
   return result;
 }
 
-/** Links the post to the named tags, creating missing blog_tags rows. */
-async function syncPostTags(supabase: SupabaseClient, postId: string, names: string[]) {
-  const wanted = new Map<string, string>(); // slug -> name
-  for (const name of names) {
-    const slug = slugify(name, 60);
-    if (!slug) throw new ActionError(`The tag “${name}” needs at least one letter or number.`);
-    if (!wanted.has(slug)) wanted.set(slug, name);
-  }
-
-  const tagIds: string[] = [];
-  if (wanted.size) {
-    const slugs = [...wanted.keys()];
-    const { data: bySlug, error } = await supabase.from("blog_tags").select("id, name, slug").in("slug", slugs);
-    assertNoDbError(error, "load tags");
-    const found = new Map(((bySlug ?? []) as { id: string; slug: string }[]).map((t) => [t.slug, t.id]));
-
-    const missing = slugs.filter((slug) => !found.has(slug));
-    if (missing.length) {
-      // A tag renamed in Taxonomy may keep the same name under a different slug.
-      const { data: byName, error: nameError } = await supabase
-        .from("blog_tags")
-        .select("id, name")
-        .in("name", missing.map((slug) => wanted.get(slug)!));
-      assertNoDbError(nameError, "load tags");
-      const nameToId = new Map(((byName ?? []) as { id: string; name: string }[]).map((t) => [t.name, t.id]));
-      const toInsert: { name: string; slug: string }[] = [];
-      for (const slug of missing) {
-        const sameName = nameToId.get(wanted.get(slug)!);
-        if (sameName) found.set(slug, sameName);
-        else toInsert.push({ name: wanted.get(slug)!, slug });
-      }
-      if (toInsert.length) {
-        const { data: created, error: insertError } = await supabase.from("blog_tags").insert(toInsert).select("id, slug");
-        assertNoDbError(insertError, "create tags");
-        for (const t of (created ?? []) as { id: string; slug: string }[]) found.set(t.slug, t.id);
-      }
-    }
-    for (const slug of slugs) {
-      const tagId = found.get(slug);
-      if (tagId && !tagIds.includes(tagId)) tagIds.push(tagId);
-    }
-  }
-
-  const { data: current, error: currentError } = await supabase.from("blog_post_tags").select("tag_id").eq("post_id", postId);
-  assertNoDbError(currentError, "load post tags");
-  const currentIds = new Set(((current ?? []) as { tag_id: string }[]).map((r) => r.tag_id));
-  const keep = new Set(tagIds);
-  const toRemove = [...currentIds].filter((tagId) => !keep.has(tagId));
-  const toAdd = tagIds.filter((tagId) => !currentIds.has(tagId));
-
-  if (toRemove.length) {
-    const { error } = await supabase.from("blog_post_tags").delete().eq("post_id", postId).in("tag_id", toRemove);
-    assertNoDbError(error, "remove post tags");
-  }
-  if (toAdd.length) {
-    const { error } = await supabase.from("blog_post_tags").insert(toAdd.map((tag_id) => ({ post_id: postId, tag_id })));
-    assertNoDbError(error, "add post tags");
-  }
-}
-
 /** Published with a publish time that has passed (scheduled posts are not public yet). */
 function isLivePost(row: { status: string; published_at: string | null }): boolean {
   return row.status === "published" && !!row.published_at && new Date(row.published_at) <= new Date();
@@ -239,6 +181,7 @@ export async function unpublishPost(postId: string): Promise<ActionResult> {
       if (!parsed.ok) return parsed;
       const { data: before, error: readError } = await supabase.from("blog_posts").select("status, published_at, slug").eq("id", parsed.data).maybeSingle();
       assertNoDbError(readError, "load post");
+      await lockAgentPost(supabase, parsed.data);
       const { data, error } = await supabase.from("blog_posts").update({ status: "draft" }).eq("id", parsed.data).select("title").maybeSingle();
       assertNoDbError(error, "unpublish post");
       if (!data) return { ok: false, error: "This post no longer exists." };

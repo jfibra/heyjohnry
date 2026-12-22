@@ -6,7 +6,7 @@ import { formatDate, formatDateTime, timeAgo } from "@/lib/studio/format";
 import { cn } from "@/lib/studio/cn";
 import { listBlogCategories, listBlogPosts, POST_TABS, type PostTab } from "@/lib/studio/queries/cms-content";
 import { StudioIcon } from "@/components/studio/icons";
-import { ButtonLink, Card, EmptyState, Notice, PageHeader, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/studio/ui/primitives";
+import { Badge, ButtonLink, Card, EmptyState, Notice, PageHeader, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/studio/ui/primitives";
 import { ActionButton } from "@/components/studio/ui/forms";
 import { FilterSelect, SearchInput } from "@/components/studio/ui/filters";
 import { Pagination, pageFromParams } from "@/components/studio/ui/pagination";
@@ -125,7 +125,16 @@ export default async function BlogListPage({ searchParams }: StudioPageProps) {
                     </TD>
                     <TD className="hidden md:table-cell">{post.category_name ?? <span className="text-zinc-400">—</span>}</TD>
                     <TD>
-                      <StatusBadge status={post.state} label={POST_STATE_LABELS[post.state]} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={post.state} label={POST_STATE_LABELS[post.state]} />
+                        {post.agent && (
+                          <span
+                            title={`Created by ${post.agent.client_name ?? "a Claude agent"} through the Studio connector${post.agent.locked_at ? "; edited in Studio, so the agent can't change it" : ""}`}
+                          >
+                            <Badge tone="violet">{post.state === "published" ? "AI-written" : "AI draft"}</Badge>
+                          </span>
+                        )}
+                      </div>
                     </TD>
                     <TD align="center">
                       <ActionButton
