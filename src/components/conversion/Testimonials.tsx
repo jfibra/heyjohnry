@@ -64,8 +64,7 @@ export function TestimonialsSection({
                   {item.photo ? (
                     <Image
                       src={item.photo}
-                      alt=""
-                      aria-hidden="true"
+                      alt={item.company ? `${item.name}, ${item.company}` : item.name}
                       width={44}
                       height={44}
                       className="w-11 h-11 rounded-full object-cover border border-white/10"

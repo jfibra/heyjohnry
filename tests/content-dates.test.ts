@@ -19,7 +19,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 function ownPaths(route: string): string[] {
   const exact: Record<string, string[]> = {
     "/": ["src/app/(site)/page.tsx"],
-    "/about": ["src/app/(site)/about"],
+    "/about": ["src/app/(site)/about/page.tsx"],
+    "/about/intro-video": ["src/app/(site)/about/intro-video"],
     "/contact": ["src/app/(site)/contact"],
     "/services": ["src/app/(site)/services/page.tsx"],
     "/projects": ["src/app/(site)/projects/page.tsx"],
@@ -48,7 +49,7 @@ test("every page in the sitemap that is defined in code has a content date", () 
     .filter((d) => d.isDirectory() && existsSync(`${ROOT}${TOOLS_DIR}/${d.name}/page.tsx`))
     .map((d) => `/tools/${d.name}`);
   const expected = [
-    "/", "/about", "/contact", "/services", "/projects", "/tools", "/news", "/privacy",
+    "/", "/about", "/about/intro-video", "/contact", "/services", "/projects", "/tools", "/news", "/privacy",
     "/services/nextjs-development", "/services/saas-mvp-development", "/web-developer-cebu", "/hire-filipino-web-developer",
     ...toolPages,
     ...compressorSizes.map((s) => s.guide.route),

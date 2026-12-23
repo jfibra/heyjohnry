@@ -213,7 +213,7 @@ function Img({ src, className }: { src: string | null; className: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) return <div className={`${className} bg-slate-200 flex items-center justify-center text-xs text-slate-500`}>No image</div>;
   // eslint-disable-next-line @next/next/no-img-element -- another site's image, shown as-is
-  return <img src={src} alt="" referrerPolicy="no-referrer" decoding="async" onError={() => setFailed(true)} className={`${className} object-cover`} />;
+  return <img src={src} alt="Audited site preview" referrerPolicy="no-referrer" decoding="async" onError={() => setFailed(true)} className={`${className} object-cover`} />;
 }
 
 const cut = (s: string | null, n: number) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);

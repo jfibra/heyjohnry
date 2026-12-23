@@ -416,7 +416,7 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
                   label: t.label,
                   sample: thumbs[t.id] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- a generated data: PNG thumbnail
-                    <img src={thumbs[t.id]} alt="" width={240} height={126} className="w-full h-auto rounded-md" />
+                    <img src={thumbs[t.id]} alt={`${t.label} template preview`} width={240} height={126} className="w-full h-auto rounded-md" />
                   ) : (
                     <span className="block w-full aspect-[240/126] rounded-md" style={{ background: `linear-gradient(135deg, ${t.colors.bg}, ${t.colors.bg2})` }} />
                   ),

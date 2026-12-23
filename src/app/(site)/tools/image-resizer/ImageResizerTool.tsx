@@ -62,7 +62,7 @@ function CropEditor({
       style={{ width: `min(100%, ${Math.round((420 * srcW) / srcH)}px)`, aspectRatio: `${srcW} / ${srcH}` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a local data URL being edited */}
-      <img src={src} alt="" draggable={false} className="block w-full h-full" />
+      <img src={src} alt="Image crop preview" draggable={false} className="block w-full h-full" />
       <div
         tabIndex={0}
         role="group"
@@ -474,7 +474,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a local blob: URL of the visitor's file */}
-                    <img src={item.src} alt="" className="w-full h-full object-cover" draggable={false} />
+                    <img src={item.src} alt={`${item.file.name} preview`} className="w-full h-full object-cover" draggable={false} />
                   </button>
                   <button
                     type="button"

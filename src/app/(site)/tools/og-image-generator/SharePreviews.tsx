@@ -19,7 +19,7 @@ interface Props {
 function Img({ src, crop = true, className = "" }: { src: string | null; crop?: boolean; className?: string }) {
   if (!src) return <div className={`w-full aspect-[1.91/1] bg-slate-200 ${className}`} />;
   // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimizable asset
-  return <img src={src} alt="" className={`block w-full ${crop ? "aspect-[1.91/1] object-cover" : "h-auto"} ${className}`} />;
+  return <img src={src} alt="Social share card preview" className={`block w-full ${crop ? "aspect-[1.91/1] object-cover" : "h-auto"} ${className}`} />;
 }
 
 function Preview({ name, children }: { name: string; children: React.ReactNode }) {

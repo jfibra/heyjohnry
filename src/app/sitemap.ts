@@ -98,6 +98,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: SitemapE
   { path: "/web-developer-cebu", priority: 0.8, changeFrequency: "monthly" },
   { path: "/hire-filipino-web-developer", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/about/intro-video", priority: 0.6, changeFrequency: "monthly" },
   { path: "/news", priority: 0.8, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
