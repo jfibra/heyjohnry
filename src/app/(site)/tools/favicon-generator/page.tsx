@@ -3,6 +3,7 @@ import FaviconGeneratorTool from "./FaviconGeneratorTool";
 import { toolChrome } from "../ToolChrome";
 import { ToolGuide, ToolJsonLd } from "../ToolGuide";
 import { buildNextMetadata } from "@/lib/mydailykit";
+import { getToolGateConfig } from "@/lib/gate/server";
 
 const ROUTE = "/tools/favicon-generator";
 
@@ -15,11 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * passed to the interactive tool; the guide and FAQ (src/data/toolGuides.ts)
  * render underneath it.
  */
-export default function Page() {
+export default async function Page() {
+  const gate = await getToolGateConfig("favicon-generator");
   return (
     <>
       <ToolJsonLd route={ROUTE} />
-      <FaviconGeneratorTool {...toolChrome(ROUTE)} />
+      <FaviconGeneratorTool {...toolChrome(ROUTE)} gate={gate} />
       <ToolGuide route={ROUTE} />
     </>
   );

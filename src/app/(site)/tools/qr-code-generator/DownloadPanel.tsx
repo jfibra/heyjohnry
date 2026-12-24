@@ -75,6 +75,7 @@ export function DownloadPanel({
   image,
   mode,
   bulkAllowed,
+  onGateBulk,
 }: {
   pngSize: PngSize;
   onPngSize: (s: PngSize) => void;
@@ -95,6 +96,7 @@ export function DownloadPanel({
   image: CenterImage | null;
   mode: LinkMode;
   bulkAllowed: boolean;
+  onGateBulk?: (run: () => void | Promise<void>) => void;
 }) {
   const disabled = disabledReason !== null;
   const button = `inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
@@ -149,7 +151,12 @@ export function DownloadPanel({
         if (isShortLink(row.url)) text = tagShortLink(row.url);
         else if (tracked) {
           for (;;) {
-            const res = await fetch("/api/shorten", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: row.url }) });
+            const res = await fetch("/api/shorten", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
+              body: JSON.stringify({ url: row.url, source: "bulk" }),
+            });
             if (res.status === 429) {
               const wait = Math.max(5, Number(res.headers.get("Retry-After")) || 60);
               const until = new Date(Date.now() + wait * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -310,7 +317,7 @@ export function DownloadPanel({
               </p>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" disabled={!bulkAllowed || disabled || bulkState.running || !bulk.rows.length || !engine} onClick={() => void runBulk()} className={`${button} bg-[#e40a2d] text-white hover:bg-[#ff1e42]`}>
+              <button type="button" disabled={!bulkAllowed || disabled || bulkState.running || !bulk.rows.length || !engine} onClick={() => (onGateBulk ? onGateBulk(runBulk) : void runBulk())} className={`${button} bg-[#e40a2d] text-white hover:bg-[#ff1e42]`}>
                 {bulkState.running ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileArchive className="h-4 w-4" aria-hidden="true" />}
                 {bulkState.running ? `Making ${bulkState.done} of ${bulkState.total}…` : `Make ${bulk.rows.length} code${bulk.rows.length === 1 ? "" : "s"} (ZIP)`}
               </button>

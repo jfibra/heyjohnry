@@ -11,6 +11,8 @@ import { SIZES, fileName, sizeInfo, type SizeId, type SocialSize } from "@/lib/t
 import { TEMPLATES, renderCard, templateInfo, textContrast, type CardColors, type CardImage, type CardSpec, type TemplateId } from "@/lib/tools/og/render";
 import { buildMetaTags, hostOf } from "@/lib/tools/og/meta-tags";
 import { loadImage } from "@/lib/tools/encode-image";
+import { blobToEmailBase64, useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 type Tab = "text" | "design" | "images";
 type Format = "png" | "jpg";
@@ -49,7 +51,8 @@ function save(blob: Blob, name: string) {
 
 const cleanDomain = (d: string) => d.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
 
-export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function OgImageGeneratorTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
+  const actionGate = useActionGate(gate);
   const [title, setTitle] = useState("Building Modern Web Apps with Next.js & Supabase");
   const [tagline, setTagline] = useState("A comprehensive architectural guide by Johnry Fibra");
   const [category, setCategory] = useState("Engineering");
@@ -215,26 +218,70 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
   const download = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    save(await canvasBlob(canvas, format), fileName(size, format));
+    const blob = await canvasBlob(canvas, format);
+    const fname = fileName(size, format);
+    await actionGate.runGated(
+      () => save(blob, fname),
+      async () => {
+        const base64 = await blobToEmailBase64(blob);
+        return {
+          summaryNote: `Here is your generated ${size.width}×${size.height} Open Graph image (${fname}).`,
+          attachments: base64 ? [{ filename: fname, contentType: format === "jpg" ? "image/jpeg" : "image/png", base64 }] : undefined,
+          resultFingerprint: `og:${size.id}:${format}:${title.slice(0, 60)}`,
+        };
+      },
+      [`Download ${fname}`, "PNG/JPG copy emailed to you"]
+    );
   };
 
   const downloadAll = async () => {
-    setBusy(true);
-    try {
-      const files: Record<string, Uint8Array> = {};
-      for (const s of SIZES) {
-        const c = document.createElement("canvas");
-        c.width = s.width;
-        c.height = s.height;
-        const ctx = c.getContext("2d");
-        if (!ctx) continue;
-        renderCard(ctx, specFor(s));
-        files[fileName(s, format)] = new Uint8Array(await (await canvasBlob(c, format)).arrayBuffer());
+    const runZip = async () => {
+      setBusy(true);
+      try {
+        const files: Record<string, Uint8Array> = {};
+        for (const s of SIZES) {
+          const c = document.createElement("canvas");
+          c.width = s.width;
+          c.height = s.height;
+          const ctx = c.getContext("2d");
+          if (!ctx) continue;
+          renderCard(ctx, specFor(s));
+          files[fileName(s, format)] = new Uint8Array(await (await canvasBlob(c, format)).arrayBuffer());
+        }
+        const { zipSync } = await import("fflate");
+        const zipBlob = new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" });
+        save(zipBlob, "social-images.zip");
+        return zipBlob;
+      } finally {
+        setBusy(false);
       }
-      const { zipSync } = await import("fflate");
-      save(new Blob([zipSync(files, { level: 0 }) as BlobPart], { type: "application/zip" }), "social-images.zip");
-    } finally {
-      setBusy(false);
+    };
+
+    if (actionGate.isRequired && !actionGate.unlocked) {
+      await actionGate.runGated(
+        async () => {
+          const zipBlob = await runZip();
+          const base64 = await blobToEmailBase64(zipBlob);
+          void actionGate.sendViaCookie(() => ({
+            summaryNote: "Here is your social-images.zip bundle with every platform size.",
+            attachments: base64 ? [{ filename: "social-images.zip", contentType: "application/zip", base64 }] : undefined,
+            resultFingerprint: `og-zip:${format}:${title.slice(0, 60)}`,
+          }));
+        },
+        () => ({ sendEmail: false }),
+        ["Download all social image sizes (ZIP)", "ZIP copy emailed to you (when under 2 MB)"]
+      );
+      return;
+    }
+
+    const zipBlob = await runZip();
+    if (gate && gate.mode !== "off") {
+      const base64 = await blobToEmailBase64(zipBlob);
+      void actionGate.sendViaCookie(() => ({
+        summaryNote: "Here is your social-images.zip bundle with every platform size.",
+        attachments: base64 ? [{ filename: "social-images.zip", contentType: "application/zip", base64 }] : undefined,
+        resultFingerprint: `og-zip:${format}:${title.slice(0, 60)}`,
+      }));
     }
   };
 
@@ -345,6 +392,7 @@ export default function OgImageGeneratorTool({ breadcrumb, heading }: ToolChrome
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Header */}

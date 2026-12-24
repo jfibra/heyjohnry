@@ -3,6 +3,9 @@
 import type { ToolChromeProps } from "../ToolChrome";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 import { Target, Copy, Check, Link2, Info, AlertCircle, QrCode, Download, Bookmark, History, X, RotateCcw } from "lucide-react";
 import {
   UTM_KEYS,
@@ -53,7 +56,9 @@ function store(key: string, value: unknown) {
 
 const joinNames = (keys: UtmKey[]) => keys.map((k) => FIELD_NAMES[k]).join(", ").replace(/, ([^,]*)$/, " and $1");
 
-export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function UtmBuilderTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
+  const router = useRouter();
+  const actionGate = useActionGate(gate);
   const [mode, setMode] = useState<"single" | "bulk">("single");
   const [baseUrl, setBaseUrl] = useState("https://heyjohnry.com");
   const [bulkText, setBulkText] = useState("");
@@ -105,8 +110,18 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
 
   const handleCopy = () => {
     if (!ready) return;
-    copyText(finalUrl, "main");
-    remember(finalUrl);
+    void actionGate.runGated(
+      () => {
+        copyText(finalUrl, "main");
+        remember(finalUrl);
+      },
+      () => ({
+        summaryNote: `Here is your UTM-tagged campaign URL${channel ? ` (GA4 channel: ${channel})` : ""}.`,
+        resultText: finalUrl,
+        resultFingerprint: `utm:${finalUrl}`,
+      }),
+      ["Copy your tagged campaign URL", "Email copy for your campaign notes"]
+    );
   };
 
   const handleSavePreset = () => {
@@ -130,13 +145,26 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
 
   const downloadCsv = () => {
     if (!bulk || !bulkReady) return;
-    const blob = new Blob([bulkCsv(bulk.rows, values, options)], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `utm-links-${sent("campaign") || "campaign"}.csv`.replace(/[^\w.-]+/g, "_");
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    const csvText = bulkCsv(bulk.rows, values, options);
+    const filename = `utm-links-${sent("campaign") || "campaign"}.csv`.replace(/[^\w.-]+/g, "_");
+    void actionGate.runGated(
+      () => {
+        const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      },
+      () => ({
+        summaryNote: `Here are your ${bulkOk.length} bulk UTM-tagged campaign links.`,
+        resultText: bulkOk.slice(0, 20).map((r) => (r.result.ok ? r.result.url : "")).join("\n"),
+        attachments: [{ filename, contentType: "text/csv; charset=utf-8", text: csvText }],
+        resultFingerprint: `utm-bulk:${bulkOk.length}:${sent("campaign")}`,
+      }),
+      ["Download bulk UTM CSV", "Email copy with CSV attached"]
+    );
   };
 
   const inputClass = (invalid: boolean) =>
@@ -158,6 +186,7 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Header */}
@@ -395,10 +424,27 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
                   <div className="flex gap-2">
                     {ready ? (
                       <>
-                        <Link href={`/tools/link-shortener?url=${encodeURIComponent(finalUrl)}`} onClick={() => remember(finalUrl)} className={smallButton}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void actionGate.runGated(
+                              () => {
+                                remember(finalUrl);
+                                router.push(`/tools/link-shortener?url=${encodeURIComponent(finalUrl)}`);
+                              },
+                              () => ({
+                                summaryNote: "Here is your UTM-tagged campaign URL ready for shortening.",
+                                resultText: finalUrl,
+                                resultFingerprint: `utm:${finalUrl}`,
+                              }),
+                              ["Shorten your tagged campaign URL", "Email copy for your campaign notes"]
+                            )
+                          }
+                          className={smallButton}
+                        >
                           <Link2 className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
                           <span>Shorten</span>
-                        </Link>
+                        </button>
                         <Link href={`/tools/qr-code-generator?url=${encodeURIComponent(finalUrl)}`} onClick={() => remember(finalUrl)} className={smallButton}>
                           <QrCode className="w-3.5 h-3.5 text-[#e40a2d]" aria-hidden="true" />
                           <span>Make QR</span>
@@ -457,7 +503,18 @@ export default function UtmBuilderTool({ breadcrumb, heading }: ToolChromeProps)
                     type="button"
                     disabled={!bulkReady}
                     aria-describedby="utm-bulk-note"
-                    onClick={() => copyText(bulkOk.map((r) => (r.result.ok ? r.result.url : "")).join("\n"), "bulk")}
+                    onClick={() => {
+                      const joined = bulkOk.map((r) => (r.result.ok ? r.result.url : "")).join("\n");
+                      void actionGate.runGated(
+                        () => copyText(joined, "bulk"),
+                        () => ({
+                          summaryNote: `Here are your ${bulkOk.length} bulk UTM-tagged campaign links.`,
+                          resultText: joined.slice(0, 4000),
+                          resultFingerprint: `utm-bulk-copy:${bulkOk.length}:${sent("campaign")}`,
+                        }),
+                        ["Copy all tagged campaign URLs", "Email copy for your campaign notes"]
+                      );
+                    }}
                     className="flex-1 py-2.5 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] disabled:bg-[#3a1a20] disabled:text-[#b4b8bb] disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {copied === "bulk" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

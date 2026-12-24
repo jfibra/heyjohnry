@@ -15,6 +15,8 @@ import {
   type FontKey,
   type IconShape,
 } from "@/lib/tools/favicon";
+import { blobToEmailBase64, useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 type Source = "emoji" | "letters" | "image";
 type Variant = "normal" | "apple" | "maskable";
@@ -49,7 +51,8 @@ function canvasPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   );
 }
 
-export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function FaviconGeneratorTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
+  const actionGate = useActionGate(gate);
   const [source, setSource] = useState<Source>("emoji");
   const [emoji, setEmoji] = useState("⚡");
   const [letters, setLetters] = useState("HJ");
@@ -182,8 +185,8 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleZip = async () => {
-    if (!hasContent) return;
+  const buildAndDownloadZip = async (): Promise<Blob | null> => {
+    if (!hasContent) return null;
     setZipping(true);
     setZipNote(null);
     try {
@@ -232,17 +235,53 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
       if (hasSvg) files["favicon.svg"] = strToU8(svg);
       const ordered = Object.fromEntries(PACKAGE_FILES.filter((f) => files[f]).map((f) => [f, files[f]]));
       const zip = zipSync(ordered, { level: 6 });
-      const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
+      const zipBlob = new Blob([zip as BlobPart], { type: "application/zip" });
+      const url = URL.createObjectURL(zipBlob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "favicon-package.zip";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setZipNote(`Downloaded favicon-package.zip with ${Object.keys(ordered).length} files.`);
+      return zipBlob;
     } catch (err) {
       setZipNote(err instanceof Error ? err.message : "The ZIP couldn't be made.");
+      return null;
     } finally {
       setZipping(false);
+    }
+  };
+
+  const handleZip = async () => {
+    if (!hasContent) return;
+    if (actionGate.isRequired && !actionGate.unlocked) {
+      await actionGate.runGated(
+        async () => {
+          const zipBlob = await buildAndDownloadZip();
+          if (zipBlob) {
+            const base64 = await blobToEmailBase64(zipBlob);
+            void actionGate.sendViaCookie(() => ({
+              summaryNote: "Here is your complete favicon package (ICO, Apple Touch Icon, 192/512 PNGs, manifest, and HTML tags).",
+              resultText: snippet,
+              attachments: base64 ? [{ filename: "favicon-package.zip", contentType: "application/zip", base64 }] : undefined,
+              resultFingerprint: `favicon:${source}:${text}:${bgColor}:${fgColor}`,
+            }));
+          }
+        },
+        () => ({ sendEmail: false }),
+        ["Download favicon-package.zip (ICO, PNGs, manifest)", "ZIP package & HTML tags emailed to you"]
+      );
+      return;
+    }
+    const zipBlob = await buildAndDownloadZip();
+    if (zipBlob && gate && gate.mode !== "off") {
+      const base64 = await blobToEmailBase64(zipBlob);
+      void actionGate.sendViaCookie(() => ({
+        summaryNote: "Here is your complete favicon package (ICO, Apple Touch Icon, 192/512 PNGs, manifest, and HTML tags).",
+        resultText: snippet,
+        attachments: base64 ? [{ filename: "favicon-package.zip", contentType: "application/zip", base64 }] : undefined,
+        resultFingerprint: `favicon:${source}:${text}:${bgColor}:${fgColor}`,
+      }));
     }
   };
 
@@ -260,6 +299,7 @@ export default function FaviconGeneratorTool({ breadcrumb, heading }: ToolChrome
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Page Header */}

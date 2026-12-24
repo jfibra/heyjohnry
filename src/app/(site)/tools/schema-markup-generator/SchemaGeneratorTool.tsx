@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, ExternalLink, Info, Lightbulb, Plus, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, Check, Copy, Download, ExternalLink, Info, Lightbulb, Plus, RotateCcw, Trash2, XCircle } from "lucide-react";
 import type { ToolChromeProps } from "../ToolChrome";
-import { CopyButton, ToolFrame, ghostBtn, hint, panel, segment, smallInput } from "@/components/seo-tools/ui";
+import { ToolFrame, ghostBtn, hint, panel, segment, smallInput } from "@/components/seo-tools/ui";
+import { downloadText } from "@/lib/seo-tools/client";
+import { useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 import {
   RICH_RESULTS_TEST,
   SCHEMA_FORMS,
@@ -128,9 +131,11 @@ const ISSUE_ICON: Record<Issue["level"], React.ReactNode> = {
 };
 const ISSUE_PREFIX: Record<Issue["level"], string> = { error: "Fix: ", warning: "Check: ", tip: "Tip: " };
 
-export default function SchemaGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function SchemaGeneratorTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [type, setType] = useState<SchemaType>("LocalBusiness");
   const [all, setAll] = useState<Partial<Record<SchemaType, FormValues>>>({});
+  const [copied, setCopied] = useState(false);
+  const actionGate = useActionGate(gate);
   const values = all[type] ?? defaultsFor(type);
   const form = FORM_BY_TYPE.get(type)!;
   const setValues = (next: FormValues) => setAll((a) => ({ ...a, [type]: next }));
@@ -201,8 +206,55 @@ export default function SchemaGeneratorTool({ breadcrumb, heading }: ToolChromeP
           <div className={panel}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h2 className="text-lg font-bold text-white">JSON-LD code</h2>
-              <CopyButton text={code} label="Copy code" onCopy={() => toolUse(TOOL, `${type}:copy`)} />
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={ghostBtn}
+                  onClick={() =>
+                    actionGate.runGated(
+                      () => {
+                        navigator.clipboard.writeText(code);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                        toolUse(TOOL, `${type}:copy`);
+                      },
+                      () => ({
+                        summaryNote: `Here is your generated ${form.label} JSON-LD structured data markup.`,
+                        resultText: code,
+                        attachments: [{ filename: `schema-${type.toLowerCase()}.html`, contentType: "text/html; charset=utf-8", text: code }],
+                        resultFingerprint: `schema:${type}:${code.length}:${code.slice(0, 80)}`,
+                      }),
+                      ["Copy or download JSON-LD markup", "Email copy for your developer or CMS"]
+                    )
+                  }
+                >
+                  {copied ? <Check className="w-4 h-4 text-emerald-400" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                  {copied ? "Copied" : "Copy code"}
+                </button>
+                <button
+                  type="button"
+                  className={ghostBtn}
+                  onClick={() =>
+                    actionGate.runGated(
+                      () => {
+                        downloadText(`schema-${type.toLowerCase()}.html`, code, "text/html;charset=utf-8");
+                        toolUse(TOOL, `${type}:download`);
+                      },
+                      () => ({
+                        summaryNote: `Here is your generated ${form.label} JSON-LD structured data markup.`,
+                        resultText: code,
+                        attachments: [{ filename: `schema-${type.toLowerCase()}.html`, contentType: "text/html; charset=utf-8", text: code }],
+                        resultFingerprint: `schema:${type}:${code.length}:${code.slice(0, 80)}`,
+                      }),
+                      ["Copy or download JSON-LD markup", "Email copy for your developer or CMS"]
+                    )
+                  }
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" /> Download
+                </button>
+              </div>
             </div>
+            {actionGate.modal}
             <pre data-testid="schema-output" className="max-h-[28rem] overflow-auto rounded-xl bg-black/50 border border-white/10 p-4 text-xs text-emerald-200 font-mono whitespace-pre">
               {code}
             </pre>

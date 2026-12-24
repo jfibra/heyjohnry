@@ -28,6 +28,8 @@ import { ColorsPanel, ContrastNote, FramePanel, ImagePanel, StylePanel, type Des
 import { DownloadPanel, GateNotice, type DownloadFormat, type PngSize } from "./DownloadPanel";
 import { INITIAL_FIELDS, INITIAL_MODE, INITIAL_TEXT, INITIAL_TYPE } from "./defaults";
 import { Tabs, focusRing } from "./ui";
+import { blobToEmailBase64, useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 type Renderer = typeof import("@/lib/qr/render");
 type TabId = "content" | "style" | "colors" | "image" | "frame" | "download";
@@ -77,9 +79,11 @@ const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeUR
 interface Props extends ToolChromeProps {
   /** The default code, rendered on the server. */
   initialSvg: string;
+  gate?: ToolGateClientConfig;
 }
 
-export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }: Props) {
+export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg, gate: gateConfig }: Props) {
+  const actionGate = useActionGate(gateConfig);
   const [type, setType] = useState<ContentType>(INITIAL_TYPE);
   const [fields, setFields] = useState<ContentFields>(INITIAL_FIELDS);
   const [mode, setMode] = useState<LinkMode>(INITIAL_MODE);
@@ -234,14 +238,19 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }:
     }
   };
 
-  const createTracked = async () => {
+  const performCreateTracked = async () => {
     // What's typed now, not the debounced copy: a quick paste-and-click must not shorten the old link.
     const target = buildPayload(type, fields);
     if (!target.ok) return;
     setTrackBusy(true);
     setTrackError(null);
     try {
-      const res = await fetch("/api/shorten", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: target.text }) });
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ url: target.text, source: "qr" }),
+      });
       const data = (await res.json().catch(() => ({}))) as { short_url?: string; stats_url?: string; error?: string };
       if (!res.ok || !data.short_url || !data.stats_url) {
         setTrackError(data.error ?? "The tracked link couldn't be created. Try again, or switch to Static.");
@@ -249,11 +258,33 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }:
       }
       setTracked({ destination: target.text, shortUrl: data.short_url, statsUrl: data.stats_url });
       qrEvent("qr_generate", { type, mode: "tracked", has_logo: !!image, has_frame: design.frame.style !== "none" });
+      if (gateConfig && gateConfig.mode !== "off") {
+        void actionGate.sendViaCookie(() => ({
+          checkedUrl: target.text,
+          summaryNote: "Your tracked QR code link is ready. Save your private stats link below to check scan counts anytime.",
+          resultText: `Tracked short link: ${data.short_url}\nDestination: ${target.text}\nPrivate stats link: ${data.stats_url}`,
+          resultFingerprint: `qr-tracked:${data.short_url}`,
+        }));
+      }
     } catch {
       setTrackError("No connection. Check your internet and try again.");
     } finally {
       setTrackBusy(false);
     }
+  };
+
+  const createTracked = async () => {
+    const target = buildPayload(type, fields);
+    if (!target.ok) return;
+    if (actionGate.isRequired && !actionGate.unlocked) {
+      await actionGate.runGated(
+        () => performCreateTracked(),
+        () => ({ checkedUrl: target.text, sendEmail: false }),
+        ["Create your tracked QR short link", "Private scan-stats link emailed to you"]
+      );
+      return;
+    }
+    await performCreateTracked();
   };
 
   const fileBase = payload.ok ? fileBaseName(type, typedFields, payload) : "qr-code";
@@ -274,36 +305,100 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }:
     }
   };
 
-  const download = async (format: DownloadFormat) => {
-    if (!currentSvg || disabledReason) return;
+  const performDownload = async (format: DownloadFormat): Promise<{ blob: Blob; filename: string; contentType: string } | null> => {
+    if (!currentSvg || disabledReason) return null;
     setBusy(format);
     setActionError(null);
     try {
-      if (format === "png") saveBlob(await svgToPng(currentSvg, pngSize), `${fileBase}.png`);
-      else if (format === "svg") saveBlob(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${currentSvg}`], { type: "image/svg+xml" }), `${fileBase}.svg`);
-      else saveBlob(await svgToPdf(currentSvg), `${fileBase}.pdf`);
+      let blob: Blob;
+      let filename: string;
+      let contentType: string;
+      if (format === "png") {
+        blob = await svgToPng(currentSvg, pngSize);
+        filename = `${fileBase}.png`;
+        contentType = "image/png";
+      } else if (format === "svg") {
+        blob = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${currentSvg}`], { type: "image/svg+xml" });
+        filename = `${fileBase}.svg`;
+        contentType = "image/svg+xml";
+      } else {
+        blob = await svgToPdf(currentSvg);
+        filename = `${fileBase}.pdf`;
+        contentType = "application/pdf";
+      }
+      saveBlob(blob, filename);
       afterExport(format);
+      return { blob, filename, contentType };
     } catch {
       setActionError(`The ${format.toUpperCase()} couldn't be made in this browser. Try another format.`);
+      return null;
     } finally {
       setBusy(null);
     }
   };
 
+  const buildQrEmailPayload = async (exported?: { blob: Blob; filename: string; contentType: string } | null) => {
+    if (trackedReady && tracked) {
+      return {
+        checkedUrl: tracked.destination,
+        summaryNote: "Here is your tracked QR code and its private scan-stats link.",
+        resultText: `Tracked short link: ${tracked.shortUrl}\nDestination: ${tracked.destination}\nPrivate stats link: ${tracked.statsUrl}`,
+        resultFingerprint: `qr-dl-tracked:${tracked.shortUrl}:${exported?.filename ?? "copy"}`,
+      };
+    }
+    const base64 = exported ? await blobToEmailBase64(exported.blob) : null;
+    return {
+      summaryNote: `Here is your generated QR code (${exported?.filename ?? "PNG"}). Test it with your phone camera before printing.`,
+      attachments: base64 && exported ? [{ filename: exported.filename, contentType: exported.contentType, base64 }] : undefined,
+      resultFingerprint: `qr-dl:${fileBase}:${exported?.filename ?? "copy"}:${encoded?.slice(0, 60) ?? ""}`,
+    };
+  };
+
+  const download = async (format: DownloadFormat) => {
+    if (!currentSvg || disabledReason) return;
+    if (actionGate.isRequired && !actionGate.unlocked) {
+      await actionGate.runGated(
+        async () => {
+          const exported = await performDownload(format);
+          if (exported) {
+            void actionGate.sendViaCookie(() => buildQrEmailPayload(exported));
+          }
+        },
+        () => ({ sendEmail: false }),
+        [`Download QR code (${format.toUpperCase()})`, trackedReady ? "Private scan-stats link emailed to you" : "QR code file emailed to you"]
+      );
+      return;
+    }
+    const exported = await performDownload(format);
+    if (exported && gateConfig && gateConfig.mode !== "off") {
+      void actionGate.sendViaCookie(() => buildQrEmailPayload(exported));
+    }
+  };
+
   const copy = async () => {
     if (!currentSvg || disabledReason) return;
-    setBusy("copy");
-    setActionError(null);
-    try {
-      await copyPng(await svgToPng(currentSvg, pngSize));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-      afterExport("copy");
-    } catch {
-      setActionError("This browser blocked copying images. Download the PNG instead.");
-    } finally {
-      setBusy(null);
-    }
+    await actionGate.runGated(
+      async () => {
+        setBusy("copy");
+        setActionError(null);
+        try {
+          const pngBlob = await svgToPng(currentSvg, pngSize);
+          await copyPng(pngBlob);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2500);
+          afterExport("copy");
+        } catch {
+          setActionError("This browser blocked copying images. Download the PNG instead.");
+        } finally {
+          setBusy(null);
+        }
+      },
+      async () => {
+        const pngBlob = await svgToPng(currentSvg, pngSize);
+        return buildQrEmailPayload({ blob: pngBlob, filename: `${fileBase}.png`, contentType: "image/png" });
+      },
+      ["Copy QR code PNG to clipboard", "QR code file emailed to you"]
+    );
   };
 
   const saveStyle = () => {
@@ -368,6 +463,7 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }:
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         <div className="max-w-3xl mb-10">
@@ -559,6 +655,16 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg }:
                       image={image}
                       mode={mode}
                       bulkAllowed={!!engine}
+                      onGateBulk={(run) =>
+                        void actionGate.runGated(
+                          run,
+                          () => ({
+                            summaryNote: "Your bulk QR code ZIP is generating and downloading in your browser.",
+                            resultFingerprint: `qr-bulk:${mode}:${Date.now()}`,
+                          }),
+                          ["Generate & download bulk QR ZIP", "Email confirmation & tips"]
+                        )
+                      }
                     />
                   )}
                 </div>

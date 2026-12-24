@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, Download, Info, Loader2, Plus, Trash2, XCircle } from "lucide-react";
 import type { ToolChromeProps } from "../ToolChrome";
-import { ToolFrame, CopyButton, ghostBtn, hint, input, label, panel, primaryBtn, segment, smallInput } from "@/components/seo-tools/ui";
+import { ToolFrame, ghostBtn, hint, input, label, panel, primaryBtn, segment, smallInput } from "@/components/seo-tools/ui";
 import {
   AI_CRAWLERS,
   PRESETS,
@@ -22,6 +22,7 @@ import { explainRobots, parseRobots } from "@/lib/audit/robots";
 import { downloadText, postJson } from "@/lib/seo-tools/client";
 import { toolUse } from "@/lib/analytics/toolUse";
 import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import { useActionGate } from "@/components/tools/ActionGate";
 import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "robots-txt-generator";
@@ -164,9 +165,11 @@ function GroupEditor({ group, index, onChange, onRemove }: { group: RobotsGroupI
   );
 }
 
-function Generator({ onTest }: { onTest: (text: string) => void }) {
+function Generator({ onTest, gate }: { onTest: (text: string) => void; gate?: ToolGateClientConfig }) {
   const [site, setSite] = useState("");
   const [state, setState] = useState<EditorState>(() => fromPreset("allow-all", ""));
+  const [copied, setCopied] = useState(false);
+  const actionGate = useActionGate(gate);
   const origin = originOf(site);
 
   const config = useMemo(
@@ -244,19 +247,54 @@ function Generator({ onTest }: { onTest: (text: string) => void }) {
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <h2 className="text-lg font-bold text-white">Your robots.txt</h2>
             <div className="flex flex-wrap gap-2">
-              <CopyButton text={text} onCopy={() => used("copy")} />
               <button
                 type="button"
                 className={ghostBtn}
-                onClick={() => {
-                  downloadText("robots.txt", text, "text/plain;charset=utf-8");
-                  used("download");
-                }}
+                onClick={() =>
+                  actionGate.runGated(
+                    () => {
+                      navigator.clipboard.writeText(text);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                      used("copy");
+                    },
+                    () => ({
+                      summaryNote: `Here is your generated robots.txt file${origin ? ` for ${origin}` : ""}.`,
+                      resultText: text,
+                      attachments: [{ filename: "robots.txt", contentType: "text/plain; charset=utf-8", text }],
+                      resultFingerprint: `robots-gen:${text.length}:${text.slice(0, 80)}`,
+                    }),
+                    ["Copy or download robots.txt", "Email copy with robots.txt attached"]
+                  )
+                }
+              >
+                {copied ? <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" /> : null}
+                {copied ? "Copied" : "Copy"}
+              </button>
+              <button
+                type="button"
+                className={ghostBtn}
+                onClick={() =>
+                  actionGate.runGated(
+                    () => {
+                      downloadText("robots.txt", text, "text/plain;charset=utf-8");
+                      used("download");
+                    },
+                    () => ({
+                      summaryNote: `Here is your generated robots.txt file${origin ? ` for ${origin}` : ""}.`,
+                      resultText: text,
+                      attachments: [{ filename: "robots.txt", contentType: "text/plain; charset=utf-8", text }],
+                      resultFingerprint: `robots-gen:${text.length}:${text.slice(0, 80)}`,
+                    }),
+                    ["Download robots.txt", "Email copy with robots.txt attached"]
+                  )
+                }
               >
                 <Download className="w-4 h-4" aria-hidden="true" /> Download
               </button>
             </div>
           </div>
+          {actionGate.modal}
           <pre data-testid="robots-output" className="max-h-[28rem] overflow-auto rounded-xl bg-black/50 border border-white/10 p-4 text-sm text-emerald-200 font-mono whitespace-pre-wrap break-all">
             {text}
           </pre>
@@ -706,6 +744,7 @@ export default function RobotsTxtTool({ breadcrumb, heading, gate }: ToolChromeP
       </div>
       <div id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" hidden={tab !== "generate"}>
         <Generator
+          gate={gate}
           onTest={(text) => {
             setTestText(text);
             setTestKey((k) => k + 1);

@@ -7,6 +7,8 @@ import { EXTENSION, KB, MB, composeImage, encodeImage, formatBytes, type OutputM
 import { clampRect, cropRect, dimsFor, drawPlan, rectCenter, sameRatio, type FitMode, type Rect, type SizeRule } from "@/lib/tools/resize-geometry";
 import { MAX_FILES, capFiles, uniqueNames } from "@/lib/tools/image/batch";
 import { resizeInWorker } from "@/lib/tools/image/resize-client";
+import { useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const MODES: { mode: FitMode; label: string; hint: string }[] = [
   { mode: "crop", label: "Crop", hint: "Fills the new size; drag the box to choose what to keep." },
@@ -157,7 +159,8 @@ function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function ImageResizerTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
+  const actionGate = useActionGate(gate);
   const [items, setItems] = useState<Item[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [rule, setRule] = useState<SizeRule>({ kind: "percent", percent: 100 });
@@ -311,61 +314,83 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
 
   const handleDownload = async () => {
     if (!active) return;
-    setSaving("Saving…");
-    try {
-      const out = await render(active);
-      saveBlob(out.blob, nameFor(active, out.width, out.height));
-      const notes = [`Saved ${out.width} × ${out.height} ${EXTENSION[outputFormat].toUpperCase()}, ${formatBytes(out.blob.size)}.`];
-      if (maxBytes && out.downscaled && out.withinLimit) notes.push(`The dimensions were reduced to fit ${limitLabel}.`);
-      if (maxBytes && !out.withinLimit) notes.push(`Couldn't reach ${limitLabel}; this is the smallest version. Try JPG or WebP, or smaller dimensions.`);
-      setSaved(notes.join(" "));
-    } catch (err) {
-      setSaved(err instanceof Error ? err.message : "Could not save the image.");
-    } finally {
-      setSaving(null);
-    }
+    // Images are NEVER uploaded or emailed — confirmation email with tips & CTA only.
+    await actionGate.runGated(
+      async () => {
+        setSaving("Saving…");
+        try {
+          const out = await render(active);
+          saveBlob(out.blob, nameFor(active, out.width, out.height));
+          const notes = [`Saved ${out.width} × ${out.height} ${EXTENSION[outputFormat].toUpperCase()}, ${formatBytes(out.blob.size)}.`];
+          if (maxBytes && out.downscaled && out.withinLimit) notes.push(`The dimensions were reduced to fit ${limitLabel}.`);
+          if (maxBytes && !out.withinLimit) notes.push(`Couldn't reach ${limitLabel}; this is the smallest version. Try JPG or WebP, or smaller dimensions.`);
+          setSaved(notes.join(" "));
+        } catch (err) {
+          setSaved(err instanceof Error ? err.message : "Could not save the image.");
+        } finally {
+          setSaving(null);
+        }
+      },
+      () => ({
+        summaryNote:
+          "Your resized image is ready and downloaded directly in your browser. As promised, your images were never uploaded to our servers or attached to this email. Tip: matching exact display dimensions prevents layout shifts (CLS) and speeds up mobile page loads.",
+        resultFingerprint: `img-resize:1:${targetWidth}x${targetHeight}:${outputFormat}`,
+      }),
+      ["Download your resized image directly in browser", "Images are never uploaded or emailed"]
+    );
   };
 
   const handleDownloadAll = async () => {
     const todo = items.filter((i) => valid(dimsFor(rule, i.w, i.h)));
     if (!todo.length) return;
-    let done = 0;
-    setSaving(`Resizing 1 of ${todo.length}…`);
-    try {
-      const results = await Promise.all(
-        todo.map(async (item) => {
-          try {
-            const out = await render(item);
-            return { item, out };
-          } catch (err) {
-            return { item, error: err instanceof Error ? err.message : "Could not resize this image." };
-          } finally {
-            done++;
-            setSaving(`Resizing ${Math.min(done + 1, todo.length)} of ${todo.length}…`);
-          }
-        }),
-      );
-      const good = results.flatMap((r) => ("out" in r && r.out ? [{ item: r.item, out: r.out }] : []));
-      const { zipSync } = await import("fflate");
-      const names = uniqueNames(good.map(({ item, out }) => nameFor(item, out.width, out.height)));
-      const datas = await Promise.all(good.map(({ out }) => out.blob.arrayBuffer()));
-      const entries: Record<string, Uint8Array> = {};
-      names.forEach((name, i) => (entries[name] = new Uint8Array(datas[i])));
-      // Images are already compressed: store them as they are.
-      const zip = new Blob([zipSync(entries, { level: 0 }) as BlobPart], { type: "application/zip" });
-      if (good.length) saveBlob(zip, "resized-images.zip");
-      const notes = [good.length ? `Saved ${good.length} ${good.length === 1 ? "image" : "images"} in resized-images.zip (${formatBytes(zip.size)}).` : "No images could be resized."];
-      const failed = results.length - good.length;
-      if (failed) notes.push(`${failed} couldn't be resized.`);
-      if (tooBig.length) notes.push(`Skipped ${tooBig.length} that would be over ${MAX_SIDE.toLocaleString("en-US")} pixels wide or high.`);
-      const shrunk = good.filter(({ out }) => maxBytes && out.downscaled && out.withinLimit).length;
-      if (shrunk) notes.push(`${shrunk} had their dimensions reduced to fit ${limitLabel}.`);
-      const over = good.filter(({ out }) => maxBytes && !out.withinLimit).length;
-      if (over) notes.push(`${over} couldn't reach ${limitLabel}; those are the smallest versions.`);
-      setSaved(notes.join(" "));
-    } finally {
-      setSaving(null);
-    }
+    // Images are NEVER uploaded or emailed — confirmation email with tips & CTA only.
+    await actionGate.runGated(
+      async () => {
+        let done = 0;
+        setSaving(`Resizing 1 of ${todo.length}…`);
+        try {
+          const results = await Promise.all(
+            todo.map(async (item) => {
+              try {
+                const out = await render(item);
+                return { item, out };
+              } catch (err) {
+                return { item, error: err instanceof Error ? err.message : "Could not resize this image." };
+              } finally {
+                done++;
+                setSaving(`Resizing ${Math.min(done + 1, todo.length)} of ${todo.length}…`);
+              }
+            }),
+          );
+          const good = results.flatMap((r) => ("out" in r && r.out ? [{ item: r.item, out: r.out }] : []));
+          const { zipSync } = await import("fflate");
+          const names = uniqueNames(good.map(({ item, out }) => nameFor(item, out.width, out.height)));
+          const datas = await Promise.all(good.map(({ out }) => out.blob.arrayBuffer()));
+          const entries: Record<string, Uint8Array> = {};
+          names.forEach((name, i) => (entries[name] = new Uint8Array(datas[i])));
+          // Images are already compressed: store them as they are.
+          const zip = new Blob([zipSync(entries, { level: 0 }) as BlobPart], { type: "application/zip" });
+          if (good.length) saveBlob(zip, "resized-images.zip");
+          const notes = [good.length ? `Saved ${good.length} ${good.length === 1 ? "image" : "images"} in resized-images.zip (${formatBytes(zip.size)}).` : "No images could be resized."];
+          const failed = results.length - good.length;
+          if (failed) notes.push(`${failed} couldn't be resized.`);
+          if (tooBig.length) notes.push(`Skipped ${tooBig.length} that would be over ${MAX_SIDE.toLocaleString("en-US")} pixels wide or high.`);
+          const shrunk = good.filter(({ out }) => maxBytes && out.downscaled && out.withinLimit).length;
+          if (shrunk) notes.push(`${shrunk} had their dimensions reduced to fit ${limitLabel}.`);
+          const over = good.filter(({ out }) => maxBytes && !out.withinLimit).length;
+          if (over) notes.push(`${over} couldn't reach ${limitLabel}; those are the smallest versions.`);
+          setSaved(notes.join(" "));
+        } finally {
+          setSaving(null);
+        }
+      },
+      () => ({
+        summaryNote:
+          `Your ${todo.length} resized images are ready in your browser. As promised, your images were never uploaded to our servers or attached to this email. Tip: export social and web assets as WebP for crisp visuals at a fraction of PNG size.`,
+        resultFingerprint: `img-resize-zip:${todo.length}:${targetWidth}x${targetHeight}:${outputFormat}`,
+      }),
+      [`Download all ${todo.length} resized images (ZIP)`, "Images are never uploaded or emailed"]
+    );
   };
 
   const dropProps = {
@@ -413,6 +438,7 @@ export default function ImageResizerTool({ breadcrumb, heading }: ToolChromeProp
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Header */}

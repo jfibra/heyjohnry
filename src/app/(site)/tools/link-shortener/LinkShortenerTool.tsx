@@ -3,6 +3,8 @@
 import type { ToolChromeProps } from "../ToolChrome";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 import {
   Link2,
   Copy,
@@ -60,12 +62,13 @@ async function fetchClicks(slug: string): Promise<ClickStats> {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
-export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function LinkShortenerTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [destinationUrl, setDestinationUrl] = useState("");
   const [customSlug, setCustomSlug] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const actionGate = useActionGate(gate);
   const hint = slugHint(customSlug);
   // Off by default: the destination is saved exactly as entered unless ticked.
   const [addUtmSource, setAddUtmSource] = useState(false);
@@ -118,14 +121,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
   // Result state
   const [shortResult, setShortResult] = useState<CreatedLink | null>(null);
 
-  const handleShorten = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!destinationUrl.trim()) return;
-    if (hint && !hint.ok) {
-      setErrorMessage(hint.text);
-      return;
-    }
-
+  const performShorten = async () => {
     setIsLoading(true);
     setErrorMessage(null);
 
@@ -133,10 +129,12 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
       const response = await fetch("/api/shorten", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({
           url: destinationUrl.trim(),
           customSlug: customSlug.trim() || undefined,
           addUtmSource,
+          source: "link",
         }),
       });
 
@@ -146,13 +144,60 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
         throw new Error(data.error || "Failed to create short link.");
       }
 
-      setShortResult({ ...(data as Omit<CreatedLink, "click_count">), click_count: 0 });
+      const created: CreatedLink = { ...(data as Omit<CreatedLink, "click_count">), click_count: 0 };
+      setShortResult(created);
+
+      // Email the short link and its private stats link
+      if (gate && gate.mode !== "off") {
+        let domain: string | undefined;
+        try {
+          domain = new URL(created.destination_url).hostname;
+        } catch {
+          // ignore
+        }
+        void actionGate.sendViaCookie(() => ({
+          checkedUrl: created.destination_url,
+          checkedDomain: domain,
+          summaryNote: "Here is your new short link and its private click-stats address. Keep the stats link safe — it lets you check clicks anytime.",
+          resultText: [
+            `Short link: ${created.short_url}`,
+            `Destination: ${created.destination_url}`,
+            created.stats_url ? `Private stats link: ${created.stats_url}` : null,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          resultFingerprint: `shortlink:${created.slug}`,
+        }));
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An error occurred.";
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleShorten = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!destinationUrl.trim()) return;
+    if (hint && !hint.ok) {
+      setErrorMessage(hint.text);
+      return;
+    }
+
+    if (actionGate.isRequired && !actionGate.unlocked) {
+      await actionGate.runGated(
+        () => performShorten(),
+        () => ({
+          checkedUrl: destinationUrl.trim(),
+          sendEmail: false, // Actual email with the created short_url + stats_url is sent right after creation
+        }),
+        ["Your short link (heyjohnry.com/s/…)", "Private click-stats link emailed to you"]
+      );
+      return;
+    }
+
+    await performShorten();
   };
 
   const handleCopy = () => {
@@ -170,6 +215,7 @@ export default function LinkShortenerTool({ breadcrumb, heading }: ToolChromePro
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Header */}

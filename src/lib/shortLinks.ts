@@ -19,6 +19,9 @@ export interface ShortLink {
   stats_key?: string | null;
   report_count?: number | null;
   deactivated_reason?: string | null;
+  creator_lead_id?: string | null;
+  creator_email?: string | null;
+  source?: "link" | "qr" | "bulk" | null;
 }
 
 /** The slug is already used by another link (including deactivated ones). */
@@ -98,6 +101,9 @@ export async function createShortLink(input: {
   slug: string;
   destinationUrl: string;
   riskStatus: RiskStatus;
+  creatorLeadId?: string | null;
+  creatorEmail?: string | null;
+  source?: "link" | "qr" | "bulk";
 }): Promise<ShortLink> {
   const slug = input.slug.toLowerCase().trim();
   const now = new Date().toISOString();
@@ -107,6 +113,9 @@ export async function createShortLink(input: {
     risk_status: input.riskStatus,
     last_checked_at: input.riskStatus === "unchecked" ? null : now,
     stats_key: statsKey,
+    ...(input.creatorLeadId ? { creator_lead_id: input.creatorLeadId } : {}),
+    ...(input.creatorEmail ? { creator_email: input.creatorEmail } : {}),
+    source: input.source ?? "link",
   };
 
   if (hasSupabaseAdmin()) {

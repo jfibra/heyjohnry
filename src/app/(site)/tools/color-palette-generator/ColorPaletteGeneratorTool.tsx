@@ -8,6 +8,8 @@ import { HARMONIES, harmony, randomBase, type Harmony } from "@/lib/tools/palett
 import { shadeScale } from "@/lib/tools/palette/shades";
 import { VISIONS, confusedPairs, simulate, type Vision } from "@/lib/tools/palette/vision";
 import { EXPORTS, exportPalette, hueName, readShareQuery, shareQuery, tokenNames, type ExportFormat } from "@/lib/tools/palette/export";
+import { blobToEmailBase64, useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 interface ColorItem {
   id: string;
@@ -88,7 +90,8 @@ async function palettePng(colors: { token: string; hex: string }[], shades: bool
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not make the image."))), "image/png"));
 }
 
-export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function ColorPaletteGeneratorTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
+  const actionGate = useActionGate(gate);
   const [colors, setColors] = useState<ColorItem[]>(initialColors);
   const [mode, setMode] = useState<Harmony>("balanced");
   const [vision, setVision] = useState<Vision>("normal");
@@ -239,6 +242,7 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Header */}
@@ -556,30 +560,69 @@ export default function ColorPaletteGeneratorTool({ breadcrumb, heading }: ToolC
               {code}
             </pre>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void copy(code, "code")}
-                className="py-2 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                {copied === "code" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>{copied === "code" ? "Copied" : "Copy code"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => download(new Blob([code], { type: format === "json" ? "application/json" : "text/plain" }), exportInfo.file)}
-                className="py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download {exportInfo.file}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void palettePng(palette.map((p) => ({ token: p.name, hex: p.hex })), withShades).then((b) => download(b, "palette.png"))}
-                className="py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <ImageIcon className="w-4 h-4" />
-                <span>Download PNG</span>
-              </button>
+              {(() => {
+                const buildPaletteEmailPayload = async () => {
+                  const cssCode = exportPalette(palette, "css", withShades);
+                  const twCode = exportPalette(palette, "tailwind4", withShades);
+                  const jsonCode = exportPalette(palette, "json", withShades);
+                  const pngBlob = await palettePng(palette.map((p) => ({ token: p.name, hex: p.hex })), withShades);
+                  const pngBase64 = await blobToEmailBase64(pngBlob);
+                  return {
+                    summaryNote: "Here is your color palette in CSS, Tailwind, and JSON formats along with your PNG swatch sheet.",
+                    resultText: `/* CSS Variables */\n${cssCode}\n\n/* Tailwind v4 */\n${twCode}\n\n/* JSON */\n${jsonCode}`,
+                    attachments: pngBase64
+                      ? [{ filename: "palette.png", contentType: "image/png", base64: pngBase64 }]
+                      : undefined,
+                    resultFingerprint: `palette:${palette.map((p) => p.hex).join(",")}:${withShades}`,
+                  };
+                };
+                return (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void actionGate.runGated(
+                          () => copy(code, "code"),
+                          buildPaletteEmailPayload,
+                          ["Copy CSS / Tailwind / JSON code", "Palette code + PNG swatch emailed to you"]
+                        )
+                      }
+                      className="py-2 px-4 rounded-xl bg-[#e40a2d] hover:bg-[#ff1e42] text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      {copied === "code" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      <span>{copied === "code" ? "Copied" : "Copy code"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void actionGate.runGated(
+                          () => download(new Blob([code], { type: format === "json" ? "application/json" : "text/plain" }), exportInfo.file),
+                          buildPaletteEmailPayload,
+                          [`Download ${exportInfo.file}`, "Palette code + PNG swatch emailed to you"]
+                        )
+                      }
+                      className="py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Download {exportInfo.file}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void actionGate.runGated(
+                          () => palettePng(palette.map((p) => ({ token: p.name, hex: p.hex })), withShades).then((b) => download(b, "palette.png")),
+                          buildPaletteEmailPayload,
+                          ["Download PNG swatch sheet", "Palette code + PNG swatch emailed to you"]
+                        )
+                      }
+                      className="py-2 px-4 rounded-xl bg-[#191919] hover:bg-[#222222] border border-white/12 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                      <span>Download PNG</span>
+                    </button>
+                  </>
+                );
+              })()}
             </div>
           </section>
         )}

@@ -10,6 +10,7 @@ import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug, withUtmSource } from "@/lib/shortlinks/rules";
 import { vetDestination } from "@/lib/shortlinks/destination";
 import { checkWebRisk } from "@/lib/shortlinks/web-risk";
+import { readGateCookieFromHeaders } from "@/lib/gate/cookie";
 import { siteConfig } from "@/data/siteConfig";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -55,7 +56,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  let body: { url?: unknown; customSlug?: unknown; addUtmSource?: unknown };
+  let body: { url?: unknown; customSlug?: unknown; addUtmSource?: unknown; source?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -88,6 +89,10 @@ export async function POST(request: NextRequest) {
   const risk = await checkWebRisk([vetted.url.href, vetted.finalUrl.href]);
   if (risk.status === "unsafe") return fail(422, "This link was flagged as unsafe by Google Web Risk.");
 
+  const gateCookie = readGateCookieFromHeaders(request.headers);
+  const source: "link" | "qr" | "bulk" =
+    body.source === "qr" || body.source === "bulk" ? body.source : "link";
+
   // A random name is retried if it happens to be taken.
   let link;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -96,6 +101,9 @@ export async function POST(request: NextRequest) {
         slug: slug ?? randomSlug(),
         destinationUrl: vetted.url.href,
         riskStatus: risk.status,
+        creatorLeadId: gateCookie?.leadId ?? null,
+        creatorEmail: gateCookie?.email ?? null,
+        source,
       });
       break;
     } catch (err) {

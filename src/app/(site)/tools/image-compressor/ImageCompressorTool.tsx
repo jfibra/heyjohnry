@@ -9,6 +9,8 @@ import { cancelBefore, compress } from "@/lib/tools/image/compress-client";
 import type { CompressResult, CompressSettings } from "@/lib/tools/image/compress-job";
 import { colorsForQuality } from "@/lib/tools/image/png-quant";
 import { MAX_FILES, capFiles, outputName, totals, uniqueNames } from "@/lib/tools/image/batch";
+import { useActionGate } from "@/components/tools/ActionGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const CompareSlider = dynamic(() => import("./CompareSlider"), { ssr: false });
 
@@ -62,7 +64,8 @@ const pill = (on: boolean) =>
  * compress-job.ts). /tools/image-compressor/[size] pages pass
  * `defaultTarget` to start on their size.
  */
-export default function ImageCompressorTool({ breadcrumb, heading, defaultTarget = null }: ToolChromeProps & { defaultTarget?: number | null }) {
+export default function ImageCompressorTool({ breadcrumb, heading, defaultTarget = null, gate }: ToolChromeProps & { defaultTarget?: number | null; gate?: ToolGateClientConfig }) {
+  const actionGate = useActionGate(gate);
   const [items, setItems] = useState<Item[]>([]);
   const [target, setTarget] = useState<number | null>(defaultTarget);
   const [quality, setQuality] = useState<number>(80);
@@ -182,32 +185,54 @@ export default function ImageCompressorTool({ breadcrumb, heading, defaultTarget
   const download = (item: Item) => {
     const r = current(item);
     if (!r) return;
-    const link = document.createElement("a");
-    link.href = r.url;
-    link.download = nameOf(item, r);
-    link.click();
+    // Images are NEVER uploaded or emailed — confirmation email with tips & CTA only.
+    void actionGate.runGated(
+      () => {
+        const link = document.createElement("a");
+        link.href = r.url;
+        link.download = nameOf(item, r);
+        link.click();
+      },
+      () => ({
+        summaryNote:
+          "Your compressed image is ready and downloaded directly in your browser. As promised, your images were never uploaded to our servers or attached to this email. Tip: WebP and AVIF usually cut another 25–40% off JPG/PNG file sizes for faster Core Web Vitals.",
+        resultFingerprint: `img-compress:1:${mime}:${target ?? quality}`,
+      }),
+      ["Download your compressed image directly in browser", "Images are never uploaded or emailed"]
+    );
   };
 
   const downloadZip = async () => {
     if (!finished.length) return;
-    setZipping(true);
-    try {
-      const { zipSync } = await import("fflate");
-      const names = uniqueNames(finished.map(({ item, r }) => nameOf(item, r)));
-      const files: Record<string, Uint8Array> = {};
-      const datas = await Promise.all(finished.map(({ r }) => r.blob.arrayBuffer()));
-      // Images are already compressed: store them as they are.
-      names.forEach((name, i) => (files[name] = new Uint8Array(datas[i])));
-      const zip = zipSync(files, { level: 0 });
-      const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "compressed-images.zip";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    } finally {
-      setZipping(false);
-    }
+    // Images are NEVER uploaded or emailed — confirmation email with tips & CTA only.
+    await actionGate.runGated(
+      async () => {
+        setZipping(true);
+        try {
+          const { zipSync } = await import("fflate");
+          const names = uniqueNames(finished.map(({ item, r }) => nameOf(item, r)));
+          const files: Record<string, Uint8Array> = {};
+          const datas = await Promise.all(finished.map(({ r }) => r.blob.arrayBuffer()));
+          // Images are already compressed: store them as they are.
+          names.forEach((name, i) => (files[name] = new Uint8Array(datas[i])));
+          const zip = zipSync(files, { level: 0 });
+          const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: "application/zip" }));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "compressed-images.zip";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        } finally {
+          setZipping(false);
+        }
+      },
+      () => ({
+        summaryNote:
+          `Your ${finished.length} compressed images are ready in your browser. As promised, your images were never uploaded to our servers or attached to this email. Tip: serving WebP/AVIF at exact display dimensions is one of the fastest ways to improve LCP.`,
+        resultFingerprint: `img-compress-zip:${finished.length}:${mime}:${target ?? quality}`,
+      }),
+      [`Download all ${finished.length} compressed images (ZIP)`, "Images are never uploaded or emailed"]
+    );
   };
 
   const closeCompare = () => {
@@ -255,6 +280,7 @@ export default function ImageCompressorTool({ breadcrumb, heading, defaultTarget
       <div className="absolute inset-0 bg-grid-dark opacity-40 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {actionGate.modal}
         {breadcrumb}
 
         {/* Page Header */}
