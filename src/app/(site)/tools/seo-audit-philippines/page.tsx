@@ -8,6 +8,7 @@ import { BOOK_CALL_LABEL, bookingUrl } from "@/lib/booking";
 import { auditCallUrl } from "@/lib/audit/cta";
 import { filled } from "@/lib/todo";
 import { PH_FIX_PRICE } from "@/data/auditPricing";
+import { getToolGateConfig } from "@/lib/gate/server";
 
 const ROUTE = "/tools/seo-audit-philippines";
 
@@ -16,13 +17,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The website audit with Philippine examples and, once set, a PHP price line. */
-export default function Page() {
+export default async function Page() {
   const booking = bookingUrl();
   const price = filled(PH_FIX_PRICE);
+  const gate = await getToolGateConfig("seo-audit-philippines");
   return (
     <>
       <ToolJsonLd route={ROUTE} />
-      <AuditTool variant="ph" bookingBase={booking ?? null} callLabel={BOOK_CALL_LABEL} {...toolChrome(ROUTE)} />
+      <AuditTool variant="ph" bookingBase={booking ?? null} callLabel={BOOK_CALL_LABEL} gate={gate} {...toolChrome(ROUTE)} />
       {price && booking && (
         <section aria-label="Pricing" className="bg-[#0d0d0d]">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">

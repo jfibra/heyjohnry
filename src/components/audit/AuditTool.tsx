@@ -8,8 +8,18 @@ import { topFixes } from "@/lib/audit/score";
 import { auditCallUrl, contactFallback } from "@/lib/audit/cta";
 import { auditEvent, scoreBucket } from "@/lib/audit/analytics";
 import { CategoryCards, CheckList, LinkPreviews, ScoreDial, scoreColor, VitalsPanel } from "./ReportParts";
+import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 export type AuditVariant = "full" | "seo" | "speed" | "ph" | "meta";
+
+const VARIANT_SLUG: Record<AuditVariant, string> = {
+  full: "website-audit",
+  seo: "seo-checker",
+  speed: "website-speed-test",
+  ph: "seo-audit-philippines",
+  meta: "meta-tag-checker",
+};
 
 type Step = "checking" | "fetching" | "seo" | "speed" | "pagespeed";
 const STEPS: { step: Step; label: string }[] = [
@@ -252,6 +262,75 @@ function Compare({ mine, mode }: { mine: AuditReport; mode: AuditMode }) {
   );
 }
 
+function buildAuditGatePayload(report: AuditReport, shareable: boolean): GateUnlockPayload {
+  const critical = report.checks.filter((c) => c.status === "critical").length;
+  const warning = report.checks.filter((c) => c.status === "warning").length;
+  const passed = report.checks.filter((c) => c.status === "pass").length;
+  const top = topFixes(report.checks).slice(0, 3);
+  const categories = report.mode === "meta"
+    ? report.scores.categories.filter((c) => c.category === "seo")
+    : report.scores.categories;
+
+  const mapVitalStatus = (s: string): "good" | "needs-improvement" | "poor" =>
+    s === "pass" ? "good" : s === "warning" ? "needs-improvement" : "poor";
+
+  const webVitals: NonNullable<GateUnlockPayload["webVitals"]> = [];
+  if (report.vitals) {
+    if (report.vitals.mobile) {
+      webVitals.push({ label: "Mobile PageSpeed", value: `${Math.round(report.vitals.mobile.value)}/100`, status: mapVitalStatus(report.vitals.mobile.status) });
+    }
+    if (report.vitals.desktop) {
+      webVitals.push({ label: "Desktop PageSpeed", value: `${Math.round(report.vitals.desktop.value)}/100`, status: mapVitalStatus(report.vitals.desktop.status) });
+    }
+    if (report.vitals.lcpMs) {
+      webVitals.push({ label: "LCP", value: `${(report.vitals.lcpMs.value / 1000).toFixed(2)}s`, status: mapVitalStatus(report.vitals.lcpMs.status) });
+    }
+    if (report.vitals.responsiveness) {
+      const m = report.vitals.responsiveness;
+      webVitals.push({ label: m.metric.toUpperCase(), value: `${Math.round(m.value)} ms`, status: mapVitalStatus(m.status) });
+    }
+    if (report.vitals.cls) {
+      webVitals.push({ label: "CLS", value: report.vitals.cls.value.toFixed(3), status: mapVitalStatus(report.vitals.cls.status) });
+    }
+  }
+
+  return {
+    checkedUrl: report.finalUrl,
+    checkedDomain: report.domain,
+    headline: `${report.scores.overall}/100 (${report.scores.grade}) — ${critical} critical, ${warning} warning${warning === 1 ? "" : "s"}`,
+    score: report.scores.overall,
+    grade: report.scores.grade,
+    categoryScores: categories
+      .filter((c) => c.score !== null)
+      .map((c) => ({ label: c.label, score: c.score! })),
+    counts: { critical, warning, passed },
+    topFixes: top.map((c) => ({
+      severity: c.status,
+      title: c.title,
+      found: c.found,
+      why: c.why,
+      fix: c.fix.join(" "),
+    })),
+    issues: report.checks
+      .filter((c) => c.status === "critical" || c.status === "warning")
+      .map((c) => ({
+        severity: c.status,
+        title: c.title,
+        found: c.found,
+        why: c.why,
+        fix: c.fix.join(" "),
+      })),
+    passedSummary: report.checks.filter((c) => c.status === "pass").map((c) => c.title),
+    webVitals: webVitals.length > 0 ? webVitals : undefined,
+    shareUrl:
+      shareable && typeof window !== "undefined"
+        ? `${window.location.origin}/tools/website-audit/r/${report.id}`
+        : undefined,
+    includePdf: true,
+    resultFingerprint: `audit:${report.id}:${report.pagespeed}`,
+  };
+}
+
 export function AuditReportView({
   report,
   variant,
@@ -260,6 +339,7 @@ export function AuditReportView({
   shareable = true,
   rerunAt,
   onRerun,
+  gate,
 }: {
   report: AuditReport;
   variant: AuditVariant;
@@ -268,78 +348,36 @@ export function AuditReportView({
   shareable?: boolean;
   rerunAt?: string;
   onRerun?: () => void;
+  gate?: ToolGateClientConfig;
 }) {
   const meta = report.mode === "meta";
   const initialTab = variant === "seo" || meta ? "seo" : variant === "speed" ? "speed" : "all";
   const [tab, setTab] = useState<string>(initialTab);
   const [copied, setCopied] = useState(false);
+  const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
   const categories = meta ? report.scores.categories.filter((c) => c.category === "seo") : report.scores.categories;
   const shown = tab === "all" ? report.checks : report.checks.filter((c) => c.category === tab);
   const top = topFixes(report.checks);
+  const criticalCount = report.checks.filter((c) => c.status === "critical").length;
+  const warningCount = report.checks.filter((c) => c.status === "warning").length;
+  const passedCount = report.checks.filter((c) => c.status === "pass").length;
   const callUrl = bookingBase ? auditCallUrl(bookingBase, report.domain) : contactFallback();
   const shareUrl = typeof window === "undefined" ? `/tools/website-audit/r/${report.id}` : `${window.location.origin}/tools/website-audit/r/${report.id}`;
   const date = new Date(report.createdAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
   const tabs: { id: string; label: string }[] = meta ? [] : [{ id: "all", label: "All" }, ...CATEGORIES.map((c: Category) => ({ id: c, label: CATEGORY_LABELS[c] }))];
+  const toolSlug = gate?.slug ?? VARIANT_SLUG[variant];
+  const lockedHeadings = meta
+    ? ["Meta tag checks with exact fixes", "Search & social share previews", "Branded PDF report emailed to you"]
+    : [
+        "PageSpeed & Core Web Vitals",
+        "Top fixes with step-by-step instructions",
+        "Every check (SEO, Speed, Mobile, Security, Trust)",
+        "Search & social share previews",
+        "Competitor comparison & PDF report",
+      ];
 
-  return (
-    <div className="space-y-8" data-testid="audit-report">
-      <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-result-heading">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-          <ScoreDial score={report.scores.overall} grade={report.scores.grade} />
-          <div className="min-w-0 space-y-2">
-            <h2 id="audit-result-heading" className="text-2xl font-extrabold text-white break-words">
-              {report.domain}
-            </h2>
-            <p className="text-[#d2d5d7]" data-testid="audit-summary">{report.scores.summary}</p>
-            <p className="text-xs text-[#878c8f]">
-              <span className="break-all">{report.finalUrl}</span> · checked {date}
-              {report.cached ? " (saved result from the last 24 hours)" : ""}
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {shareable && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(shareUrl);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 2000);
-                    } catch {
-                      window.prompt("Copy this link:", shareUrl);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-white/15 text-sm text-white hover:border-white/35"
-                >
-                  {copied ? <CheckIcon className="w-4 h-4" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
-                  {copied ? "Link copied" : "Copy share link"}
-                </button>
-              )}
-              {onRerun && (
-                <button type="button" onClick={onRerun} className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-white/15 text-sm text-white hover:border-white/35">
-                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                  Re-run
-                </button>
-              )}
-            </div>
-            {rerunAt && (
-              <p className="text-xs text-amber-200" role="status">
-                This site was checked less than an hour ago. You can re-run it after{" "}
-                {new Date(rerunAt).toLocaleTimeString("en-PH", { timeStyle: "short", timeZone: "Asia/Manila" })} (Philippine time).
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="mt-6">
-          <CategoryCards categories={categories} active={tab} onPick={(c) => setTab((t) => (t === c ? "all" : c))} />
-        </div>
-        {!meta && report.pagespeed === "pending" && (
-          <p className="mt-4 text-sm text-[#b4b8bb] flex items-center gap-2" role="status">
-            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Getting Google PageSpeed results (Core Web Vitals). This can take up to a minute; the scores update when they arrive.
-          </p>
-        )}
-        {!meta && report.pagespeed === "unavailable" && <p className="mt-4 text-xs text-[#878c8f]">Google PageSpeed results aren&apos;t included: {report.pagespeedNote ?? "they weren't available for this run."}</p>}
-      </section>
-
+  const fullReportContent = (
+    <div className="space-y-8" data-testid="audit-full-report">
       {!meta && report.vitals && (
         <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-vitals-heading">
           <h2 id="audit-vitals-heading" className="text-lg font-extrabold text-white mb-4">
@@ -418,7 +456,7 @@ export function AuditReportView({
           <h2 id="audit-keep-heading" className="text-lg font-extrabold text-white">
             Keep this report
           </h2>
-          <p className="mt-1 mb-4 text-sm text-[#b4b8bb]">The full report above is free. To keep a copy, get it as a PDF or by email; the share link works for 30 days.</p>
+          <p className="mt-1 mb-4 text-sm text-[#b4b8bb]">Download a PDF copy or send this report to another teammate; the share link works for 30 days.</p>
           <ReportActions report={report} />
         </section>
       )}
@@ -431,6 +469,115 @@ export function AuditReportView({
           <p className="mt-1 mb-4 text-sm text-[#b4b8bb]">Run the same checks on another site and see the scores side by side.</p>
           <Compare mine={report} mode="full" />
         </section>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-8" data-testid="audit-report">
+      <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-result-heading">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+          <ScoreDial score={report.scores.overall} grade={report.scores.grade} />
+          <div className="min-w-0 space-y-2">
+            <h2 id="audit-result-heading" className="text-2xl font-extrabold text-white break-words">
+              {report.domain}
+            </h2>
+            <p className="text-[#d2d5d7]" data-testid="audit-summary">{report.scores.summary}</p>
+            <div className="flex flex-wrap gap-2 pt-0.5 text-xs font-semibold" data-testid="audit-counts">
+              <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">
+                {criticalCount} critical
+              </span>
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-amber-200">
+                {warningCount} warning{warningCount === 1 ? "" : "s"}
+              </span>
+              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-emerald-200">
+                {passedCount} passed
+              </span>
+            </div>
+            <p className="text-xs text-[#878c8f]">
+              <span className="break-all">{report.finalUrl}</span> · checked {date}
+              {report.cached ? " (saved result from the last 24 hours)" : ""}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {shareable && unlocked && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    } catch {
+                      window.prompt("Copy this link:", shareUrl);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-white/15 text-sm text-white hover:border-white/35"
+                >
+                  {copied ? <CheckIcon className="w-4 h-4" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
+                  {copied ? "Link copied" : "Copy share link"}
+                </button>
+              )}
+              {onRerun && (
+                <button type="button" onClick={onRerun} className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-white/15 text-sm text-white hover:border-white/35">
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  Re-run
+                </button>
+              )}
+            </div>
+            {rerunAt && (
+              <p className="text-xs text-amber-200" role="status">
+                This site was checked less than an hour ago. You can re-run it after{" "}
+                {new Date(rerunAt).toLocaleTimeString("en-PH", { timeStyle: "short", timeZone: "Asia/Manila" })} (Philippine time).
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="mt-6">
+          <CategoryCards categories={categories} active={unlocked ? tab : "all"} onPick={(c) => unlocked && setTab((t) => (t === c ? "all" : c))} />
+        </div>
+        {!meta && report.pagespeed === "pending" && (
+          <p className="mt-4 text-sm text-[#b4b8bb] flex items-center gap-2" role="status">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Getting Google PageSpeed results (Core Web Vitals). This can take up to a minute; the scores update when they arrive.
+          </p>
+        )}
+        {!meta && report.pagespeed === "unavailable" && <p className="mt-4 text-xs text-[#878c8f]">Google PageSpeed results aren&apos;t included: {report.pagespeedNote ?? "they weren't available for this run."}</p>}
+      </section>
+
+      {!unlocked && top.length > 0 && (
+        <section className="workshop-panel rounded-2xl border border-white/10 p-5 sm:p-8" aria-labelledby="audit-teaser-issues-heading" data-testid="audit-teaser-issues">
+          <h2 id="audit-teaser-issues-heading" className="text-lg font-extrabold text-white">
+            Top {Math.min(3, top.length)} issues found
+          </h2>
+          <ol className="mt-3 space-y-2.5">
+            {top.slice(0, 3).map((c, i) => (
+              <li key={c.id} className="flex items-center gap-3 text-sm text-white">
+                <span className="w-6 h-6 shrink-0 rounded-full bg-[#e40a2d]/15 text-[#ff5a73] font-bold text-xs flex items-center justify-center">
+                  {i + 1}
+                </span>
+                <span className="font-semibold">{c.title}</span>
+                <span className={`ml-auto text-[11px] uppercase font-bold px-2 py-0.5 rounded-full ${c.status === "critical" ? "bg-rose-500/15 text-rose-300" : "bg-amber-500/15 text-amber-200"}`}>
+                  {c.status}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {gate && gate.mode !== "off" ? (
+        <ResultGate
+          tool={toolSlug}
+          mode={gate.mode}
+          heading={gate.heading}
+          buttonText={gate.buttonText}
+          lockedSectionHeadings={lockedHeadings}
+          getPayload={() => buildAuditGatePayload(report, shareable)}
+          onUnlocked={() => setUnlocked(true)}
+        >
+          {fullReportContent}
+        </ResultGate>
+      ) : (
+        fullReportContent
       )}
     </div>
   );
@@ -450,12 +597,14 @@ export default function AuditTool({
   callLabel,
   breadcrumb,
   heading,
+  gate,
 }: {
   variant: AuditVariant;
   bookingBase: string | null;
   callLabel: string;
   breadcrumb: React.ReactNode;
   heading: React.ReactNode;
+  gate?: ToolGateClientConfig;
 }) {
   const mode: AuditMode = variant === "meta" ? "meta" : "full";
   const [url, setUrl] = useState("");
@@ -528,7 +677,7 @@ export default function AuditTool({
             </button>
           </div>
           <p id="audit-url-hint" className="mt-2 text-xs text-[#878c8f]">
-            Type a domain like {copy.placeholder} or paste a full link. Free, no sign-up. Up to 5 audits an hour.
+            Type a domain like {copy.placeholder} or paste a full link. Free instant preview; enter your email to unlock the full report and PDF copy. Up to 5 audits an hour.
           </p>
         </form>
 
@@ -553,6 +702,7 @@ export default function AuditTool({
               shareable={state.shareable}
               rerunAt={state.rerunAt}
               onRerun={() => start(true)}
+              gate={gate}
             />
           )}
         </div>

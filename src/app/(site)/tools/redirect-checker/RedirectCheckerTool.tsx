@@ -18,6 +18,8 @@ import {
   type RedirectResult,
 } from "@/lib/seo-tools/redirects";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "redirect-checker";
 
@@ -98,12 +100,13 @@ function resolve(location: string | null, base: string): string | null {
   }
 }
 
-export default function RedirectCheckerTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function RedirectCheckerTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [url, setUrl] = useState("");
   const [agent, setAgent] = useState<AgentId>("bot");
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RedirectResult | null>(null);
+  const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
   const resultRef = useRef<HTMLDivElement>(null);
 
   const check = async () => {
@@ -176,37 +179,126 @@ export default function RedirectCheckerTool({ breadcrumb, heading }: ToolChromeP
             {error}
           </div>
         )}
-        {result && (
-          <>
-            <div className={panel} data-testid="redirect-summary">
-              <h2 className="text-xl font-bold text-white">
-                {redirects === 0 ? "No redirects" : `${redirects} redirect${redirects === 1 ? "" : "s"}`}
-                {result.finalUrl && redirects > 0 ? " to the final page" : ""}
-              </h2>
-              {result.finalUrl && (
-                <p className="mt-2 text-sm text-[#b4b8bb]">
-                  Ends at <span className="font-mono text-white break-all">{result.finalUrl}</span> in {totalMs} ms.
-                </p>
+        {result && (() => {
+          const finalStatus = result.hops[result.hops.length - 1]?.status ?? 0;
+          const criticalNotes = notes.filter((n) => n.level === "critical");
+          const warningNotes = notes.filter((n) => n.level === "warning");
+          const goodNotes = notes.filter((n) => n.level === "good");
+          const topIssues = [...criticalNotes, ...warningNotes].slice(0, 3);
+          const headline = `${redirects === 0 ? "No redirects" : `${redirects} redirect${redirects === 1 ? "" : "s"}`}${finalStatus ? `, final status ${finalStatus}` : ""}`;
+
+          const buildPayload = (): GateUnlockPayload => {
+            const target = result.finalUrl || url;
+            let host = "";
+            try {
+              host = new URL(target.startsWith("http") ? target : `https://${target}`).hostname;
+            } catch {
+              // ignore
+            }
+            const issues = [...criticalNotes, ...warningNotes].map((n) => ({
+              severity: n.level === "critical" ? ("critical" as const) : ("warning" as const),
+              title: n.text,
+              found: `Chain length: ${redirects} redirect${redirects === 1 ? "" : "s"} (${totalMs} ms)`,
+            }));
+            return {
+              checkedUrl: target,
+              checkedDomain: host || undefined,
+              headline,
+              counts: { critical: criticalNotes.length, warning: warningNotes.length, passed: goodNotes.length },
+              topFixes: issues.slice(0, 3),
+              issues,
+              passedSummary: goodNotes.map((n) => n.text),
+              includePdf: true,
+              sharePayload: {
+                finalUrl: result.finalUrl,
+                redirects,
+                totalMs,
+                counts: { critical: criticalNotes.length, warning: warningNotes.length, passed: goodNotes.length },
+                issues,
+              },
+              resultFingerprint: `redirects:${target}:${redirects}:${finalStatus}`,
+            };
+          };
+
+          const fullChain = (
+            <div className="space-y-6" data-testid="redirect-full-result">
+              {notes.length > 0 && (
+                <div className={panel}>
+                  <h3 className="text-sm font-bold text-white mb-3">Redirect analysis</h3>
+                  <ul className="space-y-2">
+                    {notes.map((n, i) => (
+                      <li key={i} className="flex gap-2 text-sm text-[#d2d5d7]">
+                        {NOTE_ICON[n.level]}
+                        <span>
+                          <span className="sr-only">{NOTE_PREFIX[n.level]}</span>
+                          {n.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              <ul className="mt-4 space-y-2">
-                {notes.map((n, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-[#d2d5d7]">
-                    {NOTE_ICON[n.level]}
-                    <span>
-                      <span className="sr-only">{NOTE_PREFIX[n.level]}</span>
-                      {n.text}
-                    </span>
-                  </li>
+              <ol aria-label="Each response, in order">
+                {result.hops.map((hop, i) => (
+                  <HopCard key={`${hop.url}-${i}`} hop={hop} index={i} next={result.hops[i + 1]?.url ?? (isRedirect(hop) ? resolve(hop.location, hop.url) : null)} />
                 ))}
-              </ul>
+              </ol>
             </div>
-            <ol aria-label="Each response, in order">
-              {result.hops.map((hop, i) => (
-                <HopCard key={`${hop.url}-${i}`} hop={hop} index={i} next={result.hops[i + 1]?.url ?? (isRedirect(hop) ? resolve(hop.location, hop.url) : null)} />
-              ))}
-            </ol>
-          </>
-        )}
+          );
+
+          return (
+            <>
+              <div className={panel} data-testid="redirect-summary">
+                <h2 className="text-xl font-bold text-white">{headline}</h2>
+                {result.finalUrl && (
+                  <p className="mt-2 text-sm text-[#b4b8bb]">
+                    Ends at <span className="font-mono text-white break-all">{result.finalUrl}</span> in {totalMs} ms.
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                  <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">{criticalNotes.length} critical</span>
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-amber-200">{warningNotes.length} warning{warningNotes.length === 1 ? "" : "s"}</span>
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-emerald-200">{goodNotes.length} passed</span>
+                </div>
+                {!unlocked && topIssues.length > 0 && (
+                  <div className="mt-4 border-t border-white/10 pt-4" data-testid="redirect-teaser-issues">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#878c8f] mb-2">
+                      Top {topIssues.length} issues found
+                    </p>
+                    <ol className="space-y-1.5 text-sm text-white">
+                      {topIssues.map((n, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-[#ff5a73]">{i + 1}.</span>
+                          <span className="font-semibold">{n.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+
+              {gate && gate.mode !== "off" ? (
+                <ResultGate
+                  tool={TOOL}
+                  mode={gate.mode}
+                  heading={gate.heading}
+                  buttonText={gate.buttonText}
+                  lockedSectionHeadings={[
+                    `Hop-by-hop redirect chain (${result.hops.length} step${result.hops.length === 1 ? "" : "s"})`,
+                    "Response headers & status codes per hop",
+                    "PDF report emailed to you",
+                  ]}
+                  getPayload={buildPayload}
+                  onUnlocked={() => setUnlocked(true)}
+                >
+                  {fullChain}
+                </ResultGate>
+              ) : (
+                fullChain
+              )}
+            </>
+          );
+        })()}
       </div>
     </ToolFrame>
   );

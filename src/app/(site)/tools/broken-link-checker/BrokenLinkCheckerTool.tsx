@@ -7,6 +7,8 @@ import { ToolFrame, ghostBtn, hint, input, label, panel, primaryBtn, segment } f
 import { downloadText, streamNdjson } from "@/lib/seo-tools/client";
 import { linksCsv, type LinkCheckSummary, type LinkResult } from "@/lib/seo-tools/link-report";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "broken-link-checker";
 
@@ -90,11 +92,12 @@ function LinkCard({ link }: { link: LinkResult }) {
   );
 }
 
-export default function BrokenLinkCheckerTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function BrokenLinkCheckerTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [url, setUrl] = useState("");
   const [otherSites, setOtherSites] = useState(true);
   const [filter, setFilter] = useState<Filter>("broken");
   const [state, setState] = useState<RunState>(EMPTY);
+  const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
   const abortRef = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -199,7 +202,7 @@ export default function BrokenLinkCheckerTool({ breadcrumb, heading }: ToolChrom
           <span>Also check links to other websites. Untick for a faster check of your own pages only.</span>
         </label>
         <p id="links-hint" className={hint}>
-          Crawls up to 100 pages on the same domain and tests every link on them, at most 2 requests a second to any one site. Free, no sign-up. Up to 5 checks an hour.
+          Crawls up to 100 pages on the same domain and tests every link on them, at most 2 requests a second to any one site. Free instant summary; enter your email for the full list, CSV and PDF report. Up to 5 checks an hour.
         </p>
       </form>
 
@@ -239,62 +242,160 @@ export default function BrokenLinkCheckerTool({ breadcrumb, heading }: ToolChrom
         )}
 
         {state.status === "done" && (
-          <div className={panel} data-testid="links-summary">
-            <h2 className="text-xl font-bold text-white">
-              {counts.broken === 0 ? "No broken links found" : `${counts.broken} broken link${counts.broken === 1 ? "" : "s"} found`}
-            </h2>
-            {s ? (
-              <p className="mt-2 text-sm text-[#b4b8bb]">
-                Read {s.pagesCrawled} page{s.pagesCrawled === 1 ? "" : "s"} on {new URL(s.baseUrl).host} and found {s.linksFound} different link
-                {s.linksFound === 1 ? "" : "s"}: {s.ok} work, {s.broken} {s.broken === 1 ? "is" : "are"} broken and {s.unverified} couldn&apos;t be checked.
-                {s.blockedByRobots ? ` ${s.blockedByRobots} on your site ${s.blockedByRobots === 1 ? "is" : "are"} blocked by robots.txt, so ${s.blockedByRobots === 1 ? "it wasn't" : "they weren't"} tested.` : ""}
-                {s.notChecked ? ` ${s.notChecked} weren't tested (see below).` : ""}
-                {s.checkOtherSites ? "" : " Links to other sites weren't tested."}
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-[#b4b8bb]">You stopped the check, so this lists only what was found before you stopped.</p>
-            )}
-            {notes.map((n) => (
-              <p key={n} className="mt-2 text-sm text-amber-200">
-                {n}
-              </p>
-            ))}
-            {state.links.length > 0 && (
-              <button
-                type="button"
-                className={`${ghostBtn} mt-4`}
-                onClick={() => downloadText(`broken-links-${s ? new URL(s.baseUrl).hostname : "report"}.csv`, linksCsv(state.links), "text/csv;charset=utf-8")}
-              >
-                <Download className="w-4 h-4" aria-hidden="true" /> Download CSV
-              </button>
-            )}
-          </div>
-        )}
-
-        {state.status !== "running" && state.links.length > 0 && (
-          <div className={panel}>
-            <div className="flex flex-wrap gap-2 mb-2" role="group" aria-label="Show links">
-              {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (
-                <button key={f} type="button" aria-pressed={filter === f} className={segment(filter === f)} onClick={() => setFilter(f)}>
-                  {FILTER_LABEL[f]} ({counts[f]})
-                </button>
+          <>
+            <div className={panel} data-testid="links-summary">
+              <h2 className="text-xl font-bold text-white">
+                {counts.broken === 0 ? "No broken links found" : `${counts.broken} broken link${counts.broken === 1 ? "" : "s"} found`}
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">{counts.broken} broken</span>
+                <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-amber-200">{counts.unverified} couldn&apos;t check</span>
+                {s && <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-emerald-200">{s.ok} working</span>}
+              </div>
+              {s ? (
+                <p className="mt-2 text-sm text-[#b4b8bb]">
+                  Read {s.pagesCrawled} page{s.pagesCrawled === 1 ? "" : "s"} on {new URL(s.baseUrl).host} and found {s.linksFound} different link
+                  {s.linksFound === 1 ? "" : "s"}: {s.ok} work, {s.broken} {s.broken === 1 ? "is" : "are"} broken and {s.unverified} couldn&apos;t be checked.
+                  {s.blockedByRobots ? ` ${s.blockedByRobots} on your site ${s.blockedByRobots === 1 ? "is" : "are"} blocked by robots.txt, so ${s.blockedByRobots === 1 ? "it wasn't" : "they weren't"} tested.` : ""}
+                  {s.notChecked ? ` ${s.notChecked} weren't tested (see below).` : ""}
+                  {s.checkOtherSites ? "" : " Links to other sites weren't tested."}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm text-[#b4b8bb]">You stopped the check, so this lists only what was found before you stopped.</p>
+              )}
+              {notes.map((n) => (
+                <p key={n} className="mt-2 text-sm text-amber-200">
+                  {n}
+                </p>
               ))}
+              {!unlocked && state.links.length > 0 && (
+                <div className="mt-4 border-t border-white/10 pt-4" data-testid="links-teaser-issues">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#878c8f] mb-2">
+                    Top {Math.min(3, state.links.length)} issues found
+                  </p>
+                  <ol className="space-y-1.5 text-sm text-white">
+                    {state.links.slice(0, 3).map((l, i) => (
+                      <li key={l.url} className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#ff5a73]">{i + 1}.</span>
+                        <span className="truncate font-semibold">{l.note} ({l.internal ? "internal link" : "external link"})</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </div>
-            {filter === "unverified" && (
-              <p className={hint}>
-                Many sites refuse automated checks or ask them to slow down, so these may work fine in a browser. Open them to be sure.
-              </p>
-            )}
-            {shown.length === 0 ? (
-              <p className="mt-3 text-sm text-[#878c8f]">None.</p>
-            ) : (
-              <ul className="divide-y divide-white/5" data-testid="links-list">
-                {shown.map((l) => (
-                  <LinkCard key={l.url} link={l} />
-                ))}
-              </ul>
-            )}
-          </div>
+
+            {(() => {
+              const buildPayload = (): GateUnlockPayload => {
+                const base = s?.baseUrl || url;
+                let host = state.host || "";
+                try {
+                  host = host || new URL(base.startsWith("http") ? base : `https://${base}`).hostname;
+                } catch {
+                  // ignore
+                }
+                const headline = counts.broken === 0
+                  ? `No broken links found across ${s?.pagesCrawled ?? state.pages} pages`
+                  : `${counts.broken} broken link${counts.broken === 1 ? "" : "s"} found`;
+                const issues = state.links.slice(0, 100).map((l) => ({
+                  severity: l.state === "broken" ? ("critical" as const) : ("warning" as const),
+                  title: `${l.note} — ${l.url}`,
+                  found: l.sources[0] ? `Linked from ${l.sources[0].page}${l.sourceCount > 1 ? ` (+${l.sourceCount - 1} more)` : ""}` : l.note,
+                  fix: l.internal ? "Fix the link target or add a 301 redirect from the broken path." : "Update or remove the broken external link.",
+                }));
+                return {
+                  checkedUrl: base,
+                  checkedDomain: host || undefined,
+                  headline,
+                  counts: { critical: counts.broken, warning: counts.unverified, passed: s?.ok ?? 0 },
+                  topFixes: issues.slice(0, 3),
+                  issues,
+                  includePdf: true,
+                  csv: state.links.length > 0
+                    ? {
+                        filename: `broken-links-${host || "report"}.csv`,
+                        headers: ["State", "Status", "Scope", "Broken URL", "Source Page", "Link Text", "Pages Linking"],
+                        rows: state.links.map((l) => [
+                          l.state,
+                          l.note,
+                          l.internal ? "Internal" : "External",
+                          l.url,
+                          l.sources[0]?.page ?? "",
+                          l.sources[0]?.text ?? "",
+                          l.sourceCount,
+                        ]),
+                      }
+                    : undefined,
+                  sharePayload: {
+                    summary: s,
+                    counts: { critical: counts.broken, warning: counts.unverified, passed: s?.ok ?? 0 },
+                    issues: issues.slice(0, 50),
+                  },
+                  resultFingerprint: `broken-links:${host}:${counts.broken}:${counts.unverified}:${s?.pagesCrawled ?? 0}`,
+                };
+              };
+
+              const fullDetails = (
+                <div className="space-y-6" data-testid="links-full-result">
+                  {state.links.length > 0 && (
+                    <div className={panel}>
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Show links">
+                          {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (
+                            <button key={f} type="button" aria-pressed={filter === f} className={segment(filter === f)} onClick={() => setFilter(f)}>
+                              {FILTER_LABEL[f]} ({counts[f]})
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className={ghostBtn}
+                          onClick={() => downloadText(`broken-links-${s ? new URL(s.baseUrl).hostname : "report"}.csv`, linksCsv(state.links), "text/csv;charset=utf-8")}
+                        >
+                          <Download className="w-4 h-4" aria-hidden="true" /> Download CSV
+                        </button>
+                      </div>
+                      {filter === "unverified" && (
+                        <p className={hint}>
+                          Many sites refuse automated checks or ask them to slow down, so these may work fine in a browser. Open them to be sure.
+                        </p>
+                      )}
+                      {shown.length === 0 ? (
+                        <p className="mt-3 text-sm text-[#878c8f]">None.</p>
+                      ) : (
+                        <ul className="divide-y divide-white/5" data-testid="links-list">
+                          {shown.map((l) => (
+                            <LinkCard key={l.url} link={l} />
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+
+              if (gate && gate.mode !== "off") {
+                return (
+                  <ResultGate
+                    tool={TOOL}
+                    mode={gate.mode}
+                    heading={gate.heading}
+                    buttonText={gate.buttonText}
+                    lockedSectionHeadings={[
+                      "Full list of broken & unverified links",
+                      "Exact source pages & anchor text",
+                      "CSV spreadsheet & PDF report emailed to you",
+                    ]}
+                    getPayload={buildPayload}
+                    onUnlocked={() => setUnlocked(true)}
+                  >
+                    {fullDetails}
+                  </ResultGate>
+                );
+              }
+              return fullDetails;
+            })()}
+          </>
         )}
       </div>
     </ToolFrame>

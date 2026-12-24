@@ -21,6 +21,8 @@ import {
 import { explainRobots, parseRobots } from "@/lib/audit/robots";
 import { downloadText, postJson } from "@/lib/seo-tools/client";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "robots-txt-generator";
 const AI_TOKENS = new Set(AI_CRAWLERS.map((c) => c.token.toLowerCase()));
@@ -348,7 +350,7 @@ interface FetchInfo {
   truncated: boolean;
 }
 
-function Tester({ initial }: { initial: string }) {
+function Tester({ initial, gate }: { initial: string; gate?: ToolGateClientConfig }) {
   const [source, setSource] = useState<"fetch" | "paste">(initial ? "paste" : "fetch");
   const [site, setSite] = useState("");
   const [text, setText] = useState(initial);
@@ -359,6 +361,7 @@ function Tester({ initial }: { initial: string }) {
   const [agent, setAgent] = useState("Googlebot");
   const [custom, setCustom] = useState("");
   const [tested, setTested] = useState(false);
+  const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
   const resultRef = useRef<HTMLDivElement>(null);
 
   const robots = useMemo(() => parseRobots(text), [text]);
@@ -514,63 +517,157 @@ function Tester({ initial }: { initial: string }) {
         </button>
       </form>
 
-      {tested && (
-        <div ref={resultRef} tabIndex={-1} className="space-y-6 outline-none" aria-live="polite" data-testid="robots-result">
-          <div className={`${panel} ${decision.allowed ? "border-emerald-500/40" : "border-red-500/50"}`}>
-            <p className="flex items-center gap-2 text-2xl font-bold text-white">
-              {decision.allowed ? <CheckCircle2 className="w-7 h-7 text-emerald-400" aria-hidden="true" /> : <XCircle className="w-7 h-7 text-red-400" aria-hidden="true" />}
-              {decision.allowed ? "Allowed" : "Blocked"}
-            </p>
-            <p className="mt-2 text-sm text-[#d2d5d7]">
-              <span className="font-mono text-white">{token}</span> {decision.allowed ? "may crawl" : "may not crawl"} <span className="font-mono text-white break-all">{testPath}</span>.
-            </p>
-            <p className="mt-1 text-sm text-[#b4b8bb]">
-              {decision.agent === null
-                ? "No group applies to this crawler, so everything is allowed."
-                : decision.rule
-                  ? `Rule "${decision.rule.allow ? "Allow" : "Disallow"}: ${decision.rule.path}"${decision.rule.line ? ` on line ${decision.rule.line}` : ""}, in the group for User-agent: ${decision.agent}.`
-                  : `The group for User-agent: ${decision.agent} has no rule matching this path, so it's allowed.`}
-            </p>
-          </div>
+      {tested && (() => {
+        const shouldGate = source === "fetch" && Boolean(fetched) && Boolean(gate) && gate!.mode !== "off";
+        const errorNotes = notes.filter((n) => n.severity === "error");
+        const warnNotes = notes.filter((n) => n.severity === "warning");
+        const topIssues = [...errorNotes, ...warnNotes].slice(0, 3);
+        const buildPayload = (): GateUnlockPayload => {
+          const targetUrl = fetched?.url || site;
+          let host = "";
+          try {
+            host = new URL(targetUrl.startsWith("http") ? targetUrl : `https://${targetUrl}`).hostname;
+          } catch {
+            // ignore
+          }
+          const issues = [...errorNotes, ...warnNotes].map((n) => ({
+            severity: n.severity === "error" ? ("critical" as const) : ("warning" as const),
+            title: n.message,
+          }));
+          return {
+            checkedUrl: targetUrl,
+            checkedDomain: host || undefined,
+            headline: `${token}: ${decision.allowed ? "Allowed" : "Blocked"} on ${testPath} (${errorNotes.length} errors, ${warnNotes.length} warnings)`,
+            counts: {
+              critical: errorNotes.length,
+              warning: warnNotes.length,
+              passed: decision.allowed ? 1 : 0,
+            },
+            topFixes: issues.slice(0, 3),
+            issues,
+            includePdf: true,
+            sharePayload: {
+              url: targetUrl,
+              path: testPath,
+              crawler: token,
+              allowed: decision.allowed,
+              counts: { critical: errorNotes.length, warning: warnNotes.length, passed: decision.allowed ? 1 : 0 },
+              issues,
+            },
+            resultFingerprint: `robots-test:${targetUrl}:${token}:${testPath}:${decision.allowed}`,
+          };
+        };
 
-          <div className={panel}>
-            <h2 className="text-lg font-bold text-white mb-3">Every common crawler, same path</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[#878c8f]">
-                    <th scope="col" className="py-2 pr-4 font-semibold">
-                      Crawler
-                    </th>
-                    <th scope="col" className="py-2 pr-4 font-semibold">
-                      Result
-                    </th>
-                    <th scope="col" className="py-2 font-semibold">
-                      Rule
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {TEST_AGENTS.map((a) => {
-                    const d = explainRobots(robots, a.token, testPath);
-                    return (
-                      <tr key={a.token}>
-                        <th scope="row" className="py-2 pr-4 font-mono font-normal text-white text-left">
-                          {a.token}
-                        </th>
-                        <td className={`py-2 pr-4 font-semibold ${d.allowed ? "text-emerald-300" : "text-red-300"}`}>{d.allowed ? "Allowed" : "Blocked"}</td>
-                        <td className="py-2 font-mono text-[#b4b8bb] break-all">{d.rule ? `${d.rule.allow ? "Allow" : "Disallow"}: ${d.rule.path}` : "none"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+        const fullTesterDetails = (
+          <div className="space-y-6" data-testid="robots-full-result">
+            <div className={panel}>
+              <h2 className="text-lg font-bold text-white mb-3">Every common crawler, same path</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-[#878c8f]">
+                      <th scope="col" className="py-2 pr-4 font-semibold">
+                        Crawler
+                      </th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">
+                        Result
+                      </th>
+                      <th scope="col" className="py-2 font-semibold">
+                        Rule
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {TEST_AGENTS.map((a) => {
+                      const d = explainRobots(robots, a.token, testPath);
+                      return (
+                        <tr key={a.token}>
+                          <th scope="row" className="py-2 pr-4 font-mono font-normal text-white text-left">
+                            {a.token}
+                          </th>
+                          <td className={`py-2 pr-4 font-semibold ${d.allowed ? "text-emerald-300" : "text-red-300"}`}>{d.allowed ? "Allowed" : "Blocked"}</td>
+                          <td className="py-2 font-mono text-[#b4b8bb] break-all">{d.rule ? `${d.rule.allow ? "Allow" : "Disallow"}: ${d.rule.path}` : "none"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
 
-      {text.trim() && notes.length > 0 && (
+            {text.trim() && notes.length > 0 && (
+              <div className={panel}>
+                <h2 className="text-lg font-bold text-white mb-3">Problems in this file</h2>
+                <NoteList notes={notes} />
+              </div>
+            )}
+          </div>
+        );
+
+        return (
+          <div ref={resultRef} tabIndex={-1} className="space-y-6 outline-none" aria-live="polite" data-testid="robots-result">
+            <div className={`${panel} ${decision.allowed ? "border-emerald-500/40" : "border-red-500/50"}`}>
+              <p className="flex items-center gap-2 text-2xl font-bold text-white">
+                {decision.allowed ? <CheckCircle2 className="w-7 h-7 text-emerald-400" aria-hidden="true" /> : <XCircle className="w-7 h-7 text-red-400" aria-hidden="true" />}
+                {decision.allowed ? "Allowed" : "Blocked"}
+              </p>
+              <p className="mt-2 text-sm text-[#d2d5d7]">
+                <span className="font-mono text-white">{token}</span> {decision.allowed ? "may crawl" : "may not crawl"} <span className="font-mono text-white break-all">{testPath}</span>.
+              </p>
+              <p className="mt-1 text-sm text-[#b4b8bb]">
+                {decision.agent === null
+                  ? "No group applies to this crawler, so everything is allowed."
+                  : decision.rule
+                    ? `Rule "${decision.rule.allow ? "Allow" : "Disallow"}: ${decision.rule.path}"${decision.rule.line ? ` on line ${decision.rule.line}` : ""}, in the group for User-agent: ${decision.agent}.`
+                    : `The group for User-agent: ${decision.agent} has no rule matching this path, so it's allowed.`}
+              </p>
+              {shouldGate && (
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                  <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">{errorNotes.length} error{errorNotes.length === 1 ? "" : "s"}</span>
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-amber-200">{warnNotes.length} warning{warnNotes.length === 1 ? "" : "s"}</span>
+                </div>
+              )}
+              {shouldGate && !unlocked && topIssues.length > 0 && (
+                <div className="mt-4 border-t border-white/10 pt-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#878c8f] mb-2">
+                    Top {topIssues.length} file issues
+                  </p>
+                  <ol className="space-y-1.5 text-sm text-white">
+                    {topIssues.map((n, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#ff5a73]">{i + 1}.</span>
+                        <span className="font-semibold">{n.message}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+
+            {shouldGate ? (
+              <ResultGate
+                tool={TOOL}
+                mode={gate!.mode}
+                heading={gate!.heading}
+                buttonText={gate!.buttonText}
+                lockedSectionHeadings={[
+                  "Every common crawler result table",
+                  "Full robots.txt rule & syntax audit",
+                  "PDF report emailed to you",
+                ]}
+                getPayload={buildPayload}
+                onUnlocked={() => setUnlocked(true)}
+              >
+                {fullTesterDetails}
+              </ResultGate>
+            ) : (
+              fullTesterDetails
+            )}
+          </div>
+        );
+      })()}
+
+      {!tested && text.trim() && notes.length > 0 && source === "paste" && (
         <div className={panel}>
           <h2 className="text-lg font-bold text-white mb-3">Problems in this file</h2>
           <NoteList notes={notes} />
@@ -580,7 +677,7 @@ function Tester({ initial }: { initial: string }) {
   );
 }
 
-export default function RobotsTxtTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function RobotsTxtTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [tab, setTab] = useState<Tab>("generate");
   const [testText, setTestText] = useState("");
   const [testKey, setTestKey] = useState(0);
@@ -617,7 +714,7 @@ export default function RobotsTxtTool({ breadcrumb, heading }: ToolChromeProps) 
         />
       </div>
       <div id="panel-test" role="tabpanel" aria-labelledby="tab-test" hidden={tab !== "test"}>
-        <Tester key={testKey} initial={testText} />
+        <Tester key={testKey} initial={testText} gate={gate} />
       </div>
     </ToolFrame>
   );

@@ -83,6 +83,15 @@ export function resolveEffectiveGateMode(
   return getToolGateSpec(slug).defaultMode;
 }
 
+export interface ToolGateClientConfig {
+  slug: string;
+  name: string;
+  group: ToolGroup;
+  mode: GateMode;
+  heading: string;
+  buttonText: string;
+}
+
 export const GATE_DEFAULTS = {
   heading: "Get your full result – we'll email you a copy",
   buttonRequired: "Unlock full result",

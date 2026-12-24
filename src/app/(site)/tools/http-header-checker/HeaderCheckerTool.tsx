@@ -17,6 +17,8 @@ import {
   type HeaderGrade,
 } from "@/lib/seo-tools/headers";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { ResultGate, type GateUnlockPayload } from "@/components/tools/ResultGate";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "http-header-checker";
 
@@ -191,12 +193,13 @@ function CertificatePanel({ result }: { result: HeaderCheckResult }) {
   );
 }
 
-export default function HeaderCheckerTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function HeaderCheckerTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [url, setUrl] = useState("");
   const [agent, setAgent] = useState<AgentId>("bot");
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<HeaderCheckResult | null>(null);
+  const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
   const resultRef = useRef<HTMLDivElement>(null);
 
   const check = async () => {
@@ -303,60 +306,157 @@ export default function HeaderCheckerTool({ breadcrumb, heading }: ToolChromePro
                   {result.error} The headers below are from the last response.
                 </p>
               )}
+              {(() => {
+                const missingFindings = result.security.filter((f) => f.grade === "missing");
+                const warnFindings = result.security.filter((f) => f.grade === "warn");
+                const goodFindings = result.security.filter((f) => f.grade === "good");
+                const topIssues = [...missingFindings, ...warnFindings].slice(0, 3);
+                return (
+                  <>
+                    <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                      <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-rose-200">{missingFindings.length} missing</span>
+                      <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-amber-200">{warnFindings.length} needs work</span>
+                      <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-emerald-200">{goodFindings.length} passed</span>
+                    </div>
+                    {!unlocked && topIssues.length > 0 && (
+                      <div className="mt-4 border-t border-white/10 pt-4" data-testid="headers-teaser-issues">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#878c8f] mb-2">
+                          Top {topIssues.length} issues found
+                        </p>
+                        <ol className="space-y-1.5 text-sm text-white">
+                          {topIssues.map((f, i) => (
+                            <li key={f.id} className="flex items-center gap-2">
+                              <span className="text-xs font-bold text-[#ff5a73]">{i + 1}.</span>
+                              <span className="font-semibold">{f.name}</span>
+                              <span className={`ml-auto text-xs font-semibold ${GRADE_STYLE[f.grade]}`}>{GRADE_TEXT[f.grade]}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
-            <section className={panel} data-testid="security-headers" aria-labelledby="security-heading">
-              <h2 id="security-heading" className="text-xl font-bold text-white">
-                Security headers
-              </h2>
-              <p className="mt-1 text-sm text-[#b4b8bb]">The first five are the ones most sites should send. The rest are optional extras.</p>
-              <ul className="mt-5">
-                {result.security.map((f) => (
-                  <FindingRow key={f.id} finding={f} />
-                ))}
-              </ul>
-              {result.disclosures.length > 0 && (
-                <div className="mt-6 border-t border-white/10 pt-5" data-testid="disclosures">
-                  <h3 className="text-sm font-bold text-white">Software on show</h3>
-                  <ul className="mt-3 space-y-2">
-                    {result.disclosures.map((d) => (
-                      <li key={d.header} className="flex gap-3 text-sm text-[#d2d5d7]">
-                        {GRADE_ICON.info}
-                        <span className="min-w-0">
-                          <span className="font-mono text-xs break-all text-white">
-                            {d.header}: {d.value}
-                          </span>
-                          <span className="block mt-0.5">
-                            {/\d/.test(d.value)
-                              ? "Version numbers help attackers look up known flaws in that version. Hide the version in your server settings."
-                              : "It tells everyone which software runs the site, one more clue for attackers. You can usually turn it off in your server or framework settings."}
-                          </span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+            {(() => {
+              const missingCount = result.security.filter((f) => f.grade === "missing").length;
+              const warnCount = result.security.filter((f) => f.grade === "warn").length;
+              const goodCount = result.security.filter((f) => f.grade === "good").length;
+              const buildPayload = (): GateUnlockPayload => {
+                let host = "";
+                try {
+                  host = new URL(result.finalUrl).hostname;
+                } catch {
+                  // ignore
+                }
+                const issues = result.security
+                  .filter((f) => f.grade === "missing" || f.grade === "warn")
+                  .map((f) => ({
+                    severity: f.grade === "missing" ? ("critical" as const) : ("warning" as const),
+                    title: `${f.name} (${f.header})`,
+                    found: f.value || f.summary,
+                    why: f.summary,
+                    fix: f.fix || undefined,
+                  }));
+                const headline = `${score.total - score.good} of ${score.total} key security headers missing or need work`;
+                return {
+                  checkedUrl: result.finalUrl,
+                  checkedDomain: host || undefined,
+                  headline,
+                  counts: { critical: missingCount, warning: warnCount, passed: goodCount },
+                  topFixes: issues.slice(0, 3),
+                  issues,
+                  passedSummary: result.security.filter((f) => f.grade === "good").map((f) => `${f.name} (${f.header})`),
+                  includePdf: true,
+                  sharePayload: {
+                    finalUrl: result.finalUrl,
+                    status: result.status,
+                    counts: { critical: missingCount, warning: warnCount, passed: goodCount },
+                    issues,
+                  },
+                  resultFingerprint: `headers:${result.finalUrl}:${result.status}:${missingCount}:${warnCount}`,
+                };
+              };
+
+              const fullDetails = (
+                <div className="space-y-6" data-testid="headers-full-result">
+                  <section className={panel} data-testid="security-headers" aria-labelledby="security-heading">
+                    <h2 id="security-heading" className="text-xl font-bold text-white">
+                      Security headers
+                    </h2>
+                    <p className="mt-1 text-sm text-[#b4b8bb]">The first five are the ones most sites should send. The rest are optional extras.</p>
+                    <ul className="mt-5">
+                      {result.security.map((f) => (
+                        <FindingRow key={f.id} finding={f} />
+                      ))}
+                    </ul>
+                    {result.disclosures.length > 0 && (
+                      <div className="mt-6 border-t border-white/10 pt-5" data-testid="disclosures">
+                        <h3 className="text-sm font-bold text-white">Software on show</h3>
+                        <ul className="mt-3 space-y-2">
+                          {result.disclosures.map((d) => (
+                            <li key={d.header} className="flex gap-3 text-sm text-[#d2d5d7]">
+                              {GRADE_ICON.info}
+                              <span className="min-w-0">
+                                <span className="font-mono text-xs break-all text-white">
+                                  {d.header}: {d.value}
+                                </span>
+                                <span className="block mt-0.5">
+                                  {/\d/.test(d.value)
+                                    ? "Version numbers help attackers look up known flaws in that version. Hide the version in your server settings."
+                                    : "It tells everyone which software runs the site, one more clue for attackers. You can usually turn it off in your server or framework settings."}
+                                </span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </section>
+
+                  <CertificatePanel result={result} />
+
+                  <section className={panel} data-testid="all-headers" aria-labelledby="all-headers-heading">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 id="all-headers-heading" className="text-xl font-bold text-white">
+                        Response headers ({headerList.length})
+                      </h2>
+                      <CopyButton text={headerList.map(([n, v]) => `${n}: ${v}`).join("\n")} label="Copy headers" onCopy={() => toolUse(TOOL, "copy-headers")} />
+                    </div>
+                    <dl className="mt-4 grid grid-cols-1 sm:grid-cols-[minmax(10rem,auto)_1fr] gap-x-4 gap-y-1 text-xs font-mono">
+                      {headerList.map(([name, value]) => (
+                        <React.Fragment key={name}>
+                          <dt className="text-[#878c8f]">{name}</dt>
+                          <dd className="text-[#d2d5d7] break-all mb-2 sm:mb-0">{value}</dd>
+                        </React.Fragment>
+                      ))}
+                    </dl>
+                  </section>
                 </div>
-              )}
-            </section>
+              );
 
-            <CertificatePanel result={result} />
-
-            <section className={panel} data-testid="all-headers" aria-labelledby="all-headers-heading">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="all-headers-heading" className="text-xl font-bold text-white">
-                  Response headers ({headerList.length})
-                </h2>
-                <CopyButton text={headerList.map(([n, v]) => `${n}: ${v}`).join("\n")} label="Copy headers" onCopy={() => toolUse(TOOL, "copy-headers")} />
-              </div>
-              <dl className="mt-4 grid grid-cols-1 sm:grid-cols-[minmax(10rem,auto)_1fr] gap-x-4 gap-y-1 text-xs font-mono">
-                {headerList.map(([name, value]) => (
-                  <React.Fragment key={name}>
-                    <dt className="text-[#878c8f]">{name}</dt>
-                    <dd className="text-[#d2d5d7] break-all mb-2 sm:mb-0">{value}</dd>
-                  </React.Fragment>
-                ))}
-              </dl>
-            </section>
+              if (gate && gate.mode !== "off") {
+                return (
+                  <ResultGate
+                    tool={TOOL}
+                    mode={gate.mode}
+                    heading={gate.heading}
+                    buttonText={gate.buttonText}
+                    lockedSectionHeadings={[
+                      "Security header grades & exact fix instructions",
+                      "SSL certificate chain & expiry details",
+                      `All ${headerList.length} raw response headers & PDF report`,
+                    ]}
+                    getPayload={buildPayload}
+                    onUnlocked={() => setUnlocked(true)}
+                  >
+                    {fullDetails}
+                  </ResultGate>
+                );
+              }
+              return fullDetails;
+            })()}
           </>
         )}
       </div>
