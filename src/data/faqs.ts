@@ -17,7 +17,7 @@ export const homepageFaqs: { q: string; a: string }[] = [
   },
   {
     q: "Are the 10 web tools on HeyJohnry really free to use?",
-    a: "100% free with no paywalls or account required. Most tools run directly in your browser for maximum speed and privacy, while the Link Shortener is backed by a fast PostgreSQL database.",
+    a: "100% free with no paywalls or account to create. Enter your email to unlock full audit reports and downloads, while image tools and security utilities run directly in your browser without uploading your files.",
   },
 ];
 

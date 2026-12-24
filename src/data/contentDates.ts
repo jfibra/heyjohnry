@@ -12,7 +12,7 @@
  * commit to the page's own folder.
  */
 export const PAGE_CONTENT_DATES: Record<string, string> = {
-  "/": "2026-12-23",
+  "/": "2026-12-24",
   "/about": "2026-12-17",
   "/about/intro-video": "2026-12-23",
   "/contact": "2026-12-20",

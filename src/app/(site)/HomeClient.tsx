@@ -784,7 +784,7 @@ export default function HomeClient({
             <SectionTitle
               eyebrow="FREE UTILITIES"
               title="BROWSER UTILITIES"
-              description="Fast, privacy-first helpers for creators and engineers. No paywalls, no sign-up."
+              description="Fast helpers for creators and engineers. Free, no account needed — enter your email to get full reports and downloads."
             />
             <SplitPillButton label={`Browse all ${toolCount}`} href="/tools" />
           </Reveal>

@@ -316,6 +316,7 @@ export const DISPOSABLE_EMAIL_DOMAINS = new Set<string>([
   "temp-mail.de",
   "temp-mail.io",
   "temp-mail.org",
+  "tempmail.com",
   "temp-mail.ru",
   "tempalias.com",
   "tempe-mail.com",

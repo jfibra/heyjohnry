@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   GATE_DEFAULTS,
+  NEVER_GATED_SLUGS,
+  TOOL_GATE_SPECS,
   getToolGateSpec,
   resolveEffectiveGateMode,
 } from "../src/lib/gate/config.ts";
@@ -12,7 +16,9 @@ import {
 } from "../src/lib/gate/email-validation.ts";
 import { detectSecretsInText } from "../src/lib/gate/secrets-detector.ts";
 import {
+  buildGateSetCookieHeader,
   createGateCookieValue,
+  readGateCookieFromHeaders,
   verifyGateCookieValue,
 } from "../src/lib/gate/cookie.ts";
 import {
@@ -23,8 +29,11 @@ import {
 import { buildToolResultEmail } from "../src/lib/gate/email-templates.ts";
 import { buildCsvBuffer, buildToolReportPdf } from "../src/lib/gate/report-pdf.ts";
 
+const ROOT = process.cwd();
+
 test("security tools (password, jwt, hash) can never be gated even if overridden", () => {
   for (const slug of ["password-generator", "jwt-decoder", "hash-generator"]) {
+    assert.equal(NEVER_GATED_SLUGS.has(slug), true);
     assert.equal(getToolGateSpec(slug).group, "never");
     assert.equal(resolveEffectiveGateMode(slug, "required"), "off");
     assert.equal(resolveEffectiveGateMode(slug, "optional"), "off");
@@ -32,15 +41,81 @@ test("security tools (password, jwt, hash) can never be gated even if overridden
   }
 });
 
-test("default gate modes match Groups A, B, C and respect overrides", () => {
-  assert.equal(resolveEffectiveGateMode("website-audit"), "required");
-  assert.equal(resolveEffectiveGateMode("broken-link-checker"), "required");
-  assert.equal(resolveEffectiveGateMode("qr-code-generator"), "required");
-  assert.equal(resolveEffectiveGateMode("image-compressor"), "required");
-  assert.equal(resolveEffectiveGateMode("json-formatter"), "optional");
-  assert.equal(resolveEffectiveGateMode("word-counter"), "optional");
-  assert.equal(resolveEffectiveGateMode("website-audit", "off"), "off");
-  assert.equal(resolveEffectiveGateMode("json-formatter", "required"), "required");
+test("every Group A, B, and C tool has the right default gate mode and respects Studio overrides", () => {
+  const groupA = [
+    "website-audit",
+    "seo-checker",
+    "seo-audit-philippines",
+    "website-speed-test",
+    "meta-tag-checker",
+    "broken-link-checker",
+    "http-header-checker",
+    "redirect-checker",
+    "xml-sitemap-generator",
+    "robots-txt-generator",
+  ];
+  const groupB = [
+    "qr-code-generator",
+    "link-shortener",
+    "og-image-generator",
+    "favicon-generator",
+    "color-palette-generator",
+    "utm-builder",
+    "schema-markup-generator",
+    "image-compressor",
+    "image-resizer",
+  ];
+  const groupC = [
+    "json-formatter",
+    "base64-encode-decode",
+    "url-encode-decode",
+    "regex-tester",
+    "unix-timestamp-converter",
+    "uuid-generator",
+    "word-counter",
+    "serp-snippet-preview",
+  ];
+
+  for (const slug of groupA) {
+    assert.equal(TOOL_GATE_SPECS[slug]?.group, "A", `${slug} should be Group A`);
+    assert.equal(TOOL_GATE_SPECS[slug]?.isUrlTool, true, `${slug} should be a URL tool`);
+    assert.equal(resolveEffectiveGateMode(slug), "required");
+    assert.equal(resolveEffectiveGateMode(slug, "off"), "off");
+    assert.equal(resolveEffectiveGateMode(slug, "optional"), "optional");
+  }
+  for (const slug of groupB) {
+    assert.equal(TOOL_GATE_SPECS[slug]?.group, "B", `${slug} should be Group B`);
+    assert.equal(resolveEffectiveGateMode(slug), "required");
+    assert.equal(resolveEffectiveGateMode(slug, "off"), "off");
+  }
+  for (const slug of groupC) {
+    assert.equal(TOOL_GATE_SPECS[slug]?.group, "C", `${slug} should be Group C`);
+    assert.equal(resolveEffectiveGateMode(slug), "optional");
+    assert.equal(resolveEffectiveGateMode(slug, "required"), "required");
+    assert.equal(resolveEffectiveGateMode(slug, "off"), "off");
+  }
+});
+
+test("image tools are marked clientOnlyMedia so images are never uploaded or emailed", () => {
+  assert.equal(TOOL_GATE_SPECS["image-compressor"]?.clientOnlyMedia, true);
+  assert.equal(TOOL_GATE_SPECS["image-resizer"]?.clientOnlyMedia, true);
+  const unlockRoute = readFileSync(join(ROOT, "src/app/api/tools/unlock/route.ts"), "utf8");
+  assert.ok(unlockRoute.includes("!spec.clientOnlyMedia"), "unlock route must refuse attachments for clientOnlyMedia tools");
+});
+
+test("rate limit constants, retry backoff schedule, and 800/day Hostinger limit match spec", () => {
+  assert.equal(GATE_DEFAULTS.rateLimits.unlocksPerIpPerHour, 5);
+  assert.equal(GATE_DEFAULTS.rateLimits.emailsPerAddressPerHour, 3);
+  assert.equal(GATE_DEFAULTS.rateLimits.emailsPerAddressPerDay, 10);
+  assert.equal(GATE_DEFAULTS.maxAttachmentBytes, 2 * 1024 * 1024);
+  assert.equal(GATE_DEFAULTS.dedupeWindowMs, 10 * 60 * 1000);
+  assert.equal(GATE_DEFAULTS.cookieMaxAgeSeconds, 30 * 24 * 60 * 60);
+
+  const queueSrc = readFileSync(join(ROOT, "src/lib/gate/queue.ts"), "utf8");
+  assert.ok(queueSrc.includes("[1, 5, 15, 60]"), "retry backoff must be 1, 5, 15, 60 min");
+
+  const providerSrc = readFileSync(join(ROOT, "src/lib/email/provider.ts"), "utf8");
+  assert.ok(providerSrc.includes('"800"'), "default MAIL_DAILY_LIMIT should be 800");
 });
 
 test("email validation rejects bad syntax, disposable domains, and domains with no MX", async () => {
@@ -52,6 +127,7 @@ test("email validation rejects bad syntax, disposable domains, and domains with 
   assert.equal(isDisposableEmail("test@mailinator.com"), true);
   assert.equal(isDisposableEmail("test@sub.yopmail.com"), true);
   assert.equal(isDisposableEmail("test@guerrillamail.com"), true);
+  assert.equal(isDisposableEmail("test@tempmail.com"), true);
   assert.equal(isDisposableEmail("johnry@heyjohnry.com"), false);
 
   const badSyntax = await validateGateEmail("bad@@example.com", { skipMx: true });
@@ -79,7 +155,7 @@ test("email validation rejects bad syntax, disposable domains, and domains with 
   assert.equal(valid.normalized, "jane@company.com");
 });
 
-test("Group C secret detector blocks JWTs, API keys, private keys, passwords, and DB URLs", () => {
+test("Group C secret detector blocks JWTs, API keys, private keys, passwords, bearer tokens, and DB URLs", () => {
   const jwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
   assert.equal(detectSecretsInText(jwt).hasSecret, true);
   assert.equal(detectSecretsInText("-----BEGIN RSA PRIVATE KEY-----\nMIIE...").hasSecret, true);
@@ -87,18 +163,28 @@ test("Group C secret detector blocks JWTs, API keys, private keys, passwords, an
   assert.equal(detectSecretsInText("sk_live_51NxYz1234567890abcdef").hasSecret, true);
   assert.equal(detectSecretsInText("postgresql://admin:supersecret@db.example.com/app").hasSecret, true);
   assert.equal(detectSecretsInText('{"password": "mySecretPassword123"}').hasSecret, true);
+  assert.equal(detectSecretsInText("Authorization: Bearer ghp_1234567890abcdefghijklmnopqrstuvwxyz").hasSecret, true);
 
   // Normal developer text passes cleanly
   const safe = detectSecretsInText('{"title": "HeyJohnry", "tools": 30, "status": "ok"}');
   assert.equal(safe.hasSecret, false);
 });
 
-test("signed 30-day gate cookie verifies intact tokens and rejects tampering or expiry", () => {
+test("signed 30-day gate cookie verifies intact tokens, sets HttpOnly/SameSite=Lax, and rejects tampering or expiry", () => {
   const cookie = createGateCookieValue({ leadId: "lead-1", email: "user@example.com", name: "Jane" });
   const verified = verifyGateCookieValue(cookie);
   assert.ok(verified);
   assert.equal(verified.email, "user@example.com");
   assert.equal(verified.leadId, "lead-1");
+
+  const header = buildGateSetCookieHeader(cookie);
+  assert.ok(header.includes(`${GATE_DEFAULTS.cookieName}=`));
+  assert.ok(header.includes("HttpOnly"));
+  assert.ok(header.includes("SameSite=Lax"));
+  assert.ok(header.includes(`Max-Age=${GATE_DEFAULTS.cookieMaxAgeSeconds}`));
+
+  const parsed = readGateCookieFromHeaders(new Headers({ cookie: `foo=bar; ${GATE_DEFAULTS.cookieName}=${cookie}` }));
+  assert.equal(parsed?.email, "user@example.com");
 
   // Tampered signature rejected
   assert.equal(verifyGateCookieValue(cookie.slice(0, -3) + "xxx"), null);
@@ -118,7 +204,7 @@ test("one-click unsubscribe token verifies and generates RFC 8058 headers", () =
   assert.equal(headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
 });
 
-test("Group A branded report email includes subject, score, top fixes, CTA, unsubscribe, and escapes HTML", () => {
+test("Group A branded report email includes audit CTA, no duplicate score, escapes HTML, and includes unsubscribe", () => {
   const email = buildToolResultEmail({
     toEmail: "founder@acme.com",
     recipientName: "Alex <script>",
@@ -153,11 +239,32 @@ test("Group A branded report email includes subject, score, top fixes, CTA, unsu
   assert.ok(email.html.includes("max-width:640px"));
   assert.ok(email.html.includes("Alex &lt;script&gt;"));
   assert.ok(!email.html.includes("Alex <script>"));
+  assert.ok(email.html.includes("Want these fixed? Book a free 30-min call"));
   assert.ok(email.html.includes("View the interactive report"));
   assert.ok(email.html.includes("utm_source=report_email&amp;utm_medium=email&amp;utm_campaign=tools&amp;domain=acme.com"));
   assert.ok(email.html.includes("/unsubscribe?token="));
+  // Ensure "78/100" is not duplicated inside the top score box
+  const scoreMatches = email.html.match(/78\/100/g) ?? [];
+  assert.equal(scoreMatches.length, 2, "78/100 should appear only in <title> and the single big score display");
   assert.ok(email.text.includes("Missing canonical tag"));
   assert.ok(email.text.includes("https://heyjohnry.com/tools/report/123"));
+});
+
+test("Group B & C emails use generator CTA without 'fixed' wording", () => {
+  const email = buildToolResultEmail({
+    toEmail: "creator@acme.com",
+    toolSlug: "qr-code-generator",
+    toolName: "QR Code Generator",
+    group: "B",
+    summaryNote: "Here is your generated QR code.",
+    attachmentNames: ["qr-code.png"],
+  });
+
+  assert.equal(email.subject, "Here's your QR Code Generator result");
+  assert.ok(email.html.includes("Need a website or app built? Book a free 30-min call"));
+  assert.ok(!email.html.includes("Want these fixed?"));
+  assert.ok(email.text.includes("Need a website or app built? Book a free 30-min call"));
+  assert.ok(!email.text.includes("Want these fixed?"));
 });
 
 test("branded PDF report and formula-safe CSV build cleanly under 2 MB", async () => {
@@ -179,4 +286,30 @@ test("branded PDF report and formula-safe CSV build cleanly under 2 MB", async (
 
   const csv = buildCsvBuffer(["URL", "Status"], [["=HYPERLINK(\"http://evil\")", 404]]).toString("utf8");
   assert.ok(csv.includes("'=HYPERLINK"));
+});
+
+test("consents with timestamps and marketing suppression are enforced in server lead storage", () => {
+  const serverSrc = readFileSync(join(ROOT, "src/lib/gate/server.ts"), "utf8");
+  assert.ok(serverSrc.includes("consent_result_at"), "must store consent_result_at timestamp");
+  assert.ok(serverSrc.includes("consent_marketing_at"), "must store consent_marketing_at timestamp");
+  assert.ok(serverSrc.includes("!existing.unsubscribed_at"), "must not re-enable marketing after unsubscribe");
+
+  const unsubSrc = readFileSync(join(ROOT, "src/app/api/unsubscribe/route.ts"), "utf8");
+  assert.ok(unsubSrc.includes("consent_marketing: false"), "unsubscribe must suppress marketing consent");
+  assert.ok(unsubSrc.includes("unsubscribed_at"), "unsubscribe must stamp unsubscribed_at");
+});
+
+test("never-gated security tool pages display security notice and never render ResultGate", () => {
+  for (const rel of [
+    "src/app/(site)/tools/password-generator/PasswordGeneratorTool.tsx",
+    "src/app/(site)/tools/jwt-decoder/JwtDecoderTool.tsx",
+  ]) {
+    const src = readFileSync(join(ROOT, rel), "utf8");
+    assert.ok(
+      src.includes("For your security, results from this tool are never sent or stored."),
+      `${rel} must include the security notice`
+    );
+    assert.ok(!src.includes("ResultGate"), `${rel} must never import or render ResultGate`);
+    assert.ok(!src.includes("ActionGate"), `${rel} must never import or render ActionGate`);
+  }
 });
