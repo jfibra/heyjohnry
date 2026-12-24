@@ -277,6 +277,14 @@ export function buildToolResultEmail(input: ToolResultEmailInput): BuiltEmail {
       </tr>`
     : "";
 
+  const isAuditTool = input.group === "A";
+  const ctaHeading = isAuditTool
+    ? "Want these fixed? Book a free 30-min call"
+    : "Need a website or app built? Book a free 30-min call";
+  const ctaBody = isAuditTool
+    ? "I help businesses fix SEO, performance and web engineering bottlenecks directly — no agency hand-offs."
+    : "I build fast Next.js websites, SaaS MVPs, and custom business tools directly — no agency hand-offs.";
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -329,8 +337,8 @@ export function buildToolResultEmail(input: ToolResultEmailInput): BuiltEmail {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#141414; border:1px solid #2a2a2a; border-radius:10px;">
                 <tr>
                   <td style="padding:18px 20px;">
-                    <div style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:6px;">Want these fixed? Book a free 30-min call</div>
-                    <div style="font-size:13px; line-height:1.55; color:#b4b8bb; margin-bottom:14px;">I help businesses fix SEO, performance and web engineering bottlenecks directly — no agency hand-offs.</div>
+                    <div style="font-size:16px; font-weight:800; color:#ffffff; margin-bottom:6px;">${esc(ctaHeading)}</div>
+                    <div style="font-size:13px; line-height:1.55; color:#b4b8bb; margin-bottom:14px;">${esc(ctaBody)}</div>
                     <a href="${esc(bookUrl)}" style="display:inline-block; background-color:#ffffff; color:#0d0d0d; font-size:13px; font-weight:700; text-decoration:none; padding:10px 20px; border-radius:999px;">Book a free 30-min call &rarr;</a>
                   </td>
                 </tr>
@@ -408,7 +416,7 @@ export function buildToolResultEmail(input: ToolResultEmailInput): BuiltEmail {
   }
   textLines.push(
     "",
-    `Want these fixed? Book a free 30-min call: ${bookUrl}`,
+    `${ctaHeading}: ${bookUrl}`,
     "",
     `--`,
     `${siteConfig.author} | ${siteConfig.name} (${siteConfig.location})`,
