@@ -6,6 +6,7 @@ import { runLinkScan } from "@/lib/monitoring/checks";
 import { reportError } from "@/lib/monitoring/errors";
 import { DEFAULT_TZ, localDateString } from "@/lib/studio/date-range";
 import { purgeOldAudits } from "@/lib/audit/store";
+import { processPendingToolEmails } from "@/lib/gate/queue";
 import { noStore, rejectUnauthorizedCron, step } from "../_lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -124,6 +125,36 @@ export async function GET(request: Request) {
         return { deleted: await purgeOldAudits() };
       } catch (error) {
         if (/relation .*audits.* does not exist|Could not find the table/i.test(String((error as Error).message))) return { skipped: "audits table not created yet" };
+        throw error;
+      }
+    }),
+    await step("tool_email_queue_retry", async () => {
+      try {
+        return await processPendingToolEmails(20);
+      } catch (error) {
+        if (/relation .*tool_email_queue.* does not exist|Could not find the table/i.test(String((error as Error).message))) return { skipped: "tool_email_queue not created yet" };
+        throw error;
+      }
+    }),
+    await step("tool_reports_retention", async () => {
+      try {
+        const { error, count } = await supabase
+          .from("tool_result_reports")
+          .delete({ count: "exact" })
+          .lt("expires_at", new Date().toISOString());
+        if (error) throw error;
+        return { deleted: count ?? 0 };
+      } catch (error) {
+        if (/relation .*tool_result_reports.* does not exist|Could not find the table/i.test(String((error as Error).message))) return { skipped: "tool_result_reports not created yet" };
+        throw error;
+      }
+    }),
+    await step("tool_leads_12m_anonymization", async () => {
+      try {
+        const anonymized = await rpc("leads_anonymize_expired_tool_leads");
+        return { anonymized };
+      } catch (error) {
+        if (/function .*leads_anonymize_expired_tool_leads.* does not exist/i.test(String((error as Error).message))) return { skipped: "retention function not created yet" };
         throw error;
       }
     }),

@@ -100,7 +100,10 @@ export function LeadFilterBar({
           param="source"
           label="Source"
           allLabel="All sources"
-          options={LEAD_SOURCES.map((s) => ({ value: s, label: LEAD_SOURCE_LABELS[s] }))}
+          options={[
+            { value: "tool", label: "Tool (all gated tools)" },
+            ...LEAD_SOURCES.map((s) => ({ value: s, label: LEAD_SOURCE_LABELS[s] })),
+          ]}
         />
         {showSort && (
           <FilterSelect

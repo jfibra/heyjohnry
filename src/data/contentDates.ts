@@ -12,7 +12,7 @@
  * commit to the page's own folder.
  */
 export const PAGE_CONTENT_DATES: Record<string, string> = {
-  "/": "2026-12-20",
+  "/": "2026-12-23",
   "/about": "2026-12-17",
   "/about/intro-video": "2026-12-23",
   "/contact": "2026-12-20",
@@ -36,7 +36,7 @@ export const PAGE_CONTENT_DATES: Record<string, string> = {
   "/tools/image-compressor/100kb": "2026-12-21",
   "/tools/image-compressor/200kb": "2026-12-21",
   "/tools/image-compressor/1mb": "2026-12-21",
-  "/tools/image-resizer": "2026-12-20",
+  "/tools/image-resizer": "2026-12-23",
   "/tools/json-formatter": "2026-12-21",
   "/tools/jwt-decoder": "2026-12-21",
   "/tools/regex-tester": "2026-12-21",
@@ -44,7 +44,7 @@ export const PAGE_CONTENT_DATES: Record<string, string> = {
   "/tools/uuid-generator": "2026-12-21",
   "/tools/link-shortener": "2026-12-20",
   "/tools/meta-tag-checker": "2026-12-20",
-  "/tools/og-image-generator": "2026-12-20",
+  "/tools/og-image-generator": "2026-12-23",
   "/tools/password-generator": "2026-12-20",
   "/tools/qr-code-generator": "2026-12-20",
   "/tools/redirect-checker": "2026-12-21",

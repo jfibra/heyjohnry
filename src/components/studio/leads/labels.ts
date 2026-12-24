@@ -65,6 +65,9 @@ export function leadStatusLabel(status: string): string {
 }
 
 export function leadSourceLabel(source: string): string {
+  if (source.startsWith("tool:")) {
+    return `Tool: ${humanize(source.slice(5))}`;
+  }
   return LEAD_SOURCE_LABELS[source as LeadSource] ?? humanize(source);
 }
 

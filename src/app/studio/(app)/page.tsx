@@ -62,6 +62,21 @@ async function loadLeadCounts(supabase: SupabaseClient, range: { from: Date; to:
   return { current: current.count, previous: previous.count };
 }
 
+async function loadToolLeadCounts(supabase: SupabaseClient, range: { from: Date; to: Date; prevFrom: Date; prevTo: Date }) {
+  const count = (from: Date, to: Date) =>
+    must(
+      supabase
+        .from("leads")
+        .select("id", { count: "exact", head: true })
+        .or("source.like.tool:%,source.eq.audit_tool")
+        .gte("created_at", from.toISOString())
+        .lt("created_at", to.toISOString()),
+      "tool lead count"
+    );
+  const [current, previous] = await Promise.all([count(range.from, range.to), count(range.prevFrom, range.prevTo)]);
+  return { current: current.count, previous: previous.count };
+}
+
 async function loadPipeline(supabase: SupabaseClient) {
   const { data } = await must(
     supabase.from("opportunities").select("estimated_value, currency, probability").not("stage", "in", "(won,lost)").limit(2000),
@@ -260,7 +275,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
   const ctx = await getAnalyticsContext(supabase);
   const range = resolveDateRange(sp, "30d", ctx.tz);
 
-  const [business, summary, previous, series, pages, channels, live, leads, pipeline, revenue, outstanding, recentLeads, agenda, health, activity] =
+  const [business, summary, previous, series, pages, channels, live, leads, toolLeads, pipeline, revenue, outstanding, recentLeads, agenda, health, activity] =
     await Promise.all([
       readSetting("business", supabase),
       settle("Website summary", fetchSummary(supabase, range.from, range.to)),
@@ -270,6 +285,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
       settle("Traffic sources", fetchBreakdown(supabase, range.from, range.to, "channel", 10)),
       settle("Live visitors", fetchLive(supabase, ctx.liveWindow)),
       settle("New leads", loadLeadCounts(supabase, range)),
+      settle("Tool leads this period", loadToolLeadCounts(supabase, range)),
       settle("Open pipeline", loadPipeline(supabase)),
       settle("Revenue collected", loadRevenue(supabase, range)),
       settle("Outstanding balance", loadOutstanding(supabase)),
@@ -356,7 +372,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
         <h2 id="kpi-business" className="mb-2 studio-eyebrow">
           Business
         </h2>
-        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-5">
           {leads.ok ? (
             <StatCard
               label="New leads"
@@ -369,6 +385,19 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
             />
           ) : (
             <KpiError label="New leads" message={leads.error} />
+          )}
+          {toolLeads.ok ? (
+            <StatCard
+              label="Tool leads this period"
+              icon="Wrench"
+              value={formatNumber(toolLeads.data.current)}
+              current={toolLeads.data.current}
+              previous={toolLeads.data.previous}
+              hint="From email-gated tools"
+              href="/studio/business/leads?source=tool"
+            />
+          ) : (
+            <KpiError label="Tool leads this period" message={toolLeads.error} />
           )}
           {pipeline.ok ? <PipelineKpi data={pipeline.data} currency={currency} /> : <KpiError label="Open pipeline" message={pipeline.error} />}
           {revenue.ok ? <RevenueKpi data={revenue.data} currency={currency} /> : <KpiError label="Revenue collected" message={revenue.error} />}

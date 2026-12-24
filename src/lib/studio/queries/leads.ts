@@ -10,7 +10,6 @@ import {
   type Lead,
   type LeadActivity,
   type LeadNote,
-  type LeadSource,
   type LeadStatus,
   type Opportunity,
 } from "@/lib/studio/types";
@@ -21,10 +20,13 @@ import {
 export const LEAD_SORTS = ["newest", "oldest", "follow_up"] as const;
 export type LeadSort = (typeof LEAD_SORTS)[number];
 
+export const LEAD_SOURCE_FILTER_VALUES = [...LEAD_SOURCES, "tool"] as const;
+export type LeadSourceFilter = (typeof LEAD_SOURCE_FILTER_VALUES)[number];
+
 export interface LeadFilters {
   /** null = every lead except archived ones */
   status: LeadStatus | null;
-  source: LeadSource | null;
+  source: LeadSourceFilter | null;
   priority: boolean;
   q: string;
   /** null = all time */
@@ -40,7 +42,7 @@ export function parseLeadFilters(sp: SearchParams): LeadFilters {
   const validRange = rangeKey === "custom" || RANGE_PRESETS.some((p) => p.key === rangeKey);
   return {
     status: oneOf(sp, "status", LEAD_STATUSES) ?? null,
-    source: oneOf(sp, "source", LEAD_SOURCES) ?? null,
+    source: oneOf(sp, "source", LEAD_SOURCE_FILTER_VALUES) ?? null,
     priority: param(sp, "priority") === "1",
     q: (param(sp, "q") ?? "").trim().slice(0, 100),
     range: validRange ? resolveDateRange({ range: rangeKey, from: param(sp, "from"), to: param(sp, "to") }) : null,
@@ -69,7 +71,11 @@ type SelectQuery = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
 export function applyLeadFilters(query: SelectQuery, f: LeadFilters, opts: { status?: boolean } = {}): SelectQuery {
   let q = query;
   if (opts.status !== false) q = f.status ? q.eq("status", f.status) : q.neq("status", "archived");
-  if (f.source) q = q.eq("source", f.source);
+  if (f.source === "tool") {
+    q = q.or("source.like.tool:%,source.eq.audit_tool");
+  } else if (f.source) {
+    q = q.eq("source", f.source);
+  }
   if (f.priority) q = q.eq("is_priority", true);
   if (f.range) q = q.gte("created_at", f.range.from.toISOString()).lt("created_at", f.range.to.toISOString());
   if (f.q) {
@@ -94,7 +100,7 @@ export function applyLeadSort(query: SelectQuery, sort: LeadSort): SelectQuery {
 /* List + board                                                               */
 /* -------------------------------------------------------------------------- */
 export const LEAD_LIST_COLUMNS: string =
-  "id, full_name, email, phone, company, project_type, budget_range, budget_amount, currency, status, is_priority, source, follow_up_at, notification_status, client_id, created_at";
+  "id, full_name, email, phone, company, project_type, budget_range, budget_amount, currency, status, is_priority, source, follow_up_at, notification_status, client_id, created_at, tool_slug, tool_name, checked_domain, result_score, result_grade, consent_result, consent_marketing, unsubscribed_at";
 
 export type LeadListRow = Pick<
   Lead,
@@ -114,6 +120,14 @@ export type LeadListRow = Pick<
   | "notification_status"
   | "client_id"
   | "created_at"
+  | "tool_slug"
+  | "tool_name"
+  | "checked_domain"
+  | "result_score"
+  | "result_grade"
+  | "consent_result"
+  | "consent_marketing"
+  | "unsubscribed_at"
 >;
 
 export async function fetchLeadPage(supabase: SupabaseClient, f: LeadFilters, page: number, pageSize: number) {

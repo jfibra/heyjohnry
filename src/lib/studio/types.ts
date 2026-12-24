@@ -215,9 +215,22 @@ export interface Lead {
   /** Audit tool leads (20261220150000_website_audit.sql); absent before that migration. */
   audit_id?: UUID | null;
   follow_up_consent?: boolean | null;
+  /** Tool result gate fields (20261224100000_result_gates_and_email_queue.sql). */
+  consent_result?: boolean | null;
+  consent_result_at?: Timestamp | null;
+  consent_marketing?: boolean | null;
+  consent_marketing_at?: Timestamp | null;
+  tool_slug?: string | null;
+  tool_name?: string | null;
+  checked_url?: string | null;
+  checked_domain?: string | null;
+  result_score?: number | null;
+  result_grade?: string | null;
+  unsubscribed_at?: Timestamp | null;
+  tool_uses_count?: number;
   status: LeadStatus;
   is_priority: boolean;
-  source: LeadSource;
+  source: LeadSource | `tool:${string}`;
   landing_page: string | null;
   referrer: string | null;
   utm_source: string | null;
@@ -591,6 +604,9 @@ export interface DeveloperTool {
   badge: string | null;
   tags: string[];
   url: string | null;
+  email_gate?: "off" | "optional" | "required";
+  gate_heading?: string | null;
+  gate_button_text?: string | null;
   is_featured: boolean;
   is_new: boolean;
   status: PublishStatus;

@@ -62,8 +62,8 @@ export const RESERVED_SLUGS = [
   "indexnow-key", "llms", "manifest", "icon", "apple-icon", "stats",
   // Names that would look official
   "heyjohnry", "johnry", "johnry-fibra", "official", "security", "verify", "billing", "payment", "password",
-  // Added after the 2026-12-20 clean-up migration: the WhatsApp redirect (/whatsapp, /wa)
-  "whatsapp", "wa",
+  // Added after the 2026-12-20 clean-up migration: the WhatsApp redirect (/whatsapp, /wa) and /unsubscribe
+  "whatsapp", "wa", "unsubscribe",
 ] as const;
 
 /**

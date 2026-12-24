@@ -79,6 +79,24 @@ function ToolFields({ tool }: { tool?: DeveloperTool }) {
           <FieldError name="display_order" />
         </Field>
       </FormGrid>
+      <FormGrid>
+        <Field label="Email gate" htmlFor={`${p}-email-gate`} hint="Security tools (password/JWT) always stay off.">
+          <Select id={`${p}-email-gate`} name="email_gate" defaultValue={tool?.email_gate ?? "off"}>
+            <option value="off">Off (free, no gate)</option>
+            <option value="optional">Optional (email copy below result)</option>
+            <option value="required">Required (email to unlock/download)</option>
+          </Select>
+          <FieldError name="email_gate" />
+        </Field>
+        <Field label="Gate button text" htmlFor={`${p}-gate-btn`} hint="Optional override, e.g. “Email my report”.">
+          <Input id={`${p}-gate-btn`} name="gate_button_text" defaultValue={tool?.gate_button_text ?? ""} maxLength={60} placeholder="Unlock full result" />
+          <FieldError name="gate_button_text" />
+        </Field>
+      </FormGrid>
+      <Field label="Gate heading" htmlFor={`${p}-gate-heading`} hint="Optional override for the unlock card heading.">
+        <Input id={`${p}-gate-heading`} name="gate_heading" defaultValue={tool?.gate_heading ?? ""} maxLength={160} placeholder="Get your full result – we'll email you a copy" />
+        <FieldError name="gate_heading" />
+      </Field>
       <div className="flex flex-wrap gap-6">
         <Checkbox name="is_featured" label="Featured" description="Shown first in the homepage spotlight." defaultChecked={tool?.is_featured ?? false} />
         <Checkbox name="is_new" label="New" description="Marks the tool as recently added." defaultChecked={tool?.is_new ?? false} />
@@ -183,6 +201,11 @@ export default async function ToolsDirectoryPage() {
                         {tool.is_featured && <Badge tone="crimson">Featured</Badge>}
                         {tool.is_new && <Badge tone="blue">New</Badge>}
                         {tool.badge && <Badge>{tool.badge}</Badge>}
+                        {tool.email_gate && tool.email_gate !== "off" && (
+                          <Badge tone={tool.email_gate === "required" ? "amber" : "neutral"}>
+                            Gate: {tool.email_gate}
+                          </Badge>
+                        )}
                         {orphan && (
                           <Badge tone="amber">
                             <StudioIcon name="AlertTriangle" className="h-3 w-3" /> No page

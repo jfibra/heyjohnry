@@ -279,7 +279,30 @@ function LeadTable({ rows, bounds }: { rows: LeadListRow[]; bounds: DayBoundarie
               <TD>
                 <StatusBadge status={row.status} label={LEAD_STATUS_LABELS[row.status]} />
               </TD>
-              <TD className="hidden whitespace-nowrap text-xs xl:table-cell">{leadSourceLabel(row.source)}</TD>
+              <TD className="hidden whitespace-nowrap text-xs xl:table-cell">
+                <div>{row.tool_name || leadSourceLabel(row.source)}</div>
+                {row.checked_domain && (
+                  <div className="text-[11px] text-zinc-500">
+                    {row.checked_domain}
+                    {typeof row.result_score === "number"
+                      ? ` · ${row.result_score}/100${row.result_grade ? ` (${row.result_grade})` : ""}`
+                      : ""}
+                  </div>
+                )}
+                {(row.consent_result || row.consent_marketing || row.unsubscribed_at) && (
+                  <div className="mt-0.5 flex flex-wrap gap-1 text-[10px]">
+                    {row.consent_result && (
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">Result OK</span>
+                    )}
+                    {row.consent_marketing && !row.unsubscribed_at && (
+                      <span className="rounded bg-blue-50 px-1.5 py-0.5 font-medium text-blue-700">Marketing OK</span>
+                    )}
+                    {row.unsubscribed_at && (
+                      <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium text-zinc-600">Unsubscribed</span>
+                    )}
+                  </div>
+                )}
+              </TD>
               <TD className="hidden whitespace-nowrap text-xs sm:table-cell">
                 <time dateTime={row.created_at} title={formatDateTime(row.created_at)}>
                   {timeAgo(row.created_at, bounds.now)}
