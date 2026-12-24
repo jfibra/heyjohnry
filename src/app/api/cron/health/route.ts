@@ -5,6 +5,7 @@ import { CONTENT_TAGS } from "@/lib/content/tags";
 import { indexNowPaths, notifyIndexNow } from "@/lib/indexnow-content";
 import { runHealthChecks } from "@/lib/monitoring/checks";
 import { reportError } from "@/lib/monitoring/errors";
+import { processPendingToolEmails } from "@/lib/gate/queue";
 import { noStore, rejectUnauthorizedCron } from "../_lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,15 @@ export async function GET(request: Request) {
     await reportError(err, { route: "/api/cron/health", method: "GET", source: "cron", extra: { step: "indexnow_scheduled_posts" } });
   }
 
+  let emailRetries: { processed: number; sent: number; failed: number } | null = null;
+  try {
+    emailRetries = await processPendingToolEmails(20);
+  } catch (err) {
+    if (!/relation .*tool_email_queue.* does not exist|Could not find the table/i.test(String((err as Error).message))) {
+      await reportError(err, { route: "/api/cron/health", method: "GET", source: "cron", extra: { step: "tool_email_retries" } });
+    }
+  }
+
   try {
     const run = await runHealthChecks(getSupabaseAdmin(), { mode: "service", trigger: "cron", respectEnabled: true });
     return NextResponse.json(
@@ -60,6 +70,7 @@ export async function GET(request: Request) {
         alert: run.alert,
         checks: run.checks.map((c) => ({ type: c.check_type, status: c.status, http_status: c.http_status, response_ms: c.response_ms })),
         scheduled_posts_submitted: scheduledPosts,
+        email_retries: emailRetries,
       },
       { headers: noStore }
     );

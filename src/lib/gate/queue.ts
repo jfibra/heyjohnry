@@ -1,17 +1,11 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import nodemailer from "nodemailer";
-import { siteConfig } from "@/data/siteConfig";
-import { isMailConfigured } from "@/lib/mail";
+import { getMailProvider, getDailyMailLimit, type MailAttachment } from "@/lib/email/provider";
 import { getSupabaseAdmin, hasSupabaseAdmin } from "@/lib/supabase/admin";
 import { GATE_DEFAULTS } from "./config";
 import { listUnsubscribeHeaders } from "./unsubscribe";
 
-export interface EmailAttachment {
-  filename: string;
-  content: Buffer;
-  contentType: string;
-}
+export type EmailAttachment = MailAttachment;
 
 export interface QueuedToolEmailInput {
   leadId?: string | null;
@@ -32,27 +26,17 @@ export interface EmailDeliveryResult {
   error?: string;
 }
 
+/** Backoff schedule in minutes after failures: 1m, 5m, 15m, 60m. */
+export const RETRY_BACKOFF_MINUTES = [1, 5, 15, 60] as const;
+
+function nextRetryIso(failedAttempts: number): string | null {
+  const idx = failedAttempts - 1;
+  if (idx < 0 || idx >= RETRY_BACKOFF_MINUTES.length) return null;
+  return new Date(Date.now() + RETRY_BACKOFF_MINUTES[idx]! * 60_000).toISOString();
+}
+
 function headerSafe(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
-}
-
-function createTransport() {
-  const port = parseInt(process.env.SMTP_PORT || "465", 10);
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || "smtp.hostinger.com",
-    port,
-    secure: port === 465,
-    auth: {
-      user: process.env.SMTP_USERNAME || siteConfig.email,
-      pass: process.env.SMTP_PASSWORD || "",
-    },
-  });
-}
-
-function sender() {
-  const fromName = process.env.MAIL_FROM_NAME || "Johnry Fibra | HeyJohnry";
-  const fromEmail = process.env.MAIL_FROM || siteConfig.email;
-  return { address: fromEmail, from: `"${headerSafe(fromName)}" <${fromEmail}>` };
 }
 
 export function makeEmailDedupeKey(toEmail: string, toolSlug: string, fingerprint: string): string {
@@ -61,7 +45,7 @@ export function makeEmailDedupeKey(toEmail: string, toolSlug: string, fingerprin
     .digest("hex");
 }
 
-/** Filters attachments to guarantee total size stays under GATE_DEFAULTS.maxAttachmentBytes (2 MB). */
+/** Filters attachments so total size stays under GATE_DEFAULTS.maxAttachmentBytes (2 MB). */
 export function capAttachments(attachments: EmailAttachment[] = []): EmailAttachment[] {
   const out: EmailAttachment[] = [];
   let total = 0;
@@ -74,7 +58,53 @@ export function capAttachments(attachments: EmailAttachment[] = []): EmailAttach
   return out;
 }
 
-// In-memory 10-minute dedup fallback when Supabase admin is unavailable (tests / local dev)
+export async function getDailyEmailSendStats(): Promise<{
+  sentToday: number;
+  limit: number;
+  percent: number;
+  provider: string;
+}> {
+  const limit = getDailyMailLimit();
+  const provider = getMailProvider().name;
+  if (!hasSupabaseAdmin()) return { sentToday: 0, limit, percent: 0, provider };
+
+  const startOfUtcDay = new Date();
+  startOfUtcDay.setUTCHours(0, 0, 0, 0);
+  try {
+    const { count } = await getSupabaseAdmin()
+      .from("tool_email_queue")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "sent")
+      .gte("sent_at", startOfUtcDay.toISOString());
+    const sentToday = count ?? 0;
+    const percent = Math.min(100, Math.round((sentToday / limit) * 100));
+    return { sentToday, limit, percent, provider };
+  } catch {
+    return { sentToday: 0, limit, percent: 0, provider };
+  }
+}
+
+async function maybeAlertDailyLimit(): Promise<void> {
+  if (!hasSupabaseAdmin()) return;
+  const stats = await getDailyEmailSendStats();
+  if (stats.sentToday < Math.ceil(stats.limit * 0.8)) return;
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    await getSupabaseAdmin().rpc("notify_admins", {
+      p_type: "mail_limit_warning",
+      p_title: `Email sends reached ${stats.percent}% of daily limit`,
+      p_body: `${stats.sentToday} of ${stats.limit} tool emails sent today via ${stats.provider.toUpperCase()}. Consider raising MAIL_DAILY_LIMIT or switching MAIL_PROVIDER to Resend/Postmark.`,
+      p_link: "/studio/developer/integrations",
+      p_severity: stats.percent >= 95 ? "critical" : "warning",
+      p_entity_type: "mail",
+      p_entity_id: day,
+      p_dedupe_key: `mail_limit_80:${day}`,
+    });
+  } catch {
+    // Non-fatal
+  }
+}
+
 const memoryDedup = new Map<string, number>();
 
 async function isRecentlySent(dedupeKey: string): Promise<boolean> {
@@ -99,33 +129,9 @@ async function isRecentlySent(dedupeKey: string): Promise<boolean> {
   }
 }
 
-async function sendViaSmtp(input: {
-  toEmail: string;
-  subject: string;
-  text: string;
-  html: string;
-  attachments: EmailAttachment[];
-}) {
-  const { from, address } = sender();
-  return createTransport().sendMail({
-    from,
-    to: headerSafe(input.toEmail),
-    replyTo: address,
-    subject: headerSafe(input.subject).slice(0, 200),
-    text: input.text,
-    html: input.html,
-    headers: listUnsubscribeHeaders(input.toEmail),
-    attachments: input.attachments.map((a) => ({
-      filename: headerSafe(a.filename),
-      content: a.content,
-      contentType: a.contentType,
-    })),
-  });
-}
-
 /**
- * Deduplicates (10 min), logs to `tool_email_queue`, attempts immediate SMTP delivery,
- * and schedules retries on transient failure (processed by `/api/cron/daily`).
+ * Deduplicates (10 min), logs to `tool_email_queue`, sends IMMEDIATELY on unlock
+ * via the configured MailProvider, and schedules retries (1, 5, 15, 60 min) on failure.
  */
 export async function enqueueAndSendToolEmail(
   input: QueuedToolEmailInput
@@ -135,6 +141,7 @@ export async function enqueueAndSendToolEmail(
     return { sent: false, suppressed: "duplicate_10m" };
   }
 
+  const provider = getMailProvider();
   const attachments = capAttachments(input.attachments);
   const serializedAttachments = attachments.map((a) => ({
     filename: a.filename,
@@ -156,7 +163,7 @@ export async function enqueueAndSendToolEmail(
           text_body: input.text,
           html_body: input.html,
           attachments: serializedAttachments,
-          status: isMailConfigured() ? "pending" : "suppressed",
+          status: provider.isConfigured() ? "pending" : "suppressed",
           attempts: 0,
         })
         .select("id")
@@ -167,16 +174,17 @@ export async function enqueueAndSendToolEmail(
     }
   }
 
-  if (!isMailConfigured()) {
+  if (!provider.isConfigured()) {
     return { sent: false, suppressed: "mail_unconfigured" };
   }
 
   try {
-    await sendViaSmtp({
-      toEmail: input.toEmail,
+    await provider.send({
+      to: input.toEmail,
       subject: input.subject,
       text: input.text,
       html: input.html,
+      headers: listUnsubscribeHeaders(input.toEmail),
       attachments,
     });
     memoryDedup.set(dedupeKey, Date.now());
@@ -193,19 +201,19 @@ export async function enqueueAndSendToolEmail(
         })
         .eq("id", queueRowId);
     }
+    await maybeAlertDailyLimit();
     return { sent: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error("Tool result email failed (queued for retry):", message);
+    console.error("Tool result email failed (queued for 1m retry):", message);
     if (queueRowId && hasSupabaseAdmin()) {
-      const nextRetry = new Date(Date.now() + 5 * 60_000).toISOString();
       await getSupabaseAdmin()
         .from("tool_email_queue")
         .update({
           status: "pending",
           attempts: 1,
           last_error: message.slice(0, 500),
-          next_retry_at: nextRetry,
+          next_retry_at: nextRetryIso(1),
         })
         .eq("id", queueRowId);
     }
@@ -213,9 +221,10 @@ export async function enqueueAndSendToolEmail(
   }
 }
 
-/** Retries pending queued tool emails (up to 3 attempts with backoff). Called from cron. */
+/** Retries pending queued tool emails with backoff (1, 5, 15, 60 min). Run from health cron + daily safety sweep. */
 export async function processPendingToolEmails(limit = 20): Promise<{ processed: number; sent: number; failed: number }> {
-  if (!hasSupabaseAdmin() || !isMailConfigured()) return { processed: 0, sent: 0, failed: 0 };
+  const provider = getMailProvider();
+  if (!hasSupabaseAdmin() || !provider.isConfigured()) return { processed: 0, sent: 0, failed: 0 };
   const admin = getSupabaseAdmin();
   const nowIso = new Date().toISOString();
   const { data: rows, error } = await admin
@@ -241,11 +250,12 @@ export async function processPendingToolEmails(limit = 20): Promise<{ processed:
       }));
     const attempts = (row.attempts || 0) + 1;
     try {
-      await sendViaSmtp({
-        toEmail: row.to_email,
+      await provider.send({
+        to: row.to_email,
         subject: row.subject,
         text: row.text_body,
         html: row.html_body,
+        headers: listUnsubscribeHeaders(row.to_email),
         attachments,
       });
       await admin
@@ -261,18 +271,19 @@ export async function processPendingToolEmails(limit = 20): Promise<{ processed:
       sent++;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      const exhausted = attempts >= 3;
+      const nextRetry = nextRetryIso(attempts);
       await admin
         .from("tool_email_queue")
         .update({
-          status: exhausted ? "failed" : "pending",
+          status: nextRetry ? "pending" : "failed",
           attempts,
           last_error: msg.slice(0, 500),
-          next_retry_at: exhausted ? null : new Date(Date.now() + attempts * 15 * 60_000).toISOString(),
+          next_retry_at: nextRetry,
         })
         .eq("id", row.id);
-      if (exhausted) failed++;
+      if (!nextRetry) failed++;
     }
   }
+  if (sent > 0) await maybeAlertDailyLimit();
   return { processed: rows.length, sent, failed };
 }

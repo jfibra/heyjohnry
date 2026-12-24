@@ -13,6 +13,8 @@ import { StatusPill, type PillTone } from "@/components/studio/system/StatusPill
 import { saveIntegrationSettings } from "./actions";
 import { STUDIO_MEDIA_BUCKET } from "@/lib/studio/storage";
 import { GA_ID } from "@/lib/analytics/ga";
+import { getDailyEmailSendStats } from "@/lib/gate/queue";
+import { getMailProvider } from "@/lib/email/provider";
 
 export const metadata: Metadata = { title: "API & Integrations" };
 
@@ -49,7 +51,8 @@ export default async function IntegrationsPage() {
   const { supabase, profile } = await requireAdmin();
   const isOwner = profile.role === "owner";
   const env = envStatus();
-  const [origin, integrations, analytics, db, bucket, lastEvent, lastCron] = await Promise.all([
+  const mailProvider = getMailProvider();
+  const [origin, integrations, analytics, db, bucket, lastEvent, lastCron, mailStats] = await Promise.all([
     appOrigin(),
     readSetting("integrations", supabase),
     readSetting("analytics", supabase),
@@ -57,6 +60,7 @@ export default async function IntegrationsPage() {
     storageBucketStatus(),
     lastAnalyticsActivity(supabase),
     lastScheduledCheck(supabase),
+    getDailyEmailSendStats(),
   ]);
   const property = integrations.search_console?.property ?? "";
 
@@ -103,16 +107,39 @@ export default async function IntegrationsPage() {
           <p className="text-xs text-zinc-500">Password-reset links use the PKCE code flow, so open them in the same browser that requested them.</p>
         </IntegrationCard>
 
-        <IntegrationCard icon="Mail" title="Email (SMTP)" status={env.smtpConfigured ? { tone: "ok", label: "Configured" } : { tone: "warn", label: "Missing password" }}>
+        <IntegrationCard
+          icon="Mail"
+          title={`Email (${mailProvider.name.toUpperCase()})`}
+          status={
+            !mailProvider.isConfigured()
+              ? { tone: "warn", label: "Not configured" }
+              : mailStats.percent >= 80
+                ? { tone: "warn", label: `${mailStats.percent}% of daily limit` }
+                : { tone: "ok", label: "Configured" }
+          }
+        >
           <KeyValue
             className="sm:grid-cols-1"
             items={[
-              { label: "SMTP host", value: `${env.smtpHost}:${env.smtpPort}` },
-              { label: "SMTP password", value: configured(env.smtpConfigured) },
-              { label: "Provider setting", value: (integrations.email_provider ?? "smtp").toUpperCase() },
+              { label: "Active provider (MAIL_PROVIDER)", value: mailProvider.name.toUpperCase() },
+              {
+                label: mailProvider.name === "smtp" ? "SMTP host" : "Provider credentials",
+                value: mailProvider.name === "smtp" ? `${env.smtpHost}:${env.smtpPort}` : configured(mailProvider.isConfigured()),
+              },
+              ...(mailProvider.name === "smtp" ? [{ label: "SMTP password", value: configured(env.smtpConfigured) }] : []),
+              {
+                label: "Tool emails sent today (UTC)",
+                value: (
+                  <span className="tabular-nums">
+                    {mailStats.sentToday} / {mailStats.limit} ({mailStats.percent}%)
+                  </span>
+                ),
+              },
             ]}
           />
-          <p className="text-xs text-zinc-500">Used for new-lead notifications and administrator invitations.</p>
+          <p className="text-xs text-zinc-500">
+            Switch between Hostinger SMTP, Resend, and Postmark via <code>MAIL_PROVIDER</code>. Alerts trigger at 80% of <code>MAIL_DAILY_LIMIT</code>.
+          </p>
         </IntegrationCard>
 
         <IntegrationCard icon="AlarmClock" title="Scheduled jobs" status={env.cronSecretConfigured ? { tone: "ok", label: "Configured" } : { tone: "warn", label: "Missing secret" }}>
