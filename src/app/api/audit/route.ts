@@ -66,8 +66,10 @@ export async function POST(request: NextRequest) {
   const key = cacheKey(url);
   const now = Date.now();
 
+  const withPageSpeed = mode === "full" && !!pagespeedKey();
   const cached = await latestAudit(key, mode, new Date(now - CACHE_MS));
-  if (cached) {
+  const cacheComplete = !withPageSpeed || cached?.pagespeed === "done";
+  if (cached && cacheComplete) {
     const age = now - new Date(cached.createdAt).getTime();
     if (!rerun || age < RERUN_MS) {
       const report = { ...cached, cached: true };
@@ -91,7 +93,6 @@ export async function POST(request: NextRequest) {
     return fail(429, `${domain} has been checked ${DOMAIN_DAILY_LIMIT} times today, which is the daily limit per site. Try again tomorrow.`);
   }
 
-  const withPageSpeed = mode === "full" && !!pagespeedKey();
   return ndjson(async (send) => {
     const outcome = await runAudit(url, {
       mode,

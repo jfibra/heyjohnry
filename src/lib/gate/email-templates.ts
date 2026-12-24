@@ -99,9 +99,22 @@ export function buildToolResultEmail(input: ToolResultEmailInput): BuiltEmail {
   );
   const top3 = (input.topFixes && input.topFixes.length > 0 ? input.topFixes : criticalAndWarnings).slice(0, 3);
 
+  // Avoid repeating "98/100 (A)" if headline already starts with the score/grade
+  const cleanedHeadline = (() => {
+    const raw = (input.headline || "").trim();
+    if (!raw) return null;
+    if (typeof input.score === "number") {
+      const stripped = raw
+        .replace(new RegExp(`^${input.score}\\s*/\\s*100(?:\\s*\\([^)]+\\))?\\s*(?:[—–\\-·:]\\s*)?`, "i"), "")
+        .trim();
+      return stripped || null;
+    }
+    return raw;
+  })();
+
   // ---------------- HTML sections ----------------
   const scoreBlock =
-    typeof input.score === "number" || input.headline
+    typeof input.score === "number" || cleanedHeadline
       ? `
       <tr>
         <td style="padding: 20px 28px 12px 28px;">
@@ -114,7 +127,7 @@ export function buildToolResultEmail(input: ToolResultEmailInput): BuiltEmail {
                     ? `<div style="font-size:32px; line-height:1.1; font-weight:800; color:#ffffff; margin-bottom:6px;">${input.score}/100${input.grade ? ` <span style="color:#e40a2d;">(${esc(input.grade)})</span>` : ""}</div>`
                     : ""
                 }
-                ${input.headline ? `<div style="font-size:16px; line-height:1.45; font-weight:700; color:#ffffff;">${esc(input.headline)}</div>` : ""}
+                ${cleanedHeadline ? `<div style="font-size:16px; line-height:1.45; font-weight:700; color:#ffffff;">${esc(cleanedHeadline)}</div>` : ""}
                 ${
                   input.counts
                     ? `<div style="font-size:13px; color:#b4b8bb; margin-top:10px;">Critical: <strong style="color:#ff5c77;">${input.counts.critical}</strong> &nbsp;·&nbsp; Warnings: <strong style="color:#fbbf24;">${input.counts.warning}</strong> &nbsp;·&nbsp; Passed: <strong style="color:#34d399;">${input.counts.passed}</strong></div>`

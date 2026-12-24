@@ -297,7 +297,7 @@ function buildAuditGatePayload(report: AuditReport, shareable: boolean): GateUnl
   return {
     checkedUrl: report.finalUrl,
     checkedDomain: report.domain,
-    headline: `${report.scores.overall}/100 (${report.scores.grade}) — ${critical} critical, ${warning} warning${warning === 1 ? "" : "s"}`,
+    headline: report.scores.summary || `${critical} critical, ${warning} warning${warning === 1 ? "" : "s"}`,
     score: report.scores.overall,
     grade: report.scores.grade,
     categoryScores: categories
@@ -355,6 +355,10 @@ export function AuditReportView({
   const [tab, setTab] = useState<string>(initialTab);
   const [copied, setCopied] = useState(false);
   const [unlocked, setUnlocked] = useState(!gate || gate.mode !== "required");
+  const reportRef = useRef(report);
+  useEffect(() => {
+    reportRef.current = report;
+  }, [report]);
   const categories = meta ? report.scores.categories.filter((c) => c.category === "seo") : report.scores.categories;
   const shown = tab === "all" ? report.checks : report.checks.filter((c) => c.category === tab);
   const top = topFixes(report.checks);
@@ -366,15 +370,27 @@ export function AuditReportView({
   const date = new Date(report.createdAt).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
   const tabs: { id: string; label: string }[] = meta ? [] : [{ id: "all", label: "All" }, ...CATEGORIES.map((c: Category) => ({ id: c, label: CATEGORY_LABELS[c] }))];
   const toolSlug = gate?.slug ?? VARIANT_SLUG[variant];
+  const hasPageSpeed = !meta && (report.pagespeed === "done" || report.pagespeed === "pending");
   const lockedHeadings = meta
     ? ["Meta tag checks with exact fixes", "Search & social share previews", "Branded PDF report emailed to you"]
     : [
-        "PageSpeed & Core Web Vitals",
+        ...(hasPageSpeed ? ["PageSpeed & Core Web Vitals"] : []),
         "Top fixes with step-by-step instructions",
         "Every check (SEO, Speed, Mobile, Security, Trust)",
         "Search & social share previews",
         "Competitor comparison & PDF report",
       ];
+
+  /** If PageSpeed is still streaming when the visitor unlocks, wait up to 30 s so CWV are included in the email & PDF. */
+  const getAuditPayloadWithVitals = async (): Promise<GateUnlockPayload> => {
+    if (!meta && reportRef.current.pagespeed === "pending") {
+      const deadline = Date.now() + 30_000;
+      while (reportRef.current.pagespeed === "pending" && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 350));
+      }
+    }
+    return buildAuditGatePayload(reportRef.current, shareable);
+  };
 
   const fullReportContent = (
     <div className="space-y-8" data-testid="audit-full-report">
@@ -571,7 +587,7 @@ export function AuditReportView({
           heading={gate.heading}
           buttonText={gate.buttonText}
           lockedSectionHeadings={lockedHeadings}
-          getPayload={() => buildAuditGatePayload(report, shareable)}
+          getPayload={getAuditPayloadWithVitals}
           onUnlocked={() => setUnlocked(true)}
         >
           {fullReportContent}
