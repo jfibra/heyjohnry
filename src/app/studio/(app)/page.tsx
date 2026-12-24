@@ -27,6 +27,7 @@ import { Badge, ButtonLink, Card, CardHeader, DateRangeFilter, EmptyState, Notic
 import { BarList, ShareBar, TrendChart } from "@/components/studio/charts";
 import { METRIC_COLORS, channelSegments } from "@/components/studio/analytics/labels";
 import { NO_TRAFFIC_HINT, Widget, WidgetError } from "@/components/studio/analytics/parts";
+import { loadRecentShortLinks } from "@/lib/studio/queries/short-links";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -275,7 +276,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
   const ctx = await getAnalyticsContext(supabase);
   const range = resolveDateRange(sp, "30d", ctx.tz);
 
-  const [business, summary, previous, series, pages, channels, live, leads, toolLeads, pipeline, revenue, outstanding, recentLeads, agenda, health, activity] =
+  const [business, summary, previous, series, pages, channels, live, leads, toolLeads, pipeline, revenue, outstanding, recentLeads, recentLinks, agenda, health, activity] =
     await Promise.all([
       readSetting("business", supabase),
       settle("Website summary", fetchSummary(supabase, range.from, range.to)),
@@ -290,6 +291,7 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
       settle("Revenue collected", loadRevenue(supabase, range)),
       settle("Outstanding balance", loadOutstanding(supabase)),
       settle("Recent leads", loadRecentLeads(supabase)),
+      settle("Recent short links", loadRecentShortLinks(5)),
       settle("Upcoming items", loadAgenda(supabase, ctx.tz)),
       settle("Website health", loadHealth(supabase)),
       settle("Recent activity", loadActivity(supabase)),
@@ -555,6 +557,55 @@ export default async function DashboardPage({ searchParams }: StudioPageProps) {
                 <ul className="divide-y divide-zinc-100">
                   {items.map((item) => (
                     <AgendaRow key={item.key} item={item} tz={ctx.tz} />
+                  ))}
+                </ul>
+              )
+            }
+          </Widget>
+        </Card>
+
+        {/* Recent short links */}
+        <Card className="min-w-0">
+          <CardHeader
+            title="Recent short links"
+            description="Latest short links & tracked QR codes"
+            actions={
+              <Link href="/studio/website/links" className="text-xs font-medium text-zinc-500 hover:text-zinc-900">
+                Manage all
+              </Link>
+            }
+          />
+          <Widget result={recentLinks}>
+            {(links) =>
+              links.length === 0 ? (
+                <EmptyState
+                  icon="Link2"
+                  title="No short links yet"
+                  description="Short links and tracked QR codes created from your tools appear here."
+                  className="py-10"
+                />
+              ) : (
+                <ul className="divide-y divide-zinc-100">
+                  {links.map((link) => (
+                    <li key={link.id}>
+                      <Link href={`/studio/website/links?q=${encodeURIComponent(link.slug)}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-zinc-50">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-mono text-xs font-semibold text-zinc-900">/s/{link.slug}</p>
+                          <p className="truncate text-[11px] text-zinc-500">
+                            {link.domain}
+                            {link.creator_email ? ` · ${link.creator_email}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <span className="text-xs font-semibold tabular-nums text-zinc-800">
+                            {formatNumber(link.click_count)} click{link.click_count === 1 ? "" : "s"}
+                          </span>
+                          <span className="text-[11px] text-zinc-500">
+                            {link.source.toUpperCase()} · {timeAgo(link.created_at)}
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
                   ))}
                 </ul>
               )

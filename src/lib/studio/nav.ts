@@ -51,6 +51,7 @@ export const STUDIO_NAV: NavSection[] = [
       { label: "Services", href: "/studio/website/services", icon: "Layers" },
       { label: "Blog", href: "/studio/website/blog", icon: "PenSquare" },
       { label: "Developer Tools", href: "/studio/website/tools", icon: "Wrench" },
+      { label: "Short Links & QR Codes", href: "/studio/website/links", icon: "Link2" },
       { label: "Skills & Experience", href: "/studio/website/skills", icon: "Award" },
       { label: "Testimonials", href: "/studio/website/testimonials", icon: "Quote" },
       { label: "FAQs", href: "/studio/website/faqs", icon: "HelpCircle" },
