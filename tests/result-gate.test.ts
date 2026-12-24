@@ -29,8 +29,79 @@ import {
 import { buildToolResultEmail } from "../src/lib/gate/email-templates.ts";
 import { buildCsvBuffer, buildToolReportPdf } from "../src/lib/gate/report-pdf.ts";
 import { checkDestination, hasTemplatePlaceholder } from "../src/lib/shortlinks/rules.ts";
+import {
+  isDomainInList,
+  isSameOrSubdomain,
+  normalizeDomainHost,
+  normalizeHostFromUrl,
+} from "../src/lib/shortlinks/domain-normalize.ts";
+import { vetDestination } from "../src/lib/shortlinks/destination.ts";
 
 const ROOT = process.cwd();
+
+test("domain normalization & blocklist match http/https, subdomains, trailing dots, uppercase, and IDN/punycode", () => {
+  const blocked = ["strategicroots.info", "bücher.example"];
+  const shouldBlock = [
+    "http://strategicroots.info/x",
+    "https://strategicroots.info/path?a=1",
+    "http://www.strategicroots.info/x",
+    "https://sub.strategicroots.info/x",
+    "https://a.b.strategicroots.info/x",
+    "http://STRATEGICROOTS.INFO/X",
+    "https://strategicroots.info./x",
+    "https://sub.strategicroots.info../x",
+    "https://bücher.example/page",
+    "https://xn--bcher-kva.example/page",
+    "https://shop.xn--bcher-kva.example/page",
+  ];
+  for (const raw of shouldBlock) {
+    const host = normalizeHostFromUrl(raw);
+    assert.ok(host, `expected normalized host for ${raw}`);
+    assert.equal(isDomainInList(host, blocked), true, `expected ${raw} (${host}) to match blocklist`);
+  }
+
+  // Unrelated domains that merely end with the string must NOT match
+  for (const safe of ["https://notstrategicroots.info/x", "https://heyjohnry.com/tools"]) {
+    const host = normalizeHostFromUrl(safe);
+    assert.ok(host);
+    assert.equal(isDomainInList(host, blocked), false, `expected ${safe} NOT to match blocklist`);
+  }
+
+  // Same normalized domain for daily cap across http/https, www, uppercase, trailing dots, IDN
+  assert.equal(normalizeHostFromUrl("http://WWW.Example.COM./a"), "example.com");
+  assert.equal(normalizeHostFromUrl("https://example.com/b"), "example.com");
+  assert.equal(normalizeDomainHost("bücher.example."), "xn--bcher-kva.example");
+  assert.equal(isSameOrSubdomain("sub.example.com", "example.com"), true);
+});
+
+test("vetDestination returns every hop so blocklist catches initial, intermediate, and final redirect domains", async () => {
+  const hopsMap: Record<string, { status: number; location: string | null }> = {
+    "http://strategicroots.info/x": { status: 302, location: "https://www.bing.com/" },
+    "https://www.bing.com/": { status: 200, location: null },
+    "https://clean.example/go": { status: 301, location: "https://sub.strategicroots.info/landing" },
+    "https://sub.strategicroots.info/landing": { status: 200, location: null },
+  };
+  const deps = {
+    resolve: async () => ["93.184.216.34"],
+    request: async (u: URL) => hopsMap[u.href] ?? { status: 200, location: null },
+  };
+
+  // Case 1: Blocked initial URL redirects to clean domain (bing.com)
+  const r1 = await vetDestination(new URL("http://strategicroots.info/x"), deps);
+  assert.equal(r1.ok, true);
+  if (r1.ok) {
+    assert.equal(r1.hops.length, 2);
+    assert.equal(r1.hops.some((u) => isDomainInList(u.hostname, ["strategicroots.info"])), true);
+  }
+
+  // Case 2: Clean initial URL redirects to blocked subdomain
+  const r2 = await vetDestination(new URL("https://clean.example/go"), deps);
+  assert.equal(r2.ok, true);
+  if (r2.ok) {
+    assert.equal(r2.hops.length, 2);
+    assert.equal(r2.hops.some((u) => isDomainInList(u.hostname, ["strategicroots.info"])), true);
+  }
+});
 
 test("shortener blocks unfilled template placeholders like ((...)), {{...}}, [[...]], %%...%%", () => {
   for (const bad of [

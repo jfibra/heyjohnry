@@ -10,7 +10,7 @@ import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug, withUtmSource } from "@/lib/shortlinks/rules";
 import { vetDestination } from "@/lib/shortlinks/destination";
 import { checkWebRisk } from "@/lib/shortlinks/web-risk";
-import { checkAndEnforceDomainPolicy } from "@/lib/shortlinks/domain-policy";
+import { checkAndEnforceDomainPolicy, checkDomainBlocklist } from "@/lib/shortlinks/domain-policy";
 import { readGateCookieFromHeaders } from "@/lib/gate/cookie";
 import { siteConfig } from "@/data/siteConfig";
 
@@ -84,10 +84,15 @@ export async function POST(request: NextRequest) {
     slug = custom.slug;
   }
 
+  // Blocklist check BEFORE any network request so blocked domains can't hide behind a redirect
+  const preBlock = await checkDomainBlocklist([destination]);
+  if (!preBlock.ok) return fail(preBlock.status, preBlock.error);
+
   const vetted = await vetDestination(destination);
   if (!vetted.ok) return fail(vetted.status, vetted.error);
 
-  const policyCheck = await checkAndEnforceDomainPolicy(vetted.finalUrl.href);
+  // Enforce blocklist + per-domain 24h cap across initial URL, every intermediate hop, and final destination
+  const policyCheck = await checkAndEnforceDomainPolicy(vetted.hops);
   if (!policyCheck.ok) return fail(policyCheck.status, policyCheck.error);
 
   const risk = await checkWebRisk([vetted.url.href, vetted.finalUrl.href]);

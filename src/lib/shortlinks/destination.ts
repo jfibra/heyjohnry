@@ -36,6 +36,8 @@ export interface VettedDestination {
   url: URL;
   /** Where it ends up after redirects; the same as url when it doesn't redirect. */
   finalUrl: URL;
+  /** Every URL visited in order: [url, ...intermediateHops, finalUrl]. */
+  hops: URL[];
   /** False when the site didn't answer in time, so redirects past that point weren't checked. */
   followed: boolean;
 }
@@ -122,10 +124,11 @@ export async function vetDestination(url: URL, deps: DestinationDeps = {}): Prom
 
   const signal = AbortSignal.timeout(deps.timeoutMs ?? FOLLOW_TIMEOUT_MS);
   let current = url;
+  const hops: URL[] = [url];
   for (let hop = 0; hop <= MAX_HOPS; hop++) {
     // Only ports 80 and 443 are fetched, so this can't be used to probe other services.
     if (current.port && current.port !== "80" && current.port !== "443") {
-      return { ok: true, url, finalUrl: current, followed: false };
+      return { ok: true, url, finalUrl: current, hops, followed: false };
     }
     let result: HopResult;
     try {
@@ -135,10 +138,10 @@ export async function vetDestination(url: URL, deps: DestinationDeps = {}): Prom
         return { ok: false, status: 422, error: "This link leads to a private or local network address, which can't be shortened." };
       }
       // The site is slow or down: keep what was checked so far.
-      return { ok: true, url, finalUrl: current, followed: false };
+      return { ok: true, url, finalUrl: current, hops, followed: false };
     }
     const isRedirect = result.status >= 300 && result.status < 400 && result.location;
-    if (!isRedirect) return { ok: true, url, finalUrl: current, followed: true };
+    if (!isRedirect) return { ok: true, url, finalUrl: current, hops, followed: true };
     if (hop === MAX_HOPS) {
       return { ok: false, status: 422, error: `This link redirects more than ${MAX_HOPS} times, so it can't be shortened. Use the final address instead.` };
     }
@@ -154,7 +157,8 @@ export async function vetDestination(url: URL, deps: DestinationDeps = {}): Prom
       const nextHost = await checkHost(next, resolve);
       if (!nextHost.ok) return { ...nextHost, error: `This link redirects to ${next.hostname}, which can't be used. ${nextHost.error}` };
     }
+    hops.push(next);
     current = next;
   }
-  return { ok: true, url, finalUrl: current, followed: true };
+  return { ok: true, url, finalUrl: current, hops, followed: true };
 }
