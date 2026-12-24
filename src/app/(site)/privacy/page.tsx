@@ -131,13 +131,66 @@ export default async function PrivacyPage() {
           audit_start and audit_complete with the score range and grade, never the address you checked or your email.
         </p>
 
+        <h2 className={H2}>Email-gated tool results &amp; unlock cookie</h2>
+        <p>
+          Several free tools on heyjohnry.com show an instant summary or live preview and ask for your email address to
+          unlock the full result, download files or email you a copy. What we store depends on the tool group:
+        </p>
+        <ul className="list-disc pl-6 space-y-2 marker:text-[#e40a2d]">
+          <li>
+            <strong className="text-white">URL &amp; SEO checkers</strong> (Website Audit, SEO Checker, Speed Test, Meta
+            Tag Checker, Broken Link Checker, HTTP Header Checker, Redirect Checker, XML Sitemap Generator, and live
+            robots.txt tests): we store your email address, optional name, your consent choices and timestamps, the tool
+            used, and the checked URL, domain, score and grade. Full shareable reports are kept for 30 days (marked
+            noindex) and then deleted.
+          </li>
+          <li>
+            <strong className="text-white">Generators &amp; converters</strong> (QR Code Generator, Link Shortener, OG
+            Image Generator, Favicon Generator, Color Palette Generator, UTM Builder, Schema Markup Generator, and
+            robots.txt Generator): we store your email address, optional name, consent choices and timestamps, and the
+            tool used (plus the short link&apos;s destination when you create a short link or tracked QR code). We never
+            store other text you enter or files you upload.
+          </li>
+          <li>
+            <strong className="text-white">Image tools</strong> (Image Compressor and Image Resizer): all image
+            processing runs in your browser. Your images are <strong className="text-white">never uploaded</strong> to
+            our servers and <strong className="text-white">never attached</strong> to any email; the email only confirms
+            your images are ready in your browser.
+          </li>
+          <li>
+            <strong className="text-white">Text &amp; developer utilities</strong> (JSON Formatter, Base64, URL
+            Encoder/Decoder, Regex Tester, Unix Timestamp, UUID Generator, Word Counter and SERP Preview): results stay
+            free on the page with an optional &ldquo;Email me this result&rdquo; box. We automatically scan optional
+            email requests for secrets (API keys, private keys, passwords and JWTs) and refuse to email them.
+          </li>
+          <li>
+            <strong className="text-white">Security tools</strong> (Password Generator and JWT Decoder): never gated,
+            never emailed and never stored.
+          </li>
+        </ul>
+        <p>
+          <strong className="text-white">Consent, email delivery &amp; retention:</strong> Result emails are sent only
+          when you tick the required delivery box, through our transactional email provider (currently Hostinger SMTP,
+          or a configured transactional mail provider). Follow-up tips or offers are sent only if you separately tick
+          the optional marketing box, and every email includes a one-click unsubscribe link (plus RFC 8058
+          List-Unsubscribe headers) that immediately stops all non-result emails. Tool leads without marketing consent
+          are automatically anonymized after 12 months of inactivity.
+        </p>
+        <p>
+          <strong className="text-white">Unlock cookie (hj_gate_v1):</strong> After you unlock a tool once, we set a
+          signed, HTTP-only first-party cookie (<code className="text-white">hj_gate_v1</code>) for 30 days so you
+          aren&apos;t asked for your email again on other tools during that period. Clearing site cookies removes it
+          immediately.
+        </p>
+
         <h2 className={H2}>Your requests</h2>
         <p>
-          To access or delete inquiry data you submitted, email{" "}
+          To access, export or delete any inquiry or tool-lead data you submitted, email{" "}
           <a className="text-[#e40a2d] underline underline-offset-2 hover:text-white" href={`mailto:${siteConfig.email}`}>
             {siteConfig.email}
           </a>
-          .
+          . You can also unsubscribe from follow-up emails at any time using the one-click link at the bottom of any
+          tool email.
         </p>
       </div>
     </div>

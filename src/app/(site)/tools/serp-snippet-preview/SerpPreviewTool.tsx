@@ -22,6 +22,8 @@ import {
   type Verdict,
 } from "@/lib/seo-tools/serp";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 import { useTextMeasure } from "@/components/seo-tools/useTextMeasure";
 
 const TOOL = "serp-snippet-preview";
@@ -86,7 +88,7 @@ function Bolded({ text, query }: { text: string; query: string }) {
   );
 }
 
-export default function SerpPreviewTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function SerpPreviewTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState("");
@@ -270,6 +272,16 @@ export default function SerpPreviewTool({ breadcrumb, heading }: ToolChromeProps
         </pre>
         <p className={hint}>Paste these into the page&apos;s head, replacing the existing title and description.</p>
       </div>
+      {(title.trim() || description.trim()) && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: "Here are your Google SERP title and meta description tags.",
+            resultText: metaTags(title, description),
+            resultFingerprint: `serp:${title.slice(0, 60)}:${description.slice(0, 60)}`,
+          })}
+        />
+      )}
     </ToolFrame>
   );
 }

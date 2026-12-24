@@ -178,7 +178,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
       "Free online developer tools: image compressor, QR code generator, JSON formatter, password generator and more. Privacy-first, most run in your browser.",
     h1: "Free Online Developer Tools",
     intro:
-      "Privacy-first browser tools for developers, designers and marketers. No paywalls and no account; all but the link shortener run entirely on your device.",
+      "Free browser tools for developers, designers and marketers. No paywalls and no account to create; image tools and security utilities run entirely on your device.",
   },
   {
     route: "/tools/image-compressor",
@@ -187,7 +187,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["compress image to 100kb", "compress image to 200kb", "compress image to 1mb", "compress image without upload"],
     title: "Free Image Compressor Online – Set a Size, No Upload",
     description:
-      "Free image compressor online: shrink JPG, PNG, WebP and AVIF to a quality or a size like 100 KB, up to 50 at once as a ZIP. No upload, no sign-up, no watermark.",
+      "Free image compressor online: shrink JPG, PNG, WebP and AVIF to a quality or size like 100 KB, up to 50 at once as a ZIP. No upload, no watermark.",
     h1: "Free Image Compressor Online",
     h1Accent: "Image Compressor",
     intro:
@@ -201,7 +201,7 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["reduce image size to 100KB", "photo under 100KB"],
     title: "Compress Image to 100KB – Free, No Upload | HeyJohnry",
     description:
-      "Compress an image to 100KB for job, school and government upload forms. The best quality that fits, made in your browser: free, no upload, no sign-up.",
+      "Compress an image to 100KB for job, school and government upload forms. Best quality that fits, made right in your browser: free and never uploaded.",
     h1: "Compress Image to 100KB",
     h1Accent: "100KB",
     intro:
@@ -254,11 +254,11 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["QR code generator no expiration", "QR code generator with logo", "QR code for Google Forms"],
     title: "Free QR Code Generator With Logo – Static Codes Never Expire",
     description:
-      "Free QR code generator for links, Wi-Fi, vCards and Google Forms. Add your logo, pick colors, download PNG or SVG. Static codes never expire. No sign-up.",
+      "Free QR code generator for links, Wi-Fi, vCards and Google Forms. Add your logo, pick colors, preview free and download PNG or SVG. Never expires.",
     h1: "Free QR Code Generator",
     h1Accent: "QR Code Generator",
     intro:
-      "Make QR codes for links, Wi-Fi, contacts, events, payments and more. Choose the dot and corner shapes, colors, your logo and a frame, then download PNG, SVG or PDF. No sign-up, no watermark.",
+      "Make QR codes for links, Wi-Fi, contacts, events, payments and more. Choose the dot and corner shapes, colors, your logo and a frame with a live preview, then enter your email to download PNG, SVG or PDF (we'll email you a copy too). No watermark.",
     hubLine: "A free QR code generator with custom styles, your logo, frames and scan tracking, in PNG, SVG or PDF.",
   },
   {
@@ -268,12 +268,12 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["custom link maker", "free link shortener", "link shortener with click tracking"],
     title: "Custom Name URL Shortener – Free Custom Link Maker",
     description:
-      "Custom name URL shortener: turn a long link into a short one with a name you choose, then check its clicks. A free custom link maker with no account.",
+      "Custom name URL shortener: turn a long link into a short one with a name you choose, track clicks and receive your private stats link by email.",
     h1: "Custom Name URL Shortener",
     h1Accent: "URL Shortener",
     intro:
-      "A free custom link maker: turn a long URL into a short heyjohnry.com/s/ link with a name you choose, then check how many times it has been clicked. No account needed.",
-    hubLine: "A free custom name URL shortener: choose the name, share the link and check its clicks. No account needed.",
+      "A free custom link maker: turn a long URL into a short heyjohnry.com/s/ link with a name you choose, then check how many times it has been clicked. Enter your email to receive your short link and private stats link.",
+    hubLine: "A free custom name URL shortener: choose the name, share the link and get your private stats link by email.",
   },
   {
     route: "/tools/json-formatter",
@@ -365,11 +365,11 @@ export const seoKeywords: SeoKeywordEntry[] = [
     secondary: ["website checker",  "SEO audit tool"],
     title: "Free Website Audit: SEO, Speed & Security Checker",
     description:
-      "Free website audit: check SEO, speed, mobile, security and lead basics in one report, with a 0–100 score, your top 3 fixes and plain steps. No sign-up.",
+      "Free website audit: check SEO, speed, mobile, security and lead basics in one report, with a 0–100 score, top fixes and a PDF copy emailed to you.",
     h1: "Free Website Audit",
     h1Accent: "Website Audit",
     intro:
-      "Check any website's SEO, speed, mobile, security and lead basics in one go. You get a score out of 100, the top 3 fixes and plain-language steps for every issue, free and without signing up.",
+      "Check any website's SEO, speed, mobile, security and lead basics in one go. See your instant score, category breakdown and top issues free, then enter your email to unlock the full interactive report and receive a PDF copy.",
     hubLine: "A free website audit that scores SEO, speed, mobile, security and leads, with a fix for every issue.",
   },
   {

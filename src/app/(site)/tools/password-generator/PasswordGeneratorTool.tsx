@@ -198,6 +198,9 @@ export default function PasswordGeneratorTool({ breadcrumb, heading }: ToolChrom
             <span>Hardware Cryptographic Entropy</span>
           </div>
           {heading}
+          <p className="mt-3 text-xs font-medium text-emerald-300/90" data-testid="security-never-sent-note">
+            For your security, results from this tool are never sent or stored.
+          </p>
         </div>
 
         {/* Generator Card */}

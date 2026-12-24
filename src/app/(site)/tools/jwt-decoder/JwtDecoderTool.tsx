@@ -74,7 +74,9 @@ export default function JwtDecoderTool({ breadcrumb, heading }: ToolChromeProps)
           placeholder="eyJhbGciOi…"
           className={`${textarea} min-h-32 break-all`}
         />
-        <p className={hint}>Decoded in your browser. The token is never sent anywhere, not even to this site.</p>
+        <p className={hint} data-testid="security-never-sent-note">
+          Decoded in your browser. For your security, results from this tool are never sent or stored.
+        </p>
         {result && !result.ok && (
           <p className="mt-3 text-sm text-red-300" data-testid="jwt-error" aria-live="polite">
             {result.error}

@@ -60,8 +60,8 @@ export const toolGuides: ToolGuide[] = [
         text: "With a target size, the tool searches for the highest quality that still fits, so you get the best-looking file under the limit rather than an over-squashed one. If even the lowest quality is too big, it reduces the dimensions step by step until the file fits.",
       },
       {
-        title: "No upload, no account",
-        text: "Compression happens in your browser, in a Web Worker, with the Canvas API and, for AVIF, the libavif encoder compiled to WebAssembly. Nothing is sent to a server, there is no sign-up, and no watermark is added.",
+        title: "No upload, stays on your device",
+        text: "Compression happens in your browser, in a Web Worker, with the Canvas API and, for AVIF, the libavif encoder compiled to WebAssembly. Your images are never uploaded or emailed, and no watermark is added — enter your email once to unlock downloads.",
       },
       {
         title: "Batch compression",
@@ -240,7 +240,7 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/qr-code-generator",
     title: "About this free QR code generator",
     intro: [
-      "This free QR code generator makes codes for 15 kinds of content: a website or Google Form link, text, Wi-Fi, a contact card (vCard or MeCard), an email, a phone call or SMS, WhatsApp, a map location, a calendar event, an app store link, a social profile, a PDF or other file, and a payment link. The code is drawn in your browser, with no sign-up and no watermark.",
+      "This free QR code generator makes codes for 15 kinds of content: a website or Google Form link, text, Wi-Fi, a contact card (vCard or MeCard), an email, a phone call or SMS, WhatsApp, a map location, a calendar event, an app store link, a social profile, a PDF or other file, and a payment link. Preview your design live in the browser with no watermark, then enter your email to download PNG, SVG, PDF or tracked stats.",
       "Links can be tracked or static. A tracked code opens a free heyjohnry.com short link, which counts scans, checks the destination with Google Web Risk and shows a 3-second redirect page before sending people on. A static code holds your link directly: nothing passes through a server, nothing is counted, and it never expires. Text, Wi-Fi, contacts and the other types that aren't links are always static, and what you type for them isn't sent anywhere.",
       "You can style the code with six dot shapes, separate shapes and colors for the three corner markers, solid or gradient colors and a transparent background; put your logo or one of 13 icons in the middle; and add one of eight frames with a call to action. Every change is read back by a QR decoder in your browser, so you know before you download whether the code scans.",
     ],
@@ -359,7 +359,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Do I need to sign up or pay?",
-        a: "No. The generator is free, needs no account and adds no watermark.",
+        a: "No account or password is required, and no watermark is added. Designing and previewing is free; enter your email once to download files or create tracked QR codes.",
       },
     ],
     related: [
@@ -372,7 +372,7 @@ export const toolGuides: ToolGuide[] = [
     route: "/tools/link-shortener",
     title: "About this custom name URL shortener",
     intro: [
-      "This custom name URL shortener turns a long address into a short heyjohnry.com/s/ link. It works as a free custom link maker: give the link a name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. There's no account to create.",
+      "This custom name URL shortener turns a long address into a short heyjohnry.com/s/ link. It works as a free custom link maker: give the link a name that people can read and remember, like heyjohnry.com/s/spring-sale, or leave the name empty to get a random six-character one. Enter your email to generate the link and receive your private stats link in your inbox.",
       "Unlike the other tools here, a short link has to be stored so it can send people on. Saved with each link: the name, the destination URL, the date it was created, the total number of clicks, the result of its safety check, the number of reports and a private key for its stats page. Each click is recorded with only its date and time, whether it came from the link or its QR code, the referring website's name, the country (from the hosting network) and the device type (phone, tablet or computer). No IP addresses or browser details are kept, and click details are deleted after 90 days; the total stays with the link. To prevent abuse, creating links is rate-limited with a short-lived key derived from your connection, which is kept in server memory and never written to the database. The site's general analytics are described in the [privacy policy](/privacy).",
     ],
     howToTitle: "How to make a custom short link",
@@ -441,7 +441,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "What does this link shortener store?",
-        a: "With each link: the short name, the destination URL, the date it was created, the total clicks, the result of its safety check, the number of reports and a private key for its stats page. With each click: the date and time, link or QR code, the referring website's name, the country and the device type. No accounts, IP addresses or browser details are stored, and click details are deleted after 90 days.",
+        a: "With each link: the short name, the destination URL, the date it was created, the total clicks, the result of its safety check, the number of reports, the email used to create it and a private key for its stats page. With each click: the date and time, link or QR code, the referring website's name, the country and the device type. IP addresses and browser details are not stored, and click details are deleted after 90 days.",
       },
       {
         q: "Can I choose my own short link name?",
@@ -469,7 +469,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Can I edit or delete a short link?",
-        a: "There are no accounts, so a link can't be changed from this page after it is created. If the destination changes, create a new short link.",
+        a: "Short links can't be edited from this page after they are created. If the destination changes, create a new short link.",
       },
       {
         q: "Can other people see where my link goes?",
@@ -805,7 +805,7 @@ export const toolGuides: ToolGuide[] = [
     title: "About this OG image generator",
     intro: [
       "An OG image (Open Graph image) is the picture that appears when someone shares your page on Facebook, LinkedIn, X, Slack, WhatsApp or iMessage. This OG image generator makes one from your headline, subtitle, brand name and domain: pick one of 10 templates, add your own background photo and logo, choose Google Fonts and colors, and download a PNG or JPG.",
-      "Make it in four sizes: 1200 × 630 for Open Graph and Facebook, 1200 × 675 for X, 1200 × 627 for LinkedIn and 1000 × 1500 for Pinterest pins, one at a time or all four in a ZIP. Previews show roughly how the link will look on Facebook, X, LinkedIn, Slack and WhatsApp, and the tool writes the meta tags for your page. Everything is drawn in your browser: no account, no upload and no watermark.",
+      "Make it in four sizes: 1200 × 630 for Open Graph and Facebook, 1200 × 675 for X, 1200 × 627 for LinkedIn and 1000 × 1500 for Pinterest pins, one at a time or all four in a ZIP. Previews show roughly how the link will look on Facebook, X, LinkedIn, Slack and WhatsApp, and the tool writes the meta tags for your page. Everything is drawn in your browser with no watermark; enter your email once to download and receive a copy.",
     ],
     howToTitle: "How to create an OG image",
     steps: [
@@ -866,7 +866,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         q: "Is this OG image generator free?",
-        a: "Yes. No sign-up, no watermark and no limits. The image is created in your browser, and your photos and logo are not uploaded.",
+        a: "Yes — it's free, with no watermark. Previewing is instant, and entering your email unlocks downloads and emails you a copy of your generated image.",
       },
       {
         q: "Is PNG or JPG better for OG images?",
@@ -1143,7 +1143,7 @@ export const toolGuides: ToolGuide[] = [
     faqs: [
       {
         "q": "Is the website audit really free?",
-        "a": "Yes. The full report is shown on the page with no sign-up and no email address. Only the optional PDF download and email copy ask for an email."
+        "a": "Yes, it is free. You get your score, category breakdown and top issues right away; enter your email to unlock the full interactive report and receive a branded PDF copy."
       },
       {
         "q": "How long does an audit take?",
@@ -1277,7 +1277,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         "q": "Is the SEO checker free?",
-        "a": "Yes, with no sign-up. You can run 5 checks an hour."
+        "a": "Yes, it is free (up to 5 checks an hour). You see the score and summary right away, and entering your email unlocks the full check list and emails you a PDF copy."
       }
     ],
     related: [
@@ -1388,7 +1388,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         "q": "Is the audit free?",
-        "a": "Yes. The full report is free and needs no sign-up; only the PDF and email copies ask for your email address."
+        "a": "Yes, it is free. Your score, category breakdown and top issues appear right away; enter your email to unlock the full interactive report and receive a PDF copy."
       }
     ],
     related: [
@@ -1492,7 +1492,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         "q": "Is the speed test free?",
-        "a": "Yes. No sign-up, and up to 5 tests an hour."
+        "a": "Yes, it is free (up to 5 tests an hour). Enter your email after the test to unlock the full breakdown and receive a PDF copy."
       }
     ],
     related: [
@@ -1601,7 +1601,7 @@ export const toolGuides: ToolGuide[] = [
       },
       {
         "q": "Is the meta tag checker free?",
-        "a": "Yes, with no sign-up. You can run 20 checks an hour."
+        "a": "Yes, it is free (up to 20 checks an hour). You see the score and summary immediately, and entering your email unlocks every meta tag check and emails you a copy."
       }
     ],
     related: [

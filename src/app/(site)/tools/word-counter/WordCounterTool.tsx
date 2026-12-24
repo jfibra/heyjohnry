@@ -19,6 +19,8 @@ import {
   xLength,
 } from "@/lib/seo-tools/text-stats";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "word-counter";
 const number = (n: number) => n.toLocaleString("en-US");
@@ -73,7 +75,7 @@ function left(used: number, limit: number, unit: string): { state: LimitState; m
   return diff >= 0 ? { state: "fits", message: `Fits, with ${number(diff)} ${unit} to spare.` } : { state: "over", message: `${number(-diff)} ${unit} too long.` };
 }
 
-export default function WordCounterTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function WordCounterTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [text, setText] = useState("");
   const [focus, setFocus] = useState("");
   const [n, setN] = useState<1 | 2 | 3>(1);
@@ -300,6 +302,16 @@ export default function WordCounterTool({ breadcrumb, heading }: ToolChromeProps
         </div>
         <p className={`${hint} mt-4`}>Density is the number of times used divided by your total word count. Google has no target density: write for readers and use your keyword where it fits naturally.</p>
       </section>
+      {stats.words > 0 && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: `Text summary: ${stats.words} words, ${stats.characters} characters, ${stats.sentences} sentences.`,
+            resultText: `Words: ${stats.words}\nCharacters: ${stats.characters}\nCharacters (no spaces): ${stats.charactersNoSpaces}\nSentences: ${stats.sentences}\nParagraphs: ${stats.paragraphs}`,
+            resultFingerprint: `word-count:${stats.words}:${stats.characters}:${stats.sentences}`,
+          })}
+        />
+      )}
     </ToolFrame>
   );
 }

@@ -8,6 +8,8 @@ import { FLAG_INFO, countText, explainRegex, type ExplainKind } from "@/lib/tool
 import { REGEX_EXAMPLES } from "@/lib/tools/regex/examples";
 import { createRegexRunner, type RegexRunner } from "@/lib/tools/regex/client";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "regex-tester";
 const START = REGEX_EXAMPLES.find((e) => e.id === "date") ?? REGEX_EXAMPLES[0];
@@ -25,7 +27,7 @@ const TOKEN_COLOR: Record<ExplainKind, string> = {
   backref: "text-[#5fd3c6]",
 };
 
-export default function RegexTesterTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function RegexTesterTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [pattern, setPattern] = useState(START.pattern);
   const [flags, setFlags] = useState(START.flags);
   const [text, setText] = useState(START.text);
@@ -343,6 +345,16 @@ export default function RegexTesterTool({ breadcrumb, heading }: ToolChromeProps
             ))}
           </ol>
         </section>
+      )}
+      {pattern && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: `Here is your regular expression pattern /${pattern}/${flags}.`,
+            resultText: `Pattern: /${pattern}/${flags}\nSample text:\n${text.slice(0, 4000)}`,
+            resultFingerprint: `regex:${pattern}:${flags}:${text.length}`,
+          })}
+        />
       )}
     </ToolFrame>
   );

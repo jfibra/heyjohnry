@@ -6,6 +6,8 @@ import { CopyButton, ToolFrame, ghostBtn, hint, label, panel, smallInput } from 
 import { UNITS, UNIT_LABEL, ZONES, fieldsIn, isoIn, localZone, offsetMinutes, offsetText, parseTimestamp, readableIn, zonedToMs, type Unit } from "@/lib/tools/timestamp";
 import { relativeTime } from "@/lib/tools/jwt";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "unix-timestamp-converter";
 const LOCAL = "local";
@@ -58,7 +60,7 @@ function Row({ name, value, sub, copy }: { name: string; value: string; sub?: st
   );
 }
 
-export default function UnixTimestampTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function UnixTimestampTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const now = useNow();
   const local = useLocalZone();
   const [input, setInput] = useState("");
@@ -279,6 +281,20 @@ export default function UnixTimestampTool({ breadcrumb, heading }: ToolChromePro
           </>
         )}
       </section>
+      <OptionalEmailResult
+        gate={gate}
+        getPayload={() => {
+          const lines = [
+            zoned?.ok ? `Unix timestamp: ${Math.floor(zoned.ms / 1000)}\nMilliseconds: ${zoned.ms}\nISO 8601 (UTC): ${isoIn(zoned.ms, "UTC")}` : null,
+            input.trim() ? `Input: ${input.trim()}` : null,
+          ].filter(Boolean);
+          return {
+            summaryNote: "Here is your Unix timestamp conversion.",
+            resultText: lines.join("\n") || `Current UTC: ${new Date().toISOString()}`,
+            resultFingerprint: `ts:${input.trim()}:${zoned?.ok ? zoned.ms : "now"}`,
+          };
+        }}
+      />
     </ToolFrame>
   );
 }

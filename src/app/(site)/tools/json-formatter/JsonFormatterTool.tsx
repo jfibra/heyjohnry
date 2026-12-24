@@ -20,6 +20,8 @@ import {
 import { lineAt } from "@/lib/tools/json/lossless";
 import { MAX_BYTES, runJob } from "@/lib/tools/json/client";
 import type { InputFormat, Problem, RunResponse, SchemaResponse, View } from "@/lib/tools/json/jobs";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const PANEL_FALLBACK = () => <div className="h-[27rem]" />;
 const JsonTree = dynamic(() => import("./JsonTree"), { ssr: false, loading: PANEL_FALLBACK });
@@ -103,7 +105,7 @@ function formatOf(name: string, type: string): InputFormat {
 
 let jobId = 0;
 
-export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function JsonFormatterTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [input, setInput] = useState(SAMPLES.json);
   const [inputFormat, setInputFormat] = useState<InputFormat>("json");
   const [view, setView] = useState<View>("json");
@@ -642,6 +644,19 @@ export default function JsonFormatterTool({ breadcrumb, heading }: ToolChromePro
               </div>
             </div>
           </div>
+          {(shownText || input.trim()) && (
+            <OptionalEmailResult
+              gate={gate}
+              getPayload={() => {
+                const payloadText = (shownText || input).slice(0, 12000);
+                return {
+                  summaryNote: `Here is your formatted ${view.toUpperCase()} output.`,
+                  resultText: payloadText,
+                  resultFingerprint: `json:${view}:${payloadText.length}:${payloadText.slice(0, 64)}`,
+                };
+              }}
+            />
+          )}
         </div>
       </div>
     </div>

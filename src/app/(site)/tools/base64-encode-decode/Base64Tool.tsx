@@ -6,6 +6,8 @@ import type { ToolChromeProps } from "../ToolChrome";
 import { CopyButton, ToolFrame, ghostBtn, hint, label, panel, segment, textarea } from "@/components/seo-tools/ui";
 import { bytesToBase64, bytesToText, decodeBase64, encodeText, extensionFor, formatBytes, hexPreview, sniffFile } from "@/lib/tools/base64";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "base64-encode-decode";
 const MAX_FILE = 5 * 1024 * 1024;
@@ -20,7 +22,7 @@ function download(bytes: Uint8Array, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function Base64Tool({ breadcrumb, heading }: ToolChromeProps) {
+export default function Base64Tool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [mode, setMode] = useState<Mode>("encode");
   const [text, setText] = useState("");
   const [urlSafe, setUrlSafe] = useState(false);
@@ -231,6 +233,16 @@ export default function Base64Tool({ breadcrumb, heading }: ToolChromeProps) {
         )}
         {decoded?.ok && decoded.urlSafe && <p className={hint}>Read as URL-safe Base64.</p>}
       </section>
+      {output && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: `Here is your Base64 ${mode === "encode" ? "encoded" : "decoded"} result.`,
+            resultText: output.slice(0, 12000),
+            resultFingerprint: `base64:${mode}:${output.length}:${output.slice(0, 64)}`,
+          })}
+        />
+      )}
     </ToolFrame>
   );
 }

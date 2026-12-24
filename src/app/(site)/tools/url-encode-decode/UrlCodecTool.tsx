@@ -6,11 +6,13 @@ import type { ToolChromeProps } from "../ToolChrome";
 import { CopyButton, ToolFrame, ghostBtn, hint, label, panel, segment, textarea } from "@/components/seo-tools/ui";
 import { looksEncodedTwice, urlDecode, urlEncode, urlParts, type EncodeMode } from "@/lib/tools/url-codec";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "url-encode-decode";
 type Mode = "encode" | "decode";
 
-export default function UrlCodecTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function UrlCodecTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const [mode, setMode] = useState<Mode>("encode");
   const [text, setText] = useState("");
   const [encodeMode, setEncodeMode] = useState<EncodeMode>("component");
@@ -178,6 +180,16 @@ export default function UrlCodecTool({ breadcrumb, heading }: ToolChromeProps) {
             </div>
           )}
         </section>
+      )}
+      {output && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: `Here is your URL ${mode === "encode" ? "encoded" : "decoded"} output.`,
+            resultText: output.slice(0, 12000),
+            resultFingerprint: `url-codec:${mode}:${output.length}:${output.slice(0, 64)}`,
+          })}
+        />
       )}
     </ToolFrame>
   );

@@ -7,6 +7,8 @@ import { CopyButton, ToolFrame, ghostBtn, hint, label, panel, primaryBtn, segmen
 import { MAX_COUNT, NAMESPACES, createV7, formatUuid, inspectUuid, uuidV4, uuidV5, type UuidFormat } from "@/lib/tools/uuid";
 import { isoIn, readableIn } from "@/lib/tools/timestamp";
 import { toolUse } from "@/lib/analytics/toolUse";
+import { OptionalEmailResult } from "@/components/tools/OptionalEmailResult";
+import type { ToolGateClientConfig } from "@/lib/gate/config";
 
 const TOOL = "uuid-generator";
 type Version = "v4" | "v7" | "v5";
@@ -17,7 +19,7 @@ const NAMESPACE_LABEL: Record<Namespace, string> = { DNS: "DNS (domain names)", 
 const noop = () => () => {};
 const useIsClient = () => useSyncExternalStore(noop, () => true, () => false);
 
-export default function UuidGeneratorTool({ breadcrumb, heading }: ToolChromeProps) {
+export default function UuidGeneratorTool({ breadcrumb, heading, gate }: ToolChromeProps & { gate?: ToolGateClientConfig }) {
   const isClient = useIsClient();
   const [version, setVersion] = useState<Version>("v4");
   const [countText, setCountText] = useState("1");
@@ -264,6 +266,16 @@ export default function UuidGeneratorTool({ breadcrumb, heading }: ToolChromePro
           </dl>
         )}
       </section>
+      {output && (
+        <OptionalEmailResult
+          gate={gate}
+          getPayload={() => ({
+            summaryNote: `Here are your generated ${version.toUpperCase()} UUIDs (${ids.length}).`,
+            resultText: output.slice(0, 12000),
+            resultFingerprint: `uuid:${version}:${ids.length}:${output.slice(0, 64)}`,
+          })}
+        />
+      )}
     </ToolFrame>
   );
 }
