@@ -36,10 +36,10 @@ function getSender() {
   return { address: fromEmail, from: `"${headerSafe(fromName)}" <${fromEmail}>` };
 }
 
-/** Daily send limit (configurable via MAIL_DAILY_LIMIT; defaults to 400 for Hostinger SMTP). */
+/** Daily send limit (configurable via MAIL_DAILY_LIMIT; defaults to 800, ~80% of Hostinger Business Starter's 1,000/day SMTP cap). */
 export function getDailyMailLimit(): number {
-  const raw = parseInt(process.env.MAIL_DAILY_LIMIT || "400", 10);
-  return Number.isFinite(raw) && raw > 0 ? raw : 400;
+  const raw = parseInt(process.env.MAIL_DAILY_LIMIT || "800", 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : 800;
 }
 
 export function getActiveMailProviderName(): MailProviderName {

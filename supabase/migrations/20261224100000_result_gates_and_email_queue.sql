@@ -104,6 +104,14 @@ alter table public.developer_tools add column if not exists gate_button_text tex
 -- Allow public readers to read gate configuration columns alongside existing tool columns
 grant select (email_gate, gate_heading, gate_button_text) on public.developer_tools to anon, authenticated;
 
+-- Ensure the remaining Group C developer utilities exist in developer_tools so Studio can manage their gates
+insert into public.developer_tools (slug, name, description, category, icon_name, tags, status, display_order, email_gate)
+values
+  ('regex-tester', 'Regex Tester & Debugger', 'Test regular expressions with live match highlighting, capture groups, and common patterns.', 'Developer', 'Regex', array['Regex', 'Developer', 'Text'], 'published', 31, 'optional'),
+  ('unix-timestamp-converter', 'Unix Timestamp Converter', 'Convert Unix epoch timestamps to human-readable UTC and local dates and back.', 'Developer', 'Clock', array['Timestamp', 'Epoch', 'Developer'], 'published', 32, 'optional'),
+  ('uuid-generator', 'UUID Generator', 'Generate RFC 4122 v4 and v7 UUIDs in bulk with one-click copy.', 'Developer', 'Fingerprint', array['UUID', 'GUID', 'Developer'], 'published', 33, 'optional')
+on conflict (slug) do nothing;
+
 -- Seed per-group defaults (safe to re-run; only updates rows still at default 'off' except never-gated)
 update public.developer_tools
 set email_gate = 'required'
