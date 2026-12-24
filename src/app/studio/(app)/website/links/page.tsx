@@ -12,7 +12,12 @@ import {
 import { StudioIcon } from "@/components/studio/icons";
 import { Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, StatCard } from "@/components/studio/ui";
 import { ActionForm, SubmitButton } from "@/components/studio/ui/forms";
-import { recheckShortLinkWebRiskAction, toggleShortLinkAction } from "./actions";
+import { getShortLinkDomainPolicy } from "@/lib/shortlinks/domain-policy";
+import {
+  recheckShortLinkWebRiskAction,
+  saveShortLinkDomainPolicyAction,
+  toggleShortLinkAction,
+} from "./actions";
 
 export const metadata: Metadata = { title: "Short Links & QR Codes" };
 
@@ -187,7 +192,10 @@ export default async function ShortLinksStudioPage({ searchParams }: StudioPageP
     sort: param(sp, "sort") ?? "date_desc",
   };
 
-  const { items, summary, allDomains } = await loadShortLinksOverview(filter);
+  const [{ items, summary, allDomains }, domainPolicy] = await Promise.all([
+    loadShortLinksOverview(filter),
+    getShortLinkDomainPolicy(),
+  ]);
 
   return (
     <>
@@ -252,6 +260,68 @@ export default async function ShortLinksStudioPage({ searchParams }: StudioPageP
           </CardBody>
         </Card>
       </div>
+
+      {/* Domain Blocklist & Allowlist */}
+      <Card className="mb-6">
+        <CardHeader
+          title="Domain blocklist & allowlist"
+          description="Blocked domains are refused immediately (422). Non-allowlisted domains are capped per 24 hours site-wide and auto-disabled if they exceed 10 links in 24 hours."
+        />
+        <CardBody>
+          <ActionForm action={saveShortLinkDomainPolicyAction} className="grid gap-4 lg:grid-cols-3">
+            <div>
+              <label htmlFor="blocked-domains" className="block text-xs font-semibold text-zinc-800 mb-1">
+                Blocked domains (one per line)
+              </label>
+              <textarea
+                id="blocked-domains"
+                name="blocked"
+                rows={4}
+                defaultValue={domainPolicy.blocked.join("\n")}
+                placeholder="strategicroots.info"
+                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-800 focus:border-zinc-400 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="allowed-domains" className="block text-xs font-semibold text-zinc-800 mb-1">
+                Allowlisted domains (exempt from daily cap)
+              </label>
+              <textarea
+                id="allowed-domains"
+                name="allowed"
+                rows={4}
+                defaultValue={domainPolicy.allowed.join("\n")}
+                placeholder="heyjohnry.com"
+                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 font-mono text-xs text-zinc-800 focus:border-zinc-400 focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-col justify-between gap-3">
+              <div>
+                <label htmlFor="daily-cap" className="block text-xs font-semibold text-zinc-800 mb-1">
+                  Default per-domain limit (per 24h)
+                </label>
+                <input
+                  id="daily-cap"
+                  name="daily_cap"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={domainPolicy.daily_cap}
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-800 focus:border-zinc-400 focus:outline-none"
+                />
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Domains exceeding 10 links in 24h are auto-disabled and trigger an admin alert.
+                </p>
+              </div>
+              <div>
+                <SubmitButton variant="primary" size="sm" pendingLabel="Saving…">
+                  Save domain rules
+                </SubmitButton>
+              </div>
+            </div>
+          </ActionForm>
+        </CardBody>
+      </Card>
 
       {/* Filters */}
       <Card className="mb-6">

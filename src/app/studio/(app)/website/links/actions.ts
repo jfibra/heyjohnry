@@ -5,6 +5,10 @@ import { requireAdmin } from "@/lib/studio/auth";
 import { logActivity } from "@/lib/studio/activity";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { checkWebRisk } from "@/lib/shortlinks/web-risk";
+import {
+  normalizeDomainEntry,
+  saveShortLinkDomainPolicy,
+} from "@/lib/shortlinks/domain-policy";
 import type { FormState } from "@/lib/studio/form-state";
 
 export async function toggleShortLinkAction(
@@ -97,4 +101,36 @@ export async function recheckShortLinkWebRiskAction(
           ? `/s/${slug} passed Google Web Risk (safe).`
           : `/s/${slug} could not be checked (Web Risk key missing or unreachable).`,
   };
+}
+
+export async function saveShortLinkDomainPolicyAction(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const session = await requireAdmin();
+  const rawBlocked = String(formData.get("blocked") ?? "");
+  const rawAllowed = String(formData.get("allowed") ?? "");
+  const dailyCap = parseInt(String(formData.get("daily_cap") ?? "5"), 10);
+
+  const blocked = rawBlocked
+    .split(/[\n,\s]+/)
+    .map(normalizeDomainEntry)
+    .filter((x): x is string => Boolean(x));
+  const allowed = rawAllowed
+    .split(/[\n,\s]+/)
+    .map(normalizeDomainEntry)
+    .filter((x): x is string => Boolean(x));
+  const cap = Number.isFinite(dailyCap) && dailyCap >= 1 && dailyCap <= 500 ? dailyCap : 5;
+
+  await saveShortLinkDomainPolicy({ blocked, allowed, daily_cap: cap });
+
+  await logActivity(session, {
+    action: "short_link.domain_policy_update",
+    entityType: "short_link",
+    summary: `Updated short-link domain policy (${blocked.length} blocked, ${allowed.length} allowed, ${cap}/day cap)`,
+    metadata: { blocked, allowed, daily_cap: cap },
+  });
+
+  revalidatePath("/studio/website/links");
+  return { ok: true, message: "Saved short-link domain blocklist & allowlist." };
 }

@@ -156,7 +156,14 @@ export default function QRCodeGeneratorTool({ breadcrumb, heading, initialSvg, g
     }
   }, [engine, encoded, design, image]);
 
-  const currentSvg = rendered ? (rendered.ok ? rendered.svg : null) : encoded === INITIAL_TEXT ? initialSvg : null;
+  const isDefaultPreview = encoded === INITIAL_TEXT && design === DEFAULT_DESIGN && !image;
+  const currentSvg = isDefaultPreview
+    ? initialSvg
+    : rendered
+      ? rendered.ok
+        ? rendered.svg
+        : null
+      : null;
   const report = useMemo(() => contrastReport(design), [design]);
 
   // ---------------------------------------------------------------- scan check

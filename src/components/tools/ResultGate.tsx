@@ -231,9 +231,9 @@ export function ResultGate({
           {effectiveMode === "optional" ? <Mail className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
         </span>
         <div>
-          <h3 className="font-display text-xl sm:text-2xl font-bold uppercase text-white leading-snug">
+          <h2 className="font-display text-xl sm:text-2xl font-bold uppercase text-white leading-snug">
             {resolvedHeading}
-          </h3>
+          </h2>
           {lockedSectionHeadings && lockedSectionHeadings.length > 0 && effectiveMode === "required" && (
             <div className="mt-3 flex flex-wrap gap-2">
               {lockedSectionHeadings.map((sec) => (
@@ -308,8 +308,8 @@ export function ResultGate({
               />
               <span>
                 Send me my result and keep my email for this purpose{" "}
-                <span className="text-[#e40a2d]">*</span>{" "}
-                <Link href="/privacy" className="text-[#e40a2d] underline hover:text-white">
+                <span className="text-[#ff5c77]">*</span>{" "}
+                <Link href="/privacy" className="text-[#ff5c77] underline hover:text-white">
                   Privacy Policy
                 </Link>
               </span>

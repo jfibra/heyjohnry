@@ -10,6 +10,7 @@ import { clientKey, rateLimit } from "@/lib/security/rate-limit";
 import { SLUG_MAX, SLUG_MIN, parseDestination, randomSlug, validateCustomSlug, withUtmSource } from "@/lib/shortlinks/rules";
 import { vetDestination } from "@/lib/shortlinks/destination";
 import { checkWebRisk } from "@/lib/shortlinks/web-risk";
+import { checkAndEnforceDomainPolicy } from "@/lib/shortlinks/domain-policy";
 import { readGateCookieFromHeaders } from "@/lib/gate/cookie";
 import { siteConfig } from "@/data/siteConfig";
 
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
  * redirects, flagged by Google Web Risk) · 429 too many links · 503 not saved.
  */
 export async function POST(request: NextRequest) {
-  const limit = await rateLimit(clientKey(request.headers, "shorten"), 20, 10 * 60 * 1000);
+  const limit = await rateLimit(clientKey(request.headers, "shorten"), 8, 10 * 60 * 1000);
   if (!limit.ok) {
     return fail(429, "Too many links created. Please wait a few minutes and try again.", {
       "Retry-After": String(limit.retryAfterSeconds),
@@ -85,6 +86,9 @@ export async function POST(request: NextRequest) {
 
   const vetted = await vetDestination(destination);
   if (!vetted.ok) return fail(vetted.status, vetted.error);
+
+  const policyCheck = await checkAndEnforceDomainPolicy(vetted.finalUrl.href);
+  if (!policyCheck.ok) return fail(policyCheck.status, policyCheck.error);
 
   const risk = await checkWebRisk([vetted.url.href, vetted.finalUrl.href]);
   if (risk.status === "unsafe") return fail(422, "This link was flagged as unsafe by Google Web Risk.");

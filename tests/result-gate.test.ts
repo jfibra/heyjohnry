@@ -28,8 +28,26 @@ import {
 } from "../src/lib/gate/unsubscribe.ts";
 import { buildToolResultEmail } from "../src/lib/gate/email-templates.ts";
 import { buildCsvBuffer, buildToolReportPdf } from "../src/lib/gate/report-pdf.ts";
+import { checkDestination, hasTemplatePlaceholder } from "../src/lib/shortlinks/rules.ts";
 
 const ROOT = process.cwd();
+
+test("shortener blocks unfilled template placeholders like ((...)), {{...}}, [[...]], %%...%%", () => {
+  for (const bad of [
+    "http://strategicroots.info/path/((_track_))",
+    "https://example.com/offer?id={{subscriber_id}}",
+    "https://example.com/[[campaign]]",
+    "https://example.com/?email=%%email%%",
+    "https://example.com/%28%28_track_%29%29",
+  ]) {
+    assert.equal(hasTemplatePlaceholder(bad), true, `expected placeholder detection on ${bad}`);
+    const res = checkDestination(new URL(bad));
+    assert.equal(res.ok, false);
+    if (!res.ok) assert.equal(res.status, 422);
+  }
+  assert.equal(hasTemplatePlaceholder("https://heyjohnry.com/tools?ref=email"), false);
+  assert.equal(checkDestination(new URL("https://heyjohnry.com/tools?ref=email")).ok, true);
+});
 
 test("security tools (password, jwt, hash) can never be gated even if overridden", () => {
   for (const slug of ["password-generator", "jwt-decoder", "hash-generator"]) {

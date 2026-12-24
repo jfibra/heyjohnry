@@ -51,6 +51,19 @@ export function parseDestination(input: unknown): { ok: true; url: URL } | Refus
 
 const hostOf = (url: URL) => url.hostname.toLowerCase().replace(/\.$/, "").replace(/^\[|\]$/g, "");
 const LOCAL_SUFFIX = /(^|\.)(localhost|local|internal|intranet|lan|home\.arpa|corp)$/;
+/** Matches unfilled bulk-mailer / ad-tracker template placeholders like ((_track_)), {{id}}, [[url]], %%email%%. */
+const TEMPLATE_PLACEHOLDER = /\(\([^)]+\)\)|\{\{[^}]+\}\}|\[\[[^\]]+\]\]|%%[^%]+%%/;
+
+export function hasTemplatePlaceholder(raw: string): boolean {
+  if (TEMPLATE_PLACEHOLDER.test(raw)) return true;
+  try {
+    const decoded = decodeURIComponent(raw);
+    if (decoded !== raw && TEMPLATE_PLACEHOLDER.test(decoded)) return true;
+  } catch {
+    // Malformed percent-encoding; already tested raw string above
+  }
+  return false;
+}
 
 /**
  * Checks on one URL that don't need DNS: http(s) only, no user name or
@@ -77,6 +90,9 @@ export function checkDestination(url: URL): { ok: true } | Refusal {
   }
   if ((SHORTENER_HOSTS as readonly string[]).includes(bare)) {
     return refuse(422, `Links to another shortener (${bare}) can't be shortened, because they hide where they go. Use the full address instead.`);
+  }
+  if (hasTemplatePlaceholder(url.href)) {
+    return refuse(422, "Links containing unfilled template placeholders (like ((...)), {{...}}, [[...]] or %%...%%) can't be shortened.");
   }
   return { ok: true };
 }
