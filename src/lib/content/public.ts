@@ -146,7 +146,14 @@ export interface PublicProject extends Project {
   updatedAt?: string;
 }
 
+const staticProjectBySlug = new Map(staticProjects.map((p) => [p.slug, p]));
+
 function mapProject(row: PortfolioProject & { project_images?: ProjectImage[] }): PublicProject {
+  const staticMatch = staticProjectBySlug.get(row.slug);
+  const dbGallery = (row.project_images ?? [])
+    .slice()
+    .sort((a, b) => a.display_order - b.display_order)
+    .map((img) => ({ url: img.url, alt: img.alt, caption: img.caption }));
   return {
     id: row.legacy_id || row.id,
     slug: row.slug,
@@ -157,6 +164,7 @@ function mapProject(row: PortfolioProject & { project_images?: ProjectImage[] })
     category: row.category,
     tags: row.tags ?? [],
     image: row.thumbnail_url || `/images/projects/${row.slug}.jpg`,
+    imageAlt: staticMatch?.imageAlt,
     liveUrl: row.live_url ?? "",
     githubUrl: row.github_url ?? undefined,
     featured: row.is_featured,
@@ -171,14 +179,12 @@ function mapProject(row: PortfolioProject & { project_images?: ProjectImage[] })
     seoDescription: row.seo_description ?? undefined,
     ogImage: row.og_image_url ?? undefined,
     updatedAt: row.updated_at,
-    gallery: (row.project_images ?? [])
-      .slice()
-      .sort((a, b) => a.display_order - b.display_order)
-      .map((img) => ({ url: img.url, alt: img.alt, caption: img.caption })),
+    gallery: dbGallery.length > 0 ? dbGallery : (staticMatch?.gallery ?? []),
   };
 }
 
-const staticProjectList = (): PublicProject[] => staticProjects.map((p) => ({ ...p, gallery: [] }));
+const staticProjectList = (): PublicProject[] =>
+  staticProjects.map((p) => ({ ...p, gallery: p.gallery ?? [] }));
 
 /**
  * Studio text wins; until a case study is written there, the long-form copy

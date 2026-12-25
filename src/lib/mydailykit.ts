@@ -747,14 +747,16 @@ export function getPageStructuredData(
   }
 
   if (normalizedPath.startsWith("/projects/")) {
+    const projectUrl = (extra?.liveUrl as string) || url;
     return [
       {
         "@context": "https://schema.org",
         "@type": "CreativeWork",
         name: (extra?.title as string) || seo.title,
-        description: seo.description,
-        url,
-        image,
+        description: (extra?.description as string) || seo.description,
+        url: projectUrl,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        image: absoluteAsset(extra?.image as string | undefined) || image,
         author: personRef,
         ...(extra?.category ? { genre: extra.category } : {}),
       },

@@ -57,6 +57,20 @@ const draftProject = (priority: number): CaseStudyExtras => ({
 
 // TODO-JOHNRY: set the priority order you want for featured projects.
 export const caseStudies: Record<string, CaseStudyExtras> = {
+  fieldnote: {
+    priority: 0,
+    status: { kind: "live", since: "TODO-JOHNRY: launch year" },
+    results: TODO_RESULTS,
+    timeline: {
+      duration: "TODO-JOHNRY: e.g. Initial build + ongoing",
+      role: "Creator, Designer & Full-Stack Engineer",
+      responsibilities: [
+        "Editorial information architecture & typography",
+        "Next.js App Router frontend, dark mode & SEO",
+        "Public REST API, OpenAPI 3.1 spec, RSS & webhooks",
+      ],
+    },
+  },
   "oc-hospital-beds": liveProject(1),
   "peptide-punch": liveProject(2),
   "chiloquin-lawn-care": liveProject(3),

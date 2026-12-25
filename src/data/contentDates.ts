@@ -17,12 +17,12 @@ export const PAGE_CONTENT_DATES: Record<string, string> = {
   "/about/intro-video": "2026-12-23",
   "/contact": "2026-12-20",
   "/services": "2026-12-12",
-  "/projects": "2026-12-12",
+  "/projects": "2026-12-25",
   "/tools": "2026-12-24",
   "/news": "2026-12-12",
   "/privacy": "2026-12-24",
 
-  "/services/nextjs-development": "2026-12-20",
+  "/services/nextjs-development": "2026-12-25",
   "/services/saas-mvp-development": "2026-12-20",
   "/web-developer-cebu": "2026-12-20",
   "/hire-filipino-web-developer": "2026-12-20",
@@ -67,7 +67,7 @@ export const PAGE_CONTENT_DATES: Record<string, string> = {
  * src/data/caseStudyBodies.ts that shows until Studio has its own. Each
  * project page uses this or its Studio date, whichever is newer.
  */
-export const PROJECT_TEMPLATE_DATE = "2026-12-21";
+export const PROJECT_TEMPLATE_DATE = "2026-12-25";
 
 /** The article template (src/app/(site)/news/[slug]), combined the same way. */
 export const NEWS_TEMPLATE_DATE = "2026-12-17";

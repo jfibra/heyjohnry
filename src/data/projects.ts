@@ -9,6 +9,7 @@ export interface Project {
   category: string;
   tags: string[];
   image: string;
+  imageAlt?: string;
   liveUrl: string;
   githubUrl?: string;
   featured: boolean;
@@ -18,10 +19,15 @@ export interface Project {
   metrics?: string[];
   challenges?: string;
   solutions?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  ogImage?: string;
+  gallery?: { url: string; alt: string | null; caption: string | null }[];
 }
 
 export const projectCategories = [
   "All",
+  "Media & Publishing",
   "E-Commerce & Research",
   "Healthcare & Biotech",
   "Local Service & Rentals",
@@ -30,6 +36,79 @@ export const projectCategories = [
 ] as const;
 
 export const projects: Project[] = [
+  {
+    id: "fieldnote",
+    slug: "fieldnote",
+    title: "Fieldnote",
+    tagline: "Stories worth knowing. — Independent Digital Publication",
+    description:
+      "An independent digital publication covering travel, places, people, business, technology, food and lifestyle, built with Next.js.",
+    longDescription:
+      "Fieldnote is an independent digital publication I designed, built and run. It covers seven sections: Travel, Places, People, Business, Technology, Food and Lifestyle. Its tagline is \"Stories worth knowing.\" The goal was a fast, readable news site that works for both readers and search engines, and that's easy to publish to every day.",
+    category: "Media & Publishing",
+    tags: ["Next.js", "Tailwind CSS", "Vercel", "Vercel Blob", "SEO", "Publishing"],
+    image: "/images/projects/fieldnote/fieldnote-home-desktop.webp",
+    imageAlt:
+      "Fieldnote homepage with the lead story, two featured stories, latest ticker, and seven-section navigation",
+    liveUrl: "https://fieldnote.news",
+    featured: true,
+    badge: "Own Publication",
+    clientName: "Fieldnote (Own Product)",
+    clientLocation: "Cebu, Philippines",
+    metrics: [
+      "Seven topic sections (Travel, Places, People, Business, Technology, Food, Lifestyle), each with its own page and site search",
+      "Light and dark mode toggled in the header via CSS custom properties",
+      "Public read-only REST API (/developers) with OpenAPI 3.1 spec, RSS feeds (/rss.xml) and HMAC-SHA256 webhooks",
+      "NewsMediaOrganization, WebSite SearchAction, NewsArticle and BreadcrumbList JSON-LD structured data",
+      "Dedicated newsroom trust pages: About, Editorial Policy, Corrections, Contact, Privacy and Terms",
+      "Newsletter sign-up (Stay Connected), strict CSP and HSTS security headers, and Vercel Blob image delivery",
+    ],
+    challenges:
+      "A news site has to load fast on phones, keep hundreds of article pages discoverable in search, and make publishing quick. It also needs clear trust pages (editorial policy, corrections) that readers and search engines expect from a real publication.",
+    solutions:
+      "Built with the Next.js App Router on Vercel with prerendered articles and section pages, light and dark themes, NewsArticle and NewsMediaOrganization JSON-LD, XML sitemap, RSS feeds, a CORS-enabled public REST API with OpenAPI 3.1 spec, and HMAC-SHA256 outgoing webhooks.",
+    seoTitle: "Fieldnote: Next.js News Site Case Study | HeyJohnry",
+    seoDescription:
+      "Case study of Fieldnote (fieldnote.news), a live Next.js digital publication with seven sections, dark mode, RSS feeds, structured data and a REST API.",
+    ogImage: "/images/projects/fieldnote/fieldnote-og.jpg",
+    gallery: [
+      {
+        url: "/images/projects/fieldnote/fieldnote-home-desktop.webp",
+        alt: "Fieldnote homepage with the lead story, two featured stories, latest ticker, and seven-section navigation",
+        caption: "Homepage (desktop, light mode) — lead story, two featured stories, Latest ticker, and seven-section masthead",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-home-dark.webp",
+        alt: "Fieldnote homepage in dark mode with deep navy canvas, crisp white headlines, and section navigation",
+        caption: "Dark mode — toggled from the header using CSS custom properties (#0D1422 navy canvas)",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-article.webp",
+        alt: "Fieldnote article layout showing headline, deck, Fieldnote Desk byline, reading time, share bar, and related stories sidebar",
+        caption: "Article page — Encode Sans Condensed headings, Oxygen body copy, byline, reading time, and related stories",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-section.webp",
+        alt: "Fieldnote Travel section page displaying topic header and curated travel stories",
+        caption: "Section page (/travel) — dedicated topic archive with colour-coded category labels",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-home-desktop-full.webp",
+        alt: "Full-page desktop view of Fieldnote homepage showing lead story, Technology and Business desks, newsletter sign-up, and Editor's Picks",
+        caption: "Full homepage flow — topic desks, Stay Connected newsletter, and Editor's Picks",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-mobile-home.webp",
+        alt: "Fieldnote mobile homepage on a phone screen with responsive masthead, latest ticker, and stacked story cards",
+        caption: "Mobile homepage (390×844) — responsive masthead, Latest ticker, and stacked story cards",
+      },
+      {
+        url: "/images/projects/fieldnote/fieldnote-mobile-article.webp",
+        alt: "Fieldnote mobile article view showing readable condensed headline, summary deck, metadata, and hero photo",
+        caption: "Mobile article view (390×844) — tuned reading measure and type scale for phones",
+      },
+    ],
+  },
   {
     id: "oc-hospital-beds",
     slug: "oc-hospital-beds",

@@ -105,12 +105,20 @@ test("each live project has a long-form case study whose notes stay hidden", () 
 
 test("the case study migration matches the data file and never overwrites Studio text", () => {
   const sql = readFileSync(new URL("../supabase/migrations/20261221210000_case_study_bodies.sql", import.meta.url), "utf8");
+  const fieldnoteSql = readFileSync(new URL("../supabase/migrations/20261225100000_add_fieldnote_project.sql", import.meta.url), "utf8");
   const tag = "$" + "case" + "$";
   const blocks = [...sql.matchAll(/set case_study = \$case\$([\s\S]*?)\$case\$\n where slug = '([a-z0-9-]+)'\n   and coalesce\(btrim\(case_study\), ''\) = '';/g)];
-  assert.equal(blocks.length, Object.keys(caseStudyBodies).length);
-  for (const [, body, slug] of blocks) assert.equal(body, caseStudyBodies[slug], slug);
+  const fieldnoteMatch = fieldnoteSql.match(/\$case\$([\s\S]*?)\$case\$/);
+  assert.ok(fieldnoteMatch, "fieldnote migration contains case_study block");
+  const bySlug = new Map<string, string>([
+    ...blocks.map(([, body, slug]) => [slug, body] as const),
+    ["fieldnote", fieldnoteMatch[1]],
+  ]);
+  assert.equal(bySlug.size, Object.keys(caseStudyBodies).length);
+  for (const [slug, body] of bySlug) assert.equal(body, caseStudyBodies[slug], slug);
   for (const body of Object.values(caseStudyBodies)) assert.ok(!body.includes(tag));
   assert.doesNotMatch(sql, /\b(delete|drop|alter|insert)\b/i);
+  assert.match(fieldnoteSql, /on conflict \(slug\) do nothing/i);
 });
 
 test("each compressor size page has its own measured results table", () => {

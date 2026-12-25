@@ -12,6 +12,7 @@
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.ts\"",
     "indexnow:all": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/indexnow/submit-all.ts",
     "indexnow:changed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/indexnow/submit-changed.ts",
+    "capture:fieldnote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/capture-fieldnote.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

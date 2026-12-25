@@ -118,8 +118,8 @@ export const landingPages: LandingPage[] = [
     work: {
       eyebrow: "CASE STUDIES",
       title: "Recent Next.js projects",
-      description: "Live client sites built with Next.js. Each case study explains what the client needed and how it was built.",
-      slugs: ["oc-hospital-beds", "chiloquin-equipment-rentals", "inspira-peptides"],
+      description: "Live production sites built with Next.js, including my own digital publication Fieldnote. Each case study explains what was needed and how it was built.",
+      slugs: ["fieldnote", "oc-hospital-beds", "chiloquin-equipment-rentals"],
     },
     steps: {
       eyebrow: "HOW IT WORKS",

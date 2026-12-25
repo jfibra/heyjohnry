@@ -17,6 +17,25 @@ const RESULTS_TODO = `<!-- TODO-JOHNRY: Add a "### Results" section with real fi
 <!-- TODO-JOHNRY: Add the timeline and your role, for example: "Designed and built in 6 weeks, then monthly SEO updates." -->`;
 
 export const caseStudyBodies: Record<string, string> = {
+  fieldnote: `### About the publication
+
+Fieldnote is an independent digital publication I designed, built and run at fieldnote.news. Its tagline is "Stories worth knowing." Coverage spans seven sections, Travel, Places, People, Business, Technology, Food and Lifestyle, with a primary focus on the Philippines alongside regional and international reporting that affects daily life. Stories are published under the Fieldnote Desk byline with named public sources listed at the end of every article, and no paywalls or sponsored posts.
+
+### Homepage and reader flow
+
+The homepage is structured for quick scanning without clutter. A full-width masthead leads into a live "Latest" ticker and a grid pairing the lead story with two featured stories, followed by dedicated desks for Technology & Innovation and Business, a "Stay Connected with Fieldnote" newsletter sign-up, Editor's Picks, Explore Topics and Latest News. Every topic has its own section page, paired with site-wide search at /search.
+
+### Design and typography
+
+Fieldnote pairs Encode Sans Condensed for tight, newspaper-style headings with Oxygen for body copy set to a 68-character reading measure. Colour-coded category pills separate the seven desks at a glance, while clear publication dates, bylines and reading times sit beside every headline. A header toggle switches between a crisp light canvas (#FFFFFF paper, #020F27 deep navy headings, #1D2430 ink, #D61F20 accent) and a dark reading theme (#0D1422 navy canvas, #E6EAF1 ink, #FF5C5C accent) driven by CSS custom properties.
+
+### Distribution, trust and technical stack
+
+Built with the Next.js App Router and Tailwind CSS and hosted on Vercel, Fieldnote serves prerendered article and section pages with Vercel Blob image delivery and strict CSP and HSTS security headers. Search engines receive NewsMediaOrganization, WebSite SearchAction, NewsArticle and BreadcrumbList JSON-LD alongside an XML sitemap and Open Graph images. Readers and developers can subscribe via /rss.xml or consume published stories through the public read-only REST API documented at /developers, complete with an OpenAPI 3.1 specification and HMAC-SHA256 signed outgoing webhooks. Trust pages for About, Editorial Policy, Corrections, Contact, Privacy and Terms round out the publication.
+
+<!-- TODO-JOHNRY: Describe how articles are drafted and published day to day (CMS, Studio or API connector), plus real published article counts. -->
+${RESULTS_TODO}`,
+
   "oc-hospital-beds": `### Who the site is for
 
 OC Hospital Beds rents hospital beds and home care equipment across Southern California. The site is written for families, caregivers and care coordinators who need to set up a room at home for someone, and who want to understand the options quickly and talk to a person.

@@ -42,6 +42,7 @@ export default async function ProjectsPage() {
       category: p.category,
       tags: p.tags,
       image: p.image,
+      imageAlt: p.imageAlt,
       liveUrl: p.liveUrl,
       badge: p.badge,
       ...(result ? { result: { label: result.label, value: result.value } } : {}),

@@ -17,7 +17,7 @@ import { TrustStrip } from "@/components/conversion/TrustStrip";
 /** Fields the projects grid needs (keeps the client payload small). */
 export type ProjectCardData = Pick<
   Project,
-  "id" | "slug" | "title" | "description" | "category" | "tags" | "image" | "liveUrl" | "badge"
+  "id" | "slug" | "title" | "description" | "category" | "tags" | "image" | "imageAlt" | "liveUrl" | "badge"
 > & {
   /** First measurable result from src/data/caseStudies.ts, once one is filled in. */
   result?: { label: string; value: string };
@@ -115,7 +115,7 @@ export default function ProjectsClient({
                       <Image
                         src={imageSrc}
                         unoptimized={!isOptimizableImage(imageSrc)}
-                        alt={`${project.title} website screenshot`}
+                        alt={project.imageAlt || `${project.title} homepage preview`}
                         fill
                         quality={75}
                         className="object-cover object-top group-hover:scale-105 transition-transform duration-500"

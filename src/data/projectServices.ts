@@ -10,6 +10,7 @@ const CEBU = "/web-developer-cebu";
 const HIRE = "/hire-filipino-web-developer";
 
 export const projectServices: Record<string, [string, string]> = {
+  fieldnote: [NEXTJS, SAAS],
   "oc-hospital-beds": [NEXTJS, HIRE],
   "peptide-punch": [NEXTJS, HIRE],
   // A local service business that depends on search, like most Cebu clients.

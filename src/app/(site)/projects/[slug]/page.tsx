@@ -68,7 +68,8 @@ export async function generateMetadata({
     title: project.seoTitle,
     description: project.seoDescription,
     image: project.ogImage,
-    imageAlt: project.title,
+    imageAlt: project.imageAlt || project.title,
+    ...(project.ogImage ? { imageWidth: 1200, imageHeight: 630 } : {}),
   });
 }
 
@@ -114,7 +115,10 @@ export default async function ProjectCaseStudyPage({
 
   const schemas = getPageStructuredData(`/projects/${slug}`, seo, {
     title: project.title,
+    description: project.seoDescription || project.description,
     category: project.category,
+    liveUrl: project.liveUrl,
+    image: project.ogImage || project.image,
   });
 
   return (
@@ -245,7 +249,7 @@ export default async function ProjectCaseStudyPage({
               <Image
                 src={showcaseImage}
                 unoptimized={!isOptimizableImage(showcaseImage)}
-                alt={`${project.title} website, homepage screenshot`}
+                alt={project.imageAlt || `${project.title} homepage preview`}
                 fill
                 preload
                 quality={95}
@@ -417,23 +421,47 @@ export default async function ProjectCaseStudyPage({
                 {project.gallery.map((image, idx) => (
                   <figure
                     key={`${image.url}-${idx}`}
-                    className="rounded-[20px] overflow-hidden border border-white/10 bg-[#141414]"
+                    className="rounded-[20px] overflow-hidden border border-white/10 bg-[#141414] flex flex-col justify-between"
                   >
-                    <div className="relative aspect-[16/10] w-full">
-                      <Image
-                        src={image.url}
-                        unoptimized={!isOptimizableImage(image.url)}
-                        alt={
-                          image.alt ||
-                          image.caption ||
-                          `${project.title} screenshot ${idx + 1}`
-                        }
-                        fill
-                        quality={90}
-                        className="object-cover object-top"
-                        sizes="(max-width: 640px) 100vw, 560px"
-                      />
-                    </div>
+                    {image.url.includes("-mobile-") ? (
+                      <div className="bg-[#0f0f10] px-6 py-7 flex items-center justify-center">
+                        <div className="relative w-full max-w-[240px] aspect-[390/844] rounded-[24px] overflow-hidden border border-white/15 shadow-xl bg-[#0d0d0d]">
+                          <Image
+                            src={image.url}
+                            unoptimized={!isOptimizableImage(image.url)}
+                            alt={
+                              image.alt ||
+                              image.caption ||
+                              `${project.title} mobile view ${idx + 1}`
+                            }
+                            fill
+                            quality={90}
+                            className="object-cover object-top"
+                            sizes="(max-width: 640px) 240px, 240px"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className={`relative w-full ${
+                          image.url.includes("-full.") ? "aspect-[4/5]" : "aspect-[16/10]"
+                        }`}
+                      >
+                        <Image
+                          src={image.url}
+                          unoptimized={!isOptimizableImage(image.url)}
+                          alt={
+                            image.alt ||
+                            image.caption ||
+                            `${project.title} gallery view ${idx + 1}`
+                          }
+                          fill
+                          quality={90}
+                          className="object-cover object-top"
+                          sizes="(max-width: 640px) 100vw, 560px"
+                        />
+                      </div>
+                    )}
                     {image.caption && (
                       <figcaption className="px-5 py-3 text-xs text-[#878c8f] border-t border-white/8">
                         {image.caption}
@@ -470,7 +498,11 @@ export default async function ProjectCaseStudyPage({
         {/* The service pages behind this kind of project */}
         <ServiceLinks
           heading="Need something like this?"
-          text={`The services closest to the ${project.title} project.`}
+          text={
+            project.slug === "fieldnote"
+              ? "Want a fast, search-ready news or content site? The services closest to the Fieldnote project."
+              : `The services closest to the ${project.title} project.`
+          }
           routes={servicesForProject(project.slug)}
         />
 
